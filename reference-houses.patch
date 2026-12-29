@@ -1,0 +1,429 @@
+From 726d87589be5928db3e32965a70b97c20adb113f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 21:58:20 +0000
+Subject: [PATCH] art: rebuild twin houses from the reference
+
+---
+ NOTES.md               |   1 +
+ js/district-data.js    |   4 +-
+ js/draw-environment.js | 154 ++++++-----------------------------------
+ js/draw-house.js       |  60 ++++++++++++++++
+ js/render-theme.js     |   2 +-
+ sw.js                  |   4 +-
+ tests/browser.test.js  |  34 ---------
+ 7 files changed, 87 insertions(+), 172 deletions(-)
+ create mode 100644 js/draw-house.js
+
+diff --git a/NOTES.md b/NOTES.md
+index 86c9c73..6fc120e 100644
+--- a/NOTES.md
++++ b/NOTES.md
+@@ -60,6 +60,7 @@
+ | `js/draw-lighting.js` | Shared ambient tint, pulsing point-light halos, clipped material response, screen-space haze and vignette pass |
+ | `js/draw-environment.js` | Palette-driven terrain, data-defined street composition, shared saddle roofs, detailed facade signs/foundations and recipe-rendered props with vending-screen glow |
+ | `js/draw-actors.js` | Kira/enemy sprites, relay markers and configured exits |
++| `js/draw-house.js` | The reference terrace house; lit windows mark enterable, curtains mark closed. No roof cutaway |
+ | `js/draw-interiors.js` | Data-driven room palette styles, shell geometry, layout accents and named furniture fixtures; separate interactable/actor passes |
+ | `js/draw-world.js` | Field scene composition; dispatches named, coordinate-aware render layers |
+ | `js/draw-map.js` | District overview and objective |
+diff --git a/js/district-data.js b/js/district-data.js
+index 771ebf5..09267c5 100644
+--- a/js/district-data.js
++++ b/js/district-data.js
+@@ -109,7 +109,7 @@ const AUTHORED_DISTRICTS=[
+     {id:'twin-house',x:1,y:26,w:5,h:4,style:'residential',copyOf:2,accent:'amber'}
+    ],
+    lawns:[{x:1,y:26,w:12,h:6}],
+-   signs:[{x:6,y:29,letters:'ROOM',color:'neonCyan'},{x:12,y:29,letters:'BAR',color:'neonMagenta'}],
++   signs:[{x:12,y:29.25,letters:'BAR',color:'neonMagenta'}],
+    sidewalks:[
+     {id:'north-pavement',x:1,y:32,w:30,h:2,roadEdge:'south'},
+     {id:'south-pavement',x:1,y:36,w:30,h:2,roadEdge:'north'}
+@@ -117,7 +117,7 @@ const AUTHORED_DISTRICTS=[
+    paths:[{x:3,y:30,w:1,h:2},{x:9,y:30,w:1,h:2}],
+    crossings:[{x:14,y:34,w:4,h:2}],
+    drains:[{id:'west-drain',x:11,y:34},{id:'east-drain',x:24,y:34}],
+-   lights:[{id:'west-streetlamp',x:4,y:32,color:'amber'},{id:'east-streetlamp',x:18,y:32,color:'neonCyan'}]
++   lights:[{id:'west-streetlamp',x:1,y:32,color:'neonCyan'},{id:'east-streetlamp',x:11,y:32,color:'neonCyan'}]
+   },
+   props:[
+    {x:8+WORLD_OFFSET_X,y:3+WORLD_OFFSET_Y,kind:'planter'},{x:11+WORLD_OFFSET_X,y:10+WORLD_OFFSET_Y,kind:'container'},{x:12+WORLD_OFFSET_X,y:5+WORLD_OFFSET_Y,kind:'litSign'},
+diff --git a/js/draw-environment.js b/js/draw-environment.js
+index fdbbdf0..3f113e9 100644
+--- a/js/draw-environment.js
++++ b/js/draw-environment.js
+@@ -1,6 +1,7 @@
+ import {H,T,W,WORLD_COLS,WORLD_ROWS,ctx} from './config.js';
+ import {getCurrentDistrict} from './districts.js';
+ import {frame,noise,poly,rect,text,glowRect} from './draw-primitives.js';
++import {drawTerraceHouse} from './draw-house.js';
+ import {PALETTE,paletteColor} from './render-theme.js';
+ import {drawMaterialSurface} from './draw-textures.js';
+ import {createBuildingPresentation,validateBuildingArchitecture,PROP_ARCHETYPES,PROP_KINDS} from './environment-archetypes.js';
+@@ -121,11 +122,16 @@ function drawNeonSign({x,y,letters,color}){
+ function drawLawn(lawn){
+  const x=lawn.x*T,y=lawn.y*T,w=lawn.w*T,h=lawn.h*T;
+  rect(x,y,w,h,S.lawn);
+- for(let i=0;i<w*h/90;i++)rect(x+(i*37)%(w-2),y+(i*23)%(h-3),1,2,S.lawnTuft);
+- // Timber fence behind the houses, iron railings along the front.
+- for(let px=x;px<x+w;px+=4)rect(px,y-6,3,10,S.fence);
+- rect(x,y+h-7,w,1,S.lampPole);
+- for(let px=x;px<x+w;px+=5)rect(px,y+h-9,1,8,S.lampPole);
++ for(let i=0;i<w*h/45;i++){
++  let n=Math.imul(i+1,0x9e3779b1);n^=n>>>15;n=Math.imul(n,0x85ebca6b);n=(n^(n>>>13))>>>0;
++  rect(x+n%(w-1),y+(n>>>16)%(h-1),1,1,S.lawnTuft);
++ }
++ // Timber fence behind the houses, short iron railings at the outer ends.
++ for(let px=x;px<x+w;px+=5){rect(px,y-6,4,11,S.fence);rect(px,y-6,4,1,S.roofEdge)}
++ for(const start of [x,x+w-15]){
++  rect(start,y+h-9,15,1,S.metal);
++  for(let px=start;px<start+15;px+=4)rect(px,y+h-12,1,11,S.metal);
++ }
+ }
+ 
+ function drawStreetFacade(facade,district){
+@@ -133,7 +139,7 @@ function drawStreetFacade(facade,district){
+  const source=facade.copyOf===undefined?null:district.buildings.find(b=>b.id===facade.copyOf);
+  if(source){
+   const shift=point=>({...point,x:point.x-source.x+facade.x}),door=source.door;
+-  drawBuilding({...source,x:facade.x,y:facade.y,door:{...door,threshold:shift(door.threshold),outsideSpawn:shift(door.outsideSpawn)}});
++  drawBuilding({...source,x:facade.x,y:facade.y,door:{...door,threshold:shift(door.threshold),outsideSpawn:shift(door.outsideSpawn)}},{lit:false});
+   return;
+  }
+  const style=B.styles[facade.style];
+@@ -192,12 +198,11 @@ function drawStreetDrain(drain){
+ function drawStreetLamp(light){
+  const x=light.x*T,y=light.y*T;
+  const color=paletteColor(light.color,S.lampWarm);
+- poly([[x+4,y+14],[x+13,y+14],[x+11,y+16],[x+5,y+16]],S.facadeShadow);
+- rect(x+7,y+3,2,11,S.lampPole);
+- rect(x+4,y+2,8,3,S.lampHousing);
+- rect(x+5,y,6,3,S.lampHousing);
+- rect(x+6,y+1,4,1,color);
+- glowRect(x+6,y+1,4,1,color,8,0.24);
++ rect(x+5,y+9,6,3,S.lampHousing);
++ rect(x+7,y-22,2,31,S.lampPole);
++ rect(x+7,y-24,6,3,S.lampHousing);
++ rect(x+9,y-21,5,2,color);
++ glowRect(x+9,y-21,5,2,color,12,0.5);
+ }
+ 
+ export function drawStreetComposition(district=getCurrentDistrict()){
+@@ -205,18 +210,12 @@ export function drawStreetComposition(district=getCurrentDistrict()){
+  if(!scene)return {facades:0,sidewalks:0,paths:0,crossings:0,puddles:0,drains:0,lights:0};
+  (scene.sidewalks||[]).forEach(drawStreetSidewalk);
+  (scene.lawns||[]).forEach(drawLawn);
+- (scene.facades||[]).forEach(facade=>drawStreetFacade(facade,district));
+  (scene.paths||[]).forEach(path=>{
+   rect(path.x*T,path.y*T,path.w*T,path.h*T,S.pavement);
+   rect(path.x*T+2,path.y*T,path.w*T-4,path.h*T,S.paving);
+   rect(path.x*T+2,path.y*T+2,path.w*T-4,1,S.pavingHighlight);
+  });
+- // Porch steps and hand rails at the top of each path.
+- (scene.paths||[]).forEach(path=>{
+-  const x=path.x*T,y=path.y*T;
+-  for(let step=0;step<4;step++){rect(x-1,y+step*4,T+2,3,S.pavement);rect(x-1,y+step*4,T+2,1,S.pavingHighlight)}
+-  rect(x-3,y-2,2,18,S.lampHousing);rect(x+T+1,y-2,2,18,S.lampHousing);
+- });
++ (scene.facades||[]).forEach(facade=>drawStreetFacade(facade,district));
+  (scene.signs||[]).forEach(drawNeonSign);
+  (scene.crossings||[]).forEach(drawStreetCrossing);
+  (scene.drains||[]).forEach(drawStreetDrain);
+@@ -313,44 +312,6 @@ function drawFacadeFeature(feature,bounds){
+ 
+ 
+ 
+-// Ground-floor windows for the specialised street-house facade.
+-function drawFrontWindow(x,y,lit,style){
+- const width=16,height=9;
+- rect(x-2,y-2,width+4,height+5,B.windowFrame);
+- rect(x,y,width,height,lit?style.window:B.unlitWindow);
+- rect(x+Math.floor(width/2),y,1,height,B.windowMullion);
+- rect(x,y+Math.floor(height/2),width,1,B.windowCrossbar);
+- rect(x-2,y+height+1,width+4,2,B.windowSill);
+- if(lit)rect(x+2,y+2,2,1,B.windowGlint);
+-}
+-
+-function houseRoofOpacity(building,player){
+- if(!player||!Number.isFinite(player.x)||!Number.isFinite(player.y))return 1;
+- const dx=Math.max(building.x-player.x,0,player.x-(building.x+building.w-1));
+- const dy=Math.max(building.y-player.y,0,player.y-(building.y+building.h-1));
+- const distance=Math.max(dx,dy);
+- if(distance<=1)return 0.16;
+- if(distance<=2)return 0.3;
+- if(distance<=4)return 0.58;
+- return 1;
+-}
+-
+-function drawHouseCutawayFloor(px,py,bw,wallTop,roofAlpha){
+- if(roofAlpha>=0.99)return;
+- const room=PALETTE.interiors.styles.residentialFlat;
+- rect(px+11,py+15,bw-22,wallTop-py-15,room.floor);
+- // A restrained floor plan beneath the transparent roof makes the reveal intentional.
+- rect(px+17,py+24,bw-34,11,PALETTE.interiors.rug);
+- rect(px+17,py+24,bw-34,1,PALETTE.interiors.rugEdge);
+- rect(px+17,py+34,bw-34,1,PALETTE.interiors.rugEdge);
+- rect(px+13,py+19,17,5,PALETTE.interiors.furnitureShadow);
+- rect(px+14,py+18,15,4,PALETTE.interiors.bench);
+- rect(px+bw-31,py+19,17,5,PALETTE.interiors.furnitureShadow);
+- rect(px+bw-30,py+18,15,4,PALETTE.interiors.desk);
+- rect(px+Math.floor(bw/2)-5,py+29,11,6,PALETTE.interiors.furnitureShadow);
+- rect(px+Math.floor(bw/2)-4,py+28,9,5,PALETTE.interiors.deskTop);
+-}
+-
+ export function drawSaddleRoof(left,top,width,ridgeY,frontY,options={}){
+  const x=Number(left),y=Number(top),w=Number(width),ridge=Number(ridgeY),front=Number(frontY);
+  if(![x,y,w,ridge,front].every(Number.isFinite)||w<24||ridge<=y||front<=ridge){
+@@ -392,81 +353,6 @@ export function drawSaddleRoof(left,top,width,ridgeY,frontY,options={}){
+  return Object.freeze({rearDepth:ridge-y,frontDepth:front-ridge});
+ }
+ 
+-function drawHouseRoof(px,py,bw,eaveY,roofAlpha){
+- drawSaddleRoof(px+7,py+8,bw-14,py+15,eaveY-3,{alpha:roofAlpha,ventX:px+bw-27});
+-}
+-
+-function drawStreetHouse(building,archetype,style,windowLights,player){
+- const {x,y,w,h}=building,px=x*T,py=y*T,bw=w*T,bh=h*T;
+- const centerX=building.door.threshold.x*T+T/2+4;
+- const eaveY=py+bh-21;
+- const wallTop=eaveY-1;
+- const wallBottom=py+bh-4;
+- const roofAlpha=houseRoofOpacity(building,player);
+-
+- // A tight ground-contact footprint, with no oversized dark side wings.
+- poly([
+-  [px+5,py+15],[px+bw-8,py+8],[px+bw+2,py+17],
+-  [px+bw+2,wallBottom+3],[px+8,wallBottom+3],[px+2,wallBottom-2]
+- ],B.shadow);
+- rect(px+10,py+16,bw-22,wallBottom-py-16,PALETTE.interiors.styles.residentialFlat.floor);
+- drawHouseCutawayFloor(px,py,bw,wallTop,roofAlpha);
+-
+- // Right-side depth is a narrow wall plane aligned to the roof edge.
+- poly([
+-  [px+bw-13,py+18],[px+bw-5,py+14],[px+bw-2,wallBottom],
+-  [px+bw-10,wallBottom+2]
+- ],B.inset);
+- rect(px+bw-10,py+24,2,wallBottom-py-27,B.darkTrim);
+- rect(px+bw-9,py+31,1,7,A.pipe);
+-
+- // The roof sits above the walls; its south eave overhangs the front wall consistently.
+- drawHouseRoof(px,py,bw,eaveY,roofAlpha);
+-
+- // A shallow front wall is visible beneath the roof, not a full-height front elevation.
+- poly([
+-  [px+7,wallTop],[px+bw-10,wallTop],[px+bw-10,wallBottom],
+-  [px+bw-7,wallBottom+2],[px+7,wallBottom+2]
+- ],style.wall);
+- drawMaterialSurface(px+8,wallTop+2,bw-20,wallBottom-wallTop-3,{
+-  material:'facade',seed:materialSeed(x,y,w),
+-  wetness:0,opacity:0.28
+- });
+- rect(px+8,wallTop,bw-19,2,A.highlight);
+- rect(px+8,wallBottom-2,bw-18,3,B.darkTrim);
+- rect(px+8,wallTop+3,2,wallBottom-wallTop-5,B.shadow);
+-
+- // Ground-floor openings are offset and sit on the south wall.
+- drawFrontWindow(px+13,wallTop+4,windowLights[0],style);
+- drawFrontWindow(px+bw-29,wallTop+6,windowLights[1],style);
+-
+- // Recessed doorway is attached directly to the south wall, just right of centre.
+- const doorY=wallTop-1;
+- rect(centerX-9,doorY-2,18,wallBottom-doorY+6,B.shadow);
+- rect(centerX-7,doorY,14,wallBottom-doorY+3,B.doorFrame);
+- rect(centerX-5,doorY+2,10,wallBottom-doorY,B.doorBase);
+- rect(centerX-4,doorY+3,8,wallBottom-doorY-2,B.doorInset);
+- rect(centerX-3,doorY+4,6,5,PALETTE.glass);
+- rect(centerX-2,doorY+5,4,1,PALETTE.glassReflection);
+- rect(centerX+2,doorY+11,2,2,B.doorLight);
+- rect(centerX-9,wallBottom+1,18,2,A.highlight);
+-
+- // One wall-mounted lamp gives the entrance a deliberate focal point.
+- rect(centerX-17,wallTop+1,4,6,B.shadow);
+- rect(centerX-16,wallTop+2,2,3,A.lampGlow);
+- glowRect(centerX-15,wallTop+4,2,2,A.lampGlow,6,0.3);
+-
+- // Porch is a small paving surface connected to a straight path out to the threshold.
+- rect(centerX-16,py+bh-4,32,5,B.shadow);
+- rect(centerX-14,py+bh-4,28,3,B.step);
+- rect(centerX-11,py+bh-2,22,2,B.stepShadow);
+- rect(centerX-8,py+bh,16,12,G.road);
+- rect(centerX-7,py+bh+1,14,1,G.roadMark);
+- rect(centerX-7,py+bh+8,14,1,G.roadMark);
+- rect(centerX-8,py+bh+12,16,2,B.shadow);
+-}
+-
+-
+ export function drawBuilding(b,options={}){
+  const {x,y,w,h}=b,px=x*T,py=y*T,bw=w*T,bh=h*T;
+  const {archetype,windowLights}=createBuildingPresentation(b);
+@@ -474,7 +360,7 @@ export function drawBuilding(b,options={}){
+  if(!style)throw new RangeError('Unknown building palette style: '+String(archetype.style));
+  validateBuildingArchitecture(b);
+  if(archetype.form==='street-house'){
+-  drawStreetHouse(b,archetype,style,windowLights,options.player);
++  drawTerraceHouse(px,py,options.lit??b.access!=='sealed');
+   return;
+  }
+  const threshold=b.door.threshold;
+@@ -576,6 +462,8 @@ export function drawProps(district=getCurrentDistrict()){
+  for(const prop of props)drawProp(prop);
+  for(let i=0;i<Math.max(8,Math.floor(world.rows/2));i++){
+   let x=(i*61+21)%Math.max(1,worldWidth),y=(i*43+45)%Math.max(1,worldHeight);
++  // No street litter on top of lawns or the houses standing on them.
++  if((district.streetScene?.lawns||[]).some(l=>x+7>l.x*T&&x<(l.x+l.w)*T&&y+2>l.y*T-16&&y<(l.y+l.h)*T))continue;
+   rect(x,y,7,2,P.detail);rect(x+2,y-1,3,1,P.detailHighlight);
+  }
+ }
+diff --git a/js/draw-house.js b/js/draw-house.js
+new file mode 100644
+index 0000000..af17fce
+--- /dev/null
++++ b/js/draw-house.js
+@@ -0,0 +1,60 @@
++// The two-storey-free terrace house from docs/reference.png: lit windows mean enterable,
++// drawn curtains mean closed. Everything is centred on px+40 so door, steps and path align.
++import {glowRect,rect} from './draw-primitives.js';
++import {PALETTE} from './render-theme.js';
++
++const S=PALETTE.exterior.streetscape;
++
++function drawWindow(x,y,lit){
++ rect(x-2,y-2,21,18,S.trim);
++ rect(x,y,17,13,lit?S.glassLit:S.glassDark);
++ if(lit)glowRect(x+1,y+1,15,11,S.glassLit,8,0.3);
++ const cloth=lit?S.curtainLit:S.curtainDark,width=lit?3:7;
++ rect(x,y,width,13,cloth);rect(x+17-width,y,width,13,cloth);
++ rect(x+8,y,1,13,S.frame);rect(x,y+6,17,1,S.frame);
++ rect(x-3,y+15,23,2,S.sidingLine);
++}
++
++export function drawTerraceHouse(px,py,lit){
++ const cx=px+40;
++ // Walls, siding boards and brick foundation.
++ rect(px+2,py+30,76,30,S.siding);
++ for(let y=py+35;y<py+60;y+=4)rect(px+2,y,76,1,S.sidingLine);
++ rect(px+2,py+60,76,9,S.brick);
++ for(let row=0;row<3;row++){
++  rect(px+2,py+62+row*3,76,1,S.brickLine);
++  for(let x=px+5+row%2*3;x<px+76;x+=7)rect(x,py+60+row*3,1,2,S.brickLine);
++ }
++ // Broad shingled roof, chimney pipes, vent and eave trim.
++ for(const x of [px+12,px+62]){rect(x,py-15,4,8,S.metal);rect(x-1,py-15,6,2,S.trim)}
++ rect(px-4,py-10,88,41,S.roof);
++ for(let row=0;row<8;row++){
++  const y=py-6+row*5;
++  rect(px-4,y,88,1,S.roofLine);
++  for(let x=px+row%2*5;x<px+82;x+=11)rect(x,y-3,1,3,S.roofLine);
++ }
++ rect(px-4,py-10,88,2,S.roofEdge);rect(px-4,py-10,2,41,S.roofEdge);rect(px+82,py-10,2,41,S.roofEdge);
++ rect(px-4,py+30,88,2,S.trim);rect(px,py+32,80,3,S.roofLine);
++ rect(cx-7,py+12,14,10,S.metal);
++ for(let y=py+14;y<py+21;y+=2)rect(cx-5,y,10,1,S.roofLine);
++
++ drawWindow(px+10,py+40,lit);drawWindow(px+53,py+40,lit);
++ // Door sits wholly below the eave.
++ rect(cx-9,py+37,18,26,S.trim);rect(cx-7,py+39,14,24,S.door);
++ rect(cx-5,py+42,10,8,S.doorPanel);rect(cx-5,py+52,10,8,S.doorPanel);
++ rect(cx+3,py+50,2,2,S.brass);
++ // Porch lantern, intercom, downpipes, AC unit and basement vent.
++ rect(cx-13,py+40,3,6,S.metal);rect(cx-12,py+42,1,3,S.brass);glowRect(cx-12,py+42,1,3,S.brass,9,0.45);
++ rect(cx+11,py+47,3,5,S.metal);
++ for(const x of [px+3,px+75]){rect(x,py+32,2,37,S.metal);rect(x,py+68,4,2,S.metal)}
++ rect(px+8,py+56,15,11,S.unit);rect(px+10,py+58,7,7,S.unitDark);rect(px+13,py+61,1,1,S.unit);
++ rect(px+19,py+59,3,1,S.unitDark);rect(px+19,py+62,3,1,S.unitDark);
++ rect(px+58,py+63,11,4,S.unitDark);
++ // Landing, mat, four steps with brick cheeks and hand rails.
++ rect(cx-15,py+63,30,6,S.step);rect(cx-6,py+63,12,3,S.doorMat);
++ for(let i=0;i<4;i++){const y=py+69+i*4;rect(cx-11,y,22,4,S.step);rect(cx-11,y+3,22,1,S.stepEdge)}
++ for(const x of [cx-15,cx+11]){
++  rect(x,py+69,4,10,S.step);rect(x,py+79,4,6,S.brick);
++  rect(x+1,py+59,2,20,S.metal);
++ }
++}
+diff --git a/js/render-theme.js b/js/render-theme.js
+index 492eaee..320a006 100644
+--- a/js/render-theme.js
++++ b/js/render-theme.js
+@@ -71,7 +71,7 @@ export const PALETTE = freeze({
+       puddle: '#123542', puddleHighlight: '#4a929d', drain: '#101c24', drainBar: '#64777c',
+       lampHousing: '#172a34', lampPole: '#465b63', lampWarm: '#f3bf72', lampCool: '#5de8e4',
+       facadeShadow: '#07131b', roofWear: '#59636a',
+-      lawn:'#14261f',lawnTuft:'#28463a',fence:'#3a2c26',facadeFoundation: '#1b2b33', facadeGrime: '#14232b',
++      lawn:'#14261f',roof:'#222c3c',roofLine:'#151c29',roofEdge:'#3b475a',siding:'#3a3f49',sidingLine:'#262b35',trim:'#565c66',brick:'#4a2f31',brickLine:'#2b1c22',glassLit:'#f2a94a',glassDark:'#111925',curtainLit:'#b9672f',curtainDark:'#27303f',frame:'#2a2220',door:'#252c3b',doorPanel:'#333c4e',doorMat:'#6a4d2e',brass:'#ffd27a',metal:'#6b7482',step:'#565d69',stepEdge:'#2d323c',unit:'#9aa1a6',unitDark:'#30363f',lawnTuft:'#28463a',fence:'#3a2c26',facadeFoundation: '#1b2b33', facadeGrime: '#14232b',
+       facadeWear: '#65747a', facadeSign: '#142733',
+       houseRoof: {
+         shadow: '#111b25', rear: '#26343e', front: '#34434d',
+diff --git a/sw.js b/sw.js
+index 852d9de..8ec69df 100644
+--- a/sw.js
++++ b/sw.js
+@@ -1,6 +1,6 @@
+ // Network first: updates appear without version bumps. The cache is only the offline fallback.
+-const CACHE='neon-ashes-v25';
+-const ASSETS=['/','/manifest.webmanifest','/icon.svg','/styles.css','/js/render-theme.js','/js/render-theme-dom.js','/js/render-math.js','/js/environment-archetypes.js','/js/district-generation.js','/js/render-camera.js','/js/render-scene.js','/js/draw-lighting.js','/js/draw-textures.js','/js/draw-primitives.js','/js/draw-environment.js','/js/draw-actors.js','/js/draw-interiors.js','/js/draw-world.js','/js/draw-map.js','/js/draw-crew.js','/js/draw-journal.js','/js/draw-combat.js','/js/draw-event.js','/js/draw-screens.js','/js/config.js','/js/data.js','/js/state.js','/js/events.js','/js/dialog.js','/js/explore.js','/js/battle.js','/js/progression.js','/js/district-schema.js','/js/district-data.js','/js/districts.js','/js/quests.js','/js/initialize.js','/js/menus.js','/js/input.js','/js/main.js'];
++const CACHE='neon-ashes-v26';
++const ASSETS=['/','/manifest.webmanifest','/icon.svg','/styles.css','/js/render-theme.js','/js/render-theme-dom.js','/js/render-math.js','/js/environment-archetypes.js','/js/district-generation.js','/js/render-camera.js','/js/render-scene.js','/js/draw-lighting.js','/js/draw-textures.js','/js/draw-primitives.js','/js/draw-environment.js','/js/draw-house.js','/js/draw-actors.js','/js/draw-interiors.js','/js/draw-world.js','/js/draw-map.js','/js/draw-crew.js','/js/draw-journal.js','/js/draw-combat.js','/js/draw-event.js','/js/draw-screens.js','/js/config.js','/js/data.js','/js/state.js','/js/events.js','/js/dialog.js','/js/explore.js','/js/battle.js','/js/progression.js','/js/district-schema.js','/js/district-data.js','/js/districts.js','/js/quests.js','/js/initialize.js','/js/menus.js','/js/input.js','/js/main.js'];
+ self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
+ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+ self.addEventListener('fetch',e=>{
+diff --git a/tests/browser.test.js b/tests/browser.test.js
+index 460d523..5bf137c 100644
+--- a/tests/browser.test.js
++++ b/tests/browser.test.js
+@@ -138,38 +138,6 @@ test('app-shell base colours are applied from the shared render palette', async
+ 
+ 
+ 
+-test('Floodline hero house keeps its ground entrance below a roof that fades near Kira', async () => {
+-  const { context, page } = await openGamePage();
+-  const result = await page.evaluate(async () => {
+-    const [{ drawBuilding }, { ctx }, { PALETTE }] = await Promise.all([
+-      import('/js/draw-environment.js'),
+-      import('/js/config.js'),
+-      import('/js/render-theme.js')
+-    ]);
+-    const building = {
+-      id: 2, x: 1, y: 1, w: 5, h: 4,
+-      style: 'residential', archetype: 'floodline-street-house',
+-      door: { threshold: { x: 3, y: 5 }, outsideSpawn: { x: 3, y: 6 } }
+-    };
+-    const sample = (x,y) => Array.from(ctx.getImageData(Math.round(x*2),Math.round(y*2),1,1).data.slice(0,3)).join(',');
+-    ctx.save();
+-    ctx.setTransform(2,0,0,2,0,0);
+-    ctx.clearRect(0,0,320,224);
+-    drawBuilding(building,{player:{x:18,y:18}});
+-    const distantRoof = sample(48,35);
+-    ctx.clearRect(0,0,320,224);
+-    drawBuilding(building,{player:{x:3,y:6}});
+-    const nearbyRoof = sample(48,35);
+-    const groundDoor = sample(3*16+8, (building.y+building.h)*16-10);
+-    ctx.restore();
+-    return {distantRoof,nearbyRoof,groundDoor};
+-  });
+-  assert.notEqual(result.distantRoof,result.nearbyRoof,'the roof must become translucent as Kira approaches');
+-  assert.notEqual(result.groundDoor,result.distantRoof,'the ground-level door must remain distinct from the roof plane');
+-  await context.close();
+-});
+-
+-
+ test('utilitarian saddle roofs use two planes, a horizontal ridge and a recessed low-profile vent', async () => {
+   const { context, page } = await openGamePage();
+   const result = await page.evaluate(async () => {
+@@ -707,14 +675,12 @@ test('Floodline facades show neon signage and lit vending machines', async () =>
+     const wallBottom = 26*16 + 4*16 - 4;
+     renderStreetWindow(0);
+     const pixels = {
+-      westSign: sample(99.5,450-viewOffsetY),
+       cyanMachine: sample(8*16+7,32*16+4-viewOffsetY)
+     };
+     renderStreetWindow(64);
+     pixels.eastSign = sample(195.5-64,450-viewOffsetY);
+     pixels.magentaMachine = sample(22*16+7-64,36*16+4-viewOffsetY);
+     const expected = {
+-      westSign: PALETTE.neonCyan,
+       eastSign: PALETTE.neonMagenta,
+       cyanMachine: PALETTE.neonCyan,
+       magentaMachine: PALETTE.neonMagenta
+-- 
+2.43.0
+
