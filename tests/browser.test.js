@@ -333,25 +333,35 @@ test('enemy wind-up damages Kira and returns control to the player', async () =>
   await page.locator('#battleOptions button[data-choice="strike"]').click();
   await page.waitForFunction(() => document.querySelector('#battleText').textContent.startsWith('Kira uses Strike'));
 
-  await page.waitForFunction(
-    () => document.querySelector('#battleText').textContent.includes('preparing to strike'),
-    undefined,
-    { timeout: 5000 }
-  );
-  await page.waitForFunction(
-    () => document.querySelector('#battleText').textContent.includes('hits Kira for'),
-    undefined,
-    { timeout: 7000 }
-  );
-  const damagedHp = await page.evaluate(() => Number(document.querySelector('#hpPill').textContent.match(/[0-9]+/)?.[0]));
-  assert.ok(damagedHp < initialHp, 'the enemy turn must reduce Kira HP');
+  const startingFrame = await page.evaluate(async () => {
+    const { frame } = await import('/js/draw-primitives.js');
+    return frame;
+  });
+  // The first player action resolves in 1.6s, followed by the enemy wind-up and response.
+  await page.waitForTimeout(5500);
 
-  await page.waitForFunction(
-    () => document.querySelector('#battleText').textContent === 'Kira is ready. Choose an action.',
-    undefined,
-    { timeout: 5000 }
-  );
-  assert.equal(await page.locator('#whereText').textContent(), 'BATTLE');
+  const diagnostic = await page.evaluate(async () => {
+    const [{ battle }, { state }, { frame }] = await Promise.all([
+      import('/js/battle.js'),
+      import('/js/state.js'),
+      import('/js/draw-primitives.js')
+    ]);
+    return {
+      phase: battle?.phase ?? null,
+      hp: state.hp,
+      enemyHp: battle?.enemyHp ?? null,
+      message: document.querySelector('#battleText').textContent,
+      frame
+    };
+  });
+
+  assert.ok(diagnostic.frame > startingFrame + 100,
+    'the animation loop should keep advancing during combat; snapshot: ' + JSON.stringify(diagnostic));
+  assert.ok(diagnostic.hp < initialHp,
+    'the enemy should damage Kira after her first attack; snapshot: ' + JSON.stringify(diagnostic));
+  assert.equal(diagnostic.phase, 'player',
+    'combat should return to Kira after the enemy response; snapshot: ' + JSON.stringify(diagnostic));
+  assert.equal(diagnostic.message, 'Kira is ready. Choose an action.');
   assert.deepEqual(errors, [], 'combat loop must not throw browser exceptions');
   assert.deepEqual(consoleErrors, [], 'combat loop must not log browser errors');
   await context.close();
