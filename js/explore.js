@@ -39,7 +39,7 @@ function interact(){
   if(nearInteriorExit()){exitRoom();return}
   const building=buildingById(state.room),loot=building?.room?.loot;
   if(loot&&!state.looted.includes(loot.id)&&Math.abs(state.x-loot.x)<=2&&Math.abs(state.y-loot.y)<=1){
-   state.looted.push(loot.id);state.credits+=loot.credits;state.journal.push(loot.journal||('Recovered supplies from '+building.roomName+'.'));save();
+   emitGameEvent(GAME_EVENTS.ROOM_LOOT_COLLECTED,{buildingId:building.id,lootId:loot.id});
    say('Supply crate opened. +'+loot.credits+' credits.');return;
   }
   say('Nothing to interact with here.');return;
@@ -47,9 +47,9 @@ function interact(){
  const relay=nearRelay();
  if(relay){
   if(isRelayActive(relay)){say(relay.name+' is already synchronised.');return}
-  state.activeRelays.push(relay.id);state.journal.push(relay.name+' synchronised.');save();
+  emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED,{relayId:relay.id});
   if(allRelaysActive()){
-   state.chapter=2;state.journal.push('All relays active. The Warden Gate has opened.');save();setScreen('event');say('A deeper signal answers from the north.');$('dock').style.display='none';
+   setScreen('event');say('A deeper signal answers from the north.');$('dock').style.display='none';
    showDialog('WARDEN RESPONSE','All '+relaySpots.length+' relays are synchronised. The signal is no longer repeating — it is answering. A gate has opened to the north. Something is waiting beyond it.','CONTINUE',()=>{setScreen('field');$('dock').style.display='grid';say('The Warden Gate is open. Reach the northern gate.');});
   }else say(relay.name+' synchronised. '+relayCount()+'/'+relaySpots.length+' relays active.');
   return;

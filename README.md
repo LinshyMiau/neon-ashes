@@ -11,7 +11,7 @@ The current build is a playable single-district demo. The Warden Gate and chapte
 - Touch-first movement, with keyboard controls as an alternative.
 - District map showing the player, buildings, relays, hostiles and current objective.
 - Enterable rooms with encounters, loot and persistent progress.
-- Turn-based combat, character dossiers, inventory, recovery and mission journal.
+- Turn-based combat, character dossiers, inventory, recovery and mission journal, with event-driven progression updates.
 - Browser saving and installable/offline support.
 
 ## Run locally

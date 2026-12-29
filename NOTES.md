@@ -10,7 +10,7 @@
 - **ES-module migration is deferred, not a current recommendation.** Native browser modules would provide private scopes/explicit dependencies without requiring a bundler, but would not materially reduce AI token use. Conversion touches most files because shared mutable bindings are reassigned across systems. Reassess only after state ownership/dependencies are clearer and gameplay tests exist, or when explicitly requested. Never partially convert one file.
 - Stable IDs identify relays, hostile instances, buildings and loot. Never use array position as identity.
 - Keep state/gameplay mutation out of drawing modules. Drawers render current shared state.
-- No event bus or quest engine exists yet; exploration/battle update the journal/progression directly.
+- A small synchronous event bus exists for `relayActivated`, `roomLootCollected` and `enemyDefeated`; `progression.js` owns their journal/save/progression effects. No quest engine exists yet.
 - No old-save migration. Current localStorage key: `neon-ashes-save`.
 
 ## Source map
@@ -22,6 +22,8 @@
 | `js/config.js` | Canvas/grid; `buildings`, `relaySpots`, `defaults()`; declares shared bindings `state,screen,battle,frame,walkFrame,facing,moveTimer,moveDir` |
 | `js/data.js` | `characterSheets`, `Effect`, `Spell`, `Item`, `spellBook`, `itemCatalog`, `attackList` |
 | `js/state.js` | Save/load validation, progress helpers, HUD, `setScreen()`; mutates `state`, assigns `screen` |
+| `js/events.js` | `GAME_EVENTS`, synchronous `onGameEvent()` / `emitGameEvent()`; in-memory listeners |
+| `js/progression.js` | Event subscribers own relay/loot/enemy rewards, progress IDs, chapter changes, journal and saves |
 | `js/explore.js` | `ENEMIES`, `HOSTILES`, movement/collision, doors, relays, room/field interactions; mutates progress/state |
 | `js/battle.js` | Creates/clears `battle`; battle clock/actions/rewards/victory/defeat; mutates player state |
 | `js/menus.js` | Field menu, bag, rest, help, dossiers; item/rest state changes |
@@ -45,11 +47,11 @@
 | `tests/helpers/game-harness.js` | VM harness loading real gameplay scripts with browser/render boundaries stubbed |
 | `.github/workflows/validate.yml` | JS syntax + gameplay regressions + HTML script/SW asset consistency |
 
-**Load order:** `config → data → state → draw-primitives → other draw modules → draw-screens → dialog → explore → battle → menus → input → main`. Check `index.html` for the exact order.
+**Load order:** `config → data → state → events → draw-primitives → other draw modules → draw-screens → dialog → explore → battle → progression → menus → input → main`. Check `index.html` for the exact order.
 
 ### Shared-state caveat
 
-The bindings listed under `config.js` are declared there for classic-script visibility, **not centrally owned through an API**. `state` is mutated by state/explore/battle/menus; `battle` is assigned in battle; `screen` is assigned by `setScreen`; movement/frame bindings are advanced by explore/input/main. This cross-file mutation is the main reason an ESM migration is deferred. Do not assume a variable is immutable just because it is declared in another file.
+The bindings listed under `config.js` are declared there for classic-script visibility, **not centrally owned through an API**. `state` is mutated by state/explore/battle/menus/progression; relay/loot/enemy progress writes are owned by `progression.js`; `battle` is assigned in battle; `screen` is assigned by `setScreen`; movement/frame bindings are advanced by explore/input/main. This cross-file mutation is the main reason an ESM migration is deferred. Do not assume a variable is immutable just because it is declared in another file.
 
 ## World/data contracts
 
@@ -59,6 +61,14 @@ The bindings listed under `config.js` are declared there for classic-script visi
 - `ENEMIES` (`explore.js`): enemy types (`name,kind,hp,attack`, optional `reward,boss`). `HOSTILES[]`: placed instances (`id,enemy,x,y,reward`); `enemy` references an ENEMIES key.
 - Save progress is ID-based: `activeRelays`, `defeatedHostiles`, `cleared` (building IDs), `looted` (loot IDs); `room` stores current building ID. Keep IDs stable or that progress is discarded on load.
 - Add ordinary content in data first. New enemy visual kinds, room mechanics/art, interaction types or boss behaviour still need code.
+
+## Domain events
+
+- `events.js` exposes only declared `GAME_EVENTS`; use `onGameEvent(name, listener)` (returns an unsubscribe function) and synchronous `emitGameEvent(name, payload)`. Listeners run in registration order; listener errors propagate. No wildcard topics, async queue, retries or event persistence.
+- Payloads: `relayActivated={relayId}`; `roomLootCollected={buildingId,lootId}`; `enemyDefeated={enemyName,reward,roomId?,hostileId?,isBoss}`.
+- `explore.js` emits relay/loot events. `battle.js` emits enemy-defeated. `progression.js` subscribes and owns the resulting journal entries, rewards, ID-based progress, chapter updates and saves.
+- Add new domain events by defining the name in `GAME_EVENTS`, emitting it at the point the gameplay fact occurs, subscribing in the appropriate consumer, and adding a regression test. Do not move event-specific progression writes back into exploration/battle.
+- Event listeners are installed once at script startup. Do not register them inside per-frame loops or repeated gameplay actions.
 
 ## Current limitations / traps
 
@@ -83,9 +93,9 @@ The bindings listed under `config.js` are declared there for classic-script visi
 ## Gameplay regression tests
 
 - Run locally: `node --test tests/*.test.js` (Node 22; no npm install/dependencies).
-- The harness executes the real `config.js`, `data.js`, `state.js`, `explore.js`, `battle.js` and `menus.js` in production dependency order inside Node's VM.
+- The harness executes the real `config.js`, `data.js`, `state.js`, `events.js`, `explore.js`, `battle.js`, `progression.js` and `menus.js` in production dependency order inside Node's VM.
 - Canvas drawing, DOM layout, dialogs, touch listeners and render dispatch are stubbed. These are **game-logic regression tests**, not browser/E2E, visual or real-device tests.
-- Current coverage: content ID/reference integrity; relay activation/gate progression; hostile trigger/reward/persistence; room encounter/clear/loot/exit; save filtering/clamping; spell effects/guard; battle victory/defeat; field items/rest; collision/world bounds; portrait world geometry.
+- Current coverage: content ID/reference integrity; event order/unsubscribe/unknown names; relay activation/gate progression; hostile trigger/reward/persistence; room encounter/clear/loot/exit; save filtering/clamping; spell effects/guard; enemy-defeat event payload; battle victory/defeat; field items/rest; collision/world bounds; portrait world geometry.
 - When fixing a bug, add a focused failing regression test first where practical, then the fix. Keep tests deterministic; control randomness/time explicitly when a rule depends on them.
 
 ## Run/deploy
