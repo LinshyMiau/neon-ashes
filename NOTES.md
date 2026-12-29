@@ -4,7 +4,7 @@
 
 ## Constraints and decisions
 
-- Static mobile-first game: HTML/CSS/vanilla browser JS. No framework, package manager, bundler or build step.
+- Static mobile-first game: HTML/CSS/vanilla browser JS. No runtime framework, bundler or build step. `package.json` contains development-only verification tools; nothing from it is shipped to the browser.
 - Current JS remains **classic scripts in one shared global scope** for this preparation stage. `index.html` order is still significant; do not mix `import/export` into the runtime yet.
 - Mutable bindings now live with their primary owners (`state.js`, `districts.js`, `battle.js`, `explore.js`, `input.js`, `main.js`) rather than in the general config file. The shared `state` object is still mutated by several systems; this is intentional for now, not full encapsulation.
 - `initialize.js` is the composition root. `main.js` calls `initializeGame()`, which registers domain consumers in order, loads/normalises state, attaches dialog/input listeners, and presents the initial screen. Event subscriptions and browser listener attachment must use explicit, idempotent initialisers rather than script-load side effects.
@@ -47,9 +47,15 @@
 | `js/draw-screens.js` | `render()` dispatcher |
 | `sw.js` | Network-first fetch; cache is offline fallback; `ASSETS` |
 | `manifest.webmanifest` | Installable-app metadata |
-| `tests/gameplay.test.js` | Persistent regression tests for core gameplay/state rules (`node:test`) |
+| `tests/gameplay.test.js` | 24 persistent gameplay/state regression tests (`node:test`) |
+| `tests/initialization.test.js` | Explicit system registration order/idempotency regression |
+| `tests/assets.test.js` | Import-graph/offline-manifest validator unit tests |
+| `tests/browser.test.js` | Playwright browser tests for startup, tabs, interaction, combat, save/reload and offline startup |
 | `tests/helpers/game-harness.js` | VM harness loading real gameplay scripts with browser/render boundaries stubbed |
-| `.github/workflows/validate.yml` | JS syntax + gameplay regressions + HTML script/SW asset consistency |
+| `tests/helpers/static-server.js` | Minimal HTTP server used only by browser tests |
+| `scripts/validate-assets.js` | Follows module imports/re-exports/literal dynamic imports and checks the service-worker precache |
+| `package.json` | Pinned development-only Playwright and ES-module lexer dependencies/scripts |
+| `.github/workflows/validate.yml` | JS syntax, gameplay/browser regression, import-graph and offline-cache validation |
 
 **Load order:** `config → data → state → events → draw-primitives → other draw modules → draw-screens → dialog → explore → battle → progression → districts → quests → initialize → menus → input → main`. Check `index.html` for exact order. `initializeGameSystems()` explicitly registers consumers in the deliberate order progression → districts → quests; that order is no longer a script-load side effect.
 
@@ -93,16 +99,27 @@ The classic-script global scope remains shared, but mutable bindings have primar
 2. Follow this source map; avoid duplicate sources of truth and unrelated refactors.
 3. New JS file (current architecture): add one script tag in `index.html` in dependency order, add `/js/...` to `sw.js` `ASSETS`, update this map.
 4. Update `NOTES.md` in the same PR when module ownership, data/IDs, saves, controls, progression, loading, cache or validation changes.
-5. Run `node --test tests/*.test.js`. CI also runs this suite, `node --check`, and script/SW asset consistency checks. Add domain consumers through their named initialisers and the ordered composition root.
-6. Test the Vercel preview in mobile Brave for affected flows; check portrait/landscape if layout/coordinates change. Verify save/reload and offline paths when relevant.
+5. Run `npm install`, `npx playwright install chromium`, `npm test` and `npm run validate:assets` (Node 22). `npm test` includes the 24 gameplay tests, the initialisation test, asset-validator tests and Playwright browser tests.
+6. The browser suite covers startup/errors, navigation, relay interaction, combat, persistence/reload and service-worker offline startup. The asset validator follows static imports, re-exports and literal dynamic imports recursively when module entry points are introduced.
+7. Test the Vercel preview in mobile Brave for affected flows; check portrait/landscape if layout/coordinates change. Automated Chromium does not replace real-device touch verification.
 
 ## Gameplay regression tests
 
-- Run locally: `node --test tests/*.test.js` (Node 22; no npm install/dependencies).
+- Run locally: `npm install`, `npx playwright install chromium`, `npm test`, `npm run validate:assets` (Node 22). The browser test tooling is development-only.
 - The harness executes the real `config.js`, `data.js`, `state.js`, `events.js`, `explore.js`, `battle.js`, `progression.js`, `districts.js`, `quests.js`, `initialize.js` and `menus.js` in production dependency order inside Node's VM. It calls the explicit domain-system initialiser and `load()`; browser listener setup remains outside this logic harness.
-- Canvas drawing, DOM layout, dialogs, touch listeners and render dispatch are stubbed. These are **game-logic regression tests**, not browser/E2E, visual or real-device tests.
-- Current coverage: explicit system initialisation and subscriber ordering/idempotency; content ID/reference integrity across the district and quest registries; event order/unsubscribe/unknown names; strict district-event isolation and duplicate enemy-reward prevention; district progress isolation, switching and single-source save persistence; data-configured chapter milestones and destination transitions; district and world-spanning quest events, cross-district ID deduplication, district-scoped prerequisite timing, quest prerequisite/objective/reward definition integrity, prerequisite chains, multiple objectives and rewards; relay activation/gate progression; hostile trigger/reward/persistence; room encounter/clear/loot/exit; save filtering/clamping; spell effects/guard; enemy-defeat event payload; battle victory/defeat; field items/rest; collision/world bounds; portrait world geometry.
+- Canvas drawing, DOM layout, dialogs, touch listeners and render dispatch are stubbed in the VM harness. Those 24 tests are **game-logic regression tests**; the separate Playwright suite runs the browser app but is not a real-device touch test.
+- Gameplay coverage (24 tests): content/quest registry integrity; event order/unsubscribe/unknown names; strict district-event isolation and duplicate enemy-reward prevention; district progress isolation, switching and single-source save persistence; chapter milestones/transitions; district/world quest progress, prerequisite timing, deduplication and rewards; relay/gate progression; hostile trigger/reward/persistence; room encounter/clear/loot/exit; save filtering/clamping; spell effects/guard; battle victory/defeat; field items/rest; collision/world bounds; portrait world geometry.
+- Separate initialisation test verifies that script evaluation registers no domain listeners and that subscriber ordering/idempotency is preserved. Asset tests exercise transitive module imports, re-exports, literal dynamic imports and missing-precache detection.
 - When fixing a bug, add a focused failing regression test first where practical, then the fix. Keep tests deterministic; control randomness/time explicitly when a rule depends on them.
+
+
+## Browser integration tests
+
+- Browser tests use Playwright with Chromium against a minimal local HTTP server; the game remains a static client app with no runtime dependencies.
+- The suite verifies clean startup/canvas/HUD, tab navigation, real relay interaction and save reload, movement-triggered combat/action selection, and service-worker offline startup.
+- The asset validator reads classic script roots from HTML and recursively follows module imports/re-exports/literal dynamic imports. It rejects unresolved/bare/external imports and dynamic import globs because these cannot be proven to exist in the offline precache. Every runtime script/module must exist, be precached once, and no stale JavaScript cache entries may remain.
+- Add a module script entry to index.html during the later native-ESM migration; scripts/validate-assets.js will then verify the complete local import graph without changing the checker.
+- Browser tests run in CI Chromium. They do not simulate every mobile-browser quirk or replace a Brave-on-phone check.
 
 ## Run/deploy
 

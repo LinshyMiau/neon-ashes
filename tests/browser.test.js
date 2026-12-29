@@ -1,0 +1,116 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const { createStaticServer } = require('./helpers/static-server');
+
+let server;
+let browser;
+let baseURL;
+
+test.before(async () => {
+  server = createStaticServer();
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  const address = server.address();
+  baseURL = 'http://127.0.0.1:' + address.port;
+  browser = await chromium.launch({ headless: true });
+});
+
+test.after(async () => {
+  if (browser) await browser.close();
+  if (server) await new Promise(resolve => server.close(resolve));
+});
+
+async function openGamePage() {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true
+  });
+  const page = await context.newPage();
+  await page.goto(baseURL + '/', { waitUntil: 'domcontentloaded' });
+  await page.locator('#whereText').waitFor({ state: 'visible' });
+  return { context, page };
+}
+
+test('browser startup renders the field and produces no uncaught JavaScript errors', async () => {
+  const { context, page } = await openGamePage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+
+  await page.locator('#districtLabel').waitFor();
+  assert.equal(await page.locator('#whereText').textContent(), 'FIELD');
+  assert.match(await page.locator('#hpPill').textContent(), /^HP\s+\d+\/\d+$/);
+  assert.equal(await page.locator('#joystick').evaluate(element => getComputedStyle(element).display), 'block');
+  assert.equal(await page.locator('#screen').evaluate(canvas => canvas.width > 0 && canvas.height > 0), true);
+
+  await page.waitForTimeout(100);
+  assert.deepEqual(errors, [], 'browser startup should not throw');
+  await context.close();
+});
+
+test('main tabs switch screens and continue rendering', async () => {
+  const { context, page } = await openGamePage();
+  for (const screen of ['map', 'crew', 'journal', 'field']) {
+    await page.locator('#tabs button[data-screen="' + screen + '"]').click();
+    assert.equal(await page.locator('#whereText').textContent(), screen.toUpperCase());
+    assert.equal(await page.locator('#screen').evaluate(canvas => canvas.width > 0 && canvas.height > 0), true);
+  }
+  await context.close();
+});
+
+test('interact activates a relay and the progress survives a browser reload', async () => {
+  const { context, page } = await openGamePage();
+  await page.locator('#interact').click();
+  await page.waitForFunction(() => document.querySelector('#statusText').textContent.includes('1/3 relays active'));
+
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('neon-ashes-save-v2')));
+  assert.deepEqual(saved.districtProgress['floodline-09'].activeRelays, ['civic']);
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => document.querySelector('#relayPill').textContent === 'RELAYS 1/3');
+  await context.close();
+});
+
+test('field movement can start combat and a real combat button resolves an action', async () => {
+  const { context, page } = await openGamePage();
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('#battleDock')).display !== 'none');
+
+  const strike = page.locator('#battleOptions button[data-choice="strike"]');
+  await strike.waitFor({ state: 'visible' });
+  await strike.click();
+  await page.waitForFunction(() => document.querySelector('#battleText').textContent.startsWith('Kira uses Strike'));
+  assert.equal(await page.locator('#whereText').textContent(), 'BATTLE');
+  await context.close();
+});
+
+test('service-worker precache keeps the app startable after the browser goes offline', async () => {
+  const { context, page } = await openGamePage();
+
+  await page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.ready;
+    if (!registration.active) throw new Error('Service worker did not activate');
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+
+  const cachedPaths = await page.evaluate(async () => {
+    const cacheName = (await caches.keys()).find(name => name.startsWith('neon-ashes-'));
+    if (!cacheName) throw new Error('Neon Ashes precache was not created');
+    const cache = await caches.open(cacheName);
+    return (await cache.keys()).map(request => new URL(request.url).pathname);
+  });
+  assert.ok(cachedPaths.includes('/js/initialize.js'), 'startup code should be in the offline precache');
+  assert.ok(cachedPaths.includes('/js/main.js'), 'the application entry point should be in the offline precache');
+
+  await context.setOffline(true);
+  const offlineResponse = await page.reload({ waitUntil: 'domcontentloaded' });
+  assert.ok(offlineResponse, 'offline navigation should receive a service-worker response');
+  assert.equal(await offlineResponse.fromServiceWorker(), true, 'offline navigation should use the service worker');
+  await page.locator('#districtLabel').waitFor();
+  assert.equal(await page.locator('#whereText').textContent(), 'FIELD');
+  await context.close();
+});
