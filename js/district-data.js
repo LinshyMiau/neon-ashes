@@ -82,9 +82,8 @@ const AUTHORED_DISTRICTS=[
     color:'exterior.rain',
     haze:{enabled:true,color:'exterior.weather.haze',opacity:0.075,horizon:0.4},
     rainLayers:[
-     {count:26,speedX:0.45,speedY:1.6,opacity:0.22,color:'exterior.weather.rainFar',length:2,slant:1,seed:3},
-     {count:28,speedX:1.25,speedY:3.1,opacity:0.43,color:'exterior.weather.rainMid',length:4,slant:2,seed:11},
-     {count:12,speedX:2.2,speedY:5.2,opacity:0.58,color:'exterior.weather.rainNear',length:7,slant:3,width:1,seed:19}
+     {count:22,speedX:0.8,speedY:2.4,opacity:0.19,color:'exterior.weather.rainFar',length:4,slant:2,seed:3},
+     {count:16,speedX:1.2,speedY:3.6,opacity:0.28,color:'exterior.weather.rainMid',length:6,slant:3,width:1,seed:11}
     ]
    }
   },
