@@ -167,3 +167,30 @@ test('save-addressed content collections reject duplicate IDs but decorative pro
     props: [{ x: 4, y: 4, kind: 'crate' }, { x: 5, y: 4, kind: 'crate' }]
   })).props.length, 2);
 });
+
+
+test('road material metadata accepts valid profiles and rejects invalid response values', () => {
+  const valid = defineDistrictDescriptor(descriptor({
+    map: { title: 'TEST DISTRICT // MAP', roads: [{
+      x: 1, y: 1, w: 3, h: 1,
+      material: 'asphalt', wetness: 0, textureOpacity: 0.82,
+      lightResponse: 0.7, seed: 904
+    }] }
+  }));
+  assert.equal(valid.map.roads[0].material,'asphalt');
+  assert.equal(valid.map.roads[0].wetness,0);
+
+  for (const invalid of [
+    { wetness: 1.01 },
+    { wetness: -0.01 },
+    { textureOpacity: -0.1 },
+    { lightResponse: 2 },
+    { seed: 'not-a-number' }
+  ]) {
+    assert.throws(() => defineDistrictDescriptor(descriptor({
+      map: { title: 'TEST DISTRICT // MAP', roads: [{
+        x: 1, y: 1, w: 3, h: 1, ...invalid
+      }] }
+    })));
+  }
+});
