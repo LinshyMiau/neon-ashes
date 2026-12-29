@@ -70,6 +70,11 @@ const QUESTS = [
  }
 ];
 
+function questObjectiveTarget(objective){
+ const value=Number(objective.target);
+ return Number.isFinite(value)?Math.max(1,Math.floor(value)):1;
+}
+
 function normalizeQuestState(source=state){
  const saved=source&&typeof source==='object'?source:{};
  const validQuestIds=QUESTS.map(quest=>quest.id);
@@ -87,7 +92,7 @@ function normalizeQuestState(source=state){
   quest.objectives.forEach(objective=>{
    const raw=savedQuest[objective.id]&&typeof savedQuest[objective.id]==='object'
     ?savedQuest[objective.id]:{};
-   const target=Math.max(1,Math.floor(objective.target));
+   const target=questObjectiveTarget(objective);
    const seen=Array.isArray(raw.seen)
     ?[...new Set(raw.seen.filter(value=>typeof value==='string'&&value.length>0))].slice(0,target)
     :[];
@@ -119,6 +124,7 @@ function getActiveQuestSummary(){
   quest,
   objectives:quest.objectives.map(objective=>({
    ...objective,
+   target:questObjectiveTarget(objective),
    count:getQuestObjectiveProgress(quest,objective).count
   }))
  };
@@ -133,7 +139,7 @@ function questObjectiveMatches(objective,payload){
 function questIsReadyToComplete(quest){
  return quest.requires.every(id=>state.completedQuests.includes(id))&&
   quest.objectives.every(objective=>
-   getQuestObjectiveProgress(quest,objective).count>=objective.target
+   getQuestObjectiveProgress(quest,objective).count>=questObjectiveTarget(objective)
   );
 }
 
@@ -184,7 +190,8 @@ function handleQuestDomainEvent(eventName,payload={}){
   quest.objectives.forEach(objective=>{
    if(objective.event!==eventName||!questObjectiveMatches(objective,payload))return;
    const progress=state.questProgress[quest.id][objective.id];
-   if(progress.count>=objective.target)return;
+   const target=questObjectiveTarget(objective);
+   if(progress.count>=target)return;
    if(objective.uniqueBy){
     const uniqueValue=payload?.[objective.uniqueBy];
     if(uniqueValue===undefined||uniqueValue===null)return;
@@ -192,11 +199,11 @@ function handleQuestDomainEvent(eventName,payload={}){
     const uniqueKey=quest.districtId?String(uniqueValue):String(eventDistrictId)+':'+String(uniqueValue);
     if(progress.seen.includes(uniqueKey))return;
     progress.seen.push(uniqueKey);
-    progress.count=Math.min(objective.target,progress.seen.length);
+    progress.count=Math.min(target,progress.seen.length);
    }else{
-    progress.count=Math.min(objective.target,progress.count+1);
+    progress.count=Math.min(target,progress.count+1);
    }
-   state.journal.push('Quest progress: '+quest.title+' // '+objective.label+' ('+progress.count+'/'+objective.target+').');
+   state.journal.push('Quest progress: '+quest.title+' // '+objective.label+' ('+progress.count+'/'+target+').');
    changed=true;
   });
  });
