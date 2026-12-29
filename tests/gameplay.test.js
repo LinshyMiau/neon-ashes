@@ -404,7 +404,7 @@ test('district exits, milestones and destination transitions are configured as d
   assert.equal(game.read('screen'), 'event');
   assert.equal(game.dialogs.at(-1)[0], 'CHAPTER COMPLETE');
 
-  game.run('dialogs[dialogs.length-1][3]()');
+  game.dialogs.at(-1)[3]();
   assert.equal(game.read('state.activeDistrictId'), 'glass-harbor-test');
   assert.equal(game.read('state.x'), 4);
   assert.equal(game.read('state.y'), 5);
