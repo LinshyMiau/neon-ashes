@@ -136,6 +136,40 @@ test('app-shell base colours are applied from the shared render palette', async 
   await context.close();
 });
 
+
+
+test('Floodline hero house keeps its ground entrance below a roof that fades near Kira', async () => {
+  const { context, page } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{ drawBuilding }, { ctx }, { PALETTE }] = await Promise.all([
+      import('/js/draw-environment.js'),
+      import('/js/config.js'),
+      import('/js/render-theme.js')
+    ]);
+    const building = {
+      id: 2, x: 1, y: 1, w: 5, h: 4,
+      style: 'residential', archetype: 'floodline-street-house',
+      door: { threshold: { x: 3, y: 5 }, outsideSpawn: { x: 3, y: 6 } }
+    };
+    const sample = (x,y) => Array.from(ctx.getImageData(Math.round(x*2),Math.round(y*2),1,1).data.slice(0,3)).join(',');
+    ctx.save();
+    ctx.setTransform(2,0,0,2,0,0);
+    ctx.clearRect(0,0,320,224);
+    drawBuilding(building,{player:{x:18,y:18}});
+    const distantRoof = sample(48,35);
+    ctx.clearRect(0,0,320,224);
+    drawBuilding(building,{player:{x:3,y:6}});
+    const nearbyRoof = sample(48,35);
+    const groundDoor = sample(3*16+8, (building.y+building.h)*16-10);
+    ctx.restore();
+    return {distantRoof,nearbyRoof,groundDoor};
+  });
+  assert.notEqual(result.distantRoof,result.nearbyRoof,'the roof must become translucent as Kira approaches');
+  assert.notEqual(result.groundDoor,result.distantRoof,'the ground-level door must remain distinct from the roof plane');
+  await context.close();
+});
+
+
 test('district appearance data uses named palette styles and valid render-profile tokens', async () => {
   const { context, page } = await openGamePage();
   const result = await page.evaluate(async () => {

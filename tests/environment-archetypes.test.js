@@ -56,3 +56,26 @@ test('environment prop recipes use valid palette paths and tile-local geometry',
   }
  }
 });
+
+test('specialised Floodline street house requires a south-facing ground-floor entrance',async()=>{
+ const {BUILDING_ARCHETYPES,BUILDING_ARCHETYPE_IDS,validateBuildingArchitecture}=await import('../js/environment-archetypes.js');
+ const house=BUILDING_ARCHETYPES['floodline-street-house'];
+ assert.equal(house.form,'street-house');
+ assert.equal(house.entranceSide,'south');
+ assert.equal(house.specialized,true);
+ assert.equal(BUILDING_ARCHETYPE_IDS.includes('floodline-street-house'),false,
+  'the one-off hero blueprint must not be selected for random generated lots');
+
+ const building={
+  id:2,x:7,y:26,w:5,h:4,style:'residential',archetype:'floodline-street-house',
+  door:{threshold:{x:9,y:30},outsideSpawn:{x:9,y:31}}
+ };
+ assert.equal(validateBuildingArchitecture(building),true);
+ assert.throws(()=>validateBuildingArchitecture({
+  ...building,door:{threshold:{x:9,y:25},outsideSpawn:{x:9,y:24}}
+ }),/south-facing ground-level entrance/);
+ assert.throws(()=>validateBuildingArchitecture({
+  ...building,door:{threshold:{x:9,y:30},outsideSpawn:{x:9,y:32}}
+ }),/one tile beyond its entrance/);
+});
+

@@ -1,8 +1,8 @@
 import {H,T,W,WORLD_COLS,WORLD_ROWS,ctx} from './config.js';
 import {getCurrentDistrict} from './districts.js';
-import {frame,line,noise,rect,text,glowRect} from './draw-primitives.js';
+import {frame,line,noise,poly,rect,text,glowRect} from './draw-primitives.js';
 import {PALETTE,paletteColor} from './render-theme.js';
-import {createBuildingPresentation,PROP_ARCHETYPES,PROP_KINDS} from './environment-archetypes.js';
+import {createBuildingPresentation,validateBuildingArchitecture,PROP_ARCHETYPES,PROP_KINDS} from './environment-archetypes.js';
 
 const E = PALETTE.exterior;
 const G = E.ground;
@@ -138,11 +138,166 @@ function drawFacadeFeature(feature,bounds){
  }
 }
 
-export function drawBuilding(b){
+
+
+function houseRoofOpacity(building,player){
+ if(!player||!Number.isFinite(player.x)||!Number.isFinite(player.y))return 1;
+ const dx=Math.max(building.x-player.x,0,player.x-(building.x+building.w-1));
+ const dy=Math.max(building.y-player.y,0,player.y-(building.y+building.h-1));
+ const distance=Math.max(dx,dy);
+ if(distance<=1)return 0.16;
+ if(distance<=2)return 0.3;
+ if(distance<=4)return 0.58;
+ return 1;
+}
+
+function drawHouseCutawayFloor(px,py,bw,wallTop,roofAlpha){
+ if(roofAlpha>=0.99)return;
+ const room=PALETTE.interiors.styles.residentialFlat;
+ rect(px+11,py+15,bw-22,wallTop-py-15,room.floor);
+ // A restrained floor plan beneath the transparent roof makes the reveal intentional.
+ rect(px+17,py+24,bw-34,11,PALETTE.interiors.rug);
+ rect(px+17,py+24,bw-34,1,PALETTE.interiors.rugEdge);
+ rect(px+17,py+34,bw-34,1,PALETTE.interiors.rugEdge);
+ rect(px+13,py+19,17,5,PALETTE.interiors.furnitureShadow);
+ rect(px+14,py+18,15,4,PALETTE.interiors.bench);
+ rect(px+bw-31,py+19,17,5,PALETTE.interiors.furnitureShadow);
+ rect(px+bw-30,py+18,15,4,PALETTE.interiors.desk);
+ rect(px+Math.floor(bw/2)-5,py+29,11,6,PALETTE.interiors.furnitureShadow);
+ rect(px+Math.floor(bw/2)-4,py+28,9,5,PALETTE.interiors.deskTop);
+}
+
+function drawHouseRoof(px,py,bw,eaveY,centerX,roofAlpha){
+ ctx.save();
+ ctx.globalAlpha*=roofAlpha;
+
+ // One continuous roof mass with a rear slope and a broad south-facing roof plane.
+ poly([
+  [px+7,py+17],[px+12,py+7],[px+bw-12,py+7],[px+bw-7,py+17],
+  [px+bw-3,eaveY],[px+3,eaveY]
+ ],B.shadow);
+ poly([
+  [px+9,py+16],[px+14,py+9],[px+bw-14,py+9],[px+bw-9,py+16],
+  [px+bw-6,eaveY-3],[px+6,eaveY-3]
+ ],styleRoofColor());
+ poly([
+  [px+9,py+16],[px+14,py+9],[px+bw-14,py+9],[px+bw-9,py+16],
+  [centerX,eaveY-3]
+ ],A.highlight);
+ poly([
+  [px+9,py+16],[centerX,eaveY-3],[px+6,eaveY-3]
+ ],A.metal);
+
+ // Shingle courses follow the roof plane; the irregular ends make them read as material.
+ for(let row=0;row<4;row++){
+  const sy=py+20+row*5;
+  const inset=10+row*2;
+  for(let sx=px+inset;sx<centerX-3;sx+=9){
+   rect(sx,sy,6,1,row%2?A.highlight:A.metal);
+  }
+  for(let sx=centerX+4;sx<px+bw-inset-5;sx+=9){
+   rect(sx,sy,6,1,row%2?B.darkTrim:A.shadow);
+  }
+ }
+ // Ridge cap, eaves and gutter are architectural edges, not an outline around the whole sprite.
+ rect(px+13,py+8,bw-26,2,A.highlight);
+ rect(px+5,eaveY-2,bw-10,2,A.metal);
+ rect(px+6,eaveY,bw-12,2,B.shadow);
+ rect(px+9,py+16,2,eaveY-py-18,A.shadow);
+ rect(px+bw-11,py+16,2,eaveY-py-18,A.shadow);
+
+ // Asymmetric chimney and one small roof hatch break the silhouette without a face-like window row.
+ rect(px+bw-25,py+17,11,12,B.shadow);
+ rect(px+bw-24,py+18,9,10,A.metal);
+ rect(px+bw-25,py+17,11,2,A.highlight);
+ rect(px+bw-23,py+21,7,1,A.shadow);
+ rect(px+16,py+27,12,8,B.shadow);
+ rect(px+17,py+28,10,6,A.glass);
+ rect(px+18,py+29,4,1,A.glassHighlight);
+ ctx.restore();
+}
+
+function styleRoofColor(){
+ return B.styles.residential.roof;
+}
+
+function drawStreetHouse(building,archetype,style,windowLights,player){
+ const {x,y,w,h}=building,px=x*T,py=y*T,bw=w*T,bh=h*T;
+ const centerX=building.door.threshold.x*T+T/2+4;
+ const eaveY=py+bh-21;
+ const wallTop=eaveY-1;
+ const wallBottom=py+bh-4;
+ const roofAlpha=houseRoofOpacity(building,player);
+
+ // A tight ground-contact footprint, with no oversized dark side wings.
+ poly([
+  [px+5,py+15],[px+bw-8,py+8],[px+bw+2,py+17],
+  [px+bw+2,wallBottom+3],[px+8,wallBottom+3],[px+2,wallBottom-2]
+ ],B.shadow);
+ rect(px+10,py+16,bw-22,wallBottom-py-16,PALETTE.interiors.styles.residentialFlat.floor);
+ drawHouseCutawayFloor(px,py,bw,wallTop,roofAlpha);
+
+ // Right-side depth is a narrow wall plane aligned to the roof edge.
+ poly([
+  [px+bw-13,py+18],[px+bw-5,py+14],[px+bw-2,wallBottom],
+  [px+bw-10,wallBottom+2]
+ ],B.inset);
+ rect(px+bw-10,py+24,2,wallBottom-py-27,B.darkTrim);
+ rect(px+bw-9,py+31,1,7,A.pipe);
+
+ // The roof sits above the walls; its south eave overhangs the front wall consistently.
+ drawHouseRoof(px,py,bw,eaveY,Math.floor(px+bw*0.52),roofAlpha);
+
+ // A shallow front wall is visible beneath the roof, not a full-height front elevation.
+ poly([
+  [px+7,wallTop],[px+bw-10,wallTop],[px+bw-10,wallBottom],
+  [px+bw-7,wallBottom+2],[px+7,wallBottom+2]
+ ],style.wall);
+ rect(px+8,wallTop,bw-19,2,A.highlight);
+ rect(px+8,wallBottom-2,bw-18,3,B.darkTrim);
+ rect(px+8,wallTop+3,2,wallBottom-wallTop-5,B.shadow);
+
+ // Ground-floor openings are offset and sit on the south wall.
+ drawFrontWindow(px+13,wallTop+4,windowLights[0],style);
+ drawFrontWindow(px+bw-29,wallTop+6,windowLights[1],style);
+
+ // Recessed doorway is attached directly to the south wall, just right of centre.
+ const doorY=wallTop-1;
+ rect(centerX-9,doorY-2,18,wallBottom-doorY+6,B.shadow);
+ rect(centerX-7,doorY,14,wallBottom-doorY+3,B.doorFrame);
+ rect(centerX-5,doorY+2,10,wallBottom-doorY,B.doorBase);
+ rect(centerX-4,doorY+3,8,wallBottom-doorY-2,B.doorInset);
+ rect(centerX-3,doorY+4,6,5,PALETTE.glass);
+ rect(centerX-2,doorY+5,4,1,PALETTE.glassReflection);
+ rect(centerX+2,doorY+11,2,2,B.doorLight);
+ rect(centerX-9,wallBottom+1,18,2,A.highlight);
+
+ // One wall-mounted lamp gives the entrance a deliberate focal point.
+ rect(centerX-17,wallTop+1,4,6,B.shadow);
+ rect(centerX-16,wallTop+2,2,3,A.lampGlow);
+ glowRect(centerX-15,wallTop+4,2,2,A.lampGlow,6,0.3);
+
+ // Porch is a small paving surface connected to a straight path out to the threshold.
+ rect(centerX-16,py+bh-4,32,5,B.shadow);
+ rect(centerX-14,py+bh-4,28,3,B.step);
+ rect(centerX-11,py+bh-2,22,2,B.stepShadow);
+ rect(centerX-8,py+bh,16,12,G.road);
+ rect(centerX-7,py+bh+1,14,1,G.roadMark);
+ rect(centerX-7,py+bh+8,14,1,G.roadMark);
+ rect(centerX-8,py+bh+12,16,2,B.shadow);
+}
+
+
+export function drawBuilding(b,options={}){
  const {x,y,w,h}=b,px=x*T,py=y*T,bw=w*T,bh=h*T;
  const {archetype,windowLights}=createBuildingPresentation(b);
  const style=B.styles[archetype.style];
  if(!style)throw new RangeError('Unknown building palette style: '+String(archetype.style));
+ validateBuildingArchitecture(b);
+ if(archetype.form==='street-house'){
+  drawStreetHouse(b,archetype,style,windowLights,options.player);
+  return;
+ }
  const threshold=b.door.threshold;
  const doorX=threshold.x*T+T/2;
  const northEntry=threshold.y<b.y;
