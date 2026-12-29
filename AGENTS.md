@@ -9,6 +9,6 @@
 7. Preserve stable IDs for districts, relays, hostile instances, buildings, exits and loot; saves are keyed by district ID.
 8. Keep district content, exit rules and chapter milestones in `districts.js`; do not duplicate counts/positions/labels or use array positions as identity.
 9. Keep drawing separate from gameplay/state mutation. Use domain events for gameplay facts; `progression.js` owns local rewards, `districts.js` owns area/chapter transitions and `quests.js` owns configured objectives/rewards. Use the narrowest matching `draw-*.js` file.
-10. New JS file: import it, then update `sw.js` `ASSETS` and `NOTES.md`.
+10. New gameplay/runtime JS file: import it, then update `sw.js` `ASSETS` and `NOTES.md`. Development-only pages under `/tools` use a separate browser entry point and stay out of the game service-worker precache.
 11. Update `NOTES.md` with relevant architectural/data/save/control/progression/loading/validation changes. Keep it compact and AI-oriented.
 12. Run `npm test` and `npm run validate:assets`; CI also installs Chromium and runs the browser integration suite. Test the Vercel preview in mobile Brave for affected flows because automated Chromium cannot replace real-device touch validation.

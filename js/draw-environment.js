@@ -25,8 +25,7 @@ export function drawRain(options = {}) {
  ctx.restore();
 }
 
-export function drawGround(){
- const district=getCurrentDistrict();
+export function drawGround(district=getCurrentDistrict()){
  const world=district.world||{cols:WORLD_COLS,rows:WORLD_ROWS};
  const worldWidth=world.cols*T,worldHeight=world.rows*T;
  rect(0,0,worldWidth,worldHeight,G.base);
@@ -217,8 +216,7 @@ function drawProp(prop){
  });
 }
 
-export function drawProps(){
- const district=getCurrentDistrict();
+export function drawProps(district=getCurrentDistrict()){
  const props=district.props||[];
  const world=district.world||{cols:WORLD_COLS,rows:WORLD_ROWS};
  const worldWidth=world.cols*T,worldHeight=world.rows*T;
