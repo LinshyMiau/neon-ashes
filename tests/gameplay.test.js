@@ -31,6 +31,7 @@ test('combat reports enemy defeat as an event with a stable payload', () => {
   game.run('finishBattle(true)');
 
   assert.deepEqual(game.json('defeatEvents[0]'), {
+    districtId: 'floodline-09',
     enemyName: 'Event Warden',
     reward: 17,
     roomId: 2,
@@ -348,4 +349,80 @@ test('quest prerequisites, multiple objectives, event filters and completion rew
   assert.deepEqual(game.array('state.completedQuests'), ['relay-network', 'secure-floodline', 'warden-sentinel']);
   assert.equal(game.read('getActiveQuest()'), null);
   assert.equal(game.read('state.inventory.stim'), 2, 'the final quest grants its configured stim reward');
+});
+
+
+test('district progress is isolated, restored on return and survives save reload', () => {
+  const game = createGame();
+  game.run(`DISTRICTS.push({
+    id:'glass-harbor-test',chapter:4,name:'Glass Harbor',header:'SECTOR 10 // GLASS HARBOR',
+    entry:{x:4,y:5},buildings:[],
+    relays:[{id:'harbor-relay',x:5,y:5,name:'Harbor relay'}],
+    hostiles:[{id:'harbor-watch',enemy:'scout',x:8,y:5,reward:3}],
+    exits:[],milestones:[],map:{title:'GLASS HARBOR // MAP',roads:[]},props:[]
+  })`);
+  game.run("state.activeRelays.push('civic'); state.defeatedHostiles.push('floodline-scout'); state.cleared.push(0); state.looted.push('room0'); save()");
+  game.run("transitionToDistrict('glass-harbor-test')");
+  assert.equal(game.read('state.activeDistrictId'), 'glass-harbor-test');
+  assert.equal(game.read('state.x'), 4);
+  assert.deepEqual(game.array('state.activeRelays'), []);
+  assert.deepEqual(game.array('state.defeatedHostiles'), []);
+  assert.deepEqual(game.array('state.cleared'), []);
+  assert.deepEqual(game.array('state.looted'), []);
+
+  game.run("state.activeRelays.push('harbor-relay'); state.defeatedHostiles.push('harbor-watch'); save()");
+  game.run("transitionToDistrict('floodline-09')");
+  assert.deepEqual(game.array('state.activeRelays'), ['civic']);
+  assert.deepEqual(game.array('state.defeatedHostiles'), ['floodline-scout']);
+  assert.deepEqual(game.array('state.cleared'), [0]);
+  assert.deepEqual(game.array('state.looted'), ['room0']);
+
+  game.run('load()');
+  assert.equal(game.read('state.activeDistrictId'), 'floodline-09');
+  assert.deepEqual(game.array('state.activeRelays'), ['civic']);
+  game.run("transitionToDistrict('glass-harbor-test')");
+  assert.deepEqual(game.array('state.activeRelays'), ['harbor-relay']);
+  assert.deepEqual(game.array('state.defeatedHostiles'), ['harbor-watch']);
+});
+
+test('district exits, milestones and destination transitions are configured as data', () => {
+  const game = createGame();
+  game.run(`DISTRICTS.push({
+    id:'glass-harbor-test',chapter:4,name:'Glass Harbor',header:'SECTOR 10',
+    entry:{x:4,y:5},buildings:[],relays:[],hostiles:[],exits:[],milestones:[],map:{roads:[]},props:[]
+  });
+  getCurrentDistrict().exits[0].destinationDistrictId='glass-harbor-test';`);
+  assert.equal(game.read("getCurrentDistrict().milestones.find(item=>item.id==='relays-restored').chapter"), 2);
+  assert.equal(game.read("isDistrictExitUnlocked(getCurrentDistrict().exits[0])"), false);
+
+  game.run('state.activeRelays=relaySpots.map(relay=>relay.id);');
+  assert.equal(game.read("isDistrictExitUnlocked(getCurrentDistrict().exits[0])"), true);
+
+  game.run("startBattle({name:'Configured Sentinel',hp:1,attack:1,reward:4,boss:true}); finishBattle(true)");
+  assert.deepEqual(game.array('state.completedDistricts'), ['floodline-09']);
+  assert.equal(game.read('state.chapter'), 3);
+  assert.equal(game.read('screen'), 'event');
+  assert.equal(game.dialogs.at(-1)[0], 'CHAPTER COMPLETE');
+
+  game.run('dialogs[dialogs.length-1][3]()');
+  assert.equal(game.read('state.activeDistrictId'), 'glass-harbor-test');
+  assert.equal(game.read('state.x'), 4);
+  assert.equal(game.read('state.y'), 5);
+  assert.deepEqual(game.array('state.activeRelays'), []);
+  assert.equal(game.read('state.chapter'), 4);
+});
+
+test('legacy single-district saves migrate into the district progress map', () => {
+  const game = createGame();
+  game.storage.set('neon-ashes-save', JSON.stringify({
+    x:6,y:7,activeRelays:['civic'],defeatedHostiles:['market-husk'],
+    cleared:[1],looted:['room1'],chapter:2
+  }));
+  game.run('load()');
+  assert.deepEqual(game.array("state.districtProgress['floodline-09'].activeRelays"), ['civic']);
+  assert.deepEqual(game.array("state.districtProgress['floodline-09'].defeatedHostiles"), ['market-husk']);
+  assert.deepEqual(game.array("state.districtProgress['floodline-09'].cleared"), [1]);
+  assert.deepEqual(game.array("state.districtProgress['floodline-09'].looted"), ['room1']);
+  game.run('save()');
+  assert.deepEqual(game.array("JSON.parse(localStorage.getItem(SAVE_KEY)).districtProgress['floodline-09'].activeRelays"), ['civic']);
 });
