@@ -51,7 +51,7 @@ const DISTRICTS=[
   milestones:[
    {
     id:'relays-restored',event:GAME_EVENTS.RELAY_ACTIVATED,
-    when:'allRelaysActive',chapter:2,
+    requires:{type:'allRelaysActive'},chapter:2,
     journal:'All relays active. The Warden Gate has opened.'
    },
    {
@@ -218,7 +218,7 @@ function handleDistrictDomainEvent(eventName,payload={}){
  (district.milestones||[]).forEach(milestone=>{
   if(milestone.event!==eventName||state.completedMilestones.includes(milestone.id))return;
   if(!districtPayloadMatches(milestone.match,payload))return;
-  if(milestone.when==='allRelaysActive'&&!allRelaysActive())return;
+  if(!isDistrictConditionMet(milestone.requires))return;
   state.completedMilestones.push(milestone.id);
   if(Number.isFinite(milestone.chapter))state.chapter=milestone.chapter;
   if(milestone.journal)state.journal.push(milestone.journal);
