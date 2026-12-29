@@ -150,6 +150,7 @@ function transitionToDistrict(id){
  state.y=destination.entry?.y??7+MAP_OFFSET;
  state.chapter=Math.max(Number(state.chapter)||1,Number(destination.chapter)||1);
  state.journal.push('Entered '+destination.name+'.');
+ if(typeof completeReadyQuests==='function')completeReadyQuests(destination.id);
  save();
  setScreen('field');
  hpUI();
