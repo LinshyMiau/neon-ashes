@@ -491,3 +491,27 @@ test('quests can react to questCompleted and count matching events without a uni
   assert.deepEqual(game.array('state.completedQuests'), ['relay-network','relay-follow-up']);
   assert.equal(game.read("state.questProgress['relay-follow-up']['notice-relay-quest'].count"), 1);
 });
+
+test('world-spanning quests distinguish identical objective IDs across districts', () => {
+  const game = createGame();
+  game.run(`DISTRICTS.push({
+    id:'glass-harbor-test',chapter:4,name:'Glass Harbor',header:'SECTOR 10',
+    entry:{x:4,y:5},buildings:[],relays:[{id:'civic',x:5,y:5,name:'Harbor civic relay'}],
+    hostiles:[],exits:[],milestones:[],map:{title:'GLASS HARBOR // MAP',roads:[]},props:[]
+  });
+  QUESTS.push({
+    id:'world-relay-network',title:'Connect the wider network',requires:[],
+    objectives:[{id:'connect-civic-relays',label:'Connect civic relays in both districts',
+      event:GAME_EVENTS.RELAY_ACTIVATED,target:2,uniqueBy:'relayId'}],
+    rewards:[]
+  });
+  normalizeQuestState(state);`);
+
+  game.run("emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED,{districtId:'floodline-09',relayId:'civic'})");
+  assert.equal(game.read("state.questProgress['world-relay-network']['connect-civic-relays'].count"), 1);
+  game.run("transitionToDistrict('glass-harbor-test')");
+  game.run("emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED,{districtId:'glass-harbor-test',relayId:'civic'})");
+
+  assert.equal(game.read("state.questProgress['world-relay-network']['connect-civic-relays'].count"), 2);
+  assert.equal(game.array('state.completedQuests').includes('world-relay-network'), true);
+});
