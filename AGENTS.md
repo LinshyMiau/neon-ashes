@@ -1,0 +1,13 @@
+# AI coding-agent entry point
+
+1. Read `NOTES.md` for the compact source map, data contracts, shared-state caveats and test rules.
+2. Inspect only task-relevant implementation files. Code is authoritative if docs drift.
+3. Start from latest `main`; use a scoped task branch/PR. Do not edit the separate `mobile-3d-game` project.
+4. Runtime is static vanilla JS using classic scripts/shared globals. Respect `index.html` order; do not introduce `import/export` or new globals casually.
+5. Native ES-module migration is **deferred**. Do not start or partially convert it unless explicitly requested as a dedicated task.
+6. Preserve stable IDs for relays, hostile instances, buildings and loot; save progress depends on them.
+7. Keep content data-driven; do not add duplicated counts/positions/labels or array-index identity.
+8. Keep drawing separate from gameplay/state mutation; use the narrowest matching `draw-*.js` file.
+9. New JS file: update `index.html`, `sw.js` `ASSETS` and `NOTES.md`.
+10. Update `NOTES.md` with relevant architectural/data/save/control/progression/loading/validation changes. Keep it compact and AI-oriented.
+11. Run GitHub validation and test the Vercel preview in mobile Brave for affected flows. CI syntax checks are not gameplay tests.
