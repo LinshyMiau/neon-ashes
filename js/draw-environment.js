@@ -119,7 +119,7 @@ function drawStreetFacade(facade){
  const accent=paletteColor(facade.accent,style.window);
  // Compact footprint shadow; the roof itself is a plain two-plane saddle.
  poly([[x+3,y+8],[x+w-5,y+8],[x+w+2,wallBottom+3],[x+6,wallBottom+3],[x+1,wallBottom-2]],S.facadeShadow);
- drawSaddleRoof(x+6,y+7,w-12,y+16,wallTop-2,{ventX:x+w-23});
+ drawSaddleRoof(x+6,y+7,w-12,y+15,wallTop-2,{ventX:x+w-23});
  rect(x+7,wallTop,w-14,wallBottom-wallTop,style.wall);
  drawMaterialSurface(x+7,wallTop,w-14,wallBottom-wallTop,{
   material:facade.material||'facade',
@@ -360,7 +360,7 @@ export function drawSaddleRoof(left,top,width,ridgeY,frontY,options={}){
 }
 
 function drawHouseRoof(px,py,bw,eaveY,roofAlpha){
- drawSaddleRoof(px+7,py+8,bw-14,py+17,eaveY-3,{alpha:roofAlpha,ventX:px+bw-27});
+ drawSaddleRoof(px+7,py+8,bw-14,py+15,eaveY-3,{alpha:roofAlpha,ventX:px+bw-27});
 }
 
 function drawStreetHouse(building,archetype,style,windowLights,player){
