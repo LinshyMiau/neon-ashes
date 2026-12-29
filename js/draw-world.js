@@ -1,4 +1,4 @@
-import {H,T,W,ctx} from './config.js';
+import {H,T,W,ctx,WORLD_COLS,WORLD_ROWS} from './config.js';
 import {getCurrentDistrict,HOSTILES,buildings,relaySpots} from './districts.js';
 import {drawEnemy,drawGate,drawKira,drawRelay} from './draw-actors.js';
 import {drawBuilding,drawGround,drawProps,drawRain} from './draw-environment.js';
@@ -10,13 +10,14 @@ import {ENEMIES,facing,walkFrame} from './explore.js';
 import {isRelayActive,state} from './state.js';
 import {PALETTE,paletteColor} from './render-theme.js';
 import {renderSceneLayers} from './render-scene.js';
+import {createCamera} from './render-camera.js';
 
-// Each named pass has its own canvas save/restore boundary. World-space passes
-// share a camera offset; screen-space lighting and atmosphere never inherit it.
-function drawLayerIsolated(layer,cameraX,cameraY){
+// Each named pass has its own canvas save/restore boundary. Every world-space
+// pass receives the same bounded camera transform; screen-space passes do not.
+function drawLayerIsolated(layer,camera){
  ctx.save();
  try{
-  if(layer.space==='world')ctx.translate(cameraX,cameraY);
+  if(layer.space==='world')ctx.translate(camera.offsetX,camera.offsetY);
   layer.draw();
  }finally{
   ctx.restore();
@@ -46,14 +47,14 @@ function drawReflections(profile,district,interior){
  }
 }
 
-function drawLighting(profile,cameraX,cameraY){
+function drawLighting(profile,camera){
  const settings=profile.lighting;
  if(!settings||settings.enabled===false)return;
  const lights=(Array.isArray(settings.lights)?settings.lights:[]).map(light=>({
   ...light,
   color:paletteColor(light.color,PALETTE.neonCyan),
-  x:Number(light.x)+(light.space==='screen'?0:cameraX),
-  y:Number(light.y)+(light.space==='screen'?0:cameraY)
+  x:Number(light.x)+(light.space==='screen'?0:camera.offsetX),
+  y:Number(light.y)+(light.space==='screen'?0:camera.offsetY)
  }));
  drawLightingPass({
   width:W,height:H,
@@ -64,15 +65,21 @@ function drawLighting(profile,cameraX,cameraY){
  });
 }
 
-// Camera offset intentionally matches the legacy field framing. The shared
-// camera model is ready for larger maps; today's world still fits one viewport.
+// Field positions are stable world coordinates. Viewport size only affects the
+// camera window; the underlying district and player tile never move on rotation.
 export function drawWorld(){
  const district=getCurrentDistrict();
  const interiorRoom=state.room===null?null:buildings.find(building=>building.id===state.room);
  const interior=state.room!==null;
  const profile=sceneProfile(district,interiorRoom);
- const cameraX=Math.round(W/2-(state.x*T+8));
- const cameraY=Math.round(H/2-(state.y*T+11));
+ const dimensions=district.world||{cols:WORLD_COLS,rows:WORLD_ROWS};
+ const camera=interior
+  ?{offsetX:0,offsetY:0}
+  :createCamera({
+   viewportWidth:W,viewportHeight:H,
+   worldWidth:dimensions.cols*T,worldHeight:dimensions.rows*T,
+   targetX:state.x*T+8,targetY:state.y*T+11
+  });
  const sceneSpace=interior?'screen':'world';
 
  const layers=[
@@ -100,7 +107,7 @@ export function drawWorld(){
     drawKira(state.x*T+8,state.y*T+11,facing,walkFrame);
    }
   }},
-  {id:'lighting',space:'screen',draw:()=>drawLighting(profile,cameraX,cameraY)},
+  {id:'lighting',space:'screen',draw:()=>drawLighting(profile,camera)},
   {id:'atmosphere',space:'screen',draw:()=>{
    if(!interior||profile.atmosphere?.enabled){
     const atmosphere=profile.atmosphere||{};
@@ -108,5 +115,5 @@ export function drawWorld(){
    }
   }}
  ];
- renderSceneLayers(layers,layer=>drawLayerIsolated(layer,cameraX,cameraY));
+ renderSceneLayers(layers,layer=>drawLayerIsolated(layer,camera));
 }

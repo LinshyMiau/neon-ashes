@@ -1,4 +1,4 @@
-import {$,MAP_OFFSET} from './config.js';
+import {$} from './config.js';
 import {showDialog} from './dialog.js';
 import {DEFAULT_DISTRICT_ID,DISTRICTS,getDistrictById} from './district-data.js';
 import {GAME_EVENTS,emitGameEvent,onGameEvent} from './events.js';
@@ -87,8 +87,9 @@ function transitionToDistrict(id){
  applyDistrictContent(destination.id);
  restoreActiveDistrictProgress();
  state.room=null;
- state.x=destination.entry?.x??10;
- state.y=destination.entry?.y??7+MAP_OFFSET;
+ const movement=destination.world?.movementBounds;
+ state.x=destination.entry?.x??(movement?Math.floor(movement.x+(movement.width-1)/2):10);
+ state.y=destination.entry?.y??(movement?Math.floor(movement.y+(movement.height-1)/2):7);
  state.chapter=Math.max(Number(state.chapter)||1,Number(destination.chapter)||1);
  state.journal.push('Entered '+destination.name+'.');
  if(typeof completeReadyQuests==='function')completeReadyQuests(destination.id);

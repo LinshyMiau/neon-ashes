@@ -3,6 +3,75 @@ const assert = require('node:assert/strict');
 const { createGame } = require('./helpers/game-harness');
 
 
+test('field world dimensions and Floodline landmarks stay fixed across orientations', () => {
+  const landscape = createGame({ portrait: false });
+  const portrait = createGame({ portrait: true });
+
+  const world = landscape.json("getCurrentDistrict().world");
+  assert.deepEqual(world, {
+    cols: 32,
+    rows: 48,
+    movementBounds: { x: 7, y: 18, width: 18, height: 12 }
+  });
+  assert.deepEqual(portrait.json("getCurrentDistrict().world"), world);
+  assert.deepEqual(portrait.json("getCurrentDistrict().entry"), landscape.json("getCurrentDistrict().entry"));
+  assert.deepEqual(
+    portrait.json("buildings.map(({id,x,y})=>({id,x,y}))"),
+    landscape.json("buildings.map(({id,x,y})=>({id,x,y}))")
+  );
+  assert.deepEqual(
+    portrait.json("relaySpots.map(({id,x,y})=>({id,x,y}))"),
+    landscape.json("relaySpots.map(({id,x,y})=>({id,x,y}))")
+  );
+
+  const bounds = landscape.json("getCurrentDistrict().world.movementBounds");
+  assert.equal(landscape.read("solid(state.x,state.y)"), false);
+  assert.equal(landscape.read("solid(" + (bounds.x - 1) + "," + bounds.y + ")"), true);
+  assert.equal(landscape.read("solid(" + bounds.x + "," + (bounds.y + bounds.height) + ")"), true);
+});
+
+test('legacy viewport-relative saves migrate once into stable world coordinates', () => {
+  const cases = [
+    { portrait: false, saved: { x: 10, y: 7, mapOffset: 0, rows: 14 } },
+    // Older saves did not always persist mapOffset; infer it from their saved row count.
+    { portrait: true, saved: { x: 10, y: 18, rows: 36 } }
+  ];
+
+  for (const { portrait, saved: position } of cases) {
+    const game = createGame({ portrait, initialize: false });
+    const legacy = {
+      ...position,
+      room: null,
+      activeDistrictId: 'floodline-09',
+      districtProgress: { 'floodline-09': { activeRelays: ['civic'] } },
+      inventory: { medkit: 2, ether: 2, stim: 1 },
+      hp: 20,
+      maxHp: 24,
+      mp: 8,
+      maxMp: 8,
+      credits: 42,
+      chapter: 1,
+      journal: [],
+      crew: ['Vex', 'Morrow']
+    };
+    game.storage.set('neon-ashes-save-v2', JSON.stringify(legacy));
+
+    game.run('load(); reconcileViewport();');
+    assert.deepEqual(game.json("({x:state.x,y:state.y,version:state.worldSpaceVersion})"), {
+      x: 16, y: 24, version: 1
+    });
+    assert.deepEqual(game.array("state.activeRelays"), ['civic']);
+
+    const migrated = game.savedState();
+    assert.deepEqual([migrated.x, migrated.y, migrated.worldSpaceVersion], [16, 24, 1]);
+    assert.equal(Object.hasOwn(migrated, 'mapOffset'), false);
+
+    // Running reconciliation again must not apply the old viewport offset twice.
+    game.run('reconcileViewport();');
+    assert.deepEqual(game.json("({x:state.x,y:state.y})"), { x: 16, y: 24 });
+  }
+});
+
 test('event listeners run synchronously in registration order and can unsubscribe', () => {
   const game = createGame();
   const events = game.array(`(() => {
@@ -261,8 +330,8 @@ test('combat defeat extracts Kira and restores the minimum recovery health', () 
   assert.equal(game.read('screen'), 'field');
   assert.equal(game.read('state.room'), null);
   assert.equal(game.read('state.hp'), 13);
-  assert.equal(game.read('state.x'), 10);
-  assert.equal(game.read('state.y'), 7);
+  assert.equal(game.read('state.x'), 16);
+  assert.equal(game.read('state.y'), 24);
 });
 
 test('field consumables and rest update resources without allowing invalid use', () => {
@@ -287,23 +356,28 @@ test('field consumables and rest update resources without allowing invalid use',
   assert.equal(game.read('state.credits'), 3);
 });
 
-test('building footprints and outer bounds block movement', () => {
+test('building footprints and world movement bounds block movement', () => {
   const game = createGame({ portrait: false });
-  game.setPosition(7, 2);
-  game.run('move(-1, 0)');
-  assert.equal(game.read('state.x'), 7, 'movement must not pass into the station building');
+  const building = game.json('buildings[0]');
+  game.setPosition(building.x - 1, building.y + 1);
+  game.run('move(1, 0)');
+  assert.equal(game.read('state.x'), building.x - 1, 'movement must not pass into the station building');
 
-  game.setPosition(1, 2);
+  const bounds = game.json('getCurrentDistrict().world.movementBounds');
+  game.setPosition(bounds.x, game.read('getCurrentDistrict().entry.y'));
   game.run('move(-1, 0)');
-  assert.equal(game.read('state.x'), 1, 'movement must not leave the world bounds');
+  assert.equal(game.read('state.x'), bounds.x, 'movement must not leave the playable world bounds');
 });
 
-test('portrait layout expands world rows and offsets the configured district', () => {
-  const game = createGame({ portrait: true });
-  assert.ok(game.read('rows') > 14);
-  assert.ok(game.read('MAP_OFFSET') > 0);
-  assert.equal(game.read('relaySpots[0].y'), 6 + game.read('MAP_OFFSET'));
-  assert.equal(game.read('buildings[0].door.threshold.y'), 4 + game.read('MAP_OFFSET'));
+test('portrait layout changes the viewport, not the district world coordinates', () => {
+  const portrait = createGame({ portrait: true });
+  const landscape = createGame({ portrait: false });
+  assert.ok(portrait.read('rows') > 14);
+  assert.equal(portrait.read('getCurrentDistrict().world.rows'), 48);
+  assert.equal(portrait.read('getCurrentDistrict().world.rows'), landscape.read('getCurrentDistrict().world.rows'));
+  assert.equal(portrait.read('relaySpots[0].y'), landscape.read('relaySpots[0].y'));
+  assert.equal(portrait.read('buildings[0].door.threshold.y'), landscape.read('buildings[0].door.threshold.y'));
+  assert.equal(portrait.read('buildings[0].door.insideSpawn.y'), portrait.read('rows - 4'));
 });
 
 

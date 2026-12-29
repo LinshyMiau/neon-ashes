@@ -36,8 +36,9 @@ function exitRoom(){
  state.room=null;state.x=door.outsideSpawn.x;state.y=door.outsideSpawn.y;save();say('Back outside '+building.name+'.');render();
 }
 export function solid(x,y){
- if(x<1||x>18||y<1||y>rows-2)return true;
- if(state.room!==null)return false;
+ if(state.room!==null)return x<1||x>18||y<1||y>rows-2;
+ const bounds=getCurrentDistrict().world?.movementBounds||{x:1,y:1,width:18,height:Math.max(1,rows-2)};
+ if(x<bounds.x||x>=bounds.x+bounds.width||y<bounds.y||y>=bounds.y+bounds.height)return true;
  return buildings.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
 }
 function nearRelay(){return relaySpots.find(r=>Math.abs(r.x-state.x)+Math.abs(r.y-state.y)<=1)||null}

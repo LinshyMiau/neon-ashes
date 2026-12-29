@@ -1,5 +1,5 @@
 import {PALETTE} from './render-theme.js';
-import {H,W,cols,rows} from './config.js';
+import {H,W,WORLD_COLS,WORLD_ROWS} from './config.js';
 import {getDistrictById} from './district-data.js';
 import {HOSTILES,buildings,getCurrentDistrict,isDistrictExitUnlocked,relaySpots} from './districts.js';
 import {poly,rect,text} from './draw-primitives.js';
@@ -24,15 +24,19 @@ export function drawMap(){
   exit?'OBJECTIVE  REACH '+exit.name.toUpperCase():'OBJECTIVE  DISTRICT SECURED';
  text(objective.slice(0,38),12,31,PALETTE.screens.map.objective,6);
 
- const sx=12.5,sy=9.5,mapX=35,mapY=47;
+ const world=district.world||{cols:WORLD_COLS,rows:WORLD_ROWS};
+ const sx=250/world.cols,availableHeight=Math.max(60,H-112);
+ const sy=Math.min(9.5,availableHeight/world.rows);
+ const mapHeight=world.rows*sy,mapX=(W-world.cols*sx)/2;
+ const mapY=43+Math.max(0,(availableHeight-mapHeight)/2);
  const mx=x=>mapX+x*sx,my=y=>mapY+y*sy;
- rect(mapX-7,mapY-5,cols*sx+14,rows*sy+10,PALETTE.screens.map.frameOuter);
- rect(mapX-5,mapY-3,cols*sx+10,rows*sy+6,PALETTE.screens.map.frameInner);
+ rect(mapX-7,mapY-5,world.cols*sx+14,mapHeight+10,PALETTE.screens.map.frameOuter);
+ rect(mapX-5,mapY-3,world.cols*sx+10,mapHeight+6,PALETTE.screens.map.frameInner);
  (district.map?.roads||[]).forEach(road=>{
   rect(mx(road.x)-4,my(road.y)-3,road.w*sx+8,road.h*sy+6,PALETTE.screens.map.road);
  });
- for(let x=0;x<=cols;x+=2)rect(mx(x),mapY,1,rows*sy,PALETTE.screens.map.grid);
- for(let y=0;y<=rows;y+=2)rect(mapX,my(y),cols*sx,1,PALETTE.screens.map.grid);
+ for(let x=0;x<=world.cols;x+=2)rect(mx(x),mapY,1,mapHeight,PALETTE.screens.map.grid);
+ for(let y=0;y<=world.rows;y+=2)rect(mapX,my(y),world.cols*sx,1,PALETTE.screens.map.grid);
  buildings.forEach(b=>{
   const x=mx(b.x),y=my(b.y),w=b.w*sx,h=b.h*sy;
   const style=PALETTE.screens.map.buildingStyles[b.style];
