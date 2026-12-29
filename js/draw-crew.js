@@ -1,9 +1,12 @@
-'use strict';
+import {H,W} from './config.js';
+import {characterSheets} from './data.js';
+import {drawEnemy,drawKira} from './draw-actors.js';
+import {frame,rect,text} from './draw-primitives.js';
+import {state} from './state.js';
 
 // Party roster screen.
-// Classic script: functions intentionally share the game's global scope.
 
-function drawCrew(){
+export function drawCrew(){
  rect(0,0,W,H,'#10212b');
  text('PARTY // OPERATIVE DOSSIERS',14,22,'#d8e8e8',9);
  const people=[

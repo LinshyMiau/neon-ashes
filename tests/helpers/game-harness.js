@@ -100,6 +100,7 @@ class GameHarness {
       'js/explore.js',
       'js/battle.js',
       'js/progression.js',
+      'js/district-data.js',
       'js/districts.js',
       'js/quests.js',
       'js/initialize.js',
@@ -109,7 +110,10 @@ class GameHarness {
     for (const relativePath of scripts) {
       const filename = path.join(root, relativePath);
       const source = fs.readFileSync(filename, 'utf8');
-      vm.runInContext(source, this.context, { filename });
+      // The VM runs one shared scope, so module syntax is removed. Real imports and
+      // exports are exercised by the browser tests.
+      const script = source.replace(/^import .*$/gm, '').replace(/^export /gm, '');
+      vm.runInContext(script, this.context, { filename });
     }
 
     // Mirror production domain setup: explicit event registration, then save initialisation.

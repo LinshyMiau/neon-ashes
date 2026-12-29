@@ -1,4 +1,9 @@
-'use strict';
+import {$,MAP_OFFSET,cols,rows} from './config.js';
+import {getDistrictById} from './district-data.js';
+import {buildings,captureActiveDistrictProgress,getCurrentDistrict,initializeDistrictState,relaySpots} from './districts.js';
+import {render} from './draw-screens.js';
+import {stopHold} from './input.js';
+import {normalizeQuestState} from './quests.js';
 
 const defaults=()=>({
  x:10,y:7+MAP_OFFSET,hp:24,maxHp:24,mp:8,maxMp:8,
@@ -9,14 +14,14 @@ const defaults=()=>({
  looted:[],cleared:[],defeatedHostiles:[],completedQuests:[],questProgress:{},chapter:1,
  pendingDistrictCompletion:null,lastDistrictCompletion:null
 });
-let state=defaults(),screen='field';
+export let state=defaults(),screen='field';
 const SAVE_KEY='neon-ashes-save-v2';
 function resetState(){
  state=defaults();
  initializeDistrictState(state);
  if(typeof normalizeQuestState==='function')normalizeQuestState(state);
 }
-function load(){
+export function load(){
  try{
   const raw=localStorage.getItem(SAVE_KEY);
   if(!raw){resetState();return}
@@ -48,7 +53,7 @@ function load(){
   resetState();
  }
 }
-function save(){
+export function save(){
  try{
   captureActiveDistrictProgress();
   const snapshot={...state};
@@ -59,16 +64,16 @@ function save(){
   localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot));
  }catch(e){}
 }
-function isRelayActive(relay){return state.activeRelays.includes(relay.id)}
-function relayCount(){return relaySpots.filter(isRelayActive).length}
-function allRelaysActive(){return relaySpots.length>0&&relayCount()===relaySpots.length}
-function say(t){$('statusText').textContent=t}
-function hpUI(){
+export function isRelayActive(relay){return state.activeRelays.includes(relay.id)}
+export function relayCount(){return relaySpots.filter(isRelayActive).length}
+export function allRelaysActive(){return relaySpots.length>0&&relayCount()===relaySpots.length}
+export function say(t){$('statusText').textContent=t}
+export function hpUI(){
  $('hpPill').textContent='HP '+state.hp+'/'+state.maxHp;
  $('mpPill').textContent='MP '+state.mp+'/'+state.maxMp;
  $('relayPill').textContent=relaySpots.length?'RELAYS '+relayCount()+'/'+relaySpots.length:'CHAPTER '+state.chapter;
 }
-function setScreen(s){
+export function setScreen(s){
  if(s!=='field')stopHold();
  screen=s;
  $('joystick').style.display=s==='field'?'block':'none';

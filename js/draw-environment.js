@@ -1,9 +1,11 @@
-'use strict';
+import {H,MAP_OFFSET,T,W,cols,portraitLayout,rows} from './config.js';
+import {getCurrentDistrict} from './districts.js';
+import {frame,line,noise,rect,text} from './draw-primitives.js';
 
 // Exterior atmosphere, ground, building façades and environmental props.
-function drawRain(){for(let i=0;i<Math.max(30,Math.floor(W*H/2400));i++){let x=(i*47+frame*2)%W,y=(i*29+frame*3)%H;line(x,y,1,4,'#355366')}}
+export function drawRain(){for(let i=0;i<Math.max(30,Math.floor(W*H/2400));i++){let x=(i*47+frame*2)%W,y=(i*29+frame*3)%H;line(x,y,1,4,'#355366')}}
 
-function drawGround(){
+export function drawGround(){
  rect(0,0,W,H,'#172a32');
  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
   let px=x*T,py=y*T,v=noise(x,y);
@@ -25,7 +27,7 @@ function drawGround(){
  for(let i=0;i<Math.max(16,rows);i++){let x=(i*37+12)%W,y=(i*53+29)%H;rect(x,y,4,1,'#52636b')}
 }
 
-function drawBuilding(b){
+export function drawBuilding(b){
  const {x,y,w,h,tone}=b,px=x*T,py=y*T,bw=w*T,bh=h*T;
  const walls=['#43545c','#46565b','#574f4b','#40525e'];
  const roofs=['#1d3039','#25343b','#342f31','#20313e'];
@@ -69,7 +71,7 @@ function drawBuilding(b){
  rect(px+bw-6,py+bh-8,2,2,'#e4c27b');
 }
 
-function drawProps(){
+export function drawProps(){
  const props=(getCurrentDistrict().props||[]).slice();
  if(portraitLayout)props.push(
   {x:4,y:rows-5-MAP_OFFSET,t:0},{x:16,y:rows-7-MAP_OFFSET,t:1},

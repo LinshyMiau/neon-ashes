@@ -1,9 +1,13 @@
-'use strict';
+import {H,T,W,rows} from './config.js';
+import {buildings} from './districts.js';
+import {drawEnemy,drawKira} from './draw-actors.js';
+import {rect,text} from './draw-primitives.js';
+import {ENEMIES,facing,walkFrame} from './explore.js';
+import {state} from './state.js';
 
 // Room interiors and their data-defined encounter and loot tiles.
-// Classic script: functions intentionally share the game's global scope.
 
-function drawRoom(){
+export function drawRoom(){
  const room=buildings.find(b=>b.id===state.room),data=room?.room||{},loot=data.loot,encounter=data.encounter;
  const deskY=rows-13;
  rect(0,0,W,H,'#222b32');rect(12,12,296,H-24,'#3b4549');rect(17,17,286,H-34,'#4d5453');

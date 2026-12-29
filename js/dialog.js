@@ -1,4 +1,5 @@
-'use strict';
+import {$} from './config.js';
+
 class DialogueBox{
  constructor(root){this.root=root;this.action=null}
  open({speaker='SYSTEM',title='MESSAGE',text='',button='CONTINUE',action=null,choices=null}){
@@ -19,7 +20,7 @@ class DialogueBox{
  close(){this.root.classList.remove('show');const fn=this.action;this.action=null;$('dialogButton').style.display='block';if(fn)fn()}
 }
 let dialogueBox=null,dialogUiInitialized=false;
-function initializeDialogUI(){
+export function initializeDialogUI(){
  if(dialogUiInitialized)return false;
  dialogueBox=new DialogueBox($('overlay'));
  $('dialogButton').addEventListener('click',closeDialog);
@@ -29,6 +30,6 @@ function initializeDialogUI(){
  dialogUiInitialized=true;
  return true;
 }
-function showDialog(title,body,btn,action){dialogueBox.open({speaker:'SYSTEM',title,text:body,button:btn,action})}
-function showChoiceDialog(speaker,title,body,choices){dialogueBox.open({speaker,title,text:body,choices})}
+export function showDialog(title,body,btn,action){dialogueBox.open({speaker:'SYSTEM',title,text:body,button:btn,action})}
+export function showChoiceDialog(speaker,title,body,choices){dialogueBox.open({speaker,title,text:body,choices})}
 function closeDialog(){dialogueBox.close()}

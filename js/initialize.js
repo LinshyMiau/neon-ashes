@@ -1,4 +1,11 @@
-'use strict';
+import {MAP_OFFSET,rows} from './config.js';
+import {initializeDialogUI} from './dialog.js';
+import {getCurrentDistrict,initializeDistrictEvents} from './districts.js';
+import {doorForRoom,solid} from './explore.js';
+import {initializeInput} from './input.js';
+import {initializeProgressionEvents} from './progression.js';
+import {initializeQuestEvents} from './quests.js';
+import {hpUI,load,save,setScreen,state} from './state.js';
 
 // Explicit composition root for gameplay-system registration.
 // Keep this order: progression writes local facts, districts apply milestones,
@@ -25,7 +32,7 @@ function reconcileViewport(){
  state.mapOffset=MAP_OFFSET;state.rows=rows;save();
 }
 
-function initializeGame(){
+export function initializeGame(){
  if(gameInitialized)return false;
  initializeGameSystems();
  load();

@@ -1,5 +1,9 @@
-'use strict';
-function openCharacterSheet(name='Kira'){
+import {battleContext,characterSheets,itemCatalog} from './data.js';
+import {showChoiceDialog,showDialog} from './dialog.js';
+import {getCurrentDistrict} from './districts.js';
+import {hpUI,save,say,screen,state} from './state.js';
+
+export function openCharacterSheet(name='Kira'){
  const c=characterSheets[name];if(!c)return;
  const detail=name==='Kira'?'CURRENT CONDITION\nHP '+state.hp+'/'+state.maxHp+'   MP '+state.mp+'/'+state.maxMp:
   'CONDITION\nOn field duty · available for deployment';
@@ -25,7 +29,7 @@ function openBag(){
  showChoiceDialog('KIRA','FIELD INVENTORY','Supplies are limited. Choose an item to use.',choices);
 }
 
-function openFieldMenu(){
+export function openFieldMenu(){
  const restDescription=state.hp>=state.maxHp?'Kira is already fully recovered.':
   state.credits<5?'Requires 5 credits; you have '+state.credits+'.':'Restore 10 HP for 5 credits.';
  showChoiceDialog('FIELD MENU','FIELD OPTIONS','Choose what to do.',[

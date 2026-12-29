@@ -1,12 +1,14 @@
-'use strict';
+import {battle} from './battle.js';
+import {state} from './state.js';
+
 // Reusable party dossiers feed both the Crew screen and the modal character sheets.
-const characterSheets={
+export const characterSheets={
  Kira:{name:'Kira',role:'Field operative',className:'Relay Adept',level:3,hp:24,mp:8,speed:8,power:8,defence:6,equipment:'Floodline jacket // Arc baton',abilities:'Strike · Signal Pulse · Mend'},
  Vex:{name:'Vex',role:'Tactical support',className:'Signal Scout',level:3,hp:21,mp:10,speed:10,power:6,defence:5,equipment:'Scout rig // Signal lens',abilities:'Trace · Jam · Feint'},
  Morrow:{name:'Morrow',role:'Field medic',className:'Warden Medic',level:3,hp:26,mp:9,speed:6,power:5,defence:8,equipment:'Med harness // Salvaged shield',abilities:'Triage · Barrier · Extract'}
 };
 // Effects are small, composable operations. Spells and items merely package effects and costs.
-class Effect{
+export class Effect{
  constructor(type,power=0,duration=0){this.type=type;this.power=power;this.duration=duration}
  apply(ctx){
   const s=ctx.state,b=ctx.battle;
@@ -30,20 +32,20 @@ class Item{
  canUse(ctx){return this.quantity(ctx)>0&&(!this.combatOnly||!!ctx.battle)}
  use(ctx){if(!this.canUse(ctx))return this.quantity(ctx)<=0?'No '+this.name+' left.':'This item can only be used in combat.';ctx.state.inventory[this.id]=this.quantity(ctx)-1;return this.effects.map(e=>e.apply(ctx)).join(' · ')}
 }
-const spellBook=[
+export const spellBook=[
  new Spell({id:'pulse',name:'Signal Pulse',cost:3,description:'Arc damage; disrupts the target.',effects:[new Effect('damage',15),new Effect('weaken')]}),
  new Spell({id:'mend',name:'Mend',cost:4,description:'Restore 12 HP.',effects:[new Effect('heal',12)]}),
  new Spell({id:'veil',name:'Static Veil',cost:2,description:'Reduce the next incoming hit.',effects:[new Effect('guard')]})
 ];
-const itemCatalog=[
+export const itemCatalog=[
  new Item({id:'medkit',name:'Medkit',description:'Restore 14 HP.',effects:[new Effect('heal',14)]}),
  new Item({id:'ether',name:'Ether Cell',description:'Restore 5 MP.',effects:[new Effect('restoreMp',5)]}),
  new Item({id:'stim',name:'Adrenaline',description:'Empower the next attack.',effects:[new Effect('focus',5)],combatOnly:true})
 ];
-const attackList=[
+export const attackList=[
  {id:'strike',name:'Strike',description:'Reliable single-target hit.',min:9,max:13},
  {id:'heavy',name:'Heavy Blow',description:'Slow, high-impact attack.',min:14,max:18},
  {id:'quick',name:'Quick Jab',description:'Light hit that disrupts.',min:6,max:9,weaken:true}
 ];
-const battleContext=()=>({state,battle});
+export const battleContext=()=>({state,battle});
 

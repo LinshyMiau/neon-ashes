@@ -18,13 +18,25 @@ async function withGame(run) {
 }
 
 test('a save from a different screen height never leaves Kira inside a building', () => withGame(async page => {
-  await page.evaluate(() => { state.x = 3; state.y = buildings[0].y + 1; save(); });
+  await page.evaluate(async () => {
+    const { state, save } = await import('/js/state.js');
+    const { buildings } = await import('/js/districts.js');
+    state.x = 3; state.y = buildings[0].y + 1; save();
+  });
   await page.reload();
-  assert.equal(await page.evaluate(() => solid(state.x, state.y)), false);
+  assert.equal(await page.evaluate(async () => {
+    const { state } = await import('/js/state.js');
+    const { solid } = await import('/js/explore.js');
+    return solid(state.x, state.y);
+  }), false);
 }));
 
 test('keyboard input does not move Kira while a dialog is open', () => withGame(async page => {
-  const before = await page.evaluate(() => { openFieldMenu(); return state.x; });
+  const before = await page.evaluate(async () => {
+    const { openFieldMenu } = await import('/js/menus.js');
+    const { state } = await import('/js/state.js');
+    openFieldMenu(); return state.x;
+  });
   await page.keyboard.press('ArrowLeft');
-  assert.equal(await page.evaluate(() => state.x), before);
+  assert.equal(await page.evaluate(async () => (await import('/js/state.js')).state.x), before);
 }));
