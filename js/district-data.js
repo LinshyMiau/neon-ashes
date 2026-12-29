@@ -43,7 +43,7 @@ export const DISTRICT_GENERATION_PLANS=Object.freeze({
    {id:'south-cross-street',points:Array.from({length:30},(_,index)=>({x:index+1,y:34}))}
   ],
   clearance:{entry:2,relay:2,hostile:2,exit:2,door:1,route:0},
-  protectedAreas:[{x:1,y:26,w:4,h:4},{x:27,y:26,w:4,h:4},{x:4,y:32,w:1,h:1},{x:28,y:32,w:1,h:1}]
+  protectedAreas:[{x:1,y:26,w:4,h:4},{x:12,y:26,w:3,h:4},{x:4,y:32,w:1,h:1},{x:18,y:32,w:1,h:1}]
  }
 });
 
@@ -91,17 +91,17 @@ const AUTHORED_DISTRICTS=[
   streetScene:{
    facades:[
     {id:'west-terrace',x:1,y:26,w:4,h:4,style:'residential',label:'ROW 04',doorOffset:-7,accent:'amber'},
-    {id:'east-pump-house',x:27,y:26,w:4,h:4,style:'archive',label:'PUMP 06',doorOffset:7,accent:'neonCyan'}
+    {id:'east-meter-house',x:12,y:26,w:3,h:4,style:'archive',label:'METER 06',doorOffset:-4,accent:'neonCyan'}
    ],
    sidewalks:[
     {id:'north-pavement',x:1,y:32,w:30,h:2,roadEdge:'south'},
     {id:'south-pavement',x:1,y:36,w:30,h:2,roadEdge:'north'}
    ],
-   paths:[{x:9,y:31,w:1,h:1}],
+   paths:[{x:9,y:31,w:1,h:1},{x:13,y:31,w:1,h:1}],
    crossings:[{x:14,y:34,w:4,h:2}],
    puddles:[{x:2,y:34,w:3,h:1,tint:'amber'},{x:20,y:34,w:4,h:1,tint:'neonCyan'}],
    drains:[{id:'west-drain',x:11,y:34},{id:'east-drain',x:24,y:34}],
-   lights:[{id:'west-streetlamp',x:4,y:32,color:'amber'},{id:'east-streetlamp',x:28,y:32,color:'neonCyan'}]
+   lights:[{id:'west-streetlamp',x:4,y:32,color:'amber'},{id:'east-streetlamp',x:18,y:32,color:'neonCyan'}]
   },
   props:[
    {x:8+WORLD_OFFSET_X,y:3+WORLD_OFFSET_Y,kind:'planter'},{x:11+WORLD_OFFSET_X,y:10+WORLD_OFFSET_Y,kind:'container'},{x:12+WORLD_OFFSET_X,y:5+WORLD_OFFSET_Y,kind:'litSign'},
