@@ -1,29 +1,42 @@
 'use strict';
+const SAVE_KEY='neon-ashes-save';
 function load(){
- try{const old=JSON.parse(localStorage.getItem('neon-ashes-save-v4')||'null');if(!old)return;
- const d=defaults();state={...d,...old};
- const raw=Array.isArray(old.relays)?old.relays:(Array.isArray(old.relayFlags)?old.relayFlags:null);
- let count=Number(old.relayCount??old.relay??0);if(!Number.isFinite(count))count=0;
- if(raw)state.relays=raw.map(Boolean).slice(0,relaySpots.length).concat(Array(Math.max(0,relaySpots.length-raw.length)).fill(false));
- const n=Math.max(count,state.relays.filter(Boolean).length);
- if(n>=relaySpots.length)state.relays=relaySpots.map(()=>true);else for(let i=0;i<n;i++)state.relays[i]=true;
- state.relays=state.relays.map(Boolean);
- state.mp=Math.max(0,Math.min(state.maxMp,Number(old.mp??d.mp)||0));
- state.inventory={...d.inventory,...(old.inventory||{})};
- state.hostiles=Array.isArray(old.hostiles)?old.hostiles:[true,true];
- state.cleared=Array.isArray(old.cleared)?old.cleared:[];
- state.looted=Array.isArray(old.looted)?old.looted:[];
- state.journal=Array.isArray(old.journal)?old.journal:d.journal;
- state.crew=Array.isArray(old.crew)?old.crew:d.crew;
- state.room=typeof old.room==='number'?old.room:(typeof old.interior==='number'?old.interior:null);
- if(state.room!==null&&(!Number.isInteger(state.room)||state.room<0||state.room>=buildings.length))state.room=null;
- if(old.worldLayout!==2){if(state.room===null)state.y+=MAP_OFFSET;state.worldLayout=2;}
- state.x=Math.max(1,Math.min(18,Number(state.x)||10));state.y=Math.max(1,Math.min(rows-2,Number(state.y)||defaults().y));
- state.gateOpen=state.relays.length>0&&state.relays.every(Boolean);
+ try{
+  const raw=localStorage.getItem(SAVE_KEY);
+  if(!raw)return;
+  const saved=JSON.parse(raw);
+  if(!saved||typeof saved!=='object'||Array.isArray(saved))return;
+  const base=defaults();
+  state={...base,...saved};
+
+  const relayIds=relaySpots.map(r=>r.id);
+  const hostileIds=HOSTILES.map(h=>h.id);
+  const lootIds=buildings.map(b=>b.room?.loot?.id).filter(Boolean);
+  state.activeRelays=Array.isArray(saved.activeRelays)?[...new Set(saved.activeRelays.filter(id=>relayIds.includes(id)))]:[];
+  state.defeatedHostiles=Array.isArray(saved.defeatedHostiles)?[...new Set(saved.defeatedHostiles.filter(id=>hostileIds.includes(id)))]:[];
+  state.cleared=Array.isArray(saved.cleared)?[...new Set(saved.cleared.filter(id=>buildings.some(b=>b.id===id)))]:[];
+  state.looted=Array.isArray(saved.looted)?[...new Set(saved.looted.filter(id=>lootIds.includes(id)))]:[];
+  state.inventory={...base.inventory,...(saved.inventory&&typeof saved.inventory==='object'&&!Array.isArray(saved.inventory)?saved.inventory:{})};
+  state.journal=Array.isArray(saved.journal)?saved.journal:base.journal;
+  state.crew=Array.isArray(saved.crew)?saved.crew:base.crew;
+  state.room=buildings.some(b=>b.id===saved.room)?saved.room:null;
+
+  const maxHp=Number(saved.maxHp),maxMp=Number(saved.maxMp),hp=Number(saved.hp),mp=Number(saved.mp);
+  const x=Number(saved.x),y=Number(saved.y),credits=Number(saved.credits),chapter=Number(saved.chapter);
+  state.maxHp=Number.isFinite(maxHp)&&maxHp>0?maxHp:base.maxHp;
+  state.maxMp=Number.isFinite(maxMp)&&maxMp>0?maxMp:base.maxMp;
+  state.hp=Number.isFinite(hp)?Math.max(0,Math.min(state.maxHp,hp)):base.hp;
+  state.mp=Number.isFinite(mp)?Math.max(0,Math.min(state.maxMp,mp)):base.mp;
+  state.x=Number.isFinite(x)?Math.max(1,Math.min(cols-2,x)):base.x;
+  state.y=Number.isFinite(y)?Math.max(1,Math.min(rows-2,y)):base.y;
+  state.credits=Number.isFinite(credits)?Math.max(0,credits):base.credits;
+  state.chapter=Number.isFinite(chapter)?Math.max(1,chapter):base.chapter;
  }catch(e){state=defaults()}
 }
-function save(){try{localStorage.setItem('neon-ashes-save-v4',JSON.stringify({...state,relayCount:state.relays.filter(Boolean).length}));}catch(e){}}
-function relayCount(){return state.relays.filter(Boolean).length}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(state))}catch(e){}}
+function isRelayActive(relay){return state.activeRelays.includes(relay.id)}
+function relayCount(){return relaySpots.filter(isRelayActive).length}
+function allRelaysActive(){return relaySpots.length>0&&relayCount()===relaySpots.length}
 function say(t){lastInfo=t;$('statusText').textContent=t}
 function hpUI(){$('hpPill').textContent='HP '+state.hp+'/'+state.maxHp;$('mpPill').textContent='MP '+state.mp+'/'+state.maxMp;$('relayPill').textContent='RELAYS '+relayCount()+'/'+relaySpots.length}
 function setScreen(s){
@@ -37,7 +50,10 @@ function setScreen(s){
  $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.screen===s));
  $('whereText').textContent=s.toUpperCase();
  $('controls').style.visibility=['field','map'].includes(s)?'visible':'hidden';
- if(s==='field')say(state.room===null?'Find the '+relaySpots.length+' relays. Follow the gold marker on your map.':roomNames[state.room]+' // Search the room.');
+ if(s==='field'){
+  const room=buildings.find(b=>b.id===state.room);
+  say(room?room.roomName+' // Search the room.':'Find the '+relaySpots.length+' relays. Follow the gold marker on your map.');
+ }
  if(s==='map')say('District overview // your position, buildings, relay progress and next objective.');
  if(s==='crew')say('Party dossiers // tap Kira, Vex or Morrow to inspect.');
  if(s==='journal')say('Mission log // Chapter '+state.chapter);
