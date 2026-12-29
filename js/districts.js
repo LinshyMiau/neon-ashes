@@ -126,13 +126,11 @@ function initializeDistrictState(saved=state){
  DISTRICTS.forEach(district=>{
   if(savedMap[district.id])state.districtProgress[district.id]=normalizeDistrictProgress(district,savedMap[district.id]);
  });
- // Migrate the previous single-district save format without losing Floodline progress.
- const activeSource=savedMap[requestedId]||{
-  activeRelays:source.activeRelays,defeatedHostiles:source.defeatedHostiles,
-  cleared:source.cleared,looted:source.looted,completedMilestones:source.completedMilestones
- };
+ // Only the current district-keyed save format is accepted; legacy root arrays are ignored.
+ const activeSource=savedMap[requestedId]||{};
  state.districtProgress[requestedId]=normalizeDistrictProgress(getCurrentDistrict(),activeSource);
  restoreActiveDistrictProgress();
+ state.chapter=Math.max(Number(state.chapter)||1,Number(getCurrentDistrict().chapter)||1);
  state.completedDistricts=Array.isArray(source.completedDistricts)
   ?[...new Set(source.completedDistricts.filter(id=>!!getDistrictById(id)))]
   :[];
@@ -167,8 +165,11 @@ function districtPayloadMatches(match,payload){
 
 function isDistrictConditionMet(condition){
  if(!condition)return true;
- if(condition.type==='all')return (condition.conditions||[]).every(isDistrictConditionMet);
- if(condition.type==='any')return (condition.conditions||[]).some(isDistrictConditionMet);
+ if(condition.type==='all'||condition.type==='any'){
+  const conditions=condition.conditions;
+  if(!Array.isArray(conditions)||!conditions.length)return false;
+  return condition.type==='all'?conditions.every(isDistrictConditionMet):conditions.some(isDistrictConditionMet);
+ }
  if(condition.type==='allRelaysActive')return allRelaysActive();
  if(condition.type==='districtComplete')return state.completedDistricts.includes(state.activeDistrictId);
  if(condition.type==='milestoneComplete')return state.completedMilestones.includes(condition.id);
@@ -214,7 +215,7 @@ function activateDistrictExit(exit){
 
 function handleDistrictDomainEvent(eventName,payload={}){
  const district=getCurrentDistrict();
- if(!district||((payload.districtId||district.id)!==district.id))return;
+ if(!district||payload?.districtId!==district.id)return;
  (district.milestones||[]).forEach(milestone=>{
   if(milestone.event!==eventName||state.completedMilestones.includes(milestone.id))return;
   if(!districtPayloadMatches(milestone.match,payload))return;
@@ -254,7 +255,7 @@ function presentPendingDistrictCompletion(){
  return true;
 }
 
-applyDistrictContent(state.activeDistrictId);
+initializeDistrictState(state);
 // District milestones may react to any ordinary domain event. districtCompleted is
 // intentionally excluded to prevent recursive completion chains in one subscriber.
 Object.values(GAME_EVENTS).filter(eventName=>eventName!==GAME_EVENTS.DISTRICT_COMPLETED)
