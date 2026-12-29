@@ -68,11 +68,13 @@ test('app-shell base colours are applied from the shared render palette', async 
         gold: style.getPropertyValue('--chrome-gold').trim(),
         red: style.getPropertyValue('--chrome-red').trim()
       },
-      resolvedBackground: style.getPropertyValue('--bg').trim()
+      resolvedBackground: getComputedStyle(document.body).backgroundColor
     };
   });
   assert.deepEqual(values.css, values.palette, 'CSS tokens should match the shared palette');
-  assert.equal(values.resolvedBackground, values.palette.bg);
+  const hex = values.palette.bg.slice(1);
+  const expectedBackground = 'rgb(' + [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16)).join(', ') + ')';
+  assert.equal(values.resolvedBackground, expectedBackground);
   await context.close();
 });
 
