@@ -23,3 +23,25 @@
 ### Open questions
 
 - None for step 1.1.
+
+## 29 December 2026 — Step 1.2: Reference images
+
+### Changed
+
+- Compared root `visual_ref.png` with `docs/reference.png`. Both are 941×1672 RGB images and their decoded pixel data is identical; the PNG files differed only in encoding/metadata. Removed the redundant root copy and kept `docs/reference.png` as the canonical full-street reference.
+- Confirmed the two house close-ups were already present in `docs/`: `visual_ref_lit.png` (lit house) and `visual_ref_unlit.jpg` (dark/unlit house). Inspected both and retained their existing descriptive filenames.
+
+### Validation
+
+- Pixel-by-pixel comparison of the two full-size references found no differing pixels.
+- Visually inspected both house crops; one shows the lit house and the other the dark/unlit house.
+- Under Node 22.24.0, `npm test` passed all 97 tests and `npm run validate:assets` passed (1 module entry point, 37 imported module files and 37 runtime assets checked against 41 offline precache entries).
+- `node tools/screenshot.mjs 7 33 /tmp/neon-ashes-step-1-2-node22.png` succeeded with no page errors and saved a 412×892 screenshot at 2× scale. A reduced side-by-side view with `docs/reference.png` was inspected; no game/rendering files changed in this documentation-only step.
+
+### Not checked
+
+- No real-device or mobile Brave review was part of this reference-file cleanup.
+
+### Open questions
+
+- None for step 1.2.
