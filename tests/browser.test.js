@@ -697,16 +697,18 @@ test('Floodline facades show neon signage, worn foundations and lit vending mach
     ctx.save();
     ctx.setTransform(2,0,0,2,0,0);
     ctx.clearRect(0,0,320,224);
+    const viewOffsetY = 26*16 - 12;
+    ctx.translate(0,-viewOffsetY);
     drawStreetComposition(district);
     drawProps(district);
     const wallTop = 26*16 + 4*16 - 18;
     const wallBottom = 26*16 + 4*16 - 4;
     const pixels = {
-      westSign: sample(29,wallTop+1),
-      eastSign: sample(205,wallTop+1),
-      foundation: sample(40,wallBottom-4),
-      cyanMachine: sample(8*16+7,32*16+4),
-      magentaMachine: sample(22*16+7,36*16+4)
+      westSign: sample(29,wallTop+1-viewOffsetY),
+      eastSign: sample(205,wallTop+1-viewOffsetY),
+      foundation: sample(40,wallBottom-4-viewOffsetY),
+      cyanMachine: sample(8*16+7,32*16+4-viewOffsetY),
+      magentaMachine: sample(22*16+7,36*16+4-viewOffsetY)
     };
     const expected = {
       westSign: PALETTE.amber,
