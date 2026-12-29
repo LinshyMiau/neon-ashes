@@ -41,7 +41,7 @@ test('combat reports enemy defeat as an event with a stable payload', () => {
   });
   assert.equal(game.read('state.credits'), 29);
   assert.deepEqual(game.array('state.cleared'), [0]);
-  assert.deepEqual(game.array('state.defeatedHostiles'), ['test-hostile']);
+  assert.deepEqual(game.array('state.defeatedHostiles'), ['floodline-scout']);
   assert.equal(game.read('state.chapter'), 3);
   assert.equal(game.read("state.journal.some(entry => entry.includes('Event Warden defeated'))"), true);
 });
@@ -76,8 +76,10 @@ test('world content uses unique IDs and valid enemy references', () => {
     'objective IDs must be unique within each quest');
   assert.equal(game.read('QUESTS.every(quest => quest.objectives.every(objective => Object.values(GAME_EVENTS).includes(objective.event) && Number.isFinite(Number(objective.target)) && Number(objective.target) > 0))'), true,
     'quest objectives must use declared events and positive numeric targets');
-  assert.equal(game.read("QUESTS.every(quest => quest.rewards.every(reward => (reward.type==='credits' && Number.isFinite(Number(reward.amount))) || (reward.type==='item' && itemCatalog.some(item=>item.id===reward.itemId) && Number.isFinite(Number(reward.amount))))"), true,
-    'quest rewards must use supported reward types and known items');
+  assert.equal(game.read("QUESTS.every(quest => quest.rewards.every(reward => ['credits','item'].includes(reward.type) && Number.isFinite(Number(reward.amount))))"), true,
+    'quest rewards must use supported types and finite amounts');
+  assert.equal(game.read("QUESTS.every(quest => quest.rewards.every(reward => reward.type !== 'item' || itemCatalog.some(item => item.id === reward.itemId)))"), true,
+    'quest item rewards must reference known items');
   assert.equal(game.read("DISTRICTS.every(district => (district.exits||[]).every(exit => !exit.destinationDistrictId || !!getDistrictById(exit.destinationDistrictId)) && (district.exits||[]).every(exit => !exit.completionMilestoneId || district.milestones.some(milestone => milestone.id===exit.completionMilestoneId)))"), true);
 });
 
