@@ -140,6 +140,17 @@ function drawFacadeFeature(feature,bounds){
 
 
 
+// Ground-floor windows for the specialised street-house facade.
+function drawFrontWindow(x,y,lit,style){
+ const width=16,height=9;
+ rect(x-2,y-2,width+4,height+5,B.windowFrame);
+ rect(x,y,width,height,lit?style.window:B.unlitWindow);
+ rect(x+Math.floor(width/2),y,1,height,B.windowMullion);
+ rect(x,y+Math.floor(height/2),width,1,B.windowCrossbar);
+ rect(x-2,y+height+1,width+4,2,B.windowSill);
+ if(lit)rect(x+2,y+2,2,1,B.windowGlint);
+}
+
 function houseRoofOpacity(building,player){
  if(!player||!Number.isFinite(player.x)||!Number.isFinite(player.y))return 1;
  const dx=Math.max(building.x-player.x,0,player.x-(building.x+building.w-1));
