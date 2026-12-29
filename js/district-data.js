@@ -95,8 +95,8 @@ const AUTHORED_DISTRICTS=[
   },
   streetScene:{
    facades:[
-    {id:'west-terrace',x:1,y:26,w:4,h:4,style:'residential',label:'ROW 04',doorOffset:-7,accent:'amber'},
-    {id:'east-meter-house',x:12,y:26,w:3,h:4,style:'archive',label:'METER 06',doorOffset:-4,accent:'neonCyan'}
+    {id:'west-terrace',x:1,y:26,w:4,h:4,style:'residential',label:'ROW 04',accent:'amber'},
+    {id:'east-meter-house',x:12,y:26,w:3,h:4,style:'archive',label:'METER 06',accent:'neonCyan'}
    ],
    sidewalks:[
     {id:'north-pavement',x:1,y:32,w:30,h:2,roadEdge:'south'},
