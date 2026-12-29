@@ -1,11 +1,9 @@
 'use strict';
 
 // Journal text wrapping and journal screen.
-// Classic script: functions intentionally share the game's global scope.
-
 function wrapJournalLine(value,maxWidth,fontSize){
  ctx.save();ctx.font='bold '+fontSize+'px monospace';
- const words=String(value).split(/\s+/),lines=[];let line='';
+ const words=String(value).split(/\\s+/),lines=[];let line='';
  for(const word of words){
   const test=line?line+' '+word:word;
   if(line&&ctx.measureText(test).width>maxWidth){lines.push(line);line=word}
@@ -21,18 +19,24 @@ function drawJournal(){
  rect(10,30,300,H-42,'#1a303b');
  text('CHAPTER '+state.chapter+' // THE FLOODLINE',18,46,'#e4c98f',7);
 
- const next=relaySpots.find(r=>!isRelayActive(r));
- const objective=state.chapter>=3?'The signal beyond the gate is waiting.':
-  allRelaysActive()?'Reach the Warden Gate to the north.':
-  next?'Locate and synchronise '+next.name+'.':'Synchronise all '+relaySpots.length+' relays.';
- rect(18,58,284,Math.floor(H*.17),'#203945');
- text('ACTIVE OBJECTIVE',27,76,'#e4c98f',7);
- const objectiveLines=wrapJournalLine(objective,260,8);
- objectiveLines.slice(0,2).forEach((line,i)=>text(line,27,96+i*15,'#d3e0df',6));
- text('RELAYS  '+relayCount()+'/'+relaySpots.length,27,126,'#83d4c5',7);
+ const summary=getActiveQuestSummary();
+ rect(18,58,284,78,'#203945');
+ text('ACTIVE QUEST',27,76,'#e4c98f',7);
+ text(summary?summary.quest.title:'All assigned quests are complete.',27,91,'#d3e0df',6);
+ if(summary){
+  summary.objectives.slice(0,2).forEach((objective,index)=>{
+   const line=objective.label+'  '+objective.count+'/'+objective.target;
+   const wrapped=wrapJournalLine(line,260,8);
+   text(wrapped[0],27,106+index*12,objective.count>=objective.target?'#83d4c5':'#cad9da',6);
+  });
+  if(summary.objectives.length>2)text('+'+(summary.objectives.length-2)+' more objectives',27,130,'#9fc6c7',5);
+ }else{
+  text('The Floodline assignment is complete.',27,108,'#83d4c5',6);
+ }
+ text('RELAYS  '+relayCount()+'/'+relaySpots.length,226,76,'#83d4c5',6);
 
  const footer=Math.floor(H*.92);
- const start=Math.floor(H*.29),lineHeight=14;
+ const start=Math.max(148,Math.floor(H*.34)),lineHeight=14;
  text('RECENT EVENTS',18,start,'#e4c98f',7);
  let y=start+18;
  const entries=state.journal.slice(-12);
