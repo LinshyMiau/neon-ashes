@@ -165,6 +165,7 @@ function completeReadyQuests(eventDistrictId=state.activeDistrictId){
  while(completedOne){
   completedOne=false;
   const quest=QUESTS.find(item=>
+   (!item.districtId||item.districtId===eventDistrictId)&&
    !state.completedQuests.includes(item.id)&&questIsReadyToComplete(item)
   );
   if(!quest)continue;
