@@ -75,3 +75,33 @@
 
 - None for step 1.3. Do not start step 2.1 until the owner separately asks for it.
 
+## 29 December 2026 — Step 2.1: Roads and ground
+
+### Changed
+
+- Replaced the transverse-looking road marks with short centre-line dashes aligned to each road's travel axis. The road records, footprints and dry matte asphalt settings are unchanged.
+- Refined sidewalk kerbs with stepped pixel-art ends and added short, irregular cracks inside paving slabs. Kerbs, cracks and ground flecks use the existing palette.
+- Replaced arithmetic-progression ground debris and street-litter placement with deterministic hashed scatter. Lawn tufts now use the same shared hash function.
+- Added the district-owned lawn overlay to the Map tab after road shapes, so the retired vertical side road is hidden wherever the authored lawn covers it in the street view.
+- Bumped the service-worker cache from neon-ashes-v26 to neon-ashes-v27 for the changed runtime renderers.
+- Added browser regression checks for road-mark direction, kerb ends, paving cracks, repeatable litter scatter and the Map tab lawn overlay.
+
+### Validation
+
+- Started from main at 0ac4517 on branch art/2-1-roads.
+- npm ci completed successfully.
+- With Node v22.24.0, JavaScript syntax checks passed across js, scripts and tests.
+- npm run test:browser passed all 23 browser tests; npm test passed all 99 tests (0 failed).
+- npm run validate:assets passed: 1 module entry point, 37 imported module files/runtime assets and 41 offline precache entries. git diff --check passed.
+- Captured the street at tile 7,33 and the Map tab at 412×892, device scale 2. Both rendered; no uncaught browser errors were reported in the Map tab capture.
+- Inspected a reduced side-by-side view of the updated street and docs/reference.png. This checks overall composition only, not fine detail on a physical device.
+
+### Not checked
+
+- No physical-device Brave/touch review was performed in this session.
+- Landscape remains explicitly out of scope under the owner review decision from 29 December 2026.
+- The changes have not yet been reviewed in a Vercel PR preview.
+
+### Open questions
+
+- None for step 2.1.

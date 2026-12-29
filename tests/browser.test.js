@@ -651,6 +651,132 @@ test('Floodline residential street composes connected facades, pavement and junc
   await context.close();
 });
 
+test('road markings follow their axes and paving/litter details are deterministic', async () => {
+  const { context, page } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{ drawGround, drawStreetComposition, drawProps }, { ctx, T, W, H }, { PALETTE }] = await Promise.all([
+      import('/js/draw-environment.js'),
+      import('/js/config.js'),
+      import('/js/render-theme.js')
+    ]);
+    const rgb = hex => hex.slice(1).match(/.{2}/g).map(value => parseInt(value, 16));
+    const sample = (x, y) => Array.from(
+      ctx.getImageData(Math.round(x * 2), Math.round(y * 2), 1, 1).data.slice(0, 3)
+    );
+    ctx.save();
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    drawGround({
+      world: { cols: 12, rows: 12 },
+      map: { roads: [
+        { x: 1, y: 0, w: 2, h: 12, axis: 'vertical' },
+        { x: 4, y: 4, w: 8, h: 2, axis: 'horizontal' }
+      ] }
+    });
+    const roadMark = rgb(PALETTE.exterior.ground.roadMark);
+    const verticalMark = sample(32, 8);
+    const verticalSide = sample(33, 8);
+    const horizontalMark = sample(72, 80);
+    const horizontalSide = sample(72, 81);
+
+    ctx.clearRect(0, 0, W, H);
+    const sidewalk = { x: 2, y: 2, w: 10, h: 2, roadEdge: 'south' };
+    drawStreetComposition({
+      buildings: [],
+      streetScene: {
+        sidewalks: [sidewalk], lawns: [], paths: [], facades: [],
+        signs: [], crossings: [], drains: [], lights: []
+      }
+    });
+    const curbColor = rgb(PALETTE.exterior.streetscape.curb);
+    const jointColor = rgb(PALETTE.exterior.streetscape.pavingJoint);
+    const curbY = sidewalk.y * T + sidewalk.h * T - 2;
+    const curbCentre = sample(sidewalk.x * T + 8, curbY);
+    const curbEnd = sample(sidewalk.x * T, curbY);
+    let pavingJointPixels = 0;
+    for (let y = sidewalk.y * T + 3; y < (sidewalk.y + sidewalk.h) * T - 3; y++) {
+      for (let x = sidewalk.x * T + 1; x < (sidewalk.x + sidewalk.w) * T - 1; x++) {
+        if (sample(x, y).every((value, index) => value === jointColor[index])) pavingJointPixels++;
+      }
+    }
+
+    ctx.clearRect(0, 0, W, H);
+    const litterDistrict = {
+      props: [], world: { cols: 20, rows: 20 }, streetScene: { lawns: [] }
+    };
+    const checksum = pixels => {
+      let value = 2166136261;
+      for (let i = 0; i < pixels.length; i++) value = Math.imul(value ^ pixels[i], 16777619);
+      return value >>> 0;
+    };
+    drawProps(litterDistrict);
+    const first = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height).data;
+    const firstChecksum = checksum(first);
+    const detail = rgb(PALETTE.exterior.props.detail);
+    let litterPixels = 0;
+    for (let i = 0; i < first.length; i += 4) {
+      if (first[i] === detail[0] && first[i + 1] === detail[1] && first[i + 2] === detail[2]) litterPixels++;
+    }
+    ctx.clearRect(0, 0, W, H);
+    drawProps(litterDistrict);
+    const second = ctx.getImageData(0, 0, ctx.canvas.width, ctx.canvas.height).data;
+    const secondChecksum = checksum(second);
+    ctx.restore();
+
+    return {
+      roadMark: roadMark.join(','),
+      verticalMark: verticalMark.join(','),
+      verticalSide: verticalSide.join(','),
+      horizontalMark: horizontalMark.join(','),
+      horizontalSide: horizontalSide.join(','),
+      curbColor: curbColor.join(','),
+      curbCentre: curbCentre.join(','),
+      curbEnd: curbEnd.join(','),
+      pavingJointPixels, litterPixels,
+      litterDeterministic: firstChecksum === secondChecksum
+    };
+  });
+
+  assert.equal(result.verticalMark, result.roadMark, 'vertical-road dashes should be narrow and run north-south');
+  assert.notEqual(result.verticalSide, result.roadMark, 'vertical-road dashes should not span the lane');
+  assert.equal(result.horizontalMark, result.roadMark, 'horizontal-road dashes should run east-west');
+  assert.notEqual(result.horizontalSide, result.roadMark, 'horizontal-road dashes should be one pixel high');
+  assert.equal(result.curbCentre, result.curbColor, 'the kerb should retain a clear highlight');
+  assert.notEqual(result.curbEnd, result.curbColor, 'the kerb should taper at its ends');
+  assert.ok(result.pavingJointPixels > 242, 'the paving should contain extra broken crack marks');
+  assert.ok(result.litterPixels > 0, 'hashed scatter should still draw street litter');
+  assert.equal(result.litterDeterministic, true, 'street litter should repeat for the same world');
+  await context.close();
+});
+
+test('Map tab masks the old side road wherever the lawn covers it', async () => {
+  const { context, page } = await openGamePage();
+  await page.locator('#tabs button[data-screen="map"]').click();
+  const result = await page.evaluate(async () => {
+    const [{ ctx, W, H }, { PALETTE }, { getCurrentDistrict }] = await Promise.all([
+      import('/js/config.js'),
+      import('/js/render-theme.js'),
+      import('/js/districts.js')
+    ]);
+    const world = getCurrentDistrict().world;
+    const sx = 250 / world.cols;
+    const availableHeight = Math.max(60, H - 112);
+    const sy = Math.min(9.5, availableHeight / world.rows);
+    const mapHeight = world.rows * sy;
+    const mapX = (W - world.cols * sx) / 2;
+    const mapY = 43 + Math.max(0, (availableHeight - mapHeight) / 2);
+    // Tile 5.5, 30.5 lies on the old vertical road, beneath the authored lawn.
+    const x = mapX + 5.5 * sx;
+    const y = mapY + 30.5 * sy;
+    const actual = Array.from(ctx.getImageData(Math.round(x * 2), Math.round(y * 2), 1, 1).data.slice(0, 3));
+    const expected = PALETTE.exterior.streetscape.lawn.slice(1).match(/.{2}/g).map(value => parseInt(value, 16));
+    return { actual, expected };
+  });
+  assert.deepEqual(result.actual, result.expected, 'the map should show lawn, not road, beneath the old side-road footprint');
+  await context.close();
+});
+
 test('Floodline facades show neon signage and lit vending machines', async () => {
   const { context, page, errors } = await openGamePage();
   const result = await page.evaluate(async () => {
