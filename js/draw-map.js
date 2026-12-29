@@ -6,8 +6,10 @@
 function drawMap(){
  rect(0,0,W,H,'#0b1821');
  const next=relaySpots.find(r=>!isRelayActive(r));
+ const questSummary=getActiveQuestSummary();
+ const focus=questSummary?.objectives.find(objective=>objective.count<objective.target);
  text('FLOODLINE // DISTRICT MAP',12,16,'#d3e7e5',8);
- const objective=allRelaysActive()?'OBJECTIVE  REACH THE WARDEN GATE':next?'NEXT  '+next.name.toUpperCase():'OBJECTIVE  ALL RELAYS SYNCHRONISED';
+ const objective=focus?'QUEST  '+focus.count+'/'+focus.target+'  '+focus.label.toUpperCase():questSummary?'QUEST  '+questSummary.quest.title.toUpperCase():allRelaysActive()?'OBJECTIVE  REACH THE WARDEN GATE':next?'NEXT  '+next.name.toUpperCase():'OBJECTIVE  ALL RELAYS SYNCHRONISED';
  text(objective.slice(0,38),12,31,'#e8c98a',6);
 
  const sx=12.5,sy=9.5,mapX=35,mapY=47;

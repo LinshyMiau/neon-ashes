@@ -3,11 +3,12 @@
 // Synchronous, in-memory domain events. Subscribers run in registration order.
 // Keep this intentionally small: no queue, persistence, wildcard topics or async handlers.
 // Payloads: relayActivated {relayId}; roomLootCollected {buildingId,lootId};
-// enemyDefeated {enemyName,reward,roomId?,hostileId?,isBoss}.
+// enemyDefeated {enemyName,reward,roomId?,hostileId?,isBoss}; questCompleted {questId,rewards}.
 const GAME_EVENTS = Object.freeze({
  RELAY_ACTIVATED: 'relayActivated',
  ROOM_LOOT_COLLECTED: 'roomLootCollected',
- ENEMY_DEFEATED: 'enemyDefeated'
+ ENEMY_DEFEATED: 'enemyDefeated',
+ QUEST_COMPLETED: 'questCompleted'
 });
 const gameEventListeners = new Map();
 

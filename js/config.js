@@ -25,5 +25,5 @@ const relaySpots=[
  {id:'floodline',x:9,y:11+MAP_OFFSET,name:'Floodline relay'},
  {id:'archive',x:17,y:7+MAP_OFFSET,name:'Archive relay'}
 ];
-const defaults=()=>({x:10,y:7+MAP_OFFSET,hp:24,maxHp:24,mp:8,maxMp:8,inventory:{medkit:2,ether:2,stim:1},credits:12,activeRelays:[],room:null,crew:['Vex','Morrow'],journal:['Kira reached the Floodline.','A Warden signal is repeating beneath the rain.'],looted:[],cleared:[],defeatedHostiles:[],chapter:1});
+const defaults=()=>({x:10,y:7+MAP_OFFSET,hp:24,maxHp:24,mp:8,maxMp:8,inventory:{medkit:2,ether:2,stim:1},credits:12,activeRelays:[],room:null,crew:['Vex','Morrow'],journal:['Kira reached the Floodline.','A Warden signal is repeating beneath the rain.'],looted:[],cleared:[],defeatedHostiles:[],completedQuests:[],questProgress:{},chapter:1});
 let state=defaults(),screen='field',battle=null,frame=0,walkFrame=0,facing=2,moveTimer=null,moveDir=null;
