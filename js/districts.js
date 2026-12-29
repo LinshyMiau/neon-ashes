@@ -40,7 +40,7 @@ const DISTRICTS=[
   exits:[
    {
     id:'warden-gate',name:'Warden Gate',position:{x:10,y:1+MAP_OFFSET},
-    trigger:{x:10,y:1+MAP_OFFSET,radius:1},visual:'gate',
+    trigger:{area:{x:9,y:1+MAP_OFFSET,w:3,h:1},interactRadius:1},visual:'gate',
     requires:{type:'allRelaysActive'},encounter:{enemy:'warden'},openedTitle:'WARDEN RESPONSE',
     completionMilestoneId:'sentinel-felled',destinationDistrictId:null,
     lockedMessage:'The Warden Gate is sealed. Synchronise every relay first.',
@@ -56,7 +56,7 @@ const DISTRICTS=[
    },
    {
     id:'sentinel-felled',event:GAME_EVENTS.ENEMY_DEFEATED,
-    match:{isBoss:true},chapter:3,completesDistrict:true,
+    match:{districtExitId:'warden-gate'},chapter:3,completesDistrict:true,
     completion:{
      title:'CHAPTER COMPLETE',
      message:'The Warden signal falls silent. The Floodline route is secured. The next district can now be connected as data.',
@@ -165,19 +165,33 @@ function districtPayloadMatches(match,payload){
  );
 }
 
-function isDistrictExitUnlocked(exit){
- if(!exit?.requires)return true;
- if(exit.requires.type==='allRelaysActive')return allRelaysActive();
- if(exit.requires.type==='districtComplete')return state.completedDistricts.includes(state.activeDistrictId);
+function isDistrictConditionMet(condition){
+ if(!condition)return true;
+ if(condition.type==='all')return (condition.conditions||[]).every(isDistrictConditionMet);
+ if(condition.type==='any')return (condition.conditions||[]).some(isDistrictConditionMet);
+ if(condition.type==='allRelaysActive')return allRelaysActive();
+ if(condition.type==='districtComplete')return state.completedDistricts.includes(state.activeDistrictId);
+ if(condition.type==='milestoneComplete')return state.completedMilestones.includes(condition.id);
+ if(condition.type==='questComplete')return state.completedQuests.includes(condition.id);
+ if(condition.type==='allHostilesDefeated')return HOSTILES.every(hostile=>state.defeatedHostiles.includes(hostile.id));
+ if(condition.type==='allRoomsCleared')return buildings.filter(building=>building.room?.encounter).every(building=>state.cleared.includes(building.id));
  return false;
 }
+function isDistrictExitUnlocked(exit){return isDistrictConditionMet(exit?.requires);}
 
 function findDistrictExitAt(x=state.x,y=state.y,forMovement=false){
  const exits=getCurrentDistrict()?.exits||[];
  return exits.find(exit=>{
-  const trigger=exit.trigger||exit.position;
-  const radius=Number(trigger.radius)||0;
-  return Math.abs(x-trigger.x)<=radius&&(forMovement?y<=trigger.y:y<=trigger.y+1);
+  const trigger=exit.trigger||{};
+  const area=trigger.area||{
+   x:(trigger.x??exit.position.x)-(Number(trigger.radius)||0),
+   y:trigger.y??exit.position.y,
+   w:(Number(trigger.radius)||0)*2+1,
+   h:1
+  };
+  const radius=forMovement?0:Math.max(0,Number(trigger.interactRadius??1));
+  return x>=area.x-radius&&x<area.x+area.w+radius&&
+   y>=area.y-radius&&y<area.y+area.h+radius;
  })||null;
 }
 
@@ -241,5 +255,7 @@ function presentPendingDistrictCompletion(){
 }
 
 applyDistrictContent(state.activeDistrictId);
-onGameEvent(GAME_EVENTS.RELAY_ACTIVATED,payload=>handleDistrictDomainEvent(GAME_EVENTS.RELAY_ACTIVATED,payload));
-onGameEvent(GAME_EVENTS.ENEMY_DEFEATED,payload=>handleDistrictDomainEvent(GAME_EVENTS.ENEMY_DEFEATED,payload));
+// District milestones may react to any ordinary domain event. districtCompleted is
+// intentionally excluded to prevent recursive completion chains in one subscriber.
+Object.values(GAME_EVENTS).filter(eventName=>eventName!==GAME_EVENTS.DISTRICT_COMPLETED)
+ .forEach(eventName=>onGameEvent(eventName,payload=>handleDistrictDomainEvent(eventName,payload)));
