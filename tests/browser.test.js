@@ -329,7 +329,7 @@ test('enemy wind-up damages Kira and returns control to the player', async () =>
   await page.keyboard.press('ArrowLeft');
   await page.waitForFunction(() => getComputedStyle(document.querySelector('#battleDock')).display !== 'none');
 
-  const initialHp = await page.evaluate(() => Number(document.querySelector('#hpPill').textContent.match(/HP\\s+(\\d+)/)?.[1]));
+  const initialHp = await page.evaluate(() => Number(document.querySelector('#hpPill').textContent.match(/[0-9]+/)?.[1]));
   await page.locator('#battleOptions button[data-choice="strike"]').click();
   await page.waitForFunction(() => document.querySelector('#battleText').textContent.startsWith('Kira uses Strike'));
 
@@ -341,7 +341,7 @@ test('enemy wind-up damages Kira and returns control to the player', async () =>
     () => document.querySelector('#battleText').textContent.includes('hits Kira for'),
     { timeout: 7000 }
   );
-  const damagedHp = await page.evaluate(() => Number(document.querySelector('#hpPill').textContent.match(/HP\\s+(\\d+)/)?.[1]));
+  const damagedHp = await page.evaluate(() => Number(document.querySelector('#hpPill').textContent.match(/[0-9]+/)?.[1]));
   assert.ok(damagedHp < initialHp, 'the enemy turn must reduce Kira HP');
 
   await page.waitForFunction(
