@@ -1,37 +1,33 @@
 # Neon Ashes — AI handover
 
-**Purpose:** compact, code-oriented reference for AI coding agents. Read this first; then inspect only the source files relevant to the task. Source code is authoritative if this file and implementation disagree. Keep this file concise and update it when architecture or contracts change.
+**Use:** compact project context for AI coders. Start at `AGENTS.md`, then read this file and inspect only task-relevant source. Source code wins if docs drift. Keep this file concise; update it with changes to architecture/contracts.
 
-## Project constraints
+## Constraints and decisions
 
-- Static mobile-first game: HTML + CSS + vanilla browser JavaScript; no framework, package manager, bundler or build step.
-- Current JS architecture is **classic scripts sharing one global scope**. They are not ES modules. `index.html` script order is significant; top-level names must be unique.
-- Do not add new globals casually, mix `import/export` into the current scripts, or reorder script tags without checking all dependencies.
-- Stable IDs are the identity for world content and persisted progress. Do not use array positions as identity.
-- Keep gameplay/state changes out of drawing modules. Drawing modules render existing state.
-- No old-save migration is maintained. The current localStorage key is `neon-ashes-save`.
-
-## Architecture decision / known debt
-
-Classic scripts were originally chosen for the simplest no-build browser setup. That convenience now creates implicit dependencies, global-name collision risk and dependence on script order. It is not a browser or Vercel limitation.
-
-**Recommended direction:** migrate to native browser ES modules (`<script type="module">` + explicit imports/exports), initially without a bundler. This gives module scope and explicit dependencies while preserving the static deployment model. It is not yet implemented. The existing code relies on many shared mutable bindings, so migration must be a dedicated, coherent refactor: define state ownership, map dependencies/cycles, convert modules, replace script tags with one module entry point, update CI's asset checks, and test startup/gameplay/offline behaviour. Do not attempt a partial one-file conversion.
+- Static mobile-first game: HTML/CSS/vanilla browser JS. No framework, package manager, bundler or build step.
+- Current JS uses **classic scripts in one shared global scope**, not ES modules. `index.html` order is significant; top-level declarations must not collide.
+- Do not mix `import/export` into this runtime or reorder scripts casually.
+- **ES-module migration is deferred, not a current recommendation.** Native browser modules would provide private scopes/explicit dependencies without requiring a bundler, but would not materially reduce AI token use. Conversion touches most files because shared mutable bindings are reassigned across systems. Reassess only after state ownership/dependencies are clearer and gameplay tests exist, or when explicitly requested. Never partially convert one file.
+- Stable IDs identify relays, hostile instances, buildings and loot. Never use array position as identity.
+- Keep state/gameplay mutation out of drawing modules. Drawers render current shared state.
+- No event bus or quest engine exists yet; exploration/battle update the journal/progression directly.
+- No old-save migration. Current localStorage key: `neon-ashes-save`.
 
 ## Source map
 
-| File | Owns / authoritative for |
+| File | Source of truth / responsibility |
 |---|---|
-| `index.html` | DOM elements; current classic-script load order |
+| `index.html` | DOM; current classic-script load order |
 | `styles.css` | Layout, responsive sizing, touch controls, dialogs |
-| `js/config.js` | Canvas/grid geometry; `buildings`, `relaySpots`; `defaults()` |
+| `js/config.js` | Canvas/grid; `buildings`, `relaySpots`, `defaults()`; declares shared bindings `state,screen,battle,frame,walkFrame,facing,moveTimer,moveDir` |
 | `js/data.js` | `characterSheets`, `Effect`, `Spell`, `Item`, `spellBook`, `itemCatalog`, `attackList` |
-| `js/state.js` | `state`, `screen`, save/load, progress helpers, HUD, `setScreen()` |
-| `js/explore.js` | `ENEMIES`, `HOSTILES`, movement/collision, doors, relays, room/field interactions |
-| `js/battle.js` | Battle lifecycle, timer, action resolution, victory/defeat |
-| `js/menus.js` | Field menu, bag, rest, help, dossiers |
-| `js/input.js` | Pointer joystick, keyboard and DOM event listeners |
+| `js/state.js` | Save/load validation, progress helpers, HUD, `setScreen()`; mutates `state`, assigns `screen` |
+| `js/explore.js` | `ENEMIES`, `HOSTILES`, movement/collision, doors, relays, room/field interactions; mutates progress/state |
+| `js/battle.js` | Creates/clears `battle`; battle clock/actions/rewards/victory/defeat; mutates player state |
+| `js/menus.js` | Field menu, bag, rest, help, dossiers; item/rest state changes |
+| `js/input.js` | Pointer joystick, keyboard and DOM listeners; input-specific pointer/repeat state |
 | `js/dialog.js` | `DialogueBox`, modal/choice dialogs |
-| `js/main.js` | Startup, service worker registration, animation loop |
+| `js/main.js` | Startup, service-worker registration, animation loop; increments `frame` |
 | `js/draw-primitives.js` | Pixel drawing primitives |
 | `js/draw-environment.js` | Ground, rain, roads, façades, props |
 | `js/draw-actors.js` | Kira/enemy sprites, relay markers, Warden Gate |
@@ -43,49 +39,46 @@ Classic scripts were originally chosen for the simplest no-build browser setup. 
 | `js/draw-combat.js` | Battle scene |
 | `js/draw-event.js` | Gate/chapter event scene |
 | `js/draw-screens.js` | `render()` dispatcher |
-| `sw.js` | Network-first fetch; cache is offline fallback; `ASSETS` list |
+| `sw.js` | Network-first fetch; cache is offline fallback; `ASSETS` |
 | `manifest.webmanifest` | Installable-app metadata |
 | `.github/workflows/validate.yml` | JS syntax + HTML script/SW asset consistency |
 
-**Load order:** config → data → state → drawing modules (primitives first; dispatcher last) → dialog → explore → battle → menus → input → main. See `index.html` for exact order.
+**Load order:** `config → data → state → draw-primitives → other draw modules → draw-screens → dialog → explore → battle → menus → input → main`. Check `index.html` for the exact order.
+
+### Shared-state caveat
+
+The bindings listed under `config.js` are declared there for classic-script visibility, **not centrally owned through an API**. `state` is mutated by state/explore/battle/menus; `battle` is assigned in battle; `screen` is assigned by `setScreen`; movement/frame bindings are advanced by explore/input/main. This cross-file mutation is the main reason an ESM migration is deferred. Do not assume a variable is immutable just because it is declared in another file.
 
 ## World/data contracts
 
-- Geometry: logical width `W=320`; `T=16` px tiles; `cols=20`; `rows/H/MAP_OFFSET` depend on viewport. World data coordinates are **tile coordinates**. Canvas positions multiply by `T`. Portrait layout exposes more rows.
-- `buildings[]` (`config.js`): `id,x,y,w,h,name,roomName,exteriorLabel,mapLabel,tone,door,room?`. `door` has `threshold,outsideSpawn,insideSpawn,insideExit`, each `{x,y}`. Keep `threshold` even for non-enterable buildings (renderers use it). `room` is optional; current shared schema is `room.encounter={enemy,reward,trigger:{x,y},position:{x,y}}` and `room.loot={id,x,y,credits,journal}`.
-- `relaySpots[]` (`config.js`): `{id,x,y,name}`. `activeRelays` stores IDs. HUD/map/journal/counts and gate-open visual derive from this list; never hard-code relay totals.
-- `ENEMIES` (`explore.js`): reusable enemy types (`name,kind,hp,attack`, optional `reward,boss`). `HOSTILES[]`: placed instances (`id,enemy,x,y,reward`). `enemy` references an ENEMIES key; `id` is the unique persistent instance identity.
-- Save progress collections are ID-based: `activeRelays`, `defeatedHostiles`, `cleared` (building IDs), `looted` (loot IDs). Keep these IDs stable. `room` stores the current building ID.
-- Add ordinary content in data first; shared logic/renderers should handle it. A new enemy visual `kind`, room mechanic/art, interaction type or boss behaviour may still need code.
+- Geometry: logical width `W=320`; `T=16` px tiles; `cols=20`; `rows/H/MAP_OFFSET` depend on viewport. Data positions are **tile coordinates**; canvas positions multiply by `T`. Portrait exposes more rows.
+- `buildings[]` (`config.js`): `id,x,y,w,h,name,roomName,exteriorLabel,mapLabel,tone,door,room?`. `door={threshold,outsideSpawn,insideSpawn,insideExit}`; each point is `{x,y}`. Keep `threshold` even without a room (renderers use it). Optional `room.encounter={enemy,reward,trigger:{x,y},position:{x,y}}`; `room.loot={id,x,y,credits,journal}`.
+- `relaySpots[]` (`config.js`): `{id,x,y,name}`. `activeRelays` stores IDs. Counts/HUD/map/journal/gate visual derive from this list; never hard-code totals.
+- `ENEMIES` (`explore.js`): enemy types (`name,kind,hp,attack`, optional `reward,boss`). `HOSTILES[]`: placed instances (`id,enemy,x,y,reward`); `enemy` references an ENEMIES key.
+- Save progress is ID-based: `activeRelays`, `defeatedHostiles`, `cleared` (building IDs), `looted` (loot IDs); `room` stores current building ID. Keep IDs stable or that progress is discarded on load.
+- Add ordinary content in data first. New enemy visual kinds, room mechanics/art, interaction types or boss behaviour still need code.
 
-## Current non-data-driven limitations
+## Current limitations / traps
 
-- This is one district, not a generic multi-area framework.
-- Warden Gate position/approach and chapter transitions are explicitly coded in `explore.js`, `draw-actors.js` and related screens.
-- Warden Sentinel victory has special handling in `battle.js`. A new area/gate/chapter/boss is **not** data-only today.
-- Shared room rendering uses one interior template. Building-specific layouts/furniture/obstacles need renderer work.
+- One district only; no generic area registry, gate/exit data model or reusable chapter-transition system. Warden Gate location/approach is explicit in `explore.js` and `draw-actors.js`; Sentinel completion is special-cased in `battle.js`.
+- Room rendering uses one shared interior template. Distinct layouts/furniture/obstacles need renderer changes.
+- Screens: `field,map,crew,journal,battle,event`. `setScreen()` is in `state.js`; `render()` dispatch is in `draw-screens.js`.
+- Buildings require INTERACT beside the threshold; walking into a doorway does not enter. Uncleared rooms start their encounter on entry. Loot/exit also require INTERACT near configured positions.
+- Roaming hostiles trigger within Chebyshev distance 2; defeated instances are tracked by ID.
+- Map is an overview, not a playable area. Field MENU contains BAG, REST and HELP. SCAN is not a separate action; INTERACT handles world objects.
+- Joystick tuning in `input.js`: dead zone 24px, radius 43px, first-step delay 190ms, repeat 235ms, direction hysteresis 8px. Test touch changes on a real phone.
+- Save loading filters IDs against current definitions. Renaming/removing IDs drops related progress. Clearing browser cache alone may not clear localStorage; clear site data for a fresh run.
 
-## Runtime behaviour / traps
+## Change and validation rules
 
-- Screens: `field,map,crew,journal,battle,event`. `setScreen()` in `state.js`; dispatcher `render()` in `draw-screens.js`.
-- Buildings require INTERACT next to the threshold; walking into a doorway does not enter.
-- Room entry starts its encounter if not in `state.cleared`. Loot uses INTERACT near its configured position; exit uses INTERACT near `insideExit`.
-- Roaming hostiles start combat within Chebyshev distance 2. Defeats are recorded by hostile ID.
-- Map is a district overview, not a playable area.
-- Input tuning in `input.js` is deliberate: dead zone 24px, radius 43px, first-step delay 190ms, repeat 235ms, direction hysteresis 8px. Test touch changes on a real phone.
-- Field menu groups BAG, REST and HELP. SCAN is not a separate action; INTERACT handles world objects.
-- Save load filters IDs against current definitions. Renaming/removing IDs drops the corresponding saved progress. Clearing browser cache alone may not clear localStorage; clear site data for a fresh run.
-
-## Change/validation rules
-
-1. Inspect current `main` and relevant implementation before editing; branch from latest main.
-2. Follow the source map; avoid unrelated refactors and duplicate sources of truth.
-3. New JS file (current architecture): add one `index.html` script tag in dependency order + `/js/...` entry in `sw.js` `ASSETS` + update this map.
-4. Keep `NOTES.md` in the same PR when changing module ownership, data schemas/IDs, saves, controls, progression, loading, cache or validation.
-5. CI runs `node --check` for each JS file and verifies script tags, their SW entries and file existence. It is **not** browser/E2E testing.
-6. Test the Vercel preview in mobile Brave for affected flows; check portrait/landscape where layout or world coordinates change. Verify save/reload and offline paths when relevant.
+1. Inspect latest `main` and relevant implementation; branch from current main.
+2. Follow this source map; avoid duplicate sources of truth and unrelated refactors.
+3. New JS file (current architecture): add one script tag in `index.html` in dependency order, add `/js/...` to `sw.js` `ASSETS`, update this map.
+4. Update `NOTES.md` in the same PR when module ownership, data/IDs, saves, controls, progression, loading, cache or validation changes.
+5. CI runs `node --check` on JS and checks script tags/SW entries/file existence. It is **not** a browser or gameplay test.
+6. Test the Vercel preview in mobile Brave for affected flows; check portrait/landscape if layout/coordinates change. Verify save/reload and offline paths when relevant.
 
 ## Run/deploy
 
-- Local: from repo root, `python3 -m http.server 8000`, then open `http://localhost:8000`. Do not use `file://`.
-- Static Vercel production: `https://prompt-game-test.vercel.app`. PR branches receive previews; merge to `main` for production.
+- Local: repo root → `python3 -m http.server 8000` → `http://localhost:8000`. Do not use `file://`.
+- Vercel production: `https://prompt-game-test.vercel.app`; PR branches get previews; merge to `main` for production.
