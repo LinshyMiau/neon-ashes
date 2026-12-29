@@ -81,7 +81,7 @@ function validateStreetScene(scene,bounds){
     if(!['station','clinic','residential','archive'].includes(item.style))throw new RangeError(path+'.style must name a supported exterior building style.');
     if(item.label!==undefined)label(item.label,path+'.label');
     if(item.accent!==undefined)label(item.accent,path+'.accent');
-    if(item.doorOffset!==undefined&&(!Number.isFinite(item.doorOffset)||Math.abs(item.doorOffset)>area.width*8))throw new RangeError(path+'.doorOffset must be a finite offset inside the facade.');
+    if(item.doorOffset!==undefined&&(!Number.isFinite(Number(item.doorOffset))||Math.abs(Number(item.doorOffset))>area.width*8))throw new RangeError(path+'.doorOffset must be a finite offset inside the facade.');
    }
    if(key==='sidewalks'&&item.roadEdge!==undefined&&!['north','south'].includes(item.roadEdge))throw new RangeError(path+'.roadEdge must be north or south.');
    if(key==='puddles'&&item.tint!==undefined)label(item.tint,path+'.tint');
