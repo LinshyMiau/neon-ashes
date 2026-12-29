@@ -1,6 +1,6 @@
 # AI coding-agent entry point
 
-1. Read `NOTES.md` for the compact source map, data contracts, shared-state caveats and test rules.
+1. Read `NOTES.md` for the compact source map, data contracts, shared-state caveats, test rules and current project/visual-review status.
 2. Inspect only task-relevant implementation files. Code is authoritative if docs drift.
 3. Start from latest `main`; use a scoped task branch/PR. Do not edit the separate `mobile-3d-game` project.
 4. Runtime is vanilla JS using native ES modules; `index.html` loads only `js/main.js`. Import every cross-file name explicitly. Never reassign an imported binding; add a setter in its owner.
@@ -12,3 +12,4 @@
 10. New gameplay/runtime JS file: import it, then update `sw.js` `ASSETS` and `NOTES.md`. Development-only pages under `/tools` use a separate browser entry point and stay out of the game service-worker precache.
 11. Update `NOTES.md` with relevant architectural/data/save/control/progression/loading/validation changes. Keep it compact and AI-oriented.
 12. Run `npm test` and `npm run validate:assets`; CI also installs Chromium and runs the browser integration suite. Test the Vercel preview in mobile Brave for affected flows because automated Chromium cannot replace real-device touch validation.
+13. For visual work, follow the approved reference constraints and milestone status in `NOTES.md`. The 6.1–6.4 street-alignment pass is complete; do not start city expansion until the user has approved the real-phone portrait/landscape review.
