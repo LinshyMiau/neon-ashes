@@ -59,6 +59,13 @@ export const PALETTE = freeze({
       roadMark: '#617078',
       debris: '#52636b'
     },
+    streetscape: {
+      pavement: '#263943', paving: '#344750', pavingHighlight: '#61747a', pavingJoint: '#192b34',
+      curb: '#879497', curbShadow: '#172932', crosswalk: '#9aa8a8',
+      puddle: '#123542', puddleHighlight: '#4a929d', drain: '#101c24', drainBar: '#64777c',
+      lampHousing: '#172a34', lampPole: '#465b63', lampWarm: '#f3bf72', lampCool: '#5de8e4',
+      facadeShadow: '#07131b', roofWear: '#59636a'
+    },
     buildings: {
       styles: {
         station: {wall: '#43545c', roof: '#1d3039', window: '#a9c7b9'},
