@@ -33,7 +33,8 @@ function drawMap(){
   if(next?.id===r.id){rect(x-7,y-8,14,1,'#fff0af');rect(x-7,y+7,14,1,'#fff0af')}
  });
  HOSTILES.forEach(hostile=>{if(!state.defeatedHostiles.includes(hostile.id))rect(mx(hostile.x)+sx/2-2,my(hostile.y)+sy/2-2,4,4,'#c57975')});
- const player=state.room===null?{x:state.x,y:state.y}:{x:buildings[state.room].x+buildings[state.room].w/2,y:buildings[state.room].y+buildings[state.room].h/2};
+ const currentBuilding=buildings.find(b=>b.id===state.room);
+ const player=state.room===null?{x:state.x,y:state.y}:{x:currentBuilding.x+currentBuilding.w/2,y:currentBuilding.y+currentBuilding.h/2};
  const kx=mx(player.x)+sx/2,ky=my(player.y)+sy/2;
  rect(kx-5,ky-5,10,10,'#55ded2');rect(kx-2,ky-2,4,4,'#f2fffc');text('K',kx,ky+2,'#10242a',4,'center');
  const gx=mx(10)+sx/2,gy=my(2+MAP_OFFSET)+sy/2;
