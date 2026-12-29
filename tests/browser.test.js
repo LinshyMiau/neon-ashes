@@ -335,10 +335,12 @@ test('enemy wind-up damages Kira and returns control to the player', async () =>
 
   await page.waitForFunction(
     () => document.querySelector('#battleText').textContent.includes('preparing to strike'),
+    undefined,
     { timeout: 5000 }
   );
   await page.waitForFunction(
     () => document.querySelector('#battleText').textContent.includes('hits Kira for'),
+    undefined,
     { timeout: 7000 }
   );
   const damagedHp = await page.evaluate(() => Number(document.querySelector('#hpPill').textContent.match(/[0-9]+/)?.[0]));
@@ -346,6 +348,7 @@ test('enemy wind-up damages Kira and returns control to the player', async () =>
 
   await page.waitForFunction(
     () => document.querySelector('#battleText').textContent === 'Kira is ready. Choose an action.',
+    undefined,
     { timeout: 5000 }
   );
   assert.equal(await page.locator('#whereText').textContent(), 'BATTLE');
