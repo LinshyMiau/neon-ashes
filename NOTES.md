@@ -19,13 +19,14 @@
 |---|---|
 | `index.html` | DOM; current classic-script load order |
 | `styles.css` | Layout, responsive sizing, touch controls, dialogs |
-| `js/config.js` | Canvas/grid; `buildings`, `relaySpots`, `defaults()`; declares shared bindings `state,screen,battle,frame,walkFrame,facing,moveTimer,moveDir` |
+| `js/config.js` | Canvas/grid; shared active-content bindings `buildings`, `relaySpots`, `HOSTILES`; `defaults()`; declares shared runtime bindings |
 | `js/data.js` | `characterSheets`, `Effect`, `Spell`, `Item`, `spellBook`, `itemCatalog`, `attackList` |
-| `js/state.js` | Save/load validation, progress helpers, HUD, `setScreen()`; mutates `state`, assigns `screen` |
+| `js/state.js` | Save/load validation, per-district progress switching, HUD, `setScreen()`; mutates `state`, assigns `screen` |
 | `js/events.js` | `GAME_EVENTS`, synchronous `onGameEvent()` / `emitGameEvent()`; in-memory listeners |
-| `js/progression.js` | Event subscribers own relay/loot/enemy rewards, progress IDs, chapter changes, journal and saves |
-| `js/quests.js` | Configurable quest definitions; event matching, objective progress, prerequisites, rewards and completion |
-| `js/explore.js` | `ENEMIES`, `HOSTILES`, movement/collision, doors, relays, room/field interactions; mutates progress/state |
+| `js/progression.js` | Event subscribers own relay/loot/enemy rewards, local progress IDs, journal and saves |
+| `js/districts.js` | District registry/content; active-area swapping, per-district saves, exits, chapter milestones and completion transitions |
+| `js/quests.js` | Configurable district-bound or world-spanning quest definitions; event matching, objective progress, prerequisites, rewards and completion |
+| `js/explore.js` | Reusable enemy types, movement/collision, doors, relays, room/field interactions and configured district exits |
 | `js/battle.js` | Creates/clears `battle`; battle clock/actions/rewards/victory/defeat; mutates player state |
 | `js/menus.js` | Field menu, bag, rest, help, dossiers; item/rest state changes |
 | `js/input.js` | Pointer joystick, keyboard and DOM listeners; input-specific pointer/repeat state |
@@ -33,7 +34,7 @@
 | `js/main.js` | Startup, service-worker registration, animation loop; increments `frame` |
 | `js/draw-primitives.js` | Pixel drawing primitives |
 | `js/draw-environment.js` | Ground, rain, roads, façades, props |
-| `js/draw-actors.js` | Kira/enemy sprites, relay markers, Warden Gate |
+| `js/draw-actors.js` | Kira/enemy sprites, relay markers and configured exits |
 | `js/draw-interiors.js` | Shared room renderer |
 | `js/draw-world.js` | Field camera and world composition |
 | `js/draw-map.js` | District overview and objective |
@@ -48,34 +49,34 @@
 | `tests/helpers/game-harness.js` | VM harness loading real gameplay scripts with browser/render boundaries stubbed |
 | `.github/workflows/validate.yml` | JS syntax + gameplay regressions + HTML script/SW asset consistency |
 
-**Load order:** `config → data → state → events → draw-primitives → other draw modules → draw-screens → dialog → explore → battle → progression → quests → menus → input → main`. Check `index.html` for the exact order.
+**Load order:** `config → data → state → events → draw-primitives → other draw modules → draw-screens → dialog → explore → battle → progression → districts → quests → menus → input → main`. Check `index.html` for the exact order. `districts.js` must load after `progression.js` so its chapter-milestone listeners run after local progress handlers.
 
 ### Shared-state caveat
 
-The bindings listed under `config.js` are declared there for classic-script visibility, **not centrally owned through an API**. `state` is mutated by state/explore/battle/menus/progression; relay/loot/enemy progress writes are owned by `progression.js`; `battle` is assigned in battle; `screen` is assigned by `setScreen`; movement/frame bindings are advanced by explore/input/main. This cross-file mutation is the main reason an ESM migration is deferred. Do not assume a variable is immutable just because it is declared in another file.
+The bindings listed under `config.js` are declared there for classic-script visibility, **not centrally owned through an API**. `state` is mutated by state/explore/battle/menus/progression/districts; active-district root progress arrays are aliases for the selected entry in `districtProgress`; `battle` is assigned in battle; `screen` is assigned by `setScreen`; movement/frame bindings are advanced by explore/input/main. This cross-file mutation is the main reason an ESM migration is deferred. Do not assume a variable is immutable just because it is declared in another file.
 
 ## World/data contracts
 
 - Geometry: logical width `W=320`; `T=16` px tiles; `cols=20`; `rows/H/MAP_OFFSET` depend on viewport. Data positions are **tile coordinates**; canvas positions multiply by `T`. Portrait exposes more rows.
-- `buildings[]` (`config.js`): `id,x,y,w,h,name,roomName,exteriorLabel,mapLabel,tone,door,room?`. `door={threshold,outsideSpawn,insideSpawn,insideExit}`; each point is `{x,y}`. Keep `threshold` even without a room (renderers use it). Optional `room.encounter={enemy,reward,trigger:{x,y},position:{x,y}}`; `room.loot={id,x,y,credits,journal}`.
-- `relaySpots[]` (`config.js`): `{id,x,y,name}`. `activeRelays` stores IDs. Counts/HUD/map/journal/gate visual derive from this list; never hard-code totals.
-- `ENEMIES` (`explore.js`): enemy types (`name,kind,hp,attack`, optional `reward,boss`). `HOSTILES[]`: placed instances (`id,enemy,x,y,reward`); `enemy` references an ENEMIES key.
-- Save progress is ID-based: `activeRelays`, `defeatedHostiles`, `cleared` (building IDs), `looted` (loot IDs); `room` stores current building ID. Keep IDs stable or that progress is discarded on load.
+- `buildings[]` (each district record): `id,x,y,w,h,name,roomName,exteriorLabel,mapLabel,tone,door,room?`. `door={threshold,outsideSpawn,insideSpawn,insideExit}`; each point is `{x,y}`. Keep `threshold` even without a room (renderers use it). Optional `room.encounter={enemy,reward,trigger:{x,y},position:{x,y}}`; `room.loot={id,x,y,credits,journal}`.
+- `relays[]` (each district record, exposed at runtime as `relaySpots`): `{id,x,y,name}`. `activeRelays` stores IDs. Counts/HUD/map/journal/gate visual derive from this list; never hard-code totals.
+- `ENEMIES` (`explore.js`): reusable enemy types (`name,kind,hp,attack`, optional `reward,boss`). Each district's `hostiles[]` places instances (`id,enemy,x,y,reward`); `enemy` references an ENEMIES key.
+- Save progress is ID-based inside `districtProgress[districtId]`: `activeRelays`, `defeatedHostiles`, `cleared` (building IDs), `looted` (loot IDs) and `completedMilestones`; `room` stores the active building ID. Keep IDs stable or that district's progress is discarded on load.
 - Add ordinary content in data first. New enemy visual kinds, room mechanics/art, interaction types or boss behaviour still need code.
 
 ## Domain events
 
 - `events.js` exposes only declared `GAME_EVENTS`; use `onGameEvent(name, listener)` (returns an unsubscribe function) and synchronous `emitGameEvent(name, payload)`. Listeners run in registration order; listener errors propagate. No wildcard topics, async queue, retries or event persistence.
-- Payloads: `relayActivated={relayId}`; `roomLootCollected={buildingId,lootId}`; `enemyDefeated={enemyName,reward,roomId?,hostileId?,isBoss}`; `questCompleted={questId,rewards}`.
-- `explore.js` emits relay/loot events. `battle.js` emits enemy-defeated. `progression.js` subscribes and owns the resulting journal entries, rewards, ID-based progress, chapter updates and saves.
-- `QUESTS` in `quests.js` is the content source of truth. Each quest defines stable `id`, `requires`, event-based `objectives` (`event`, optional payload `match`, `target`, `uniqueBy`) and `rewards` (`credits` or inventory `item`). All objectives must reach their targets; prerequisites gate completion, not event recording, so earlier actions are not lost.
+- Payloads: `relayActivated={districtId,relayId}`; `roomLootCollected={districtId,buildingId,lootId}`; `enemyDefeated={districtId,enemyName,reward,roomId?,hostileId?,isBoss,districtExitId?}`; `questCompleted={questId,rewards}`; `districtCompleted={districtId,chapter}`.
+- `explore.js` emits relay/loot events. `battle.js` emits enemy-defeated. `progression.js` owns local journal/reward/progress writes. `districts.js` consumes events after progression and applies configured chapter milestones/completion. `quests.js` can scope a quest to a `districtId` or omit it for a world-spanning quest.
+- `QUESTS` in `quests.js` is the content source of truth. Each quest defines stable `id`, optional `districtId`, `requires`, event-based `objectives` (`event`, optional payload `match`, `target`, `uniqueBy`) and `rewards` (`credits` or inventory `item`). Omit `districtId` for a world-spanning quest. All objectives must reach their targets; prerequisites gate completion, not event recording, so earlier actions are not lost.
 - `questProgress` stores counts and seen event IDs; `completedQuests` stores completed quest IDs. Both are validated and saved. `QUEST_COMPLETED` is emitted after rewards are granted. The journal and map show the active quest/objective progress.
 - Add new domain events by defining the name in `GAME_EVENTS`, emitting it at the point the gameplay fact occurs, subscribing in the appropriate consumer, and adding a regression test. Do not move event-specific progression writes back into exploration/battle.
 - Event listeners are installed once at script startup. Do not register them inside per-frame loops or repeated gameplay actions.
 
 ## Current limitations / traps
 
-- One district only; no generic area registry, gate/exit data model or reusable chapter-transition system. Warden Gate location/approach is explicit in `explore.js` and `draw-actors.js`; Sentinel completion is special-cased in `battle.js`.
+- One playable district is currently configured. The reusable registry, per-district save model, exit rules and chapter milestones are in place, but Floodline's destination is `null` because there is no second playable district yet. Add a new `DISTRICTS` record and set the source exit's `destinationDistrictId` to connect it.
 - Room rendering uses one shared interior template. Distinct layouts/furniture/obstacles need renderer changes.
 - Screens: `field,map,crew,journal,battle,event`. `setScreen()` is in `state.js`; `render()` dispatch is in `draw-screens.js`.
 - Buildings require INTERACT beside the threshold; walking into a doorway does not enter. Uncleared rooms start their encounter on entry. Loot/exit also require INTERACT near configured positions.
@@ -96,9 +97,9 @@ The bindings listed under `config.js` are declared there for classic-script visi
 ## Gameplay regression tests
 
 - Run locally: `node --test tests/*.test.js` (Node 22; no npm install/dependencies).
-- The harness executes the real `config.js`, `data.js`, `state.js`, `events.js`, `explore.js`, `battle.js`, `progression.js`, `quests.js` and `menus.js` in production dependency order inside Node's VM.
+- The harness executes the real `config.js`, `data.js`, `state.js`, `events.js`, `explore.js`, `battle.js`, `progression.js`, `districts.js`, `quests.js` and `menus.js` in production dependency order inside Node's VM.
 - Canvas drawing, DOM layout, dialogs, touch listeners and render dispatch are stubbed. These are **game-logic regression tests**, not browser/E2E, visual or real-device tests.
-- Current coverage: content ID/reference integrity; event order/unsubscribe/unknown names; event-driven quest progress, deduplication, save reload, prerequisite chains, multiple objectives and rewards; relay activation/gate progression; hostile trigger/reward/persistence; room encounter/clear/loot/exit; save filtering/clamping; spell effects/guard; enemy-defeat event payload; battle victory/defeat; field items/rest; collision/world bounds; portrait world geometry.
+- Current coverage: content ID/reference integrity; event order/unsubscribe/unknown names; district progress isolation, switching and save migration; data-configured chapter milestones and destination transitions; event-driven quest progress, deduplication, save reload, prerequisite chains, multiple objectives and rewards; relay activation/gate progression; hostile trigger/reward/persistence; room encounter/clear/loot/exit; save filtering/clamping; spell effects/guard; enemy-defeat event payload; battle victory/defeat; field items/rest; collision/world bounds; portrait world geometry.
 - When fixing a bug, add a focused failing regression test first where practical, then the fix. Keep tests deterministic; control randomness/time explicitly when a rule depends on them.
 
 ## Run/deploy

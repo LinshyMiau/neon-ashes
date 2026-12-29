@@ -1,6 +1,23 @@
 'use strict';
 function startBattle(e){if(screen==='battle')return;const playerSpeed=8;const enemySpeed=Number(e.speed)||(e.boss?7:(e.kind==='husk'?5:6));battle={enemy:e,enemyHp:e.hp,enemyMax:e.hp,guard:false,weaken:false,focusBonus:0,playerSpeed,enemySpeed,phase:'player',phaseStarted:Date.now(),phaseDuration:0};battleCategory='attack';setScreen('battle');beginPlayerTurn();renderBattleMenu();}
-function finishBattle(win){let e=battle.enemy;if(win){emitGameEvent(GAME_EVENTS.ENEMY_DEFEATED,{enemyName:e.name,reward:e.reward||6,roomId:e.room,hostileId:e.hostileId,isBoss:!!e.boss});battle=null;if(e.boss){setScreen('event');$('dock').style.display='none';showDialog('CHAPTER COMPLETE','The Warden signal falls silent. Beyond the gate, a new district waits — and the signal has already reached it.','CONTINUE',()=>{setScreen('field');$('dock').style.display='grid';say('Chapter 1 complete. The next district is beyond this demo.');});}else{setScreen('field');say(e.name+' defeated. +'+e.reward+' credits.');}}else{battle=null;state.hp=Math.max(8,Math.floor(state.maxHp*.55));state.room=null;state.x=10;state.y=7;save();setScreen('field');say('Kira was extracted to the relay hub. HP restored to 55%.');}}
+function finishBattle(win){
+ const e=battle.enemy;
+ if(win){
+  emitGameEvent(GAME_EVENTS.ENEMY_DEFEATED,{
+   districtId:state.activeDistrictId,enemyName:e.name,reward:e.reward||6,
+   roomId:e.room,hostileId:e.hostileId,isBoss:!!e.boss,districtExitId:e.districtExitId
+  });
+  battle=null;
+  if(presentPendingDistrictCompletion())return;
+  setScreen('field');
+  say(e.name+' defeated. +'+(e.reward||6)+' credits.');
+ }else{
+  battle=null;state.hp=Math.max(8,Math.floor(state.maxHp*.55));state.room=null;
+  const entry=getCurrentDistrict().entry;
+  state.x=entry.x;state.y=entry.y;save();setScreen('field');
+  say('Kira was extracted to the district entry point. HP restored to 55%.');
+ }
+}
 function setBattlePhase(phase,message,duration){if(!battle)return;battle.phase=phase;battle.phaseStarted=Date.now();battle.phaseDuration=duration||0;$('battleText').textContent=message;render();}
 function beginPlayerTurn(){if(!battle)return;const windowMs=Math.max(9000,Math.min(15000,10500+(battle.playerSpeed-battle.enemySpeed)*850));setBattlePhase('player','Kira is ready. Choose an action.',windowMs);}
 function beginEnemyTurn(timedOut=false){if(!battle)return;const windup=Math.max(850,Math.min(2200,2200-(battle.enemySpeed-4)*260));const msg=timedOut?'Kira hesitates — '+battle.enemy.name+' seizes the opening.':battle.enemy.name+' is preparing to strike...';setBattlePhase('enemyWindup',msg,windup);}
@@ -46,4 +63,3 @@ function battleMove(category,id){
  }else return;
  save();hpUI();renderBattleMenu();setBattlePhase('playerResult',msg,1600);
 }
-

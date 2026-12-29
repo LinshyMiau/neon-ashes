@@ -5,9 +5,9 @@
 3. Start from latest `main`; use a scoped task branch/PR. Do not edit the separate `mobile-3d-game` project.
 4. Runtime is static vanilla JS using classic scripts/shared globals. Respect `index.html` order; do not introduce `import/export` or new globals casually.
 5. Native ES-module migration is **deferred**. Do not start or partially convert it unless explicitly requested as a dedicated task.
-6. Preserve stable IDs for relays, hostile instances, buildings and loot; save progress depends on them.
-7. Keep content data-driven; do not add duplicated counts/positions/labels or array-index identity.
-8. Keep drawing separate from gameplay/state mutation. Use domain events for gameplay facts; `progression.js` owns world rewards/saves and `quests.js` owns configured objectives/quest rewards. Use the narrowest matching `draw-*.js` file.
+6. Preserve stable IDs for districts, relays, hostile instances, buildings, exits and loot; saves are keyed by district ID.
+7. Keep district content, exit rules and chapter milestones in `districts.js`; do not duplicate counts/positions/labels or use array positions as identity.
+8. Keep drawing separate from gameplay/state mutation. Use domain events for gameplay facts; `progression.js` owns local rewards, `districts.js` owns area/chapter transitions and `quests.js` owns configured objectives/rewards. Use the narrowest matching `draw-*.js` file.
 9. New JS file: update `index.html`, `sw.js` `ASSETS` and `NOTES.md`.
 10. Update `NOTES.md` with relevant architectural/data/save/control/progression/loading/validation changes. Keep it compact and AI-oriented.
 11. Run `node --test tests/*.test.js` and GitHub validation; test the Vercel preview in mobile Brave for affected flows. VM tests are not browser/touch tests.

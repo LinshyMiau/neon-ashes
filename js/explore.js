@@ -1,11 +1,10 @@
 'use strict';
-// Enemy definitions and roaming positions live here once. Progress is tracked by hostile ID.
+// Enemy types describe reusable combatants. District placement lives in DISTRICTS.
 const ENEMIES={
  scout:{name:'Warden Scout',kind:'scout',hp:23,attack:4},
  husk:{name:'Signal Husk',kind:'husk',hp:28,attack:5},
  warden:{name:'Warden Sentinel',kind:'husk',hp:48,attack:7,reward:35,boss:true}
 };
-const HOSTILES=[{id:'floodline-scout',enemy:'scout',x:8,y:6+MAP_OFFSET,reward:7},{id:'market-husk',enemy:'husk',x:12,y:10+MAP_OFFSET,reward:10}];
 const fight=(type,extra={})=>startBattle({id:type,...ENEMIES[type],...extra});
 function buildingById(id){return buildings.find(b=>b.id===id)}
 function fightRoom(id){
@@ -39,7 +38,7 @@ function interact(){
   if(nearInteriorExit()){exitRoom();return}
   const building=buildingById(state.room),loot=building?.room?.loot;
   if(loot&&!state.looted.includes(loot.id)&&Math.abs(state.x-loot.x)<=2&&Math.abs(state.y-loot.y)<=1){
-   emitGameEvent(GAME_EVENTS.ROOM_LOOT_COLLECTED,{buildingId:building.id,lootId:loot.id});
+   emitGameEvent(GAME_EVENTS.ROOM_LOOT_COLLECTED,{districtId:state.activeDistrictId,buildingId:building.id,lootId:loot.id});
    say('Supply crate opened. +'+loot.credits+' credits.');return;
   }
   say('Nothing to interact with here.');return;
@@ -47,23 +46,28 @@ function interact(){
  const relay=nearRelay();
  if(relay){
   if(isRelayActive(relay)){say(relay.name+' is already synchronised.');return}
-  emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED,{relayId:relay.id});
+  emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED,{districtId:state.activeDistrictId,relayId:relay.id});
   if(allRelaysActive()){
+   const exit=getCurrentDistrict().exits?.find(item=>item.requires?.type==='allRelaysActive');
    setScreen('event');say('A deeper signal answers from the north.');$('dock').style.display='none';
-   showDialog('WARDEN RESPONSE','All '+relaySpots.length+' relays are synchronised. The signal is no longer repeating — it is answering. A gate has opened to the north. Something is waiting beyond it.','CONTINUE',()=>{setScreen('field');$('dock').style.display='grid';say('The Warden Gate is open. Reach the northern gate.');});
+   showDialog(exit?.openedTitle||'SIGNAL RESPONSE',exit?.openedMessage||'The district signal has changed.','CONTINUE',()=>{
+    setScreen('field');$('dock').style.display='grid';say((exit?.name||'The exit')+' is now accessible.');
+   });
   }else say(relay.name+' synchronised. '+relayCount()+'/'+relaySpots.length+' relays active.');
   return;
  }
  const building=nearestDoor();if(building){openRoom(building.id);return}
- if(allRelaysActive()&&state.y<=2+MAP_OFFSET&&Math.abs(state.x-10)<=1){fight('warden');return}
- say('Move next to a relay, door or gate and press INTERACT.');
+ const exit=findDistrictExitAt();
+ if(exit){activateDistrictExit(exit);return}
+ say('Move next to a relay, door or district exit and press INTERACT.');
 }
 function move(dx,dy){
  if(screen!=='field')return;
  let nx=state.x+dx,ny=state.y+dy;facing=dx<0?3:dx>0?1:dy<0?0:2;if(solid(nx,ny))return;
  state.x=nx;state.y=ny;walkFrame++;
  if(state.room===null){
-  if(allRelaysActive()&&ny===1+MAP_OFFSET&&Math.abs(nx-10)<=1){fight('warden');return}
+  const exit=findDistrictExitAt(nx,ny,true);
+  if(exit){activateDistrictExit(exit);return}
   checkHostiles();
  }else{
   const encounter=buildingById(state.room)?.room?.encounter,trigger=encounter?.trigger;

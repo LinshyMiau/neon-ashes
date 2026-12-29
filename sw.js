@@ -1,6 +1,6 @@
 // Network first: updates appear without version bumps. The cache is only the offline fallback.
 const CACHE='neon-ashes-v14';
-const ASSETS=['/','/manifest.webmanifest','/icon.svg','/styles.css','/js/draw-primitives.js','/js/draw-environment.js','/js/draw-actors.js','/js/draw-interiors.js','/js/draw-world.js','/js/draw-map.js','/js/draw-crew.js','/js/draw-journal.js','/js/draw-combat.js','/js/draw-event.js','/js/draw-screens.js','/js/config.js','/js/data.js','/js/state.js','/js/events.js','/js/dialog.js','/js/explore.js','/js/battle.js','/js/progression.js','/js/quests.js','/js/menus.js','/js/input.js','/js/main.js'];
+const ASSETS=['/','/manifest.webmanifest','/icon.svg','/styles.css','/js/draw-primitives.js','/js/draw-environment.js','/js/draw-actors.js','/js/draw-interiors.js','/js/draw-world.js','/js/draw-map.js','/js/draw-crew.js','/js/draw-journal.js','/js/draw-combat.js','/js/draw-event.js','/js/draw-screens.js','/js/config.js','/js/data.js','/js/state.js','/js/events.js','/js/dialog.js','/js/explore.js','/js/battle.js','/js/progression.js','/js/districts.js','/js/quests.js','/js/menus.js','/js/input.js','/js/main.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
