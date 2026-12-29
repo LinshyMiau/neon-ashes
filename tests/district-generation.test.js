@@ -130,5 +130,5 @@ test('invalid generation instructions fail loudly rather than create unsafe cont
  const district=fixture();
  assert.throws(()=>generateDistrictLayout(district,{seed:1,buildingLots:[{id:'bad',x:3,y:3,w:3,h:3,archetypes:['not-a-building'] }]}),/unknown archetype/);
  assert.throws(()=>generateDistrictLayout(district,{seed:1,propZones:[{id:'bad',x:0,y:0,w:3,h:3,count:1,kinds:['not-a-prop']}]}),/unknown prop kind/);
- assert.throws(()=>generateDistrictLayout(district,{seed:1,buildingLots:[{id:'missing-id',x:3,y:3,w:3,h:3}]}),/stable string ID/);
+ assert.throws(()=>generateDistrictLayout(district,{seed:1,buildingLots:[{x:3,y:3,w:3,h:3}]}),/stable string ID/);
 });
