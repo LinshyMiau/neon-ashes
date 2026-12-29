@@ -58,7 +58,7 @@ const QUESTS = [
     id:'defeat-sentinel',
     label:'Defeat the Warden Sentinel',
     event:GAME_EVENTS.ENEMY_DEFEATED,
-    match:{isBoss:true},
+    match:{districtExitId:'warden-gate'},
     target:1,
     uniqueBy:'enemyName'
    }
