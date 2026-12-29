@@ -19,11 +19,31 @@ export function drawRain(options = {}) {
  const rawCount=Number(options.count ?? defaultCount);
  const speedX=Number(options.speedX ?? 2),speedY=Number(options.speedY ?? 3);
  const opacity=Number(options.opacity ?? 1);
+ const length=Math.max(1,Math.min(18,Math.floor(Number(options.length??4))));
+ const slant=Math.max(-8,Math.min(8,Number(options.slant??0)));
+ const strokeWidth=Math.max(1,Math.min(2,Number(options.width??1)));
+ const seed=Number(options.seed??0);
  const count=Number.isFinite(rawCount)?Math.max(0,Math.min(800,Math.floor(rawCount))):defaultCount;
- if(!Number.isFinite(speedX)||!Number.isFinite(speedY)||!Number.isFinite(opacity))throw new TypeError('Rain options must be finite numbers.');
- ctx.save();ctx.globalAlpha*=Math.max(0,Math.min(1,opacity));
- for(let i=0;i<count;i++){let x=(i*47+frame*speedX)%W,y=(i*29+frame*speedY)%H;line(x,y,1,4,options.color||E.rain)}
+ if(![speedX,speedY,opacity,length,slant,strokeWidth,seed].every(Number.isFinite))throw new TypeError('Rain options must be finite numbers.');
+ if(!count||opacity<=0)return 0;
+ const spanX=W+Math.abs(slant)+2,spanY=H+length+2;
+ ctx.save();
+ ctx.globalAlpha*=Math.max(0,Math.min(1,opacity));
+ ctx.strokeStyle=options.color||E.rain;
+ ctx.lineWidth=strokeWidth;
+ ctx.lineCap='butt';
+ ctx.beginPath();
+ for(let i=0;i<count;i++){
+  const rawX=i*47+seed*19+frame*speedX;
+  const rawY=i*29+seed*13+frame*speedY;
+  const x=((rawX%spanX)+spanX)%spanX-Math.max(0,slant);
+  const y=((rawY%spanY)+spanY)%spanY-length;
+  ctx.moveTo(Math.round(x),Math.round(y));
+  ctx.lineTo(Math.round(x+slant),Math.round(y+length));
+ }
+ ctx.stroke();
  ctx.restore();
+ return count;
 }
 
 export function drawGround(district=getCurrentDistrict()){
