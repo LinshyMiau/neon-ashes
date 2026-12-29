@@ -4,7 +4,7 @@
 import {ctx} from './config.js';
 import {PALETTE, rgba} from './render-theme.js';
 import {clamp} from './render-math.js';
-import {radialGlow, vignette as drawVignette} from './draw-primitives.js';
+import {frame, radialGlow, vignette as drawVignette} from './draw-primitives.js';
 
 export function drawLightingPass({
   width,
@@ -30,15 +30,60 @@ export function drawLightingPass({
   }
 
   let renderedLights = 0;
-  for (const light of lights) {
+  for (let index = 0; index < lights.length; index++) {
+    const light = lights[index];
     if (!light || typeof light !== 'object') continue;
     const x = Number(light.x), y = Number(light.y), radius = Number(light.radius);
     if (![x, y, radius].every(Number.isFinite) || radius <= 0) continue;
-    const intensity = clamp(light.intensity ?? 0.68, 0, 1);
-    radialGlow(x, y, radius, light.color || PALETTE.neonCyan, intensity);
+
+    const baseIntensity = clamp(light.intensity ?? 0.68, 0, 1);
+    const pulse = clamp(light.pulse ?? 0, 0, 0.3);
+    const pulseSpeed = clamp(light.pulseSpeed ?? 0.035, 0, 0.2);
+    const phase = Number.isFinite(Number(light.phase)) ? Number(light.phase) : index * 1.7;
+    const intensity = clamp(baseIntensity * (1 + Math.sin(frame * pulseSpeed + phase) * pulse), 0, 1);
+    const haloScale = clamp(light.haloScale ?? 1.55, 1, 3);
+    const haloOpacity = clamp(light.haloOpacity ?? 0.12, 0, 0.35);
+    const color = light.color || PALETTE.neonCyan;
+
+    if (haloOpacity > 0 && haloScale > 1) {
+      radialGlow(x, y, radius * haloScale, color, intensity * haloOpacity);
+    }
+    radialGlow(x, y, radius, color, intensity);
     renderedLights++;
   }
 
   if (edgeDarkening > 0) drawVignette(w, h, edgeDarkening);
   return renderedLights;
+}
+
+// A low-contrast screen-space mist band makes distant surfaces recede without
+// washing out sprites, interface text or the brighter neon light sources.
+export function drawAtmospherePass({
+  width,
+  height,
+  hazeColor = PALETTE.exterior.weather.haze,
+  hazeOpacity = 0,
+  horizon = 0.42
+} = {}) {
+  const w = Number(width), h = Number(height);
+  if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) {
+    throw new RangeError('Atmosphere pass width and height must be positive finite values.');
+  }
+  const opacity = clamp(hazeOpacity, 0, 0.3);
+  const horizonRatio = clamp(horizon, 0.15, 0.85);
+  if (opacity <= 0) return false;
+
+  const startY = h * horizonRatio;
+  const gradient = ctx.createLinearGradient(0, startY, 0, h);
+  gradient.addColorStop(0, rgba(hazeColor, 0));
+  gradient.addColorStop(0.28, rgba(hazeColor, opacity * 0.22));
+  gradient.addColorStop(0.72, rgba(hazeColor, opacity));
+  gradient.addColorStop(1, rgba(hazeColor, opacity * 0.3));
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, startY, w, h - startY);
+  ctx.restore();
+  return true;
 }
