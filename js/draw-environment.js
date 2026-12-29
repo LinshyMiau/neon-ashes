@@ -110,7 +110,32 @@ function drawStreetFacadeWindow(x,y,style,accent){
  rect(x+2,y+1,2,1,B.windowGlint);
 }
 
-function drawStreetFacade(facade){
+function drawNeonSign({x,y,letters,color}){
+ const tone=paletteColor(color,S.lampWarm),nx=x*T+3,nh=letters.length*6+3,ny=y*T-nh;
+ glowRect(nx,ny,9,nh,tone,10,0.35);
+ rect(nx,ny,9,nh,S.facadeShadow);
+ rect(nx,ny,1,nh,tone);rect(nx+8,ny,1,nh,tone);
+ [...letters].forEach((letter,i)=>text(letter,nx+4.5,ny+7+i*6,tone,6,'center'));
+}
+
+function drawLawn(lawn){
+ const x=lawn.x*T,y=lawn.y*T,w=lawn.w*T,h=lawn.h*T;
+ rect(x,y,w,h,S.lawn);
+ for(let i=0;i<w*h/90;i++)rect(x+(i*37)%(w-2),y+(i*23)%(h-3),1,2,S.lawnTuft);
+ // Timber fence behind the houses, iron railings along the front.
+ for(let px=x;px<x+w;px+=4)rect(px,y-6,3,10,S.fence);
+ rect(x,y+h-7,w,1,S.lampPole);
+ for(let px=x;px<x+w;px+=5)rect(px,y+h-9,1,8,S.lampPole);
+}
+
+function drawStreetFacade(facade,district){
+ // A twin reuses an authored house drawing, shifted sideways; it stays decorative.
+ const source=facade.copyOf===undefined?null:district.buildings.find(b=>b.id===facade.copyOf);
+ if(source){
+  const shift=point=>({...point,x:point.x-source.x+facade.x}),door=source.door;
+  drawBuilding({...source,x:facade.x,y:facade.y,door:{...door,threshold:shift(door.threshold),outsideSpawn:shift(door.outsideSpawn)}});
+  return;
+ }
  const style=B.styles[facade.style];
  if(!style)throw new RangeError('Unknown streetscape facade style: '+String(facade.style));
  const x=facade.x*T,y=facade.y*T,w=facade.w*T,h=facade.h*T;
@@ -145,12 +170,6 @@ function drawStreetFacade(facade){
  rect(doorX+2,wallTop+7,1,2,B.doorLight);
  rect(doorX-7,wallBottom,14,2,A.highlight);
  rect(x+w-5,wallTop+2,2,wallBottom-wallTop-4,A.pipe);
- if(facade.neon){
-  const glow=paletteColor(facade.neonColor,accent),nx=x+w-8,ny=wallTop-facade.neon.length*6,nh=facade.neon.length*6+3;
-  glowRect(nx,ny,9,nh,glow,10,0.35);
-  rect(nx+1,ny+1,7,nh-2,S.facadeShadow);
-  [...facade.neon].forEach((letter,i)=>text(letter,nx+4.5,ny+7+i*6,glow,6,'center'));
- }
 }
 
 function drawStreetCrossing(crossing){
@@ -185,12 +204,20 @@ export function drawStreetComposition(district=getCurrentDistrict()){
  const scene=district.streetScene;
  if(!scene)return {facades:0,sidewalks:0,paths:0,crossings:0,puddles:0,drains:0,lights:0};
  (scene.sidewalks||[]).forEach(drawStreetSidewalk);
- (scene.facades||[]).forEach(drawStreetFacade);
+ (scene.lawns||[]).forEach(drawLawn);
+ (scene.facades||[]).forEach(facade=>drawStreetFacade(facade,district));
  (scene.paths||[]).forEach(path=>{
   rect(path.x*T,path.y*T,path.w*T,path.h*T,S.pavement);
   rect(path.x*T+2,path.y*T,path.w*T-4,path.h*T,S.paving);
   rect(path.x*T+2,path.y*T+2,path.w*T-4,1,S.pavingHighlight);
  });
+ // Porch steps and hand rails at the top of each path.
+ (scene.paths||[]).forEach(path=>{
+  const x=path.x*T,y=path.y*T;
+  for(let step=0;step<4;step++){rect(x-1,y+step*4,T+2,3,S.pavement);rect(x-1,y+step*4,T+2,1,S.pavingHighlight)}
+  rect(x-3,y-2,2,18,S.lampHousing);rect(x+T+1,y-2,2,18,S.lampHousing);
+ });
+ (scene.signs||[]).forEach(drawNeonSign);
  (scene.crossings||[]).forEach(drawStreetCrossing);
  (scene.drains||[]).forEach(drawStreetDrain);
  (scene.lights||[]).forEach(drawStreetLamp);
