@@ -57,13 +57,17 @@ test('world content uses unique IDs and valid enemy references', () => {
     assert.equal(new Set(ids).size, ids.length, 'content IDs must be unique');
   }
 
-  assert.equal(game.read('buildings.every(building => !building.room || ENEMIES[building.room.encounter.enemy])'), true);
+  assert.equal(game.read('buildings.every(building => !building.room?.encounter || ENEMIES[building.room.encounter.enemy])'), true);
   assert.equal(game.read('HOSTILES.every(hostile => ENEMIES[hostile.enemy])'), true);
   assert.equal(game.read('DISTRICTS.length > 0'), true);
   assert.equal(game.read("new Set(DISTRICTS.map(district => district.id)).size === DISTRICTS.length"), true);
   assert.equal(game.read("DISTRICTS.every(district => new Set(district.buildings.map(item => item.id)).size === district.buildings.length)"), true);
   assert.equal(game.read("DISTRICTS.every(district => new Set(district.relays.map(item => item.id)).size === district.relays.length)"), true);
   assert.equal(game.read("DISTRICTS.every(district => new Set(district.hostiles.map(item => item.id)).size === district.hostiles.length && district.hostiles.every(item => ENEMIES[item.enemy]))"), true);
+  assert.equal(game.read("DISTRICTS.every(district => new Set(district.buildings.map(item => item.room?.loot?.id).filter(Boolean)).size === district.buildings.map(item => item.room?.loot?.id).filter(Boolean).length)"), true);
+  assert.equal(game.read("DISTRICTS.every(district => new Set(district.milestones.map(item => item.id)).size === district.milestones.length && district.milestones.every(item => Object.values(GAME_EVENTS).includes(item.event)))"), true);
+  assert.equal(game.read("DISTRICTS.every(district => district.buildings.every(building => !building.room?.encounter || !!ENEMIES[building.room.encounter.enemy]))"), true);
+  assert.equal(game.read("DISTRICTS.every(district => (district.exits||[]).every(exit => !!exit.position && !!exit.trigger))"), true);
   assert.equal(game.read("DISTRICTS.every(district => (district.exits||[]).every(exit => !exit.destinationDistrictId || !!getDistrictById(exit.destinationDistrictId)) && (district.exits||[]).every(exit => !exit.completionMilestoneId || district.milestones.some(milestone => milestone.id===exit.completionMilestoneId)))"), true);
 });
 
@@ -399,6 +403,11 @@ test('district exits, milestones and destination transitions are configured as d
   getCurrentDistrict().exits[0].destinationDistrictId='glass-harbor-test';`);
   assert.equal(game.read("getCurrentDistrict().milestones.find(item=>item.id==='relays-restored').chapter"), 2);
   assert.equal(game.read("isDistrictExitUnlocked(getCurrentDistrict().exits[0])"), false);
+  assert.equal(game.read("isDistrictConditionMet({type:'all',conditions:[{type:'allRelaysActive'},{type:'allHostilesDefeated'}]})"), false);
+  assert.equal(game.read("isDistrictConditionMet({type:'any',conditions:[{type:'allRelaysActive'},{type:'questComplete',id:'relay-network'}]})"), false);
+  game.run("state.completedQuests.push('relay-network')");
+  assert.equal(game.read("isDistrictConditionMet({type:'any',conditions:[{type:'allRelaysActive'},{type:'questComplete',id:'relay-network'}]})"), true);
+  game.run("state.completedQuests=[]");
 
   game.run('state.activeRelays=relaySpots.map(relay=>relay.id);');
   assert.equal(game.read("isDistrictExitUnlocked(getCurrentDistrict().exits[0])"), true);
