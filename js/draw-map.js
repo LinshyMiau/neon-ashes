@@ -7,7 +7,10 @@ function drawMap(){
  const next=relaySpots.find(r=>!isRelayActive(r));
  const questSummary=getActiveQuestSummary();
  const focus=questSummary?.objectives.find(objective=>objective.count<objective.target);
- const exit=(district.exits||[]).find(item=>!state.completedDistricts.includes(district.id))||(district.exits||[])[0];
+ const districtComplete=state.completedDistricts.includes(district.id);
+ const exit=(district.exits||[]).find(item=>
+  !districtComplete||(item.destinationDistrictId&&getDistrictById(item.destinationDistrictId))
+ );
  text(district.map?.title||district.name.toUpperCase(),12,16,'#d3e7e5',8);
  const objective=focus?'QUEST  '+focus.count+'/'+focus.target+'  '+focus.label.toUpperCase():
   questSummary?'QUEST  '+questSummary.quest.title.toUpperCase():
