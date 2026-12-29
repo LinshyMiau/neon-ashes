@@ -26,4 +26,4 @@ const relaySpots=[
  {id:'archive',x:17,y:7+MAP_OFFSET,name:'Archive relay'}
 ];
 const defaults=()=>({x:10,y:7+MAP_OFFSET,hp:24,maxHp:24,mp:8,maxMp:8,inventory:{medkit:2,ether:2,stim:1},credits:12,activeRelays:[],room:null,crew:['Vex','Morrow'],journal:['Kira reached the Floodline.','A Warden signal is repeating beneath the rain.'],looted:[],cleared:[],defeatedHostiles:[],chapter:1});
-let state=defaults(),screen='field',battle=null,dialogAction=null,frame=0,walkFrame=0,facing=2,scanUntil=0,moveTimer=null,moveDir=null,lastInfo='The rain carries a signal through the ruins.';
+let state=defaults(),screen='field',battle=null,frame=0,walkFrame=0,facing=2,moveTimer=null,moveDir=null;
