@@ -50,6 +50,32 @@ test('browser startup renders the field and produces no uncaught JavaScript erro
   await context.close();
 });
 
+test('app-shell base colours are applied from the shared render palette', async () => {
+  const { context, page } = await openGamePage();
+  const values = await page.evaluate(async () => {
+    const { PALETTE } = await import('/js/render-theme.js');
+    const style = getComputedStyle(document.documentElement);
+    return {
+      palette: PALETTE.chrome,
+      css: {
+        bg: style.getPropertyValue('--chrome-bg').trim(),
+        panel: style.getPropertyValue('--chrome-panel').trim(),
+        panelRaised: style.getPropertyValue('--chrome-panel-raised').trim(),
+        line: style.getPropertyValue('--chrome-line').trim(),
+        muted: style.getPropertyValue('--chrome-muted').trim(),
+        ink: style.getPropertyValue('--chrome-ink').trim(),
+        cyan: style.getPropertyValue('--chrome-cyan').trim(),
+        gold: style.getPropertyValue('--chrome-gold').trim(),
+        red: style.getPropertyValue('--chrome-red').trim()
+      },
+      resolvedBackground: style.getPropertyValue('--bg').trim()
+    };
+  });
+  assert.deepEqual(values.css, values.palette, 'CSS tokens should match the shared palette');
+  assert.equal(values.resolvedBackground, values.palette.bg);
+  await context.close();
+});
+
 test('main tabs switch screens and continue rendering', async () => {
   const { context, page } = await openGamePage();
   for (const screen of ['map', 'crew', 'journal', 'field']) {

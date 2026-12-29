@@ -21,7 +21,8 @@
 | `index.html` | DOM structure and the single module entry point |
 | `styles.css` | Layout, responsive sizing, touch controls, dialogs |
 | `js/config.js` | Canvas/grid dimensions, canvas context and DOM lookup helper `$` |
-| `js/render-theme.js` | Shared neon-noir palette, material ramps, lighting tokens and pure colour helpers |
+| `js/render-theme.js` | Shared neon-noir palette, app-shell colour tokens, material ramps and pure colour helpers |
+| `js/render-theme-dom.js` | Explicit adapter that applies core palette tokens to CSS custom properties during startup |
 | `js/render-math.js` | Pure clamping/interpolation and seeded procedural noise helpers |
 | `js/render-camera.js` | Pure, pixel-aware camera bounds and world/screen coordinate conversion |
 | `js/render-scene.js` | Canonical scene-layer order, layer validation and isolated pass dispatch |
@@ -75,7 +76,8 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 
 ### Rendering system
 
-- `render-theme.js` is pure shared style data: its grouped `PALETTE` is the single source of truth for exterior, actors, interiors and screen colours; `MATERIALS` and `LIGHTING` provide reusable material and effect tokens. It must not access the DOM or canvas, so it remains safe to import from renderer modules without introducing startup side effects.
+- `render-theme.js` is pure shared style data: its grouped `PALETTE` is the single source of truth for exterior, actors, interiors, screen and core app-shell colours; `MATERIALS` and `LIGHTING` provide reusable material and effect tokens. It must not access the DOM or canvas.
+- `render-theme-dom.js` is the explicit DOM adapter. `initializeGame()` calls `applyRenderTheme()` once to publish `PALETTE.chrome` as CSS custom properties; `styles.css` consumes these for its base shell variables. CSS-only shadows, alpha overlays and fine interaction-state details remain local to the stylesheet.
 - `draw-primitives.js` owns reusable canvas operations: pixel-snapped shapes/text plus gradients, radial light, glow and vignette helpers. Effects preserve canvas state with `save()`/`restore()`.
 - `render-camera.js` is a pure camera model in logical canvas pixels, currently covered by Node tests but not imported by browser rendering. It clamps focus when a world is larger than the viewport, centres smaller worlds, and exposes inverse coordinate transforms plus the visible world rectangle. Add it to the service-worker precache when a larger world makes it part of the browser module graph; the current single-viewport map intentionally retains legacy framing.
 - `render-scene.js` owns the canonical layer order: background → environment → reflections → buildings → props → interactables → actors → lighting → atmosphere. It validates layer IDs/spaces and dispatches passes; `draw-world.js` wraps every pass in its own canvas save/restore boundary.

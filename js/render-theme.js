@@ -35,6 +35,19 @@ export const PALETTE = freeze({
   text: '#d8e8e8',
   mutedText: '#91a9b6',
 
+  // Shared application-shell CSS tokens are applied through render-theme-dom.js.
+  chrome: {
+    bg: '#08121b',
+    panel: '#101f2b',
+    panelRaised: '#172a38',
+    line: '#355263',
+    muted: '#8aa2ad',
+    ink: '#e1edf0',
+    cyan: '#76d9d5',
+    gold: '#f2c978',
+    red: '#df7779'
+  },
+
   exterior: {
     background: '#0b1821',
     rain: '#355366',

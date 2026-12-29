@@ -11,6 +11,8 @@ test('neon-noir theme exposes an immutable, grouped colour palette and material 
   assert.match(PALETTE.exterior.ground.base, /^#[0-9a-f]{6}$/i);
   assert.equal(PALETTE.exterior.buildings.walls.length, 4);
   assert.equal(PALETTE.actors.kira.coat, '#4e7d85');
+  assert.equal(PALETTE.chrome.bg, '#08121b');
+  assert.ok(Object.isFrozen(PALETTE.chrome));
   assert.ok(Object.isFrozen(PALETTE));
   assert.ok(Object.isFrozen(PALETTE.exterior));
   assert.ok(Object.isFrozen(PALETTE.exterior.ground.tileShades));
@@ -43,5 +45,12 @@ test('renderer modules consume the shared palette instead of embedding hex liter
   for (const file of renderers) {
     const source = fs.readFileSync(path.join(root,file),'utf8');
     assert.doesNotMatch(source, /#[0-9a-f]{3,8}\b/i, file + ' should use palette tokens');
+  }
+});
+
+test('the app-shell CSS consumes shared palette variables with safe fallbacks', () => {
+  const css = fs.readFileSync(path.resolve(__dirname, '..', 'styles.css'), 'utf8');
+  for (const property of ['bg','panel','panel2','line','muted','ink','cyan','gold','red']) {
+    assert.match(css, new RegExp('--' + property + ':var\\(--chrome-[a-z-]+,#[0-9a-f]{6}\\)', 'i'));
   }
 });
