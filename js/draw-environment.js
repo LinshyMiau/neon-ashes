@@ -267,8 +267,8 @@ function drawStreetHouse(building,archetype,style,windowLights,player){
  rect(centerX-7,doorY,14,wallBottom-doorY+3,B.doorFrame);
  rect(centerX-5,doorY+2,10,wallBottom-doorY,B.doorBase);
  rect(centerX-4,doorY+3,8,wallBottom-doorY-2,B.doorInset);
- rect(centerX-3,doorY+4,6,5,B.glass);
- rect(centerX-2,doorY+5,4,1,B.glassReflection);
+ rect(centerX-3,doorY+4,6,5,PALETTE.glass);
+ rect(centerX-2,doorY+5,4,1,PALETTE.glassReflection);
  rect(centerX+2,doorY+11,2,2,B.doorLight);
  rect(centerX-9,wallBottom+1,18,2,A.highlight);
 
