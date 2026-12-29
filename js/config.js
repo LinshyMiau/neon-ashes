@@ -13,5 +13,3 @@ const ctx=canvas.getContext('2d');
 canvas.width=W*2;canvas.height=H*2;ctx.setTransform(2,0,0,2,0,0);
 ctx.imageSmoothingEnabled=false;
 const $=id=>document.getElementById(id);
-// Active district content is swapped by districts.js; gameplay systems keep using these
-// active-content references while the district registry remains the source of truth.

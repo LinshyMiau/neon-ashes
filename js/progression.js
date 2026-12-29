@@ -6,6 +6,16 @@ function isCurrentDistrictEvent(payload){
  return payload?.districtId===state.activeDistrictId;
 }
 
+function enemyDefeatAlreadyApplied({roomId,hostileId,districtExitId}){
+ if(hostileId&&state.defeatedHostiles.includes(hostileId))return true;
+ if(roomId!==undefined&&state.cleared.includes(roomId))return true;
+ if(districtExitId){
+  const exit=getCurrentDistrict().exits?.find(item=>item.id===districtExitId);
+  if(exit?.completionMilestoneId&&state.completedMilestones.includes(exit.completionMilestoneId))return true;
+ }
+ return false;
+}
+
 let progressionEventsInitialized=false;
 function initializeProgressionEvents(){
  if(progressionEventsInitialized)return false;
@@ -29,16 +39,6 @@ onGameEvent(GAME_EVENTS.ROOM_LOOT_COLLECTED,({buildingId,lootId,districtId}={})=
  state.journal.push(loot.journal||('Recovered supplies from '+building.roomName+'.'));
  save();
 });
-
-function enemyDefeatAlreadyApplied({roomId,hostileId,districtExitId}){
- if(hostileId&&state.defeatedHostiles.includes(hostileId))return true;
- if(roomId!==undefined&&state.cleared.includes(roomId))return true;
- if(districtExitId){
-  const exit=getCurrentDistrict().exits?.find(item=>item.id===districtExitId);
-  if(exit?.completionMilestoneId&&state.completedMilestones.includes(exit.completionMilestoneId))return true;
- }
- return false;
-}
 
 onGameEvent(GAME_EVENTS.ENEMY_DEFEATED,({enemyName,reward,roomId,hostileId,districtExitId,districtId}={})=>{
  if(!isCurrentDistrictEvent({districtId})||typeof enemyName!=='string'||!enemyName)return;

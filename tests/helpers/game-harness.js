@@ -31,7 +31,7 @@ class FakeElement {
 }
 
 class GameHarness {
-  constructor({ portrait = false, initialize = true } = {})
+  constructor({ portrait = false, initialize = true } = {}) {
     this.elements = new Map();
     this.storage = new Map();
     this.dialogs = [];
