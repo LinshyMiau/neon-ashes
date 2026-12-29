@@ -152,8 +152,8 @@ The two houses are the first pass. Everything around them is still far from the 
 
 ### 2.7 Owner review
 
-- **Do:** ask the owner to check the preview in mobile Brave, portrait and landscape. List problems; fix in a new chat.
-- **Done when:** the owner says the street looks right. Do not start Chapter 3 before this.
+- **Do:** ask the owner to check the preview in mobile Brave in portrait. Landscape compatibility is explicitly out of scope under the current owner decision; do not add landscape fixes or require a landscape review unless the owner changes this scope.
+- **Done when:** the owner says the portrait street looks right. Do not start Chapter 3 before this.
 
 ## Chapter 3: The other buildings
 
