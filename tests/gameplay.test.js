@@ -492,6 +492,39 @@ test('quests can react to questCompleted and count matching events without a uni
   assert.equal(game.read("state.questProgress['relay-follow-up']['notice-relay-quest'].count"), 1);
 });
 
+test('district quests with early objectives wait for prerequisites in their own district', () => {
+  const game = createGame();
+  game.run(`DISTRICTS.push({
+    id:'glass-harbor-test',chapter:4,name:'Glass Harbor',entry:{x:4,y:5},
+    buildings:[],relays:[{id:'harbor-relay',x:5,y:5,name:'Harbor relay'}],
+    hostiles:[],exits:[],milestones:[],map:{roads:[]},props:[]
+  });
+  QUESTS.push({
+    id:'harbor-relay-quest',title:'Restore the Harbor relay',districtId:'glass-harbor-test',
+    requires:['relay-network'],
+    objectives:[{id:'harbor-relay',label:'Synchronise the Harbor relay',
+      event:GAME_EVENTS.RELAY_ACTIVATED,match:{relayId:'harbor-relay'},target:1,uniqueBy:'relayId'}],
+    rewards:[]
+  });
+  normalizeQuestState(state);`);
+
+  game.run("transitionToDistrict('glass-harbor-test')");
+  game.run("emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED,{districtId:'glass-harbor-test',relayId:'harbor-relay'})");
+  assert.equal(game.array('state.completedQuests').includes('harbor-relay-quest'), false);
+
+  game.run("transitionToDistrict('floodline-09')");
+  for (const relay of game.json('relaySpots')) {
+    game.run(`emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED,{districtId:'floodline-09',relayId:${JSON.stringify(relay.id)}})`);
+  }
+  assert.equal(game.array('state.completedQuests').includes('relay-network'), true);
+  assert.equal(game.array('state.completedQuests').includes('harbor-relay-quest'), false,
+    'a Harbor quest must not complete while another district is active');
+
+  game.run("transitionToDistrict('glass-harbor-test')");
+  assert.equal(game.array('state.completedQuests').includes('harbor-relay-quest'), true,
+    'the already-satisfied Harbor quest completes when its district is entered');
+});
+
 test('world-spanning quests distinguish identical objective IDs across districts', () => {
   const game = createGame();
   game.run(`DISTRICTS.push({
