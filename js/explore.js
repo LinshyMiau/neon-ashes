@@ -50,7 +50,7 @@ function interact(){
   if(allRelaysActive()){
    const exit=getCurrentDistrict().exits?.find(item=>item.requires?.type==='allRelaysActive');
    setScreen('event');say('A deeper signal answers from the north.');$('dock').style.display='none';
-   showDialog('SIGNAL RESPONSE',exit?.openedMessage||'The district signal has changed.','CONTINUE',()=>{
+   showDialog(exit?.openedTitle||'SIGNAL RESPONSE',exit?.openedMessage||'The district signal has changed.','CONTINUE',()=>{
     setScreen('field');$('dock').style.display='grid';say((exit?.name||'The exit')+' is now accessible.');
    });
   }else say(relay.name+' synchronised. '+relayCount()+'/'+relaySpots.length+' relays active.');
