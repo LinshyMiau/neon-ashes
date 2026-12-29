@@ -43,7 +43,12 @@ export const DISTRICT_GENERATION_PLANS=Object.freeze({
    {id:'south-cross-street',points:Array.from({length:30},(_,index)=>({x:index+1,y:34}))}
   ],
   clearance:{entry:2,relay:2,hostile:2,exit:2,door:1,route:0},
-  protectedAreas:[{x:1,y:26,w:4,h:4},{x:12,y:26,w:3,h:4},{x:4,y:32,w:1,h:1},{x:18,y:32,w:1,h:1}]
+  protectedAreas:[
+   {x:1,y:26,w:4,h:4},{x:12,y:26,w:3,h:4},
+   {x:1,y:32,w:30,h:2},{x:1,y:36,w:30,h:2},
+   {x:9,y:31,w:1,h:1},{x:13,y:31,w:1,h:1},
+   {x:4,y:32,w:1,h:1},{x:18,y:32,w:1,h:1}
+  ]
  }
 });
 
