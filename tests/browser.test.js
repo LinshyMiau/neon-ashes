@@ -30,16 +30,15 @@ async function openGamePage() {
     hasTouch: true
   });
   const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
   await page.goto(baseURL + '/', { waitUntil: 'domcontentloaded' });
   await page.locator('#whereText').waitFor({ state: 'visible' });
-  return { context, page };
+  return { context, page, errors };
 }
 
 test('browser startup renders the field and produces no uncaught JavaScript errors', async () => {
-  const { context, page } = await openGamePage();
-  const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
-
+  const { context, page, errors } = await openGamePage();
   await page.locator('#districtLabel').waitFor();
   assert.equal(await page.locator('#whereText').textContent(), 'FIELD');
   assert.match(await page.locator('#hpPill').textContent(), /^HP\s+\d+\/\d+$/);
