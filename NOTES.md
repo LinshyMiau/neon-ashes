@@ -24,7 +24,8 @@
 | `js/state.js` | Save/load validation, per-district progress switching, HUD, `setScreen()`; mutates `state`, assigns `screen` |
 | `js/events.js` | `GAME_EVENTS`, synchronous `onGameEvent()` / `emitGameEvent()`; in-memory listeners |
 | `js/progression.js` | Event subscribers own relay/loot/enemy rewards, local progress IDs, journal and saves |
-| `js/districts.js` | District registry/content; active-area swapping, per-district saves, exits, chapter milestones and completion transitions |\n| `js/quests.js` | Configurable district-bound or world-spanning quest definitions; event matching, objective progress, prerequisites, rewards and completion |
+| `js/districts.js` | District registry/content; active-area swapping, per-district saves, exits, chapter milestones and completion transitions |
+| `js/quests.js` | Configurable district-bound or world-spanning quest definitions; event matching, objective progress, prerequisites, rewards and completion |
 | `js/explore.js` | Reusable enemy types, movement/collision, doors, relays, room/field interactions and configured district exits |
 | `js/battle.js` | Creates/clears `battle`; battle clock/actions/rewards/victory/defeat; mutates player state |
 | `js/menus.js` | Field menu, bag, rest, help, dossiers; item/rest state changes |
