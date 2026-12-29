@@ -268,6 +268,53 @@ test('atmosphere effects add subtle haze, directional rain and road-aligned neon
   await context.close();
 });
 
+test('Kira sprite has distinct facing views, signature colours and walk poses', async () => {
+  const { context, page, errors } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{ drawKira }, { ctx }, { PALETTE }] = await Promise.all([
+      import('/js/draw-actors.js'),
+      import('/js/config.js'),
+      import('/js/render-theme.js')
+    ]);
+    const transform = ctx.getTransform();
+    const scale = Math.max(1, Math.abs(transform.a));
+    const clear = () => {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+      ctx.setTransform(transform);
+    };
+    const snapshot = (direction, walk) => {
+      clear();
+      drawKira(80, 80, direction, walk);
+      const image = ctx.getImageData(60 * scale, 60 * scale, 40 * scale, 40 * scale).data;
+      let hash = 2166136261;
+      for (let i = 0; i < image.length; i++) hash = Math.imul(hash ^ image[i], 16777619);
+      const countColour = hex => {
+        const rgb = hex.slice(1).match(/.{2}/g).map(channel => parseInt(channel, 16));
+        let count = 0;
+        for (let i = 0; i < image.length; i += 4) {
+          if (image[i] === rgb[0] && image[i + 1] === rgb[1] && image[i + 2] === rgb[2] && image[i + 3] > 0) count++;
+        }
+        return count;
+      };
+      return {
+        hash: hash >>> 0,
+        scarfPixels: countColour(PALETTE.actors.kira.scarf),
+        hairAccentPixels: countColour(PALETTE.actors.kira.hairAccent)
+      };
+    };
+    const views = [0, 1, 2, 3].map(direction => snapshot(direction, 0));
+    const gait = [0, 1, 2, 3].map(walk => snapshot(2, walk));
+    return { views, gait };
+  });
+  assert.equal(new Set(result.views.map(view => view.hash)).size, 4, 'each facing direction should produce a distinct sprite');
+  assert.ok(result.views[2].scarfPixels > 0, 'the front view should retain Kira’s signature scarf');
+  assert.ok(result.views[2].hairAccentPixels > 0, 'the front view should retain the cyan hair detail');
+  assert.equal(new Set(result.gait.map(pose => pose.hash)).size, 4, 'the four-step walk cycle should have distinct poses');
+  assert.deepEqual(errors, [], 'Kira sprite rendering should not throw browser exceptions');
+  await context.close();
+});
+
 test('district records conform to the explicit area descriptor contract', async () => {
   const { context, page } = await openGamePage();
   const result = await page.evaluate(async () => {
