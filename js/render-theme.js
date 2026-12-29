@@ -51,6 +51,12 @@ export const PALETTE = freeze({
   exterior: {
     background: '#0b1821',
     rain: '#355366',
+    weather: {
+      haze: '#42606b',
+      rainFar: '#294454',
+      rainMid: '#52798b',
+      rainNear: '#83aab8'
+    },
     ground: {
       base: '#172a32',
       tileShades: ['#1a3038', '#1d333b', '#20353c'],
@@ -58,6 +64,13 @@ export const PALETTE = freeze({
       road: '#263b42',
       roadMark: '#617078',
       debris: '#52636b'
+    },
+    streetscape: {
+      pavement: '#263943', paving: '#344750', pavingHighlight: '#61747a', pavingJoint: '#192b34',
+      curb: '#879497', curbShadow: '#172932', crosswalk: '#9aa8a8',
+      puddle: '#123542', puddleHighlight: '#4a929d', drain: '#101c24', drainBar: '#64777c',
+      lampHousing: '#172a34', lampPole: '#465b63', lampWarm: '#f3bf72', lampCool: '#5de8e4',
+      facadeShadow: '#07131b', roofWear: '#59636a'
     },
     buildings: {
       styles: {

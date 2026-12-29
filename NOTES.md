@@ -46,9 +46,9 @@
 | `js/initialize.js` | Explicit, idempotent composition root: registers systems, loads state and initialises browser UI |
 | `js/main.js` | Owns animation `frame`; application entry point, service-worker registration and animation loop |
 | `js/draw-primitives.js` | Pixel drawing primitives, gradients, local glow and vignette effects |
-| `js/draw-textures.js` | Deterministic pixel grain and wet-surface reflection marks |
-| `js/draw-lighting.js` | Shared ambient tint, point-light and vignette composition pass |
-| `js/draw-environment.js` | Palette-driven terrain, archetype-driven building facades/roofs and recipe-rendered environment props |
+| `js/draw-textures.js` | Deterministic pixel grain, road-aligned neon light reflections and wet-surface reflection marks |
+| `js/draw-lighting.js` | Shared ambient tint, pulsing point-light halos, screen-space haze and vignette composition pass |
+| `js/draw-environment.js` | Palette-driven terrain, data-defined street composition, archetype-driven building facades/roofs and recipe-rendered props |
 | `js/draw-actors.js` | Kira/enemy sprites, relay markers and configured exits |
 | `js/draw-interiors.js` | Data-driven room palette styles, shell geometry, layout accents and named furniture fixtures; separate interactable/actor passes |
 | `js/draw-world.js` | Field scene composition; dispatches named, coordinate-aware render layers |
@@ -91,7 +91,8 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 - `render-scene.js` owns the canonical layer order: background → environment → reflections → buildings → props → interactables → actors → lighting → atmosphere. It validates layer IDs/spaces and dispatches passes; `draw-world.js` wraps every pass in its own canvas save/restore boundary.
 - Scene layers declare `space: 'world'` or `space: 'screen'`. Every world pass uses the same active camera offset; lighting and atmosphere render in screen space after the transformed content. This prevents a camera transform or canvas style from leaking between independent layers.
 - Exterior and interior scenes share the same layer contract. Each room record selects a named palette style, sets shell spacing/insets and optional floor/wall features, and lists semantic furniture fixtures with tile-based positions. The renderer interprets those records in independent shell/furniture/interactable/actor passes; adding a room variant normally requires data and palette tokens, not new room-specific drawing code.
-- District `rendering` data independently configures reflections, lighting (ambient tint, point lights and vignette) and atmosphere. Floodline now provides the first active profile: restrained wet-road streaks, cyan/magenta/amber point lights, subtle ambient tint/vignette and reduced-opacity rain. Rooms use their own optional `room.rendering` profile and remain unaffected unless configured.
+- District `rendering` data independently configures reflections, lighting (ambient tint, point lights and vignette) and atmosphere. Floodline combines restrained road streaks with light-coloured road-axis reflections projected from nearby world lights, slow low-amplitude neon pulses/halos, a subtle lower-screen haze band and three deterministic rain depths with separate speed, slant, length and palette colours. Rooms use their own optional `room.rendering` profile and remain unaffected unless configured.
+- Floodline's optional `streetScene` descriptor defines non-gameplay frontage facades, sidewalks, house approach paths, crossings, puddles, drains and lamps. `drawStreetComposition()` renders these beneath interactive buildings/props; the district schema validates every world-space rectangle and fixture, and generation protects decorative facade/light footprints from placement collisions.
 - `render-math.js` provides deterministic seeded hashes and smooth value noise; use these for repeatable surface variation rather than `Math.random()` inside drawing code.
 - `draw-textures.js` draws stable pixel grain and wet reflection streaks. `draw-lighting.js` composites ambient tint, point lights and edge darkening after scene layers. Both preserve the canvas state and are opt-in until a scene chooses its lighting/material pass.
 - Keep renderers presentation-only. They may read game state and district data, but must not mutate gameplay state or invent separate colour systems. Use logical canvas coordinates; `config.js` owns the backing-store scale.

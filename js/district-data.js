@@ -32,8 +32,8 @@ export const DISTRICT_GENERATION_PLANS=Object.freeze({
   propZones:[
    {id:'north-block-verges',x:1,y:1,w:30,h:6,count:12,kinds:['planter','crate','litSign'],minSpacing:1},
    {id:'middle-block-verges',x:1,y:10,w:30,h:5,count:18,kinds:['planter','container','crate','litSign'],minSpacing:1},
-   {id:'civic-quarter-verges',x:1,y:18,w:30,h:14,count:18,kinds:['container','crate','relaySign','litSign'],minSpacing:1},
-   {id:'south-block-verges',x:1,y:36,w:30,h:6,count:18,kinds:['planter','container','crate','relaySign'],minSpacing:1},
+   {id:'civic-quarter-verges',x:1,y:18,w:30,h:13,count:18,kinds:['container','crate','relaySign','litSign'],minSpacing:1},
+   {id:'south-block-verges',x:1,y:38,w:30,h:4,count:18,kinds:['planter','container','crate','relaySign'],minSpacing:1},
    {id:'south-edge-verges',x:1,y:44,w:30,h:3,count:8,kinds:['container','crate','litSign'],minSpacing:1}
   ],
   protectedRoutes:[
@@ -42,7 +42,12 @@ export const DISTRICT_GENERATION_PLANS=Object.freeze({
    {id:'civic-cross-street',points:Array.from({length:30},(_,index)=>({x:index+1,y:25}))},
    {id:'south-cross-street',points:Array.from({length:30},(_,index)=>({x:index+1,y:34}))}
   ],
-  clearance:{entry:2,relay:2,hostile:2,exit:2,door:1,route:0}
+  clearance:{entry:2,relay:2,hostile:2,exit:2,door:1,route:0},
+  protectedAreas:[
+   {x:1,y:26,w:4,h:4},{x:12,y:26,w:3,h:4},
+   {x:9,y:31,w:1,h:1},{x:13,y:31,w:1,h:1},
+   {x:4,y:32,w:1,h:1},{x:18,y:32,w:1,h:1}
+  ]
  }
 });
 
@@ -61,16 +66,27 @@ const AUTHORED_DISTRICTS=[
    lighting:{
     enabled:true,ambientColor:'void',ambientOpacity:0.045,vignetteOpacity:0.11,
     lights:[
-     {x:(10+WORLD_OFFSET_X)*T+8,y:(6+WORLD_OFFSET_Y)*T+8,radius:46,color:'neonCyan',intensity:0.22},
-     {x:(17+WORLD_OFFSET_X)*T+8,y:(7+WORLD_OFFSET_Y)*T+8,radius:36,color:'neonMagenta',intensity:0.15},
-     {x:(10+WORLD_OFFSET_X)*T+8,y:(2+WORLD_OFFSET_Y)*T+8,radius:42,color:'amber',intensity:0.13},
-     {x:3*T+8,y:4*T+8,radius:36,color:'amber',intensity:0.14},
-     {x:22*T+8,y:12*T+8,radius:42,color:'neonCyan',intensity:0.12},
-     {x:9*T+8,y:39*T+8,radius:48,color:'neonMagenta',intensity:0.16},
-     {x:29*T+8,y:39*T+8,radius:42,color:'amber',intensity:0.13}
+     {x:(10+WORLD_OFFSET_X)*T+8,y:(6+WORLD_OFFSET_Y)*T+8,radius:54,color:'neonCyan',intensity:0.2,pulse:0.055,phase:0.2,haloOpacity:0.14},
+     {x:(17+WORLD_OFFSET_X)*T+8,y:(7+WORLD_OFFSET_Y)*T+8,radius:44,color:'neonMagenta',intensity:0.14,pulse:0.045,phase:1.7,haloOpacity:0.13},
+     {x:(10+WORLD_OFFSET_X)*T+8,y:(2+WORLD_OFFSET_Y)*T+8,radius:48,color:'amber',intensity:0.12,pulse:0.035,phase:2.8,haloOpacity:0.12},
+     {x:3*T+8,y:4*T+8,radius:42,color:'amber',intensity:0.13,pulse:0.04,phase:0.9,haloOpacity:0.12},
+     {x:22*T+8,y:12*T+8,radius:46,color:'neonCyan',intensity:0.11,pulse:0.05,phase:2.2,haloOpacity:0.13},
+     {x:9*T+8,y:39*T+8,radius:54,color:'neonMagenta',intensity:0.14,pulse:0.045,phase:1.1,haloOpacity:0.14},
+     {x:29*T+8,y:39*T+8,radius:48,color:'amber',intensity:0.12,pulse:0.035,phase:2.5,haloOpacity:0.12},
+     {x:4*T+8,y:32*T+8,radius:34,color:'amber',intensity:0.13,pulse:0.025,phase:0.7,reflectionLength:30,reflectionOpacity:0.13},
+     {x:18*T+8,y:32*T+8,radius:44,color:'neonCyan',intensity:0.16,pulse:0.04,phase:2.4,reflectionLength:36,reflectionOpacity:0.14}
     ]
    },
-   atmosphere:{enabled:true,count:Math.max(30,Math.floor(W*rows*T/2400)),speedX:2,speedY:3,opacity:0.82,color:'exterior.rain'}
+   atmosphere:{
+    enabled:true,
+    color:'exterior.rain',
+    haze:{enabled:true,color:'exterior.weather.haze',opacity:0.075,horizon:0.4},
+    rainLayers:[
+     {count:26,speedX:0.45,speedY:1.6,opacity:0.22,color:'exterior.weather.rainFar',length:2,slant:1,seed:3},
+     {count:28,speedX:1.25,speedY:3.1,opacity:0.43,color:'exterior.weather.rainMid',length:4,slant:2,seed:11},
+     {count:12,speedX:2.2,speedY:5.2,opacity:0.58,color:'exterior.weather.rainNear',length:7,slant:3,width:1,seed:19}
+    ]
+   }
   },
   entry:{x:10+WORLD_OFFSET_X,y:7+WORLD_OFFSET_Y},
   map:{
@@ -86,6 +102,21 @@ const AUTHORED_DISTRICTS=[
     {x:0,y:34,w:WORLD_COLS,h:2,axis:'horizontal'},
     {x:0,y:43,w:WORLD_COLS,h:1,axis:'none'}
    ]
+  },
+  streetScene:{
+   facades:[
+    {id:'west-terrace',x:1,y:26,w:4,h:4,style:'residential',label:'ROW 04',accent:'amber'},
+    {id:'east-meter-house',x:12,y:26,w:3,h:4,style:'archive',label:'METER 06',accent:'neonCyan'}
+   ],
+   sidewalks:[
+    {id:'north-pavement',x:1,y:32,w:30,h:2,roadEdge:'south'},
+    {id:'south-pavement',x:1,y:36,w:30,h:2,roadEdge:'north'}
+   ],
+   paths:[{x:9,y:31,w:1,h:1},{x:13,y:31,w:1,h:1}],
+   crossings:[{x:14,y:34,w:4,h:2}],
+   puddles:[{x:2,y:34,w:3,h:1,tint:'amber'},{x:20,y:34,w:4,h:1,tint:'neonCyan'}],
+   drains:[{id:'west-drain',x:11,y:34},{id:'east-drain',x:24,y:34}],
+   lights:[{id:'west-streetlamp',x:4,y:32,color:'amber'},{id:'east-streetlamp',x:18,y:32,color:'neonCyan'}]
   },
   props:[
    {x:8+WORLD_OFFSET_X,y:3+WORLD_OFFSET_Y,kind:'planter'},{x:11+WORLD_OFFSET_X,y:10+WORLD_OFFSET_Y,kind:'container'},{x:12+WORLD_OFFSET_X,y:5+WORLD_OFFSET_Y,kind:'litSign'},

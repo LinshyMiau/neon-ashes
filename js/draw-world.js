@@ -1,10 +1,10 @@
 import {H,T,W,ctx,WORLD_COLS,WORLD_ROWS} from './config.js';
 import {getCurrentDistrict,HOSTILES,buildings,relaySpots} from './districts.js';
 import {drawEnemy,drawGate,drawKira,drawRelay} from './draw-actors.js';
-import {drawBuilding,drawGround,drawProps,drawRain} from './draw-environment.js';
+import {drawBuilding,drawGround,drawProps,drawRain,drawStreetComposition} from './draw-environment.js';
 import {drawRoomActors,drawRoomEnvironment,drawRoomInteractables,drawRoomProps} from './draw-interiors.js';
-import {drawLightingPass} from './draw-lighting.js';
-import {drawWetStreaks} from './draw-textures.js';
+import {drawAtmospherePass,drawLightingPass} from './draw-lighting.js';
+import {drawWetLightReflection,drawWetStreaks} from './draw-textures.js';
 import {rect} from './draw-primitives.js';
 import {ENEMIES,facing,walkFrame} from './explore.js';
 import {isRelayActive,state} from './state.js';
@@ -39,8 +39,34 @@ function drawReflections(profile,district,interior){
   seed:Number(settings.seed??0)
  };
  if(!interior){
-  (district.map?.roads||[]).forEach((road,index)=>{
+  const roads=district.map?.roads||[];
+  roads.forEach((road,index)=>{
    drawWetStreaks(road.x*T,road.y*T,road.w*T,road.h*T,{...options,seed:options.seed+index});
+  });
+
+  // Project nearby world lights onto their closest road surface. Keeping this in
+  // the world-space reflections pass makes the streaks move with the camera.
+  (profile.lighting?.lights||[]).forEach((light,index)=>{
+   if(light.space==='screen')return;
+   const lightX=Number(light.x),lightY=Number(light.y),radius=Number(light.radius);
+   if(![lightX,lightY,radius].every(Number.isFinite)||radius<=0)return;
+   let nearest=null;
+   roads.forEach(road=>{
+    if(road.axis!=='horizontal'&&road.axis!=='vertical')return;
+    const left=road.x*T,top=road.y*T,right=left+road.w*T,bottom=top+road.h*T;
+    const x=Math.max(left+2,Math.min(right-2,lightX));
+    const y=Math.max(top+2,Math.min(bottom-2,lightY));
+    const distance=Math.hypot(lightX-x,lightY-y);
+    if(distance<=radius*0.9&&(!nearest||distance<nearest.distance))nearest={x,y,distance,axis:road.axis};
+   });
+   if(!nearest)return;
+   drawWetLightReflection(nearest.x,nearest.y,nearest.axis,paletteColor(light.color,PALETTE.glassReflection),{
+    length:light.reflectionLength??28,
+    count:light.reflectionCount??4,
+    spread:light.reflectionSpread??7,
+    opacity:light.reflectionOpacity??0.1,
+    seed:options.seed+index*17
+   });
   });
  }else{
   drawWetStreaks(20,40,W-40,H-60,options);
@@ -84,7 +110,7 @@ export function drawWorld(){
 
  const layers=[
   {id:'background',space:'screen',draw:()=>rect(0,0,W,H,PALETTE.exterior.background)},
-  {id:'environment',space:sceneSpace,draw:interior?drawRoomEnvironment:drawGround},
+  {id:'environment',space:sceneSpace,draw:interior?drawRoomEnvironment:()=>{drawGround(district);drawStreetComposition(district)}},
   {id:'reflections',space:sceneSpace,draw:()=>drawReflections(profile,district,interior)},
   {id:'buildings',space:'world',draw:()=>{if(!interior)buildings.forEach(building=>drawBuilding(building,{player:{x:state.x,y:state.y}}))}},
   {id:'props',space:sceneSpace,draw:interior?drawRoomProps:drawProps},
@@ -111,7 +137,24 @@ export function drawWorld(){
   {id:'atmosphere',space:'screen',draw:()=>{
    if(!interior||profile.atmosphere?.enabled){
     const atmosphere=profile.atmosphere||{};
-    drawRain({...atmosphere,color:paletteColor(atmosphere.color,PALETTE.exterior.rain)});
+    const haze=atmosphere.haze||{};
+    if(haze.enabled!==false){
+     drawAtmospherePass({
+      width:W,height:H,
+      hazeColor:paletteColor(haze.color,PALETTE.exterior.weather.haze),
+      hazeOpacity:haze.opacity??0,
+      horizon:haze.horizon??0.42
+     });
+    }
+    const layers=Array.isArray(atmosphere.rainLayers)?atmosphere.rainLayers:null;
+    if(layers?.length){
+     layers.forEach(layer=>drawRain({
+      ...layer,
+      color:paletteColor(layer.color,PALETTE.exterior.rain)
+     }));
+    }else{
+     drawRain({...atmosphere,color:paletteColor(atmosphere.color,PALETTE.exterior.rain)});
+    }
    }
   }}
  ];

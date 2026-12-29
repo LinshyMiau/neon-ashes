@@ -62,6 +62,46 @@ function uniqueIds(items,path){
  });
 }
 
+function validateStreetScene(scene,bounds){
+ if(scene===undefined||scene===null)return;
+ record(scene,'district.streetScene');
+ const rectangles=['facades','sidewalks','paths','crossings','puddles'];
+ for(const key of rectangles){
+  const items=scene[key]??[];
+  if(!Array.isArray(items))throw new TypeError('district.streetScene.'+key+' must be an array.');
+  const seen=new Set();
+  items.forEach((item,index)=>{
+   const path='district.streetScene.'+key+'['+index+']';
+   const area=rectangle(item,path,bounds);
+   if(key==='facades'){
+    const id=identifier(item.id,path+'.id');
+    if(seen.has(id))throw new RangeError('district.streetScene.facades contains duplicate ID "'+id+'".');
+    seen.add(id);
+    label(item.style,path+'.style');
+    if(!['station','clinic','residential','archive'].includes(item.style))throw new RangeError(path+'.style must name a supported exterior building style.');
+    if(item.label!==undefined)label(item.label,path+'.label');
+    if(item.accent!==undefined)label(item.accent,path+'.accent');
+    if(item.doorOffset!==undefined&&(!Number.isFinite(Number(item.doorOffset))||Math.abs(Number(item.doorOffset))>area.width*8))throw new RangeError(path+'.doorOffset must be a finite offset inside the facade.');
+   }
+   if(key==='sidewalks'&&item.roadEdge!==undefined&&!['north','south'].includes(item.roadEdge))throw new RangeError(path+'.roadEdge must be north or south.');
+   if(key==='puddles'&&item.tint!==undefined)label(item.tint,path+'.tint');
+  });
+ }
+ for(const key of ['drains','lights']){
+  const items=scene[key]??[];
+  if(!Array.isArray(items))throw new TypeError('district.streetScene.'+key+' must be an array.');
+  const seen=new Set();
+  items.forEach((item,index)=>{
+   const path='district.streetScene.'+key+'['+index+']';
+   insideWorld(position(item,path),bounds,path);
+   const id=identifier(item.id,path+'.id');
+   if(seen.has(id))throw new RangeError('district.streetScene.'+key+' contains duplicate ID "'+id+'".');
+   seen.add(id);
+   if(key==='lights'&&item.color!==undefined)label(item.color,path+'.color');
+  });
+ }
+}
+
 function normalizeDescriptor(source){
  const name=label(source.name,'district.name');
  const map=source.map==null?{}:record(source.map,'district.map');
@@ -121,6 +161,7 @@ export function validateDistrictDescriptor(input){
  insideMovementBounds(entry,movementBounds,'district.entry');
 
  record(district.rendering,'district.rendering');
+ validateStreetScene(district.streetScene,bounds);
  const map=record(district.map,'district.map');
  label(map.title,'district.map.title');
  if(!Array.isArray(map.roads))throw new TypeError('district.map.roads must be an array.');
