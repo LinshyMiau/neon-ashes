@@ -21,9 +21,9 @@ function drawMap(){
  for(let y=0;y<=rows;y+=2)rect(mapX,my(y),cols*sx,1,'#263c45');
  const fill=['#465b63','#495b60','#5a504b','#425964'];
  const edge=['#819397','#8f9b96','#9b8975','#7e969d'];
- buildings.forEach((b,i)=>{
+ buildings.forEach(b=>{
   const x=mx(b.x),y=my(b.y),w=b.w*sx,h=b.h*sy;
-  rect(x+2,y+3,w,h,'#07141c');rect(x,y,w,h,fill[i]);rect(x+2,y+2,w-4,h-4,'#334951');rect(x+3,y+3,w-6,2,edge[i]);rect(x+5,y+7,w-10,h-14,'#52646a');
+  rect(x+2,y+3,w,h,'#07141c');rect(x,y,w,h,fill[b.tone%fill.length]);rect(x+2,y+2,w-4,h-4,'#334951');rect(x+3,y+3,w-6,2,edge[b.tone%edge.length]);rect(x+5,y+7,w-10,h-14,'#52646a');
   const d=b.door.threshold,dx=mx(d.x)+sx/2,dy=my(d.y)+sy/2,doorY=d.y<b.y?y+1:y+h-5;
   rect(dx-3,doorY,6,6,'#172a33');rect(dx-2,doorY+1,4,4,'#d3b078');text(b.mapLabel,x+w/2,y+h/2+2,'#f0e6c9',5,'center');
  });
