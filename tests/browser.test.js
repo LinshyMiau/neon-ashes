@@ -415,6 +415,32 @@ test('render foundation modules load in-browser and restore canvas state after e
 });
 
 
+test('Floodline residential street composes connected facades, pavement and junction details', async () => {
+  const { context, page, errors } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{ drawStreetComposition }, { getCurrentDistrict }] = await Promise.all([
+      import('/js/draw-environment.js'), import('/js/districts.js')
+    ]);
+    const district = getCurrentDistrict();
+    const composition = drawStreetComposition(district);
+    return {
+      composition,
+      facadeIds: district.streetScene.facades.map(item => item.id),
+      sidewalkIds: district.streetScene.sidewalks.map(item => item.id),
+      crosswalk: district.streetScene.crossings[0],
+      housePath: district.streetScene.paths[0]
+    };
+  });
+  assert.deepEqual(result.composition, {facades:2,sidewalks:2,paths:1,crossings:1,puddles:2,drains:2,lights:2});
+  assert.deepEqual(result.facadeIds, ['west-terrace', 'east-pump-house']);
+  assert.deepEqual(result.sidewalkIds, ['north-pavement', 'south-pavement']);
+  assert.deepEqual(result.crosswalk, {x:14,y:34,w:4,h:2});
+  assert.deepEqual(result.housePath, {x:9,y:31,w:1,h:1});
+  await page.evaluate(async () => (await import('/js/draw-world.js')).drawWorld());
+  assert.deepEqual(errors, [], 'the full street scene must render without browser exceptions');
+  await context.close();
+});
+
 test('Floodline hero house draws its front windows without browser errors', async () => {
   const { context, page, errors } = await openGamePage();
   const result = await page.evaluate(async () => {
