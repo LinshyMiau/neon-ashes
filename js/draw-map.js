@@ -5,9 +5,9 @@
 
 function drawMap(){
  rect(0,0,W,H,'#0b1821');
- const next=relaySpots.find((r,i)=>!state.relays[i]);
+ const next=relaySpots.find(r=>!isRelayActive(r));
  text('FLOODLINE // DISTRICT MAP',12,16,'#d3e7e5',8);
- const objective=state.gateOpen?'OBJECTIVE  REACH THE WARDEN GATE':next?'NEXT  '+next.name.toUpperCase():'OBJECTIVE  ALL RELAYS SYNCHRONISED';
+ const objective=allRelaysActive()?'OBJECTIVE  REACH THE WARDEN GATE':next?'NEXT  '+next.name.toUpperCase():'OBJECTIVE  ALL RELAYS SYNCHRONISED';
  text(objective.slice(0,38),12,31,'#e8c98a',6);
 
  const sx=12.5,sy=9.5,mapX=35,mapY=47;
@@ -27,18 +27,19 @@ function drawMap(){
   const d=b.door.threshold,dx=mx(d.x)+sx/2,dy=my(d.y)+sy/2,doorY=d.y<b.y?y+1:y+h-5;
   rect(dx-3,doorY,6,6,'#172a33');rect(dx-2,doorY+1,4,4,'#d3b078');text(b.mapLabel,x+w/2,y+h/2+2,'#f0e6c9',5,'center');
  });
- relaySpots.forEach((r,i)=>{
-  const x=mx(r.x)+sx/2,y=my(r.y)+sy/2,active=state.relays[i],c=active?'#62c6a4':'#e2b66d';
+ relaySpots.forEach(r=>{
+  const x=mx(r.x)+sx/2,y=my(r.y)+sy/2,active=isRelayActive(r),c=active?'#62c6a4':'#e2b66d';
   poly([[x,y-5],[x+5,y],[x,y+5],[x-5,y]],c);rect(x-1,y-1,2,2,'#f6fff1');
-  if(i===relayCount()&&!active){rect(x-7,y-8,14,1,'#fff0af');rect(x-7,y+7,14,1,'#fff0af')}
+  if(next?.id===r.id){rect(x-7,y-8,14,1,'#fff0af');rect(x-7,y+7,14,1,'#fff0af')}
  });
- HOSTILES.forEach((hostile,i)=>{if(state.hostiles[i])rect(mx(hostile.x)+sx/2-2,my(hostile.y)+sy/2-2,4,4,'#c57975')});
- const player=state.room===null?{x:state.x,y:state.y}:{x:buildings[state.room].x+buildings[state.room].w/2,y:buildings[state.room].y+buildings[state.room].h/2};
+ HOSTILES.forEach(hostile=>{if(!state.defeatedHostiles.includes(hostile.id))rect(mx(hostile.x)+sx/2-2,my(hostile.y)+sy/2-2,4,4,'#c57975')});
+ const currentBuilding=buildings.find(b=>b.id===state.room);
+ const player=state.room===null?{x:state.x,y:state.y}:{x:currentBuilding.x+currentBuilding.w/2,y:currentBuilding.y+currentBuilding.h/2};
  const kx=mx(player.x)+sx/2,ky=my(player.y)+sy/2;
  rect(kx-5,ky-5,10,10,'#55ded2');rect(kx-2,ky-2,4,4,'#f2fffc');text('K',kx,ky+2,'#10242a',4,'center');
  const gx=mx(10)+sx/2,gy=my(2+MAP_OFFSET)+sy/2;
- rect(gx-6,gy-5,12,10,'#1c3e43');rect(gx-4,gy-4,8,8,state.gateOpen?'#6ed4bd':'#8a9d9a');rect(gx-2,gy-2,4,4,'#152a31');text('N',gx,gy-9,'#a9c7c6',5,'center');
- if(next&&!state.gateOpen){
+ rect(gx-6,gy-5,12,10,'#1c3e43');rect(gx-4,gy-4,8,8,allRelaysActive()?'#6ed4bd':'#8a9d9a');rect(gx-2,gy-2,4,4,'#152a31');text('N',gx,gy-9,'#a9c7c6',5,'center');
+ if(next&&!allRelaysActive()){
   let x=player.x,y=player.y;
   for(let n=0;n<9;n++){x+=Math.sign(next.x-x);y+=Math.sign(next.y-y);if(x===next.x&&y===next.y)break;rect(mx(x)+sx/2-1,my(y)+sy/2-1,2,2,'#f0d18b')}
  }

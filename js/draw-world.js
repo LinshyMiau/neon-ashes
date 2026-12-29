@@ -12,13 +12,13 @@ function drawWorld(){
   drawGround();
   buildings.forEach(drawBuilding);
   drawProps();
-  relaySpots.forEach((r,i)=>{
-   if(!state.relays[i])drawRelay(r,i);
+  relaySpots.forEach(r=>{
+   if(!isRelayActive(r))drawRelay(r);
    else{rect(r.x*T+6,r.y*T+6,4,4,'#39857c');rect(r.x*T+7,r.y*T+7,2,2,'#c7ffe6')}
   });
   drawGate();
-  HOSTILES.forEach((hostile,i)=>{
-   if(state.hostiles[i])drawEnemy(hostile.x*T+8,hostile.y*T+9,ENEMIES[hostile.id].kind);
+  HOSTILES.forEach(hostile=>{
+   if(!state.defeatedHostiles.includes(hostile.id))drawEnemy(hostile.x*T+8,hostile.y*T+9,ENEMIES[hostile.enemy].kind);
   });
   drawKira(state.x*T+8,state.y*T+11,facing,walkFrame);
  }else{

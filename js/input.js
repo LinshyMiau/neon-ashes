@@ -1,5 +1,5 @@
 'use strict';
-let movePointerId=null,stickX=0,stickY=0,moveRepeatTimer=null;
+let movePointerId=null,moveRepeatTimer=null;
 const joystick=$('joystick'),stickKnob=$('stickKnob');
 // The neutral zone is deliberately wide so a thumb can rest near centre and stop movement.
 // The invisible touch field is larger than the small visible thumb dot.
@@ -26,7 +26,6 @@ function updateStick(e){
  let dx=e.clientX-cx,dy=e.clientY-cy;
  const distance=Math.hypot(dx,dy),limit=Math.min(STICK_RADIUS,r.width*.34);
  if(distance>limit){dx=dx/distance*limit;dy=dy/distance*limit}
- stickX=dx;stickY=dy;
  stickKnob.style.left='calc(50% + '+dx+'px)';
  stickKnob.style.top='calc(50% + '+dy+'px)';
  const magnitude=Math.hypot(dx,dy);
@@ -51,7 +50,7 @@ function stepHeldDirection(){
  move(dx,dy);
 }
 function stopHold(){
- clearStickMovement();moveDir=null;movePointerId=null;stickX=0;stickY=0;
+ clearStickMovement();moveDir=null;movePointerId=null;
  if(stickKnob){stickKnob.style.left='50%';stickKnob.style.top='50%'}
 }
 joystick.addEventListener('pointerdown',e=>{
