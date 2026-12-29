@@ -51,7 +51,7 @@
 
 ### Shared-state caveat
 
-The bindings listed under `config.js` are declared there for classic-script visibility, **not centrally owned through an API**. `state` is mutated by state/explore/battle/menus; `battle` is assigned in battle; `screen` is assigned by `setScreen`; movement/frame bindings are advanced by explore/input/main. This cross-file mutation is the main reason an ESM migration is deferred. Do not assume a variable is immutable just because it is declared in another file.
+The bindings listed under `config.js` are declared there for classic-script visibility, **not centrally owned through an API**. `state` is mutated by state/explore/battle/menus/progression; relay/loot/enemy progress writes are owned by `progression.js`; `battle` is assigned in battle; `screen` is assigned by `setScreen`; movement/frame bindings are advanced by explore/input/main. This cross-file mutation is the main reason an ESM migration is deferred. Do not assume a variable is immutable just because it is declared in another file.
 
 ## World/data contracts
 
@@ -93,7 +93,7 @@ The bindings listed under `config.js` are declared there for classic-script visi
 ## Gameplay regression tests
 
 - Run locally: `node --test tests/*.test.js` (Node 22; no npm install/dependencies).
-- The harness executes the real `config.js`, `data.js`, `state.js`, `explore.js`, `battle.js` and `menus.js` in production dependency order inside Node's VM.
+- The harness executes the real `config.js`, `data.js`, `state.js`, `events.js`, `explore.js`, `battle.js`, `progression.js` and `menus.js` in production dependency order inside Node's VM.
 - Canvas drawing, DOM layout, dialogs, touch listeners and render dispatch are stubbed. These are **game-logic regression tests**, not browser/E2E, visual or real-device tests.
 - Current coverage: content ID/reference integrity; event order/unsubscribe/unknown names; relay activation/gate progression; hostile trigger/reward/persistence; room encounter/clear/loot/exit; save filtering/clamping; spell effects/guard; enemy-defeat event payload; battle victory/defeat; field items/rest; collision/world bounds; portrait world geometry.
 - When fixing a bug, add a focused failing regression test first where practical, then the fix. Keep tests deterministic; control randomness/time explicitly when a rule depends on them.
