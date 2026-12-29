@@ -2,6 +2,7 @@ import {H,T,W,WORLD_COLS,WORLD_ROWS,ctx} from './config.js';
 import {getCurrentDistrict} from './districts.js';
 import {frame,noise,poly,rect,text,glowRect} from './draw-primitives.js';
 import {PALETTE,paletteColor} from './render-theme.js';
+import {drawMaterialSurface} from './draw-textures.js';
 import {createBuildingPresentation,validateBuildingArchitecture,PROP_ARCHETYPES,PROP_KINDS} from './environment-archetypes.js';
 
 const E = PALETTE.exterior;
@@ -12,6 +13,10 @@ const S = E.streetscape;
 const A = B.architecture;
 
 export {PROP_KINDS};
+
+function materialSeed(x,y,salt=0){
+ return Math.floor(x*73856093+y*19349663+salt*83492791)>>>0;
+}
 
 // Screen-space atmospheric rain. Defaults preserve the original field/combat look.
 export function drawRain(options = {}) {
@@ -59,6 +64,11 @@ export function drawGround(district=getCurrentDistrict()){
  }
  (district.map?.roads||[]).forEach(road=>{
   rect(road.x*T,road.y*T,road.w*T,road.h*T,G.road);
+  drawMaterialSurface(road.x*T,road.y*T,road.w*T,road.h*T,{
+   material:road.material||'asphalt',
+   seed:road.seed??materialSeed(road.x,road.y,road.w*31+road.h),
+   wetness:road.wetness??0,opacity:road.textureOpacity??0.82
+  });
   if(road.axis==='vertical'){
    for(let y=0;y<road.h;y+=2)rect((road.x*T)+7,(road.y+y)*T+7,18,1,G.roadMark);
   }else if(road.axis==='horizontal'){
@@ -75,6 +85,11 @@ function drawStreetSidewalk(sidewalk){
  const x=sidewalk.x*T,y=sidewalk.y*T,w=sidewalk.w*T,h=sidewalk.h*T;
  rect(x,y,w,h,S.pavement);
  rect(x+1,y+3,w-2,h-6,S.paving);
+ drawMaterialSurface(x+1,y+3,w-2,h-6,{
+  material:sidewalk.material||'pavement',
+  seed:sidewalk.seed??materialSeed(sidewalk.x,sidewalk.y,sidewalk.w),
+  wetness:sidewalk.wetness??0,opacity:sidewalk.textureOpacity??0.48
+ });
  for(let tile=0;tile<sidewalk.w;tile++){
   const tileX=x+tile*T;
   if(tile>0)rect(tileX,y+3,1,h-6,S.pavingJoint);
@@ -113,6 +128,11 @@ function drawStreetFacade(facade){
  rect(x+w/2-9,y+20,18,5,B.sign);
  text(facade.label||'ROW',x+w/2,y+24,B.signText,3,'center');
  rect(x+7,wallTop,w-14,wallBottom-wallTop,style.wall);
+ drawMaterialSurface(x+7,wallTop,w-14,wallBottom-wallTop,{
+  material:facade.material||'facade',
+  seed:facade.seed??materialSeed(facade.x,facade.y,facade.w),
+  wetness:facade.wetness??0,opacity:facade.textureOpacity??0.44
+ });
  rect(x+7,wallTop,w-14,1,A.highlight);
  rect(x+7,wallBottom-2,w-14,2,B.darkTrim);
  drawStreetFacadeWindow(x+9,wallTop+4,style,accent);
@@ -391,6 +411,10 @@ function drawStreetHouse(building,archetype,style,windowLights,player){
   [px+7,wallTop],[px+bw-10,wallTop],[px+bw-10,wallBottom],
   [px+bw-7,wallBottom+2],[px+7,wallBottom+2]
  ],style.wall);
+ drawMaterialSurface(px+8,wallTop+2,bw-20,wallBottom-wallTop-3,{
+  material:'facade',seed:materialSeed(x,y,w),
+  wetness:0,opacity:0.28
+ });
  rect(px+8,wallTop,bw-19,2,A.highlight);
  rect(px+8,wallBottom-2,bw-18,3,B.darkTrim);
  rect(px+8,wallTop+3,2,wallBottom-wallTop-5,B.shadow);
@@ -443,6 +467,11 @@ export function drawBuilding(b,options={}){
  rect(px-1,py+5,bw+2,bh-2,B.inset);
  rect(px,py+9,bw,bh-11,style.wall);
  rect(px+3,py+12,bw-6,bh-16,B.innerWall);
+ drawMaterialSurface(px+3,py+12,bw-6,bh-16,{
+  material:b.material||'facade',
+  seed:b.textureSeed??materialSeed(x,y,w*31+h),
+  wetness:b.wetness??0,opacity:b.textureOpacity??0.42
+ });
  rect(px-2,py+5,bw+4,5,B.roofEdge);
  rect(px+1,py+3,bw-2,3,style.roof);
  rect(px+5,py+1,bw-10,3,B.roofHighlight);
