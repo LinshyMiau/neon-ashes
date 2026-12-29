@@ -1,0 +1,53 @@
+name: Validate game sources
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: for file in js/*.js; do node --check "$file"; done
+      - name: Check script and offline asset manifests
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import re
+          import sys
+
+          html = pathlib.Path("index.html").read_text()
+          service_worker = pathlib.Path("sw.js").read_text()
+          scripts = re.findall(r'<script src=["\']([^"\']+)["\']></script>', html)
+          block = re.search(r"const ASSETS=\[(.*?)\];", service_worker, re.S)
+
+          if not block:
+              sys.exit("Could not find the service worker ASSETS list.")
+
+          cached_scripts = set(re.findall(r'["\'](/js/[^"\']+\.js)["\']', block.group(1)))
+          duplicates = sorted({path for path in scripts if scripts.count(path) > 1})
+          missing_from_cache = sorted(set(scripts) - cached_scripts)
+          stale_cache_entries = sorted(cached_scripts - set(scripts))
+          missing_files = sorted(path for path in scripts if not pathlib.Path(path.lstrip("/")).is_file())
+
+          problems = []
+          if duplicates:
+              problems.append(f"Duplicate script tags: {duplicates}")
+          if missing_from_cache:
+              problems.append(f"Scripts missing from offline cache: {missing_from_cache}")
+          if stale_cache_entries:
+              problems.append(f"Cached scripts not loaded by index.html: {stale_cache_entries}")
+          if missing_files:
+              problems.append(f"Script files missing from repository: {missing_files}")
+
+          if problems:
+              sys.exit("\n".join(problems))
+          print(f"Validated {len(scripts)} scripts and their offline-cache entries.")
+          PY
