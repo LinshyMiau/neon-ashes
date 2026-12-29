@@ -80,7 +80,7 @@ function drawStreetFacade(facade){
  if(!style)throw new RangeError('Unknown streetscape facade style: '+String(facade.style));
  const x=facade.x*T,y=facade.y*T,w=facade.w*T,h=facade.h*T;
  const wallTop=y+h-18,wallBottom=y+h-4;
- const centerX=x+w/2+(facade.doorOffset||0);
+ const centerX=x+w/2+(Number(facade.doorOffset)||0);
  const accent=paletteColor(facade.accent,style.window);
  poly([[x+3,y+15],[x+w-6,y+8],[x+w+2,y+16],[x+w+2,wallBottom+3],[x+6,wallBottom+3],[x+1,wallBottom-2]],S.facadeShadow);
  poly([[x+5,y+14],[x+11,y+7],[x+w-10,y+7],[x+w-4,y+14],[x+w-7,wallTop],[x+7,wallTop]],style.roof);
