@@ -259,8 +259,12 @@ function presentPendingDistrictCompletion(){
  return true;
 }
 
-initializeDistrictState(state);
-// District milestones may react to any ordinary domain event. districtCompleted is
-// intentionally excluded to prevent recursive completion chains in one subscriber.
-Object.values(GAME_EVENTS).filter(eventName=>eventName!==GAME_EVENTS.DISTRICT_COMPLETED)
- .forEach(eventName=>onGameEvent(eventName,payload=>handleDistrictDomainEvent(eventName,payload)));
+let districtEventsInitialized=false;
+function initializeDistrictEvents(){
+ if(districtEventsInitialized)return false;
+ districtEventsInitialized=true;
+ // Register after progression so milestones observe updated local progress.
+ Object.values(GAME_EVENTS).filter(eventName=>eventName!==GAME_EVENTS.DISTRICT_COMPLETED)
+  .forEach(eventName=>onGameEvent(eventName,payload=>handleDistrictDomainEvent(eventName,payload)));
+ return true;
+}

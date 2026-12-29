@@ -6,6 +6,10 @@ function isCurrentDistrictEvent(payload){
  return payload?.districtId===state.activeDistrictId;
 }
 
+let progressionEventsInitialized=false;
+function initializeProgressionEvents(){
+ if(progressionEventsInitialized)return false;
+ progressionEventsInitialized=true;
 onGameEvent(GAME_EVENTS.RELAY_ACTIVATED,({relayId,districtId}={})=>{
  if(!isCurrentDistrictEvent({districtId}))return;
  const relay=relaySpots.find(item=>item.id===relayId);
@@ -50,3 +54,6 @@ onGameEvent(GAME_EVENTS.ENEMY_DEFEATED,({enemyName,reward,roomId,hostileId,distr
  state.journal.push(enemyName+' defeated. +'+credits+' credits.');
  save();
 });
+
+ return true;
+}
