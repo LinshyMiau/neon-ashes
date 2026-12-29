@@ -18,7 +18,7 @@ function drawWorld(){
   });
   drawGate();
   HOSTILES.forEach(hostile=>{
-   if(!state.defeatedHostiles.includes(hostile.id))drawEnemy(hostile.x*T+8,hostile.y*T+9,ENEMIES[hostile.id].kind);
+   if(!state.defeatedHostiles.includes(hostile.id))drawEnemy(hostile.x*T+8,hostile.y*T+9,ENEMIES[hostile.enemy].kind);
   });
   drawKira(state.x*T+8,state.y*T+11,facing,walkFrame);
  }else{
