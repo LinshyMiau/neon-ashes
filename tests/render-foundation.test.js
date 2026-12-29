@@ -1,0 +1,83 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+test('camera follows a target while staying inside larger world bounds', async () => {
+  const { createCamera } = await import('../js/render-camera.js');
+
+  const camera = createCamera({
+    viewportWidth: 320, viewportHeight: 224,
+    worldWidth: 960, worldHeight: 640,
+    targetX: 480, targetY: 320
+  });
+  assert.equal(camera.x, 320);
+  assert.equal(camera.y, 208);
+  assert.deepEqual(camera.worldToScreen(480, 320), {x: 160, y: 112});
+  assert.deepEqual(camera.screenToWorld(160, 112), {x: 480, y: 320});
+  assert.deepEqual(camera.visibleWorldRect, {x: 320, y: 208, width: 320, height: 224});
+  assert.equal(camera.isOnScreen(319, 223), true);
+  assert.equal(camera.isOnScreen(320, 223), false);
+});
+
+test('camera clamps at world edges and centres worlds smaller than the viewport', async () => {
+  const { createCamera } = await import('../js/render-camera.js');
+
+  const topLeft = createCamera({
+    viewportWidth: 320, viewportHeight: 224,
+    worldWidth: 960, worldHeight: 640,
+    targetX: 8, targetY: 8
+  });
+  assert.equal(topLeft.x, 0);
+  assert.equal(topLeft.y, 0);
+
+  const bottomRight = createCamera({
+    viewportWidth: 320, viewportHeight: 224,
+    worldWidth: 960, worldHeight: 640,
+    targetX: 952, targetY: 632
+  });
+  assert.equal(bottomRight.x, 640);
+  assert.equal(bottomRight.y, 416);
+
+  const smallWorld = createCamera({
+    viewportWidth: 320, viewportHeight: 224,
+    worldWidth: 160, worldHeight: 96
+  });
+  assert.equal(smallWorld.offsetX, 80);
+  assert.equal(smallWorld.offsetY, 64);
+  assert.deepEqual(smallWorld.visibleWorldRect, {x: 0, y: 0, width: 160, height: 96});
+});
+
+test('camera supports fractional coordinates when pixel snapping is disabled', async () => {
+  const { createCamera } = await import('../js/render-camera.js');
+  const camera = createCamera({
+    viewportWidth: 100, viewportHeight: 80,
+    worldWidth: 500, worldHeight: 400,
+    targetX: 123.25, targetY: 95.5,
+    pixelSnap: false
+  });
+  assert.equal(camera.x, 73.25);
+  assert.equal(camera.y, 55.5);
+  assert.equal(camera.pixelSnap, false);
+});
+
+test('procedural render math is deterministic and stays in its documented ranges', async () => {
+  const { clamp, lerp, smoothstep, hash2D, valueNoise2D } = await import('../js/render-math.js');
+
+  assert.equal(clamp(2, 0, 1), 1);
+  assert.equal(lerp(10, 20, 0.25), 12.5);
+  assert.equal(smoothstep(0, 1, 0.5), 0.5);
+  assert.equal(hash2D(-4, 12, 7), hash2D(-4, 12, 7));
+
+  for (const value of [hash2D(0, 0), hash2D(-100, 57, 4), valueNoise2D(1.25, -9.75, 3)]) {
+    assert.ok(value >= 0 && value < 1);
+  }
+  assert.notEqual(hash2D(3, 5, 1), hash2D(3, 5, 2));
+  assert.throws(() => clamp(2, 3, 1), /minimum/);
+  assert.throws(() => hash2D(Number.NaN, 0), /finite/);
+});
+
+test('procedural noise varies smoothly between grid points', async () => {
+  const { valueNoise2D } = await import('../js/render-math.js');
+  const before = valueNoise2D(4.999, 8, 12);
+  const atGrid = valueNoise2D(5, 8, 12);
+  assert.ok(Math.abs(before - atGrid) < 0.002);
+});
