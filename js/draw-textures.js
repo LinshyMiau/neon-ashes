@@ -2,7 +2,7 @@
 // Seeded patterns are stable across frames, reloads and devices.
 
 import {ctx} from './config.js';
-import {PALETTE,rgba} from './render-theme.js';
+import {MATERIALS,PALETTE,rgba} from './render-theme.js';
 import {clamp, hash2D} from './render-math.js';
 
 export function drawSurfaceGrain(x, y, width, height, options = {}) {
@@ -54,6 +54,50 @@ export function drawSurfaceGrain(x, y, width, height, options = {}) {
   }
   ctx.restore();
   return marks;
+}
+
+
+// Apply a material profile to caller-owned geometry. Grain is deterministic and
+// clipped to the requested rectangle; moisture only adds sheen when explicitly set.
+export function drawMaterialSurface(x,y,width,height,options={}){
+ const left=Number(x),top=Number(y),surfaceWidth=Number(width),surfaceHeight=Number(height);
+ if(![left,top,surfaceWidth,surfaceHeight].every(Number.isFinite)){
+  throw new TypeError('Material surface bounds must be finite.');
+ }
+ if(surfaceWidth<=0||surfaceHeight<=0)return {grainMarks:0,sheenMarks:0};
+ const materialId=options.material||'asphalt';
+ const material=MATERIALS[materialId];
+ if(!material)throw new RangeError('Unknown surface material: '+String(materialId));
+ const seed=Number(options.seed??0),opacity=Number(options.opacity??1),wetness=Number(options.wetness??0);
+ if(!Number.isFinite(seed))throw new TypeError('Material surface seed must be finite.');
+ if(!Number.isFinite(opacity)||!Number.isFinite(wetness)){
+  throw new TypeError('Material opacity and wetness must be finite numbers.');
+ }
+ const alpha=clamp(opacity,0,1),moisture=clamp(wetness,0,1);
+ if(!alpha)return {grainMarks:0,sheenMarks:0};
+ let grainMarks=0,sheenMarks=0;
+ ctx.save();
+ try{
+  ctx.beginPath();
+  ctx.rect(left,top,surfaceWidth,surfaceHeight);
+  ctx.clip();
+  grainMarks=drawSurfaceGrain(left,top,surfaceWidth,surfaceHeight,{
+   seed,spacing:material.grainSpacing,density:material.grainDensity,
+   opacity:material.grainOpacity*alpha,colors:material.grainColors,
+   maxLength:material.grainMaxLength
+  });
+  if(moisture>0&&material.sheenOpacity>0){
+   const sheenCount=Math.min(48,Math.max(2,Math.floor(surfaceWidth*surfaceHeight/1800)));
+   sheenMarks=drawWetStreaks(left,top,surfaceWidth,surfaceHeight,{
+    seed:seed+97,count:sheenCount,
+    opacity:material.sheenOpacity*moisture*alpha,
+    color:material.sheenColor
+   });
+  }
+ }finally{
+  ctx.restore();
+ }
+ return {grainMarks,sheenMarks};
 }
 
 export function drawWetLightReflection(x, y, orientation, color, options = {}) {
