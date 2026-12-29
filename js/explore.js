@@ -46,12 +46,16 @@ function interact(){
  const relay=nearRelay();
  if(relay){
   if(isRelayActive(relay)){say(relay.name+' is already synchronised.');return}
+  const exits=getCurrentDistrict().exits||[];
+  const previouslyUnlocked=new Set(exits.filter(isDistrictExitUnlocked).map(exit=>exit.id));
   emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED,{districtId:state.activeDistrictId,relayId:relay.id});
-  if(allRelaysActive()){
-   const exit=getCurrentDistrict().exits?.find(item=>item.requires?.type==='allRelaysActive');
-   setScreen('event');say('A deeper signal answers from the north.');$('dock').style.display='none';
-   showDialog(exit?.openedTitle||'SIGNAL RESPONSE',exit?.openedMessage||'The district signal has changed.','CONTINUE',()=>{
-    setScreen('field');$('dock').style.display='grid';say((exit?.name||'The exit')+' is now accessible.');
+  const newlyUnlocked=exits.find(exit=>
+   !previouslyUnlocked.has(exit.id)&&isDistrictExitUnlocked(exit)&&exit.openedMessage
+  );
+  if(newlyUnlocked){
+   setScreen('event');say('A new route is available.');$('dock').style.display='none';
+   showDialog(newlyUnlocked.openedTitle||'ROUTE UNLOCKED',newlyUnlocked.openedMessage,'CONTINUE',()=>{
+    setScreen('field');$('dock').style.display='grid';say(newlyUnlocked.name+' is now accessible.');
    });
   }else say(relay.name+' synchronised. '+relayCount()+'/'+relaySpots.length+' relays active.');
   return;
