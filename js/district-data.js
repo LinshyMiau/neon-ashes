@@ -106,8 +106,8 @@ const AUTHORED_DISTRICTS=[
   },
   streetScene:{
    facades:[
-    {id:'west-terrace',x:1,y:26,w:4,h:4,style:'residential',label:'ROW 04',accent:'amber'},
-    {id:'east-meter-house',x:12,y:26,w:3,h:4,style:'archive',label:'METER 06',accent:'neonCyan'}
+    {id:'west-terrace',x:1,y:26,w:4,h:4,style:'residential',label:'ROW 04',accent:'amber',neon:'ROOM',neonColor:'neonMagenta'},
+    {id:'east-meter-house',x:12,y:26,w:3,h:4,style:'archive',label:'METER 06',accent:'neonCyan',neon:'BAR'}
    ],
    sidewalks:[
     {id:'north-pavement',x:1,y:32,w:30,h:2,roadEdge:'south'},
@@ -120,7 +120,7 @@ const AUTHORED_DISTRICTS=[
   },
   props:[
    {x:8+WORLD_OFFSET_X,y:3+WORLD_OFFSET_Y,kind:'planter'},{x:11+WORLD_OFFSET_X,y:10+WORLD_OFFSET_Y,kind:'container'},{x:12+WORLD_OFFSET_X,y:5+WORLD_OFFSET_Y,kind:'litSign'},
-   {x:7+WORLD_OFFSET_X,y:11+WORLD_OFFSET_Y,kind:'crate'},{x:8+WORLD_OFFSET_X,y:7+WORLD_OFFSET_Y,kind:'relaySign'},{x:12+WORLD_OFFSET_X,y:7+WORLD_OFFSET_Y,kind:'relaySign'},
+   {x:8+WORLD_OFFSET_X,y:7+WORLD_OFFSET_Y,kind:'relaySign'},{x:12+WORLD_OFFSET_X,y:7+WORLD_OFFSET_Y,kind:'relaySign'},
    {x:8,y:32,kind:'vendingMachine',accent:'neonCyan'},{x:22,y:36,kind:'vendingMachine',accent:'neonMagenta'}
   ],
   buildings:[
