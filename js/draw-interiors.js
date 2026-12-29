@@ -4,7 +4,8 @@ import {drawEnemy,drawKira} from './draw-actors.js';
 import {rect,text} from './draw-primitives.js';
 import {ENEMIES,facing,walkFrame} from './explore.js';
 import {state} from './state.js';
-import {PALETTE,paletteColor} from './render-theme.js';
+import {MATERIALS,PALETTE,paletteColor} from './render-theme.js';
+import {drawMaterialSurface} from './draw-textures.js';
 
 const C=PALETTE.interiors;
 
@@ -163,6 +164,14 @@ export function validateRoomVisuals(room){
  if(!room||typeof room!=='object')throw new TypeError('Room visual data must be an object.');
  if(!ROOM_STYLE_IDS.includes(room.style))throw new RangeError('Unknown interior palette style: '+String(room.style));
  const layout=room.layout||{};
+ if(layout.floorMaterial!==undefined&&!MATERIALS[layout.floorMaterial]){
+  throw new RangeError('Unknown room floor material: '+String(layout.floorMaterial));
+ }
+ for(const key of ['floorWetness','textureOpacity']){
+  if(layout[key]!==undefined&&(!Number.isFinite(Number(layout[key]))||Number(layout[key])<0||Number(layout[key])>1)){
+   throw new RangeError('Room '+key+' must be between 0 and 1.');
+  }
+ }
  for(const key of ['panelSpacingX','floorLineSpacingY']){
   if(layout[key]!==undefined&&(!Number.isFinite(Number(layout[key]))||Number(layout[key])<8||Number(layout[key])>80)){
    throw new RangeError('Invalid room layout '+key+'.');
@@ -197,6 +206,11 @@ export function drawRoomEnvironment(){
  rect(0,0,W,H,colors.background);
  rect(floorInset,floorInset,W-floorInset*2,H-floorInset*2,colors.floor);
  rect(wallInset,wallInset,W-wallInset*2,H-wallInset*2,colors.wall);
+ drawMaterialSurface(wallInset,wallInset,W-wallInset*2,H-wallInset*2,{
+  material:layout.floorMaterial||'interiorTile',
+  seed:(Number.isSafeInteger(Number(room.id))?Number(room.id):401)+401,
+  wetness:layout.floorWetness??0,opacity:layout.textureOpacity??0.62
+ });
  for(let x=Number(layout.panelStartX??22);x<W-wallInset;x+=panelSpacing)rect(x,20,1,H-40,colors.wallPanel);
  for(let y=Number(layout.floorLineStartY??24);y<H-wallInset;y+=floorSpacing)rect(20,y,W-40,1,colors.floorLine);
  // Floor accents are layered after the shell so rugs remain visible inside the room.

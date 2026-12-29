@@ -2,7 +2,7 @@
 // All coordinates and radii use the renderer's logical canvas pixel space.
 
 import {ctx} from './config.js';
-import {PALETTE, rgba} from './render-theme.js';
+import {MATERIALS,PALETTE, rgba} from './render-theme.js';
 import {clamp} from './render-math.js';
 import {frame, radialGlow, vignette as drawVignette} from './draw-primitives.js';
 
@@ -12,6 +12,7 @@ export function drawLightingPass({
   ambientColor = PALETTE.void,
   ambientOpacity = 0,
   lights = [],
+  surfaces = [],
   vignetteOpacity = 0
 } = {}) {
   const w = Number(width), h = Number(height);
@@ -19,6 +20,21 @@ export function drawLightingPass({
     throw new RangeError('Lighting pass width and height must be positive finite values.');
   }
   if (!Array.isArray(lights)) throw new TypeError('Lighting pass lights must be an array.');
+  if (!Array.isArray(surfaces)) throw new TypeError('Lighting pass surfaces must be an array.');
+  const normalizedSurfaces=surfaces.map(surface=>{
+    if(!surface||typeof surface!=='object')throw new TypeError('Each lit surface must be an object.');
+    const x=Number(surface.x),y=Number(surface.y);
+    const surfaceWidth=Number(surface.width),surfaceHeight=Number(surface.height);
+    const wetness=Number(surface.wetness??0),response=Number(surface.response??1);
+    if(![x,y,surfaceWidth,surfaceHeight,wetness,response].every(Number.isFinite)||
+       surfaceWidth<=0||surfaceHeight<=0){
+      throw new RangeError('Lit surface bounds, wetness and response must be finite; dimensions must be positive.');
+    }
+    const material=MATERIALS[surface.material];
+    if(!material)throw new RangeError('Unknown lit surface material: '+String(surface.material));
+    return {x,y,width:surfaceWidth,height:surfaceHeight,material,
+      wetness:clamp(wetness,0,1),response:clamp(response,0,1)};
+  });
 
   const ambient = clamp(ambientOpacity, 0, 1);
   const edgeDarkening = clamp(vignetteOpacity, 0, 1);
@@ -49,6 +65,23 @@ export function drawLightingPass({
       radialGlow(x, y, radius * haloScale, color, intensity * haloOpacity);
     }
     radialGlow(x, y, radius, color, intensity);
+    // Retain broad illumination, then add a quieter response clipped to configured
+    // surfaces. Roughness damps the effect; optional wetness can increase it.
+    for(const surface of normalizedSurfaces){
+      const material=surface.material;
+      const strength=material.reflectivity*(0.38+0.62*(1-material.roughness))*
+        (0.55+0.45*surface.wetness)*surface.response;
+      if(strength<0.008)continue;
+      ctx.save();
+      try{
+        ctx.beginPath();
+        ctx.rect(surface.x,surface.y,surface.width,surface.height);
+        ctx.clip();
+        radialGlow(x,y,radius*(0.72+material.roughness*0.38),color,intensity*strength*0.55);
+      }finally{
+        ctx.restore();
+      }
+    }
     renderedLights++;
   }
 
