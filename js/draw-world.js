@@ -17,8 +17,9 @@ function drawWorld(){
    else{rect(r.x*T+6,r.y*T+6,4,4,'#39857c');rect(r.x*T+7,r.y*T+7,2,2,'#c7ffe6')}
   });
   drawGate();
-  const host=[{x:8,y:6+MAP_OFFSET,alive:state.hostiles[0]},{x:12,y:10+MAP_OFFSET,alive:state.hostiles[1]}];
-  host.forEach((e,i)=>{if(e.alive)drawEnemy(e.x*T+8,e.y*T+9,i?'husk':'scout')});
+  HOSTILES.forEach((hostile,i)=>{
+   if(state.hostiles[i])drawEnemy(hostile.x*T+8,hostile.y*T+9,ENEMIES[hostile.id].kind);
+  });
   drawKira(state.x*T+8,state.y*T+11,facing,walkFrame);
  }else{
   drawRoom();
