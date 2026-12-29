@@ -205,10 +205,16 @@ test('district appearance data uses named palette styles and valid render-profil
         for (const light of profile.lighting.lights || []) {
           if (!paletteColor(light.color)) issues.push('light-colour:' + light.color);
           if (![light.x,light.y,light.radius,light.intensity].every(Number.isFinite)) issues.push('light-values');
+          if (light.pulse !== undefined && (!Number.isFinite(light.pulse) || light.pulse < 0 || light.pulse > 0.3)) issues.push('light-pulse');
         }
       }
-      if (profile.atmosphere?.enabled && (!paletteColor(profile.atmosphere.color) || !profile.atmosphere.color.startsWith('exterior.'))) {
-        issues.push('atmosphere-colour:' + profile.atmosphere.color);
+      if (profile.atmosphere?.enabled) {
+        if (!paletteColor(profile.atmosphere.color) || !profile.atmosphere.color.startsWith('exterior.')) issues.push('atmosphere-colour:' + profile.atmosphere.color);
+        if (profile.atmosphere.haze?.enabled && !paletteColor(profile.atmosphere.haze.color)) issues.push('haze-colour:' + profile.atmosphere.haze.color);
+        for (const layer of profile.atmosphere.rainLayers || []) {
+          if (!paletteColor(layer.color)) issues.push('rain-colour:' + layer.color);
+          if (![layer.count,layer.speedX,layer.speedY,layer.opacity,layer.length,layer.slant,layer.seed].every(Number.isFinite)) issues.push('rain-layer-values');
+        }
       }
     }
     return {districtCount:DISTRICTS.length,buildingStyles,buildingArchetypes:Object.keys(BUILDING_ARCHETYPES),propKinds:PROP_KINDS,issues};
@@ -218,6 +224,47 @@ test('district appearance data uses named palette styles and valid render-profil
   assert.ok(result.buildingStyles.length >= 4);
   assert.ok(result.buildingArchetypes.length >= 4);
   assert.ok(result.propKinds.length >= 5);
+  await context.close();
+});
+
+test('atmosphere effects add subtle haze, directional rain and road-aligned neon reflections', async () => {
+  const { context, page, errors } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{ drawAtmospherePass }, { drawWetLightReflection }, { drawRain }, { ctx }, { drawWorld }] = await Promise.all([
+      import('/js/draw-lighting.js'),
+      import('/js/draw-textures.js'),
+      import('/js/draw-environment.js'),
+      import('/js/config.js'),
+      import('/js/draw-world.js')
+    ]);
+    ctx.clearRect(0, 0, 320, 224);
+    const before = Array.from(ctx.getImageData(300, 360, 1, 1).data.slice(0, 3));
+    const hazeRendered = drawAtmospherePass({
+      width:320,height:224,hazeColor:'#42606b',hazeOpacity:0.12,horizon:0.4
+    });
+    const after = Array.from(ctx.getImageData(300, 360, 1, 1).data.slice(0, 3));
+    const verticalReflectionCount = drawWetLightReflection(80, 90, 'vertical', '#5de8e4', {
+      count:4,length:30,spread:8,opacity:0.14,seed:91
+    });
+    const horizontalReflectionCount = drawWetLightReflection(120, 110, 'horizontal', '#f3bf72', {
+      count:3,length:24,spread:6,opacity:0.12,seed:92
+    });
+    const rainCount = drawRain({count:12,speedX:1.2,speedY:3,opacity:0.5,length:6,slant:2,seed:7});
+    drawWorld();
+    return {
+      hazeRendered,
+      hazeChangedPixels:before.join(',')!==after.join(','),
+      verticalReflectionCount,
+      horizontalReflectionCount,
+      rainCount
+    };
+  });
+  assert.equal(result.hazeRendered, true);
+  assert.equal(result.hazeChangedPixels, true, 'haze should alter the lower atmospheric band');
+  assert.equal(result.verticalReflectionCount, 4);
+  assert.equal(result.horizontalReflectionCount, 3);
+  assert.equal(result.rainCount, 12);
+  assert.deepEqual(errors, [], 'all atmosphere and field passes should render without browser exceptions');
   await context.close();
 });
 
