@@ -95,6 +95,7 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 - Floodline's optional `streetScene` descriptor defines non-gameplay frontage facades, sidewalks, house approach paths, crossings, puddles, drains and lamps. `drawStreetComposition()` renders these beneath interactive buildings/props; the district schema validates every world-space rectangle and fixture, and generation protects decorative facade/light footprints from placement collisions.
 - `render-math.js` provides deterministic seeded hashes and smooth value noise; use these for repeatable surface variation rather than `Math.random()` inside drawing code.
 - `draw-textures.js` draws stable pixel grain and wet reflection streaks. `draw-lighting.js` composites ambient tint, point lights and edge darkening after scene layers. Both preserve the canvas state and are opt-in until a scene chooses its lighting/material pass.
+- `draw-actors.js` owns the shared Kira sprite used in the street and interiors. Keep her 3/4 top-down footprint tile-centred; `walkFrame` selects one of four presentation-only gait poses, and facing changes only the drawn view. Her signature scarf/hair accents live in `PALETTE.actors.kira`.
 - Keep renderers presentation-only. They may read game state and district data, but must not mutate gameplay state or invent separate colour systems. Use logical canvas coordinates; `config.js` owns the backing-store scale.
 
 ## Scene inspector
