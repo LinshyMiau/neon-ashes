@@ -1,26 +1,37 @@
 # Neon Ashes code map
 
-Plain scripts sharing one global scope, loaded in the order listed in index.html.
+The game uses classic scripts (not ES modules). They load in the explicit order in index.html and share one global scope. Keep drawing functions in the focused drawing files below; draw-world.js and draw-screens.js are orchestration layers, not places for new artwork.
 
-| File in js/ | Holds |
+| File in js/ | Responsibility |
 |---|---|
-| config | canvas, buildings, relays, default save state |
-| data | party sheets, spells, items, attacks, Effect/Spell/Item classes |
-| state | load, save, HUD, screen switching |
-| draw-world | streets, buildings, rooms, sprites |
-| draw-screens | map, crew, journal, battle, event screens |
-| dialog | DialogueBox |
-| explore | enemy definitions, movement, interaction |
-| battle | turn flow |
-| menus | dossiers, bag, field menu, help, rest |
-| input | joystick, keys, taps |
-| main | startup and loop |
+| config.js | Canvas, buildings, relays and default save state |
+| data.js | Party sheets, spells, items, attacks and Effect/Spell/Item classes |
+| state.js | Load/save, HUD and screen switching |
+| draw-primitives.js | Reusable pixel-canvas shapes, text and tile variation |
+| draw-environment.js | Rain, ground, building exteriors and environmental props |
+| draw-actors.js | Kira, crew, enemies, relays and gate sprites |
+| draw-interiors.js | Indoor rooms and loot/interaction tiles |
+| draw-world.js | Field-scene composition |
+| draw-map.js | District map screen |
+| draw-crew.js | Party roster screen |
+| draw-journal.js | Journal screen and text wrapping |
+| draw-combat.js | Battle screen |
+| draw-event.js | Event screen |
+| draw-screens.js | Top-level screen dispatcher (render) |
+| dialog.js | DialogueBox |
+| explore.js | Enemy definitions, movement and interaction |
+| battle.js | Turn flow |
+| menus.js | Dossiers, bag, field menu, help and rest |
+| input.js | Joystick, keys and taps |
+| main.js | Startup and loop |
 
-Rules
-- Enemy stats go in ENEMIES (explore.js); spells and items in data.js.
-- A new js file needs a script tag in index.html and a name in sw.js.
+Rules:
+- Enemy stats go in ENEMIES (explore.js); spells and items go in data.js.
+- A new drawing function belongs in the narrowest matching drawing file; avoid growing the orchestration files.
+- A new JavaScript file needs a script tag in index.html and an entry in sw.js so it is available offline.
+- Scripts intentionally share globals. Preserve script order and avoid duplicate top-level let/const declarations.
 
-Known duplication, to fix when those files are next edited
-- Hostile positions are repeated in draw-world.js and draw-screens.js; use HOSTILES.
-- Building labels are repeated in both draw files; move them into buildings.
-- The relay count (3) is hard-coded in several places.
+Known duplication still to address separately:
+- Hostile positions are repeated in environment/actor drawing and the map; centralise them in HOSTILES.
+- Building labels are repeated across drawing/data code; move them into the building definitions.
+- The relay count is hard-coded in several places; derive it from the relay data.
