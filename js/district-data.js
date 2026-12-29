@@ -62,7 +62,7 @@ const AUTHORED_DISTRICTS=[
   name:'Floodline Sector 09',
   header:'SECTOR 09 // THE FLOODLINE',
   rendering:{
-   reflections:{enabled:true,count:8,opacity:0.11,color:'glassReflection',seed:904},
+   reflections:{enabled:false,count:8,opacity:0.11,color:'glassReflection',seed:904},
    lighting:{
     enabled:true,ambientColor:'void',ambientOpacity:0.045,vignetteOpacity:0.11,
     lights:[
@@ -73,8 +73,8 @@ const AUTHORED_DISTRICTS=[
      {x:22*T+8,y:12*T+8,radius:46,color:'neonCyan',intensity:0.11,pulse:0.05,phase:2.2,haloOpacity:0.13},
      {x:9*T+8,y:39*T+8,radius:54,color:'neonMagenta',intensity:0.14,pulse:0.045,phase:1.1,haloOpacity:0.14},
      {x:29*T+8,y:39*T+8,radius:48,color:'amber',intensity:0.12,pulse:0.035,phase:2.5,haloOpacity:0.12},
-     {x:4*T+8,y:32*T+8,radius:34,color:'amber',intensity:0.13,pulse:0.025,phase:0.7,reflectionLength:30,reflectionOpacity:0.13},
-     {x:18*T+8,y:32*T+8,radius:44,color:'neonCyan',intensity:0.16,pulse:0.04,phase:2.4,reflectionLength:36,reflectionOpacity:0.14}
+     {x:4*T+8,y:32*T+8,radius:34,color:'amber',intensity:0.13,pulse:0.025,phase:0.7},
+     {x:18*T+8,y:32*T+8,radius:44,color:'neonCyan',intensity:0.16,pulse:0.04,phase:2.4}
     ]
    },
    atmosphere:{
@@ -92,15 +92,15 @@ const AUTHORED_DISTRICTS=[
   map:{
    title:'FLOODLINE // DISTRICT MAP',
    roads:[
-    {x:5,y:0,w:2,h:WORLD_ROWS,axis:'vertical',material:'asphalt',wetness:0,textureOpacity:0.82,lightResponse:0.7,seed:904},
-    {x:9+WORLD_OFFSET_X,y:0,w:2,h:WORLD_ROWS,axis:'vertical',material:'asphalt',wetness:0,textureOpacity:0.82,lightResponse:0.7,seed:911},
-    {x:25,y:0,w:2,h:WORLD_ROWS,axis:'vertical',material:'asphalt',wetness:0,textureOpacity:0.82,lightResponse:0.7,seed:918},
-    {x:0,y:8,w:WORLD_COLS,h:2,axis:'horizontal',material:'asphalt',wetness:0,textureOpacity:0.82,lightResponse:0.7,seed:925},
-    {x:0,y:16,w:WORLD_COLS,h:2,axis:'horizontal',material:'asphalt',wetness:0,textureOpacity:0.82,lightResponse:0.7,seed:932},
-    {x:7+WORLD_OFFSET_X,y:5+WORLD_OFFSET_Y,w:6,h:4,axis:'horizontal',material:'asphalt',wetness:0,textureOpacity:0.82,lightResponse:0.7,seed:939},
-    {x:0,y:8+WORLD_OFFSET_Y,w:WORLD_COLS,h:1,axis:'none',material:'asphalt',wetness:0,textureOpacity:0.82,lightResponse:0.7,seed:946},
-    {x:0,y:34,w:WORLD_COLS,h:2,axis:'horizontal',material:'asphalt',wetness:0,textureOpacity:0.82,lightResponse:0.7,seed:953},
-    {x:0,y:43,w:WORLD_COLS,h:1,axis:'none',material:'asphalt',wetness:0,textureOpacity:0.82,lightResponse:0.7,seed:960}
+    {x:5,y:0,w:2,h:WORLD_ROWS,axis:'vertical',material:'asphalt',wetness:0,textureOpacity:0.82,lightResponse:0,seed:904},
+    {x:9+WORLD_OFFSET_X,y:0,w:2,h:WORLD_ROWS,axis:'vertical',material:'asphalt',wetness:0,textureOpacity:0.82,lightResponse:0,seed:911},
+    {x:25,y:0,w:2,h:WORLD_ROWS,axis:'vertical',material:'asphalt',wetness:0,textureOpacity:0.82,lightResponse:0,seed:918},
+    {x:0,y:8,w:WORLD_COLS,h:2,axis:'horizontal',material:'asphalt',wetness:0,textureOpacity:0.82,lightResponse:0,seed:925},
+    {x:0,y:16,w:WORLD_COLS,h:2,axis:'horizontal',material:'asphalt',wetness:0,textureOpacity:0.82,lightResponse:0,seed:932},
+    {x:7+WORLD_OFFSET_X,y:5+WORLD_OFFSET_Y,w:6,h:4,axis:'horizontal',material:'asphalt',wetness:0,textureOpacity:0.82,lightResponse:0,seed:939},
+    {x:0,y:8+WORLD_OFFSET_Y,w:WORLD_COLS,h:1,axis:'none',material:'asphalt',wetness:0,textureOpacity:0.82,lightResponse:0,seed:946},
+    {x:0,y:34,w:WORLD_COLS,h:2,axis:'horizontal',material:'asphalt',wetness:0,textureOpacity:0.82,lightResponse:0,seed:953},
+    {x:0,y:43,w:WORLD_COLS,h:1,axis:'none',material:'asphalt',wetness:0,textureOpacity:0.82,lightResponse:0,seed:960}
    ]
   },
   streetScene:{
@@ -114,7 +114,6 @@ const AUTHORED_DISTRICTS=[
    ],
    paths:[{x:9,y:31,w:1,h:1},{x:13,y:31,w:1,h:1}],
    crossings:[{x:14,y:34,w:4,h:2}],
-   puddles:[{x:2,y:34,w:3,h:1,tint:'amber'},{x:20,y:34,w:4,h:1,tint:'neonCyan'}],
    drains:[{id:'west-drain',x:11,y:34},{id:'east-drain',x:24,y:34}],
    lights:[{id:'west-streetlamp',x:4,y:32,color:'amber'},{id:'east-streetlamp',x:18,y:32,color:'neonCyan'}]
   },

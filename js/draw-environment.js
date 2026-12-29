@@ -148,14 +148,6 @@ function drawStreetCrossing(crossing){
  }
 }
 
-function drawStreetPuddle(puddle){
- const x=puddle.x*T,y=puddle.y*T,w=puddle.w*T;
- const tint=paletteColor(puddle.tint,S.puddleHighlight);
- poly([[x+3,y+8],[x+8,y+4],[x+w-7,y+5],[x+w-2,y+9],[x+w-6,y+12],[x+9,y+13]],S.puddle);
- rect(x+Math.max(5,Math.floor(w*0.42)),y+7,Math.max(5,Math.floor(w*0.28)),1,tint);
- rect(x+Math.max(8,Math.floor(w*0.2)),y+11,Math.max(4,Math.floor(w*0.16)),1,S.puddleHighlight);
-}
-
 function drawStreetDrain(drain){
  const x=drain.x*T,y=drain.y*T;
  rect(x+1,y+5,14,7,S.drain);
@@ -185,7 +177,6 @@ export function drawStreetComposition(district=getCurrentDistrict()){
   rect(path.x*T+2,path.y*T+2,path.w*T-4,1,S.pavingHighlight);
  });
  (scene.crossings||[]).forEach(drawStreetCrossing);
- (scene.puddles||[]).forEach(drawStreetPuddle);
  (scene.drains||[]).forEach(drawStreetDrain);
  (scene.lights||[]).forEach(drawStreetLamp);
  return {facades:(scene.facades||[]).length,sidewalks:(scene.sidewalks||[]).length,paths:(scene.paths||[]).length,crossings:(scene.crossings||[]).length,puddles:(scene.puddles||[]).length,drains:(scene.drains||[]).length,lights:(scene.lights||[]).length};
