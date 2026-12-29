@@ -3,7 +3,7 @@
 // Journal text wrapping and journal screen.
 function wrapJournalLine(value,maxWidth,fontSize){
  ctx.save();ctx.font='bold '+fontSize+'px monospace';
- const words=String(value).split(/\\s+/),lines=[];let line='';
+ const words=String(value).split(/\s+/),lines=[];let line='';
  for(const word of words){
   const test=line?line+' '+word:word;
   if(line&&ctx.measureText(test).width>maxWidth){lines.push(line);line=word}
