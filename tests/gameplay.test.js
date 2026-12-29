@@ -2,6 +2,48 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createGame } = require('./helpers/game-harness');
 
+
+test('event listeners run synchronously in registration order and can unsubscribe', () => {
+  const game = createGame();
+  const events = game.array(`(() => {
+    const seen = [];
+    const offFirst = onGameEvent(GAME_EVENTS.RELAY_ACTIVATED, event => seen.push('first:' + event.relayId));
+    onGameEvent(GAME_EVENTS.RELAY_ACTIVATED, event => seen.push('second:' + event.relayId));
+    emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED, { relayId: 'civic' });
+    offFirst();
+    emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED, { relayId: 'floodline' });
+    return seen;
+  })()`);
+
+  assert.deepEqual(events, [
+    'first:civic',
+    'second:civic',
+    'second:floodline'
+  ]);
+  assert.deepEqual(game.array('state.activeRelays'), ['civic', 'floodline']);
+  assert.throws(() => game.run("emitGameEvent('unknownEvent', {})"), /Unknown game event/);
+});
+
+test('combat reports enemy defeat as an event with a stable payload', () => {
+  const game = createGame();
+  game.run("globalThis.defeatEvents = []; onGameEvent(GAME_EVENTS.ENEMY_DEFEATED, event => defeatEvents.push(event))");
+  game.run("startBattle({name:'Event Warden', hp:10, reward:17, room:2, hostileId:'test-hostile', boss:true})");
+  game.run('finishBattle(true)');
+
+  assert.deepEqual(game.json('defeatEvents[0]'), {
+    enemyName: 'Event Warden',
+    reward: 17,
+    roomId: 2,
+    hostileId: 'test-hostile',
+    isBoss: true
+  });
+  assert.equal(game.read('state.credits'), 29);
+  assert.deepEqual(game.array('state.cleared'), [2]);
+  assert.deepEqual(game.array('state.defeatedHostiles'), ['test-hostile']);
+  assert.equal(game.read('state.chapter'), 3);
+  assert.equal(game.read("state.journal.some(entry => entry.includes('Event Warden defeated'))"), true);
+});
+
 test('world content uses unique IDs and valid enemy references', () => {
   const game = createGame();
   const buildingIds = game.array('buildings.map(building => building.id)');
@@ -20,11 +62,13 @@ test('world content uses unique IDs and valid enemy references', () => {
 test('relay activation is ID-based, idempotent, and opens the gate after the final relay', () => {
   const game = createGame();
   const relays = game.json('relaySpots');
+  game.run("globalThis.relayEvents = []; onGameEvent(GAME_EVENTS.RELAY_ACTIVATED, event => relayEvents.push(event.relayId))");
 
   for (const relay of relays.slice(0, 2)) {
     game.setPosition(relay.x - 1, relay.y);
     game.run('interact()');
     assert.equal(game.read('relayCount()'), relays.indexOf(relay) + 1);
+    assert.deepEqual(game.array('relayEvents'), relays.slice(0, relays.indexOf(relay) + 1).map(item => item.id));
   }
 
   const firstRelay = relays[0];
@@ -42,6 +86,7 @@ test('relay activation is ID-based, idempotent, and opens the gate after the fin
   assert.equal(game.read('screen'), 'event');
   assert.equal(game.read('state.chapter'), 2);
   assert.deepEqual(game.array('state.activeRelays'), relays.map(relay => relay.id));
+  assert.deepEqual(game.array('relayEvents'), relays.map(relay => relay.id));
   assert.equal(game.dialogs.some(dialog => dialog[0] === 'WARDEN RESPONSE'), true);
   assert.deepEqual(game.savedState().activeRelays, relays.map(relay => relay.id));
 });
@@ -73,6 +118,7 @@ test('room entry, encounter clearing, loot collection and exit use configured ID
   const game = createGame();
   const building = game.json('buildings.find(building => building.id === 0)');
   const loot = building.room.loot;
+  game.run("globalThis.lootEvents = []; onGameEvent(GAME_EVENTS.ROOM_LOOT_COLLECTED, event => lootEvents.push(event.lootId))");
 
   game.setPosition(building.door.threshold.x, building.door.threshold.y + 1);
   game.run('interact()');
@@ -89,6 +135,7 @@ test('room entry, encounter clearing, loot collection and exit use configured ID
   game.run('interact()');
   assert.equal(game.read('state.credits'), creditsBeforeLoot + loot.credits);
   assert.deepEqual(game.array('state.looted'), [loot.id]);
+  assert.deepEqual(game.array('lootEvents'), [loot.id]);
 
   game.run('interact()');
   assert.equal(game.read('state.credits'), creditsBeforeLoot + loot.credits, 'a collected crate must not pay out twice');
