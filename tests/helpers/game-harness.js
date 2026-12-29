@@ -96,8 +96,10 @@ class GameHarness {
       'js/config.js',
       'js/data.js',
       'js/state.js',
+      'js/events.js',
       'js/explore.js',
       'js/battle.js',
+      'js/progression.js',
       'js/menus.js'
     ];
 
