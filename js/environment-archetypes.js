@@ -103,6 +103,15 @@ export const PROP_ARCHETYPES=freeze({
   {x:4,y:5,w:8,h:2,color:'exterior.props.containerHighlight'},
   {x:5,y:9,w:6,h:1,color:'exterior.props.containerShadow'}
  ]},
+ vendingMachine:{elements:[
+  {x:2,y:1,w:12,h:14,color:'exterior.props.vendingShadow'},
+  {x:3,y:0,w:10,h:14,color:'exterior.props.vendingFrame'},
+  {x:4,y:1,w:8,h:12,color:'exterior.props.vendingBody'},
+  {x:5,y:2,w:6,h:6,color:'exterior.props.vendingGlass'},
+  {x:5,y:9,w:6,h:3,color:'exterior.props.vendingPanel'},
+  {x:6,y:13,w:4,h:1,color:'exterior.props.vendingSlot'},
+  {x:11,y:10,w:1,h:1,color:'exterior.props.vendingButton'}
+ ]},
  litSign:{elements:[
   {x:7,y:3,w:2,h:10,color:'exterior.props.pole'},
   {x:4,y:4,w:8,h:5,color:'exterior.props.signFrame'},
