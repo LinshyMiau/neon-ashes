@@ -53,7 +53,7 @@
 
 ### Shared-state caveat
 
-The bindings listed under `config.js` are declared there for classic-script visibility, **not centrally owned through an API**. `state` is mutated by state/explore/battle/menus/progression; relay/loot/enemy progress writes are owned by `progression.js`; `battle` is assigned in battle; `screen` is assigned by `setScreen`; movement/frame bindings are advanced by explore/input/main. This cross-file mutation is the main reason an ESM migration is deferred. Do not assume a variable is immutable just because it is declared in another file.
+The bindings listed under `config.js` are declared there for classic-script visibility, **not centrally owned through an API**. `state` is mutated by state/explore/battle/menus/progression/districts; active-district root progress arrays are aliases for the selected entry in `districtProgress`; `battle` is assigned in battle; `screen` is assigned by `setScreen`; movement/frame bindings are advanced by explore/input/main. This cross-file mutation is the main reason an ESM migration is deferred. Do not assume a variable is immutable just because it is declared in another file.
 
 ## World/data contracts
 
@@ -67,7 +67,7 @@ The bindings listed under `config.js` are declared there for classic-script visi
 ## Domain events
 
 - `events.js` exposes only declared `GAME_EVENTS`; use `onGameEvent(name, listener)` (returns an unsubscribe function) and synchronous `emitGameEvent(name, payload)`. Listeners run in registration order; listener errors propagate. No wildcard topics, async queue, retries or event persistence.
-- Payloads: `relayActivated={districtId,relayId}`; `roomLootCollected={districtId,buildingId,lootId}`; `enemyDefeated={districtId,enemyName,reward,roomId?,hostileId?,isBoss}`; `questCompleted={questId,rewards}`; `districtCompleted={districtId,chapter}`.
+- Payloads: `relayActivated={districtId,relayId}`; `roomLootCollected={districtId,buildingId,lootId}`; `enemyDefeated={districtId,enemyName,reward,roomId?,hostileId?,isBoss,districtExitId?}`; `questCompleted={questId,rewards}`; `districtCompleted={districtId,chapter}`.
 - `explore.js` emits relay/loot events. `battle.js` emits enemy-defeated. `progression.js` owns local journal/reward/progress writes. `districts.js` consumes events after progression and applies configured chapter milestones/completion. `quests.js` can scope a quest to a `districtId` or omit it for a world-spanning quest.
 - `QUESTS` in `quests.js` is the content source of truth. Each quest defines stable `id`, optional `districtId`, `requires`, event-based `objectives` (`event`, optional payload `match`, `target`, `uniqueBy`) and `rewards` (`credits` or inventory `item`). Omit `districtId` for a world-spanning quest. All objectives must reach their targets; prerequisites gate completion, not event recording, so earlier actions are not lost.
 - `questProgress` stores counts and seen event IDs; `completedQuests` stores completed quest IDs. Both are validated and saved. `QUEST_COMPLETED` is emitted after rewards are granted. The journal and map show the active quest/objective progress.
