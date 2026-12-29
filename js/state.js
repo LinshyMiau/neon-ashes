@@ -1,4 +1,4 @@
-import {$,MAP_OFFSET,cols,rows} from './config.js';
+import {$,rows,WORLD_OFFSET_X,WORLD_OFFSET_Y,WORLD_SPACE_VERSION} from './config.js';
 import {getDistrictById} from './district-data.js';
 import {buildings,captureActiveDistrictProgress,getCurrentDistrict,initializeDistrictState,relaySpots} from './districts.js';
 import {render} from './draw-screens.js';
@@ -6,7 +6,7 @@ import {stopHold} from './input.js';
 import {normalizeQuestState} from './quests.js';
 
 const defaults=()=>({
- x:10,y:7+MAP_OFFSET,hp:24,maxHp:24,mp:8,maxMp:8,
+ x:10+WORLD_OFFSET_X,y:7+WORLD_OFFSET_Y,worldSpaceVersion:WORLD_SPACE_VERSION,hp:24,maxHp:24,mp:8,maxMp:8,
  inventory:{medkit:2,ether:2,stim:1},credits:12,
  activeDistrictId:null,districtProgress:{},completedDistricts:[],completedMilestones:[],
  activeRelays:[],room:null,crew:['Vex','Morrow'],
@@ -30,6 +30,7 @@ export function load(){
 
   const base=defaults();
   state={...base,...saved};
+  state.worldSpaceVersion=Number.isFinite(Number(saved.worldSpaceVersion))?Number(saved.worldSpaceVersion):0;
   initializeDistrictState(saved);
   state.inventory={...base.inventory,...(saved.inventory&&typeof saved.inventory==='object'&&!Array.isArray(saved.inventory)?saved.inventory:{})};
   state.journal=Array.isArray(saved.journal)?saved.journal:base.journal;
@@ -44,8 +45,21 @@ export function load(){
   state.maxMp=Number.isFinite(maxMp)&&maxMp>0?maxMp:base.maxMp;
   state.hp=Number.isFinite(hp)?Math.max(0,Math.min(state.maxHp,hp)):base.hp;
   state.mp=Number.isFinite(mp)?Math.max(0,Math.min(state.maxMp,mp)):base.mp;
-  state.x=Number.isFinite(x)?Math.max(1,Math.min(cols-2,x)):getCurrentDistrict().entry.x;
-  state.y=Number.isFinite(y)?Math.max(1,Math.min(rows-2,y)):getCurrentDistrict().entry.y;
+  const currentSpace=state.worldSpaceVersion===WORLD_SPACE_VERSION;
+  const hasLegacyRows=Number.isFinite(saved.rows)&&saved.rows>=3;
+  const legacyRows=hasLegacyRows?saved.rows:rows;
+  const bounds=state.room!==null
+   ?{x:1,y:1,width:18,height:Math.max(1,rows-2)}
+   :currentSpace
+    ?(getCurrentDistrict().world?.movementBounds||{x:1,y:1,width:18,height:Math.max(1,rows-2)})
+    :{x:1,y:1,width:18,height:Math.max(1,legacyRows-2)};
+  const roomBuilding=buildings.find(building=>building.id===state.room);
+  const legacyOffset=Number.isFinite(saved.mapOffset)?saved.mapOffset:(hasLegacyRows&&legacyRows>14?Math.floor((legacyRows-14)/2):0);
+  const fallback=state.room!==null
+   ?(roomBuilding?.door?.insideSpawn||{x:10,y:Math.max(1,rows-4)})
+   :currentSpace?getCurrentDistrict().entry:{x:10,y:7+legacyOffset};
+  state.x=Number.isFinite(x)?Math.max(bounds.x,Math.min(bounds.x+bounds.width-1,x)):fallback.x;
+  state.y=Number.isFinite(y)?Math.max(bounds.y,Math.min(bounds.y+bounds.height-1,y)):fallback.y;
   state.credits=Number.isFinite(credits)?Math.max(0,credits):base.credits;
   state.chapter=Number.isFinite(chapter)?Math.max(getCurrentDistrict().chapter||1,chapter):(getCurrentDistrict().chapter||base.chapter);
   if(typeof normalizeQuestState==='function')normalizeQuestState(saved);
@@ -57,6 +71,7 @@ export function save(){
  try{
   captureActiveDistrictProgress();
   const snapshot={...state};
+  delete snapshot.mapOffset;
   // These arrays are runtime views of the active district. Persist only the keyed
   // districtProgress source of truth, not a second stale copy at the save root.
   ['activeRelays','defeatedHostiles','cleared','looted','completedMilestones',

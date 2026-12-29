@@ -1,4 +1,4 @@
-import {MAP_OFFSET,rows} from './config.js';
+import {WORLD_OFFSET_X,WORLD_OFFSET_Y,WORLD_SPACE_VERSION,rows} from './config.js';
 import {applyRenderTheme} from './render-theme-dom.js';
 import {initializeDialogUI} from './dialog.js';
 import {getCurrentDistrict,initializeDistrictEvents} from './districts.js';
@@ -22,15 +22,26 @@ function initializeGameSystems(){
  return true;
 }
 
-// Saved tile rows depend on screen height. Shift them to this screen, then rescue a blocked position.
+// Upgrade older viewport-relative saves once. New field positions remain in fixed
+// world coordinates; only room interiors still need a viewport-height refresh.
 function reconcileViewport(){
+ if(state.worldSpaceVersion!==WORLD_SPACE_VERSION){
+  if(state.room===null){
+   const savedRows=Number.isFinite(state.rows)&&state.rows>=3?state.rows:null;
+   const oldOffset=Number.isFinite(state.mapOffset)?state.mapOffset:(savedRows&&savedRows>14?Math.floor((savedRows-14)/2):0);
+   state.x+=WORLD_OFFSET_X;
+   state.y+=WORLD_OFFSET_Y-oldOffset;
+  }
+  state.worldSpaceVersion=WORLD_SPACE_VERSION;
+ }
  if(state.room===null){
-  if(Number.isFinite(state.mapOffset))state.y=Math.max(1,Math.min(rows-2,state.y+MAP_OFFSET-state.mapOffset));
   if(solid(state.x,state.y))Object.assign(state,getCurrentDistrict().entry);
  }else if(state.rows!==rows){
   const spawn=doorForRoom(state.room).insideSpawn;state.x=spawn.x;state.y=spawn.y;
  }
- state.mapOffset=MAP_OFFSET;state.rows=rows;save();
+ delete state.mapOffset;
+ state.rows=rows;
+ save();
 }
 
 export function initializeGame(){

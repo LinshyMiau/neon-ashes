@@ -12,7 +12,7 @@
 - Stable IDs identify districts, relays, hostile instances, buildings, exits, milestones and loot. Never use array position as identity.
 - Keep state/gameplay mutation out of drawing modules. Drawers render current shared state.
 - A small synchronous event bus carries `relayActivated`, `roomLootCollected`, `enemyDefeated`, `questCompleted` and `districtCompleted`. `progression.js` owns local rewards; `districts.js` owns area/chapter transitions; `quests.js` owns configurable objectives and rewards.
-- Saves use `neon-ashes-save-v2`. There is intentionally no migration from older save formats. Active-district progress is persisted once in `districtProgress[districtId]`; root arrays on `state` are runtime views only. `mapOffset` and `rows` record the screen geometry of the save; `reconcileViewport()` uses them to move Kira to the matching tile (or a safe spot) when the screen height differs.
+- Saves use `neon-ashes-save-v2`. Active-district progress is persisted once in `districtProgress[districtId]`; root arrays on `state` are runtime views only. `worldSpaceVersion` marks the fixed world-coordinate format. On first startup after this migration, `reconcileViewport()` converts legacy field coordinates using the saved `mapOffset`; it never reapplies that conversion. `rows` remains viewport geometry for room interiors, not district placement.
 
 ## Source map
 
@@ -20,17 +20,18 @@
 |---|---|
 | `index.html` | DOM structure and the single module entry point |
 | `styles.css` | Layout, responsive sizing, touch controls, dialogs |
-| `js/config.js` | Canvas/grid dimensions, canvas context and DOM lookup helper `$` |
+| `js/config.js` | Logical canvas/viewport dimensions, fixed world bounds and DOM lookup helper `$` |
 | `js/render-theme.js` | Shared neon-noir palette, app-shell colour tokens, material ramps and pure colour helpers |
 | `js/render-theme-dom.js` | Explicit adapter that applies core palette tokens to CSS custom properties during startup |
 | `js/render-math.js` | Pure clamping/interpolation and seeded procedural noise helpers |
-| `js/render-camera.js` | Pure, pixel-aware camera bounds and world/screen coordinate conversion |
+| `js/render-camera.js` | Pixel-aware world-camera bounds and world/screen coordinate conversion used by field rendering |
 | `js/render-scene.js` | Canonical scene-layer order, layer validation and isolated pass dispatch |
 | `js/data.js` | `characterSheets`, `Effect`, `Spell`, `Item`, `spellBook`, `itemCatalog`, `attackList`, `battleContext()` |
 | `js/state.js` | `defaults()`; owns `state`/`screen`; save/load validation, per-district progress switching, HUD and `setScreen()` |
 | `js/events.js` | `GAME_EVENTS`, synchronous `onGameEvent()` / `emitGameEvent()`; in-memory listeners |
 | `js/progression.js` | `initializeProgressionEvents()`; owns relay/loot/enemy rewards, local progress IDs, journal and saves |
-| `js/district-data.js` | `DISTRICTS` content, `DEFAULT_DISTRICT_ID`, `getDistrictById()` |
+| `js/district-schema.js` | Pure district descriptor defaults and structural/coordinate/ID validation |
+| `js/district-data.js` | `DISTRICTS` content validated against the descriptor contract, `DEFAULT_DISTRICT_ID`, `getDistrictById()` |
 | `js/districts.js` | Owns active `buildings`, `relaySpots`, `HOSTILES`; area swapping, saves, exits, milestones and `initializeDistrictEvents()` |
 | `js/quests.js` | Configurable district-bound or world-spanning quests; event matching, objective progress, prerequisites, rewards and `initializeQuestEvents()` |
 | `js/explore.js` | Owns `facing`/`walkFrame`; reusable enemy types, movement/collision, doors, relays, room/field interactions and configured exits |
@@ -55,7 +56,8 @@
 | `js/draw-screens.js` | `render()` dispatcher |
 | `sw.js` | Network-first fetch; cache is offline fallback; `ASSETS` |
 | `manifest.webmanifest` | Installable-app metadata |
-| `tests/gameplay.test.js` | 24 persistent gameplay/state regression tests (`node:test`) |
+| `tests/gameplay.test.js` | 26 persistent gameplay/state regression tests (`node:test`) |
+| `tests/district-schema.test.js` | District descriptor defaults, bounds, coordinates and stable-ID validation |
 | `tests/initialization.test.js` | Explicit system registration order/idempotency regression |
 | `tests/assets.test.js` | Import-graph/offline-manifest validator unit tests |
 | `tests/render-theme.test.js` | Shared palette, material-token, colour-helper and no-renderer-hex contract tests |
@@ -79,25 +81,31 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 - `render-theme.js` is pure shared style data: its grouped `PALETTE` is the single source of truth for exterior, actors, interiors, screen and core app-shell colours; `MATERIALS` and `LIGHTING` provide reusable material and effect tokens. It must not access the DOM or canvas.
 - `render-theme-dom.js` is the explicit DOM adapter. `initializeGame()` calls `applyRenderTheme()` once to publish `PALETTE.chrome` as CSS custom properties; `styles.css` consumes these for its base shell variables. CSS-only shadows, alpha overlays and fine interaction-state details remain local to the stylesheet.
 - `draw-primitives.js` owns reusable canvas operations: pixel-snapped shapes/text plus gradients, radial light, glow and vignette helpers. Effects preserve canvas state with `save()`/`restore()`.
-- `render-camera.js` is a pure camera model in logical canvas pixels, currently covered by Node tests but not imported by browser rendering. It clamps focus when a world is larger than the viewport, centres smaller worlds, and exposes inverse coordinate transforms plus the visible world rectangle. Add it to the service-worker precache when a larger world makes it part of the browser module graph; the current single-viewport map intentionally retains legacy framing.
+- `render-camera.js` is the active field camera in logical canvas pixels. `draw-world.js` derives it from the current district's world bounds and the player's world position; all world-space passes share its offset while lighting/atmosphere remain screen-space. It clamps focus at world edges, centres smaller worlds and exposes inverse coordinate transforms plus the visible world rectangle.
 - `render-scene.js` owns the canonical layer order: background → environment → reflections → buildings → props → interactables → actors → lighting → atmosphere. It validates layer IDs/spaces and dispatches passes; `draw-world.js` wraps every pass in its own canvas save/restore boundary.
-- Scene layers declare `space: 'world'` or `space: 'screen'`. All world passes use the same legacy camera offset, while lighting and atmosphere render in screen space after the transformed content. This prevents a camera transform or canvas style from leaking between independent layers.
+- Scene layers declare `space: 'world'` or `space: 'screen'`. Every world pass uses the same active camera offset; lighting and atmosphere render in screen space after the transformed content. This prevents a camera transform or canvas style from leaking between independent layers.
 - Exterior and interior scenes share the same layer contract. Each room record selects a named palette style, sets shell spacing/insets and optional floor/wall features, and lists semantic furniture fixtures with tile-based positions. The renderer interprets those records in independent shell/furniture/interactable/actor passes; adding a room variant normally requires data and palette tokens, not new room-specific drawing code.
 - District `rendering` data independently configures reflections, lighting (ambient tint, point lights and vignette) and atmosphere. Floodline now provides the first active profile: restrained wet-road streaks, cyan/magenta/amber point lights, subtle ambient tint/vignette and reduced-opacity rain. Rooms use their own optional `room.rendering` profile and remain unaffected unless configured.
 - `render-math.js` provides deterministic seeded hashes and smooth value noise; use these for repeatable surface variation rather than `Math.random()` inside drawing code.
 - `draw-textures.js` draws stable pixel grain and wet reflection streaks. `draw-lighting.js` composites ambient tint, point lights and edge darkening after scene layers. Both preserve the canvas state and are opt-in until a scene chooses its lighting/material pass.
 - Keep renderers presentation-only. They may read game state and district data, but must not mutate gameplay state or invent separate colour systems. Use logical canvas coordinates; `config.js` owns the backing-store scale.
 
+## District descriptor contract
+
+- `DISTRICT_SCHEMA_VERSION=1`. `defineDistrictDescriptor(record)` returns a normalized district record before it enters `DISTRICTS`: `chapter` defaults to 1, `header` and map title derive from the name, `rendering` defaults to an empty object, and the six content collections plus `map.roads` default to empty arrays.
+- A descriptor requires a stable district ID/name, `world.cols/rows`, a `world.movementBounds` rectangle, an `entry` inside those movement bounds, and a `map.title`. Content positions and rectangles are checked against world dimensions. The entry, exterior door threshold/spawn, relays, hostiles and exits must also be reachable within movement bounds. Room interior spawn/exit and loot coordinates remain local to their viewport-sized room.
+- IDs are unique within persisted collections (`buildings`, `relays`, `hostiles`, `exits`, `milestones`) and room loot IDs are unique across buildings. Props are decorative world positions and intentionally do not need save IDs. Invalid data throws during district-data module evaluation rather than leaving partially valid content in play.
+
 ## World/data contracts
 
-- Geometry: logical width `W=320`; `T=16` px tiles; `cols=20`; `rows/H/MAP_OFFSET` depend on viewport. Data positions are **tile coordinates**; canvas positions multiply by `T`. Portrait exposes more rows. The canvas backing store is rendered at 2×; drawing APIs continue to use logical coordinates.
+- Geometry: logical viewport width `W=320`; `T=16` px tiles. Viewport `rows/H` still vary with orientation, but field geometry does not: the current world is 32×48 tiles (512×768 logical px), with Floodline's original 20×14 playable footprint centred inside it. Each district descriptor is validated against `district-schema.js`: it defines `schemaVersion`, identity/chapter, `world={cols,rows,movementBounds}`, world-space `entry`, map roads, rendering profile and the `buildings`, `props`, `relays`, `hostiles`, `exits`, and `milestones` collections. World positions use absolute tile coordinates; `door.insideSpawn`, `door.insideExit` and room layout positions are viewport-relative interior coordinates. Optional collections and map roads default to empty arrays. The map fits the full district world independently of camera position. Canvas backing store is 2×; drawing uses logical coordinates.
 - Graphics: the direction is code-drawn neon noir. All canvas renderer colours must come from the grouped palette in `render-theme.js`; do not add hex literals to `draw-*.js`. Building records use a named `style` key (`station`, `clinic`, `residential`, `archive`); environment props use semantic `kind` values (`planter`, `container`, `litSign`, `crate`, `relaySign`), never numeric tone/type indices. District `rendering` data configures reflections, lighting and atmosphere by palette-token path. Reuse `draw-primitives.js`, `draw-textures.js` and `draw-lighting.js`; use `render-scene.js` for pass ordering and `render-camera.js` when world bounds expand. Do not use frame-random procedural detail or add a build step.
 - `buildings[]` (each record in `district-data.js`): `id,x,y,w,h,name,roomName,exteriorLabel,mapLabel,style,door,room?`. `style` must exist in both `PALETTE.exterior.buildings.styles` and `PALETTE.screens.map.buildingStyles`. `door={threshold,outsideSpawn,insideSpawn,insideExit}`; each point is `{x,y}`. Keep `threshold` even without a room (renderers use it). Optional `room.encounter={enemy,reward,trigger:{x,y},position:{x,y}}`; `room.loot={id,x,y,credits,journal}`.
 - `props[]` uses `{x,y,kind}` with a supported semantic kind exported as `PROP_KINDS` from `draw-environment.js`. `rendering` is a district-owned optional profile: `reflections`, `lighting` and `atmosphere` settings are independently enabled/configured; colour values are palette paths (for example `glassReflection`, `neonCyan`, `exterior.rain`). Coordinates in lighting use logical canvas pixels. Room-level `room.rendering` overrides the district profile for interiors.
 - `relays[]` (each district record, exposed at runtime as `relaySpots`): `{id,x,y,name}`. `activeRelays` stores IDs. Counts/HUD/map/journal/gate visual derive from this list; never hard-code totals.
 - `ENEMIES` (`explore.js`): reusable enemy types (`name,kind,hp,attack`, optional `reward,boss`). Each district's `hostiles[]` places instances (`id,enemy,x,y,reward`); `enemy` references an ENEMIES key.
 - Save progress is ID-based inside `districtProgress[districtId]`: `activeRelays`, `defeatedHostiles`, `cleared` (building IDs), `looted` (loot IDs) and `completedMilestones`; `room` stores the active building ID. Keep IDs stable or that district's progress is discarded on load.
-- Add ordinary content in data first. New enemy visual kinds, room mechanics/art, interaction types or boss behaviour still need code.
+- Add ordinary content as a descriptor in `district-data.js`; `defineDistrictDescriptor()` applies safe collection defaults and validates its shape before the game starts. Invalid bounds, world coordinates, missing required door/exit data or duplicate content IDs fail during module evaluation. New enemy visual kinds, room mechanics/art, interaction types or boss behaviour still need code.
 
 ## Domain events
 

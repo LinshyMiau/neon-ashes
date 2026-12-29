@@ -46,6 +46,26 @@ test('camera clamps at world edges and centres worlds smaller than the viewport'
   assert.deepEqual(smallWorld.visibleWorldRect, {x: 0, y: 0, width: 160, height: 96});
 });
 
+test('camera viewport can change while the player remains at the same world coordinate', async () => {
+  const { createCamera } = await import('../js/render-camera.js');
+  const focus = { x: 16 * 16 + 8, y: 24 * 16 + 11 };
+  const landscape = createCamera({
+    viewportWidth: 320, viewportHeight: 224,
+    worldWidth: 32 * 16, worldHeight: 48 * 16,
+    targetX: focus.x, targetY: focus.y
+  });
+  const portrait = createCamera({
+    viewportWidth: 320, viewportHeight: 576,
+    worldWidth: 32 * 16, worldHeight: 48 * 16,
+    targetX: focus.x, targetY: focus.y
+  });
+
+  assert.deepEqual(landscape.worldToScreen(focus.x, focus.y), { x: 160, y: 112 });
+  assert.deepEqual(portrait.worldToScreen(focus.x, focus.y), { x: 160, y: 288 });
+  assert.notEqual(landscape.y, portrait.y, 'viewport height changes the camera, not world coordinates');
+  assert.deepEqual(landscape.world, portrait.world);
+});
+
 test('camera supports fractional coordinates when pixel snapping is disabled', async () => {
   const { createCamera } = await import('../js/render-camera.js');
   const camera = createCamera({

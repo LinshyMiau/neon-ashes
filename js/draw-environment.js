@@ -1,4 +1,4 @@
-import {H,MAP_OFFSET,T,W,cols,portraitLayout,rows,ctx} from './config.js';
+import {H,T,W,WORLD_COLS,WORLD_ROWS,ctx} from './config.js';
 import {getCurrentDistrict} from './districts.js';
 import {frame,line,noise,rect,text} from './draw-primitives.js';
 import {PALETTE} from './render-theme.js';
@@ -22,16 +22,19 @@ export function drawRain(options = {}) {
 }
 
 export function drawGround(){
- rect(0,0,W,H,G.base);
- for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+ const district=getCurrentDistrict();
+ const world=district.world||{cols:WORLD_COLS,rows:WORLD_ROWS};
+ const worldWidth=world.cols*T,worldHeight=world.rows*T;
+ rect(0,0,worldWidth,worldHeight,G.base);
+ for(let y=0;y<world.rows;y++)for(let x=0;x<world.cols;x++){
   let px=x*T,py=y*T,v=noise(x,y);
   rect(px,py,16,16,G.tileShades[v<3?0:v<6?1:2]);
   if(v===1)rect(px+3,py+4,3,1,G.textureMarks[0]);
   if(v===4)rect(px+11,py+11,2,1,G.textureMarks[1]);
   if((x*3+y*5)%17===0)rect(px+6,py+7,4,1,G.textureMarks[2]);
  }
- // Road rectangles are district data, so new districts do not inherit Floodline street positions.
- (getCurrentDistrict().map?.roads||[]).forEach(road=>{
+ // Roads are world-space district data; their coordinates never depend on the viewport.
+ (district.map?.roads||[]).forEach(road=>{
   rect(road.x*T,road.y*T,road.w*T,road.h*T,G.road);
   if(road.axis==='vertical'){
    for(let y=0;y<road.h;y+=2)rect((road.x*T)+7,(road.y+y)*T+7,18,1,G.roadMark);
@@ -40,7 +43,9 @@ export function drawGround(){
    for(let x=road.x;x<road.x+road.w;x+=2)rect(x*T+7,centerY*T+7,3,1,G.roadMark);
   }
  });
- for(let i=0;i<Math.max(16,rows);i++){let x=(i*37+12)%W,y=(i*53+29)%H;rect(x,y,4,1,G.debris)}
+ for(let i=0;i<Math.max(16,world.rows);i++){
+  let x=(i*37+12)%worldWidth,y=(i*53+29)%worldHeight;rect(x,y,4,1,G.debris);
+ }
 }
 
 export function drawBuilding(b){
@@ -96,16 +101,17 @@ const PROP_DRAWERS=Object.freeze({
 export const PROP_KINDS=Object.freeze(Object.keys(PROP_DRAWERS));
 
 export function drawProps(){
- const props=(getCurrentDistrict().props||[]).slice();
- if(portraitLayout)props.push(
-  {x:4,y:rows-5-MAP_OFFSET,kind:'planter'},{x:16,y:rows-7-MAP_OFFSET,kind:'container'},
-  {x:6,y:rows-4-MAP_OFFSET,kind:'litSign'},{x:14,y:rows-3-MAP_OFFSET,kind:'relaySign'},
-  {x:3,y:5,kind:'crate'},{x:16,y:4,kind:'planter'}
- );
+ const district=getCurrentDistrict();
+ const props=district.props||[];
+ const world=district.world||{cols:WORLD_COLS,rows:WORLD_ROWS};
+ const worldWidth=world.cols*T,worldHeight=world.rows*T;
  for(const prop of props){
   const draw=PROP_DRAWERS[prop.kind];
   if(!draw)throw new RangeError('Unknown environment prop kind: '+String(prop.kind));
-  draw(prop.x*T,(prop.y+MAP_OFFSET)*T);
+  draw(prop.x*T,prop.y*T);
  }
- for(let i=0;i<Math.max(8,Math.floor(rows/2));i++){let x=(i*61+21)%300,y=(i*43+45)%H;rect(x,y,7,2,P.detail);rect(x+2,y-1,3,1,P.detailHighlight)}
+ for(let i=0;i<Math.max(8,Math.floor(world.rows/2));i++){
+  let x=(i*61+21)%Math.max(1,worldWidth),y=(i*43+45)%Math.max(1,worldHeight);
+  rect(x,y,7,2,P.detail);rect(x+2,y-1,3,1,P.detailHighlight);
+ }
 }

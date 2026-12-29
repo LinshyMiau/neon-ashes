@@ -1,0 +1,169 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {
+  DISTRICT_SCHEMA_VERSION,
+  defineDistrictDescriptor,
+  validateDistrictDescriptor
+} = require('../js/district-schema.js');
+
+function descriptor(overrides = {}) {
+  return {
+    id: 'test-district',
+    name: 'Test District',
+    chapter: 1,
+    schemaVersion: DISTRICT_SCHEMA_VERSION,
+    world: {
+      cols: 12,
+      rows: 12,
+      movementBounds: { x: 1, y: 1, width: 10, height: 10 }
+    },
+    entry: { x: 3, y: 3 },
+    map: { title: 'TEST DISTRICT // MAP', roads: [] },
+    buildings: [{
+      id: 'station',
+      x: 2, y: 2, w: 2, h: 2,
+      door: {
+        threshold: { x: 2, y: 4 },
+        outsideSpawn: { x: 2, y: 5 },
+        insideSpawn: { x: 10, y: 10 },
+        insideExit: { x: 10, y: 11 }
+      },
+      room: {}
+    }],
+    props: [{ x: 5, y: 5, kind: 'crate' }],
+    relays: [{ id: 'civic', x: 6, y: 6, name: 'Civic relay' }],
+    hostiles: [{ id: 'patrol-a', x: 7, y: 7, enemy: 'scout' }],
+    exits: [{
+      id: 'east-gate',
+      position: { x: 10, y: 10 },
+      trigger: { area: { x: 9, y: 10, w: 2, h: 1 } }
+    }],
+    milestones: [{ id: 'relay-restored', event: 'relayActivated' }],
+    ...overrides
+  };
+}
+
+test('descriptor definition supplies consistent optional fields and preserves caller data', () => {
+  const source = descriptor({
+    header: undefined,
+    map: undefined,
+    rendering: undefined,
+    buildings: undefined,
+    props: undefined,
+    relays: undefined,
+    hostiles: undefined,
+    exits: undefined,
+    milestones: undefined
+  });
+  const defined = defineDistrictDescriptor(source);
+
+  assert.equal(defined.schemaVersion, DISTRICT_SCHEMA_VERSION);
+  assert.equal(defined.header, 'TEST DISTRICT');
+  assert.deepEqual(defined.map, { title: 'TEST DISTRICT // MAP', roads: [] });
+  assert.deepEqual(defined.rendering, {});
+  for (const key of ['buildings','props','relays','hostiles','exits','milestones']) {
+    assert.deepEqual(defined[key], [], key + ' defaults to an empty array');
+    assert.ok(Array.isArray(defined[key]));
+  }
+  assert.equal(source.world.movementBounds.width, 10, 'the source descriptor is not modified');
+  assert.equal(validateDistrictDescriptor(defined), true);
+});
+
+test('complete descriptor validates world content, room entrances and decoration points', () => {
+  const defined = defineDistrictDescriptor(descriptor());
+  assert.equal(validateDistrictDescriptor(defined), true);
+  assert.equal(defined.buildings[0].id, 'station');
+  assert.equal(defined.props[0].kind, 'crate');
+});
+
+test('descriptor rejects missing identity, unsupported schema versions and malformed collections', () => {
+  assert.throws(() => defineDistrictDescriptor(descriptor({ id: '  ' })), /district.id/);
+  assert.throws(() => defineDistrictDescriptor(descriptor({ schemaVersion: 2 })), /schemaVersion/);
+  assert.throws(() => defineDistrictDescriptor(descriptor({ relays: {} })), /district.relays must be an array/);
+});
+
+test('descriptor rejects invalid world bounds and an entry outside movement bounds', () => {
+  assert.throws(() => defineDistrictDescriptor(descriptor({
+    world: { cols: 12, rows: 12, movementBounds: { x: 8, y: 1, width: 5, height: 10 } }
+  })), /movementBounds must fit inside the world/);
+  assert.throws(() => defineDistrictDescriptor(descriptor({
+    entry: { x: 0, y: 0 }
+  })), /district.entry must be inside district movementBounds/);
+  assert.throws(() => defineDistrictDescriptor(descriptor({
+    world: { cols: 12, rows: 12 }
+  })), /district.world.movementBounds/);
+});
+
+test('descriptor rejects out-of-world roads, buildings, decorations, relays, hostiles and exits', () => {
+  assert.throws(() => defineDistrictDescriptor(descriptor({
+    map: { title: 'MAP', roads: [{ x: 11, y: 0, w: 2, h: 1 }] }
+  })), /roads\[0\].*fit inside the world/);
+  assert.throws(() => defineDistrictDescriptor(descriptor({
+    buildings: [{ ...descriptor().buildings[0], x: 11 }]
+  })), /buildings\[0\].*fit inside the world/);
+  assert.throws(() => defineDistrictDescriptor(descriptor({
+    props: [{ x: 12, y: 2, kind: 'crate' }]
+  })), /props\[0\].*inside the 12×12 world/);
+  assert.throws(() => defineDistrictDescriptor(descriptor({
+    relays: [{ id: 'bad-relay', x: 2, y: 12, name: 'Bad relay' }]
+  })), /relays\[0\].*inside the 12×12 world/);
+  assert.throws(() => defineDistrictDescriptor(descriptor({
+    hostiles: [{ id: 'bad-hostile', x: -1, y: 2, enemy: 'scout' }]
+  })), /hostiles\[0\]\.x/);
+  assert.throws(() => defineDistrictDescriptor(descriptor({
+    exits: [{ id: 'bad-exit', position: { x: 10, y: 10 }, trigger: { area: { x: 11, y: 10, w: 2, h: 1 } } }]
+  })), /exits\[0\].trigger.area.*fit inside the world/);
+});
+
+test('entry points, exterior door spawns, relays, hostiles and exits must be reachable within movement bounds', () => {
+  assert.throws(() => defineDistrictDescriptor(descriptor({
+    entry: { x: 0, y: 0 }
+  })), /district.entry must be inside district movementBounds/);
+  assert.throws(() => defineDistrictDescriptor(descriptor({
+    buildings: [{
+      ...descriptor().buildings[0],
+      door: { threshold: { x: 2, y: 4 }, outsideSpawn: { x: 0, y: 5 }, insideSpawn: { x: 10, y: 10 }, insideExit: { x: 10, y: 11 } }
+    }]
+  })), /door.outsideSpawn must be inside district movementBounds/);
+  assert.throws(() => defineDistrictDescriptor(descriptor({
+    relays: [{ id: 'far-relay', x: 0, y: 2, name: 'Far relay' }]
+  })), /relays\[0\] must be inside district movementBounds/);
+  assert.throws(() => defineDistrictDescriptor(descriptor({
+    exits: [{
+      id: 'far-exit',
+      position: { x: 10, y: 10 },
+      trigger: { area: { x: 9, y: 10, w: 2, h: 1 } }
+    }],
+    world: { cols: 12, rows: 12, movementBounds: { x: 1, y: 1, width: 8, height: 10 } }
+  })), /exits\[0\].position must be inside district movementBounds/);
+});
+
+test('loot records are viewport-local but their persisted IDs must be unique', () => {
+  const source = descriptor();
+  source.buildings.push({
+    ...descriptor().buildings[0],
+    id: 'clinic',
+    x: 7,
+    room: { loot: { id: 'supply-crate', x: 3, y: 4 } }
+  });
+  source.buildings[0].room.loot = { id: 'supply-crate', x: 3, y: 4 };
+  assert.throws(() => defineDistrictDescriptor(source), /duplicate loot ID/);
+});
+
+test('save-addressed content collections reject duplicate IDs but decorative props need none', () => {
+  assert.throws(() => defineDistrictDescriptor(descriptor({
+    relays: [
+      { id: 'civic', x: 6, y: 6, name: 'Civic relay' },
+      { id: 'civic', x: 7, y: 6, name: 'Duplicate relay' }
+    ]
+  })), /district.relays contains duplicate ID/);
+  assert.throws(() => defineDistrictDescriptor(descriptor({
+    buildings: [
+      descriptor().buildings[0],
+      { ...descriptor().buildings[0], x: 7, id: 'station' }
+    ]
+  })), /district.buildings contains duplicate ID/);
+  assert.equal(defineDistrictDescriptor(descriptor({
+    props: [{ x: 4, y: 4, kind: 'crate' }, { x: 5, y: 4, kind: 'crate' }]
+  })).props.length, 2);
+});
