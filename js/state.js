@@ -3,9 +3,9 @@ const SAVE_KEY='neon-ashes-save';
 function load(){
  try{
   const raw=localStorage.getItem(SAVE_KEY);
-  if(!raw)return;
+  if(!raw){if(typeof normalizeQuestState==='function')normalizeQuestState(state);return;}
   const saved=JSON.parse(raw);
-  if(!saved||typeof saved!=='object'||Array.isArray(saved))return;
+  if(!saved||typeof saved!=='object'||Array.isArray(saved)){if(typeof normalizeQuestState==='function')normalizeQuestState(state);return;}
   const base=defaults();
   state={...base,...saved};
 
@@ -32,7 +32,7 @@ function load(){
   state.credits=Number.isFinite(credits)?Math.max(0,credits):base.credits;
   state.chapter=Number.isFinite(chapter)?Math.max(1,chapter):base.chapter;
   if(typeof normalizeQuestState==='function')normalizeQuestState(saved);
- }catch(e){state=defaults()}
+ }catch(e){state=defaults();if(typeof normalizeQuestState==='function')normalizeQuestState(state)}
 }
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(state))}catch(e){}}
 function isRelayActive(relay){return state.activeRelays.includes(relay.id)}
