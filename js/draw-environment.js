@@ -44,16 +44,18 @@ export function drawGround(){
 }
 
 export function drawBuilding(b){
- const {x,y,w,h,tone}=b,px=x*T,py=y*T,bw=w*T,bh=h*T;
+ const {x,y,w,h,style:styleId}=b,px=x*T,py=y*T,bw=w*T,bh=h*T;
+ const style=B.styles[styleId];
+ if(!style)throw new RangeError('Unknown building style: '+String(styleId));
  const threshold=b.door.threshold;
  const doorX=threshold.x*T+T/2;
  const northEntry=threshold.y<b.y;
  rect(px-3,py+7,bw+6,bh+5,B.shadow);
  rect(px-1,py+5,bw+2,bh-2,B.inset);
- rect(px,py+9,bw,bh-11,B.walls[tone%B.walls.length]);
+ rect(px,py+9,bw,bh-11,style.wall);
  rect(px+3,py+12,bw-6,bh-16,B.innerWall);
  rect(px-2,py+5,bw+4,5,B.roofEdge);
- rect(px+1,py+3,bw-2,3,B.roofs[tone%B.roofs.length]);
+ rect(px+1,py+3,bw-2,3,style.roof);
  rect(px+5,py+1,bw-10,3,B.roofHighlight);
  rect(px+8,py+7,bw-16,2,B.darkTrim);
  rect(px+8,py+bh-5,bw-16,2,B.trim);
@@ -62,7 +64,7 @@ export function drawBuilding(b){
  windowXs.forEach(wx=>{
   if(Math.abs((wx+5)-doorX)<10)return;
   rect(wx-2,windowY-2,14,13,B.windowFrame);
-  rect(wx,windowY,10,8,B.litWindows[tone%B.litWindows.length]);
+  rect(wx,windowY,10,8,style.window);
   rect(wx+4,windowY,2,8,B.windowMullion);
   rect(wx,windowY+4,10,1,B.windowCrossbar);
   rect(wx-2,windowY+9,14,2,B.windowSill);
@@ -84,20 +86,26 @@ export function drawBuilding(b){
  rect(px+bw-6,py+bh-8,2,2,B.accent);
 }
 
+const PROP_DRAWERS=Object.freeze({
+ planter:(x,y)=>{rect(x+4,y+8,8,7,P.planter);rect(x+5,y+5,6,4,P.foliage);rect(x+7,y+2,3,5,P.leafHighlight)},
+ container:(x,y)=>{rect(x+3,y+7,10,8,P.container);rect(x+4,y+5,8,2,P.containerHighlight);rect(x+5,y+9,6,1,P.containerShadow)},
+ litSign:(x,y)=>{rect(x+7,y+3,2,10,P.pole);rect(x+4,y+4,8,5,P.signFrame);rect(x+5,y+5,6,3,P.signLight)},
+ crate:(x,y)=>{rect(x+4,y+7,9,8,P.crate);rect(x+5,y+5,7,3,P.crateTop);rect(x+5,y+10,7,1,P.crateShadow)},
+ relaySign:(x,y)=>{rect(x+7,y+3,2,10,P.markerPole);rect(x+3,y+5,10,6,P.markerBase);rect(x+5,y+6,6,3,P.markerLight)}
+});
+export const PROP_KINDS=Object.freeze(Object.keys(PROP_DRAWERS));
+
 export function drawProps(){
  const props=(getCurrentDistrict().props||[]).slice();
  if(portraitLayout)props.push(
-  {x:4,y:rows-5-MAP_OFFSET,t:0},{x:16,y:rows-7-MAP_OFFSET,t:1},
-  {x:6,y:rows-4-MAP_OFFSET,t:2},{x:14,y:rows-3-MAP_OFFSET,t:4},
-  {x:3,y:5,t:3},{x:16,y:4,t:0}
+  {x:4,y:rows-5-MAP_OFFSET,kind:'planter'},{x:16,y:rows-7-MAP_OFFSET,kind:'container'},
+  {x:6,y:rows-4-MAP_OFFSET,kind:'litSign'},{x:14,y:rows-3-MAP_OFFSET,kind:'relaySign'},
+  {x:3,y:5,kind:'crate'},{x:16,y:4,kind:'planter'}
  );
- for(const p of props){
-  let x=p.x*T,y=(p.y+MAP_OFFSET)*T;
-  if(p.t===0){rect(x+4,y+8,8,7,P.planter);rect(x+5,y+5,6,4,P.foliage);rect(x+7,y+2,3,5,P.leafHighlight)}
-  if(p.t===1){rect(x+3,y+7,10,8,P.container);rect(x+4,y+5,8,2,P.containerHighlight);rect(x+5,y+9,6,1,P.containerShadow)}
-  if(p.t===2){rect(x+7,y+3,2,10,P.pole);rect(x+4,y+4,8,5,P.signFrame);rect(x+5,y+5,6,3,P.signLight)}
-  if(p.t===3){rect(x+4,y+7,9,8,P.crate);rect(x+5,y+5,7,3,P.crateTop);rect(x+5,y+10,7,1,P.crateShadow)}
-  if(p.t===4){rect(x+7,y+3,2,10,P.markerPole);rect(x+3,y+5,10,6,P.markerBase);rect(x+5,y+6,6,3,P.markerLight)}
+ for(const prop of props){
+  const draw=PROP_DRAWERS[prop.kind];
+  if(!draw)throw new RangeError('Unknown environment prop kind: '+String(prop.kind));
+  draw(prop.x*T,(prop.y+MAP_OFFSET)*T);
  }
  for(let i=0;i<Math.max(8,Math.floor(rows/2));i++){let x=(i*61+21)%300,y=(i*43+45)%H;rect(x,y,7,2,P.detail);rect(x+2,y-1,3,1,P.detailHighlight)}
 }

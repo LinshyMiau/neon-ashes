@@ -60,9 +60,12 @@ export const PALETTE = freeze({
       debris: '#52636b'
     },
     buildings: {
-      walls: ['#43545c', '#46565b', '#574f4b', '#40525e'],
-      roofs: ['#1d3039', '#25343b', '#342f31', '#20313e'],
-      litWindows: ['#a9c7b9', '#c4c29a', '#d2a47a', '#a4c3c9'],
+      styles: {
+        station: {wall: '#43545c', roof: '#1d3039', window: '#a9c7b9'},
+        clinic: {wall: '#46565b', roof: '#25343b', window: '#c4c29a'},
+        residential: {wall: '#574f4b', roof: '#342f31', window: '#d2a47a'},
+        archive: {wall: '#40525e', roof: '#20313e', window: '#a4c3c9'}
+      },
       shadow: '#08141b',
       inset: '#111f27',
       innerWall: '#526168',
@@ -202,8 +205,12 @@ export const PALETTE = freeze({
       frameInner: '#192f39',
       road: '#293e46',
       grid: '#263c45',
-      buildingFills: ['#465b63', '#495b60', '#5a504b', '#425964'],
-      buildingEdges: ['#819397', '#8f9b96', '#9b8975', '#7e969d'],
+      buildingStyles: {
+        station: {fill: '#465b63', edge: '#819397'},
+        clinic: {fill: '#495b60', edge: '#8f9b96'},
+        residential: {fill: '#5a504b', edge: '#9b8975'},
+        archive: {fill: '#425964', edge: '#7e969d'}
+      },
       buildingShadow: '#07141c',
       buildingInner: '#334951',
       buildingHighlight: '#52646a',
@@ -335,4 +342,14 @@ export function rgba(hex, alpha = 1) {
   const channels = [0, 2, 4].map(index => parseInt(digits.slice(index, index + 2), 16));
   const clampedAlpha = Math.round(Math.max(0, Math.min(1, opacity)) * 1000) / 1000;
   return 'rgba(' + channels.join(', ') + ', ' + clampedAlpha + ')';
+}
+
+
+// Resolve a semantic palette path (for example "exterior.rain") without allowing
+// renderer/data modules to introduce their own colour literals.
+export function paletteColor(path, fallback = null) {
+  if (typeof path !== 'string' || !path.trim()) return fallback;
+  const value = path.split('.').reduce((current, key) =>
+    current && typeof current === 'object' ? current[key] : undefined, PALETTE);
+  return typeof value === 'string' ? value : fallback;
 }

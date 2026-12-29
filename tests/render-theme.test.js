@@ -9,7 +9,8 @@ test('neon-noir theme exposes an immutable, grouped colour palette and material 
     assert.match(PALETTE[key], /^#[0-9a-f]{6}$/i, key + ' should be a six-digit hex token');
   }
   assert.match(PALETTE.exterior.ground.base, /^#[0-9a-f]{6}$/i);
-  assert.equal(PALETTE.exterior.buildings.walls.length, 4);
+  assert.equal(Object.keys(PALETTE.exterior.buildings.styles).length, 4);
+  assert.equal(PALETTE.exterior.buildings.styles.station.wall, '#43545c');
   assert.equal(PALETTE.actors.kira.coat, '#4e7d85');
   assert.equal(PALETTE.chrome.bg, '#08121b');
   assert.ok(Object.isFrozen(PALETTE.chrome));
@@ -53,4 +54,14 @@ test('the app-shell CSS consumes shared palette variables with safe fallbacks', 
   for (const property of ['bg','panel','panel2','line','muted','ink','cyan','gold','red']) {
     assert.match(css, new RegExp('--' + property + ':var\\(--chrome-[a-z-]+,#[0-9a-f]{6}\\)', 'i'));
   }
+});
+
+test('semantic palette paths resolve without accepting unknown colour names', async () => {
+  const { PALETTE, paletteColor } = await import('../js/render-theme.js');
+  assert.equal(paletteColor('neonCyan'), PALETTE.neonCyan);
+  assert.equal(paletteColor('exterior.rain'), PALETTE.exterior.rain);
+  assert.equal(paletteColor('exterior.buildings.styles.archive.wall'), PALETTE.exterior.buildings.styles.archive.wall);
+  assert.equal(paletteColor('exterior.missing'), null);
+  assert.equal(paletteColor('exterior.missing', PALETTE.void), PALETTE.void);
+  assert.equal(paletteColor('', PALETTE.void), PALETTE.void);
 });

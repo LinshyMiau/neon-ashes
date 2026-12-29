@@ -8,7 +8,7 @@ import {drawWetStreaks} from './draw-textures.js';
 import {rect} from './draw-primitives.js';
 import {ENEMIES,facing,walkFrame} from './explore.js';
 import {isRelayActive,state} from './state.js';
-import {PALETTE} from './render-theme.js';
+import {PALETTE,paletteColor} from './render-theme.js';
 import {renderSceneLayers} from './render-scene.js';
 
 // Each named pass has its own canvas save/restore boundary. World-space passes
@@ -34,7 +34,7 @@ function drawReflections(profile,district,interior){
  const options={
   count:settings.count??12,
   opacity:settings.opacity??0.14,
-  color:settings.color||PALETTE.glassReflection,
+  color:paletteColor(settings.color,PALETTE.glassReflection),
   seed:Number(settings.seed??0)
  };
  if(!interior){
@@ -51,12 +51,13 @@ function drawLighting(profile,cameraX,cameraY){
  if(!settings||settings.enabled===false)return;
  const lights=(Array.isArray(settings.lights)?settings.lights:[]).map(light=>({
   ...light,
+  color:paletteColor(light.color,PALETTE.neonCyan),
   x:Number(light.x)+(light.space==='screen'?0:cameraX),
   y:Number(light.y)+(light.space==='screen'?0:cameraY)
  }));
  drawLightingPass({
   width:W,height:H,
-  ambientColor:settings.ambientColor||PALETTE.void,
+  ambientColor:paletteColor(settings.ambientColor,PALETTE.void),
   ambientOpacity:settings.ambientOpacity??0,
   lights,
   vignetteOpacity:settings.vignetteOpacity??0
@@ -101,7 +102,10 @@ export function drawWorld(){
   }},
   {id:'lighting',space:'screen',draw:()=>drawLighting(profile,cameraX,cameraY)},
   {id:'atmosphere',space:'screen',draw:()=>{
-   if(!interior||profile.atmosphere?.enabled)drawRain(profile.atmosphere||{});
+   if(!interior||profile.atmosphere?.enabled){
+    const atmosphere=profile.atmosphere||{};
+    drawRain({...atmosphere,color:paletteColor(atmosphere.color,PALETTE.exterior.rain)});
+   }
   }}
  ];
  renderSceneLayers(layers,layer=>drawLayerIsolated(layer,cameraX,cameraY));

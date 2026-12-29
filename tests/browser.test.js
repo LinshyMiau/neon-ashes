@@ -78,6 +78,49 @@ test('app-shell base colours are applied from the shared render palette', async 
   await context.close();
 });
 
+test('district appearance data uses named palette styles and valid render-profile tokens', async () => {
+  const { context, page } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{ DISTRICTS }, { PALETTE, paletteColor }, { PROP_KINDS }] = await Promise.all([
+      import('/js/district-data.js'),
+      import('/js/render-theme.js'),
+      import('/js/draw-environment.js')
+    ]);
+    const buildingStyles = Object.keys(PALETTE.exterior.buildings.styles);
+    const mapBuildingStyles = Object.keys(PALETTE.screens.map.buildingStyles);
+    const issues = [];
+    for (const district of DISTRICTS) {
+      for (const building of district.buildings || []) {
+        if (!buildingStyles.includes(building.style)) issues.push('building:' + building.id + ':' + building.style);
+        if (!mapBuildingStyles.includes(building.style)) issues.push('map:' + building.id + ':' + building.style);
+      }
+      for (const prop of district.props || []) {
+        if (!PROP_KINDS.includes(prop.kind)) issues.push('prop:' + prop.kind);
+      }
+      const profile = district.rendering || {};
+      if (profile.reflections?.enabled && !paletteColor(profile.reflections.color)) {
+        issues.push('reflection-colour:' + profile.reflections.color);
+      }
+      if (profile.lighting?.enabled) {
+        if (!paletteColor(profile.lighting.ambientColor)) issues.push('ambient-colour:' + profile.lighting.ambientColor);
+        for (const light of profile.lighting.lights || []) {
+          if (!paletteColor(light.color)) issues.push('light-colour:' + light.color);
+          if (![light.x,light.y,light.radius,light.intensity].every(Number.isFinite)) issues.push('light-values');
+        }
+      }
+      if (profile.atmosphere?.enabled && (!paletteColor(profile.atmosphere.color) || !profile.atmosphere.color.startsWith('exterior.'))) {
+        issues.push('atmosphere-colour:' + profile.atmosphere.color);
+      }
+    }
+    return {districtCount:DISTRICTS.length,buildingStyles,propKinds:PROP_KINDS,issues};
+  });
+  assert.deepEqual(result.issues, []);
+  assert.ok(result.districtCount > 0);
+  assert.ok(result.buildingStyles.length >= 4);
+  assert.ok(result.propKinds.length >= 5);
+  await context.close();
+});
+
 test('main tabs switch screens and continue rendering', async () => {
   const { context, page } = await openGamePage();
   for (const screen of ['map', 'crew', 'journal', 'field']) {

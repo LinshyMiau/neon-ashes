@@ -33,11 +33,11 @@ export function drawMap(){
  });
  for(let x=0;x<=cols;x+=2)rect(mx(x),mapY,1,rows*sy,PALETTE.screens.map.grid);
  for(let y=0;y<=rows;y+=2)rect(mapX,my(y),cols*sx,1,PALETTE.screens.map.grid);
- const fill=[PALETTE.screens.map.buildingFills[0],PALETTE.screens.map.buildingFills[1],PALETTE.screens.map.buildingFills[2],PALETTE.screens.map.buildingFills[3]];
- const edge=[PALETTE.screens.map.buildingEdges[0],PALETTE.screens.map.buildingEdges[1],PALETTE.screens.map.buildingEdges[2],PALETTE.screens.map.buildingEdges[3]];
  buildings.forEach(b=>{
   const x=mx(b.x),y=my(b.y),w=b.w*sx,h=b.h*sy;
-  rect(x+2,y+3,w,h,PALETTE.screens.map.buildingShadow);rect(x,y,w,h,fill[b.tone%fill.length]);rect(x+2,y+2,w-4,h-4,PALETTE.screens.map.buildingInner);rect(x+3,y+3,w-6,2,edge[b.tone%edge.length]);rect(x+5,y+7,w-10,h-14,PALETTE.screens.map.buildingHighlight);
+  const style=PALETTE.screens.map.buildingStyles[b.style];
+  if(!style)throw new RangeError('Unknown map building style: '+String(b.style));
+  rect(x+2,y+3,w,h,PALETTE.screens.map.buildingShadow);rect(x,y,w,h,style.fill);rect(x+2,y+2,w-4,h-4,PALETTE.screens.map.buildingInner);rect(x+3,y+3,w-6,2,style.edge);rect(x+5,y+7,w-10,h-14,PALETTE.screens.map.buildingHighlight);
   const d=b.door.threshold,dx=mx(d.x)+sx/2,doorY=d.y<b.y?y+1:y+h-5;
   rect(dx-3,doorY,6,6,PALETTE.screens.map.door);rect(dx-2,doorY+1,4,4,PALETTE.screens.map.doorLight);
   rect(x+w/2-6,y+h/2-2,12,4,PALETTE.screens.map.buildingLabelPlate);
