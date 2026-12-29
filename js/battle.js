@@ -3,14 +3,15 @@ function startBattle(e){if(screen==='battle')return;const playerSpeed=8;const en
 function finishBattle(win){
  const e=battle.enemy;
  if(win){
+  const reward=Number.isFinite(Number(e.reward))?Math.max(0,Math.floor(Number(e.reward))):6;
   emitGameEvent(GAME_EVENTS.ENEMY_DEFEATED,{
-   districtId:state.activeDistrictId,enemyName:e.name,reward:e.reward||6,
+   districtId:state.activeDistrictId,enemyName:e.name,reward,
    roomId:e.room,hostileId:e.hostileId,isBoss:!!e.boss,districtExitId:e.districtExitId
   });
   battle=null;
   if(presentPendingDistrictCompletion())return;
   setScreen('field');
-  say(e.name+' defeated. +'+(e.reward||6)+' credits.');
+  say(e.name+' defeated. +'+reward+' credits.');
  }else{
   battle=null;state.hp=Math.max(8,Math.floor(state.maxHp*.55));state.room=null;
   const entry=getCurrentDistrict().entry;
