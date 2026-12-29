@@ -159,6 +159,32 @@ test('district records conform to the explicit area descriptor contract', async 
   await context.close();
 });
 
+test('loaded district layouts are connected and safe for seeded expansion', async () => {
+  const { context, page } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{ DISTRICTS }, { validateDistrictLayout, generateDistrictLayout }] = await Promise.all([
+      import('/js/district-data.js'),
+      import('/js/district-generation.js')
+    ]);
+    const district = DISTRICTS[0];
+    const safety = validateDistrictLayout(district);
+    const generated = generateDistrictLayout(district, { seed: 'browser-smoke-09' });
+    return {
+      safety,
+      seed: generated.seedValue,
+      buildingsBefore: district.buildings.length,
+      buildingsAfter: generated.buildings.length,
+      propsBefore: district.props.length,
+      propsAfter: generated.props.length
+    };
+  });
+  assert.equal(result.safety.valid, true, result.safety.issues.join('\\n'));
+  assert.equal(result.buildingsAfter, result.buildingsBefore);
+  assert.equal(result.propsAfter, result.propsBefore);
+  assert.ok(result.safety.reachableTileCount > 0);
+  await context.close();
+});
+
 test('main tabs switch screens and continue rendering', async () => {
   const { context, page } = await openGamePage();
   for (const screen of ['map', 'crew', 'journal', 'field']) {

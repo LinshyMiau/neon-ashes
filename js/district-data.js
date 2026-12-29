@@ -1,6 +1,7 @@
 import {T,W,cols,portraitLayout,rows,WORLD_COLS,WORLD_ROWS,WORLD_OFFSET_X,WORLD_OFFSET_Y} from './config.js';
 import {GAME_EVENTS} from './events.js';
 import {defineDistrictDescriptor} from './district-schema.js';
+import {validateDistrictLayout} from './district-generation.js';
 
 // Districts are content records. Add another record here to create another area;
 // gameplay, saving, map markers and configured exits all consume this same shape.
@@ -84,5 +85,13 @@ export const DISTRICTS=[
   ]
  })
 ];
+
+// A descriptor must be structurally valid and leave every gameplay anchor reachable.
+DISTRICTS.forEach(district=>{
+ const report=validateDistrictLayout(district,{protectedRoutes:district.protectedRoutes||[]});
+ if(!report.valid){
+  throw new RangeError('Unsafe district layout "'+district.id+'": '+report.issues.join(' '));
+ }
+});
 
 export function getDistrictById(id){return DISTRICTS.find(district=>district.id===id)||null}

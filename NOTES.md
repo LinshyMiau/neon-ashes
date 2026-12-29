@@ -32,6 +32,7 @@
 | `js/progression.js` | `initializeProgressionEvents()`; owns relay/loot/enemy rewards, local progress IDs, journal and saves |
 | `js/district-schema.js` | Pure district descriptor defaults and structural/coordinate/ID validation |
 | `js/environment-archetypes.js` | Immutable building/prop visual recipes, legacy style mapping and stable per-building presentation variants |
+| `js/district-generation.js` | Pure seeded building/prop placement, protected gameplay clearances and walkability/connectivity validation |
 | `js/district-data.js` | `DISTRICTS` content validated against the descriptor contract, `DEFAULT_DISTRICT_ID`, `getDistrictById()` |
 | `js/districts.js` | Owns active `buildings`, `relaySpots`, `HOSTILES`; area swapping, saves, exits, milestones and `initializeDistrictEvents()` |
 | `js/quests.js` | Configurable district-bound or world-spanning quests; event matching, objective progress, prerequisites, rewards and `initializeQuestEvents()` |
@@ -63,6 +64,7 @@
 | `tests/assets.test.js` | Import-graph/offline-manifest validator unit tests |
 | `tests/render-theme.test.js` | Shared palette, material-token, colour-helper and no-renderer-hex contract tests |
 | `tests/environment-archetypes.test.js` | Building archetype compatibility, deterministic windows and prop-recipe validation |
+| `tests/district-generation.test.js` | Seed repeatability, safe placement, protected route and reachability checks |
 | `tests/render-scene.test.js` | Scene-layer ordering, validation and dispatch contract tests |
 | `tests/render-foundation.test.js` | Camera bounds, coordinate transforms and deterministic procedural-math tests |
 | `tests/browser.test.js` | Playwright browser tests for startup, tabs, interaction, combat, save/reload and offline startup |
@@ -91,6 +93,14 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 - `render-math.js` provides deterministic seeded hashes and smooth value noise; use these for repeatable surface variation rather than `Math.random()` inside drawing code.
 - `draw-textures.js` draws stable pixel grain and wet reflection streaks. `draw-lighting.js` composites ambient tint, point lights and edge darkening after scene layers. Both preserve the canvas state and are opt-in until a scene chooses its lighting/material pass.
 - Keep renderers presentation-only. They may read game state and district data, but must not mutate gameplay state or invent separate colour systems. Use logical canvas coordinates; `config.js` owns the backing-store scale.
+
+## District layout generation and safety
+
+- `district-generation.js` is pure authoring logic. `generateDistrictLayout(district,{seed,buildingLots,propZones,protectedRoutes,protectedAreas})` returns the fixed plus generated `buildings`/`props`, generated-only arrays, a validation report and placement counts; it never mutates the source descriptor. Repeating the same seed and specification produces the same result. Building lot IDs remain the stable source for generated building IDs (`generated:<districtId>:<lotId>`); use stable lot IDs when a generated district can be saved.
+- Building lots define integer `x,y,w,h`, a stable string `id`, optional `archetypes`, `doorSides` (`north`/`south`) and `chance`. The seed controls lot order, occupancy, archetype choice and door orientation. Generated buildings are exterior shells without room gameplay; real doors/rooms and persistent content should remain explicit descriptor records.
+- Prop zones define a stable ID, world rectangle, count, optional semantic `kinds` and `minSpacing`. Placement avoids roads, buildings, POI clearances and props already present. Unfilled prop quotas are reported rather than forcing unsafe placements.
+- `validateDistrictLayout()` complements `validateDistrictDescriptor()`: it rejects overlapping buildings, buildings on roads, blocked/out-of-bounds door points and gameplay anchors/waypoints that cannot be reached from the district entry by four-direction movement. Entry, relays, hostiles, exits and building door points are included automatically; optional `protectedRoutes` and `protectedAreas` reserve authored corridors and set pieces. `district-data.js` runs this check for every loaded district before startup.
+- Floodline remains hand-authored; the generator is a reusable tool for new areas and the later visual rebuild, not a runtime randomizer. Never change a district seed to shuffle a released map without considering saved content IDs and the user's progress.
 
 ## District descriptor contract
 
