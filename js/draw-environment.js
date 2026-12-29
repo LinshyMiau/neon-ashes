@@ -106,11 +106,12 @@ function drawStreetFacade(facade){
 }
 
 function drawStreetCrossing(crossing){
- const x=crossing.x*T,y=crossing.y*T,w=crossing.w*T;
+ const x=crossing.x*T,y=crossing.y*T,w=crossing.w*T,h=crossing.h*T;
+ // The bars run across the road rather than along the direction of car travel.
  for(let stripe=0;stripe<4;stripe++){
-  const stripeY=y+4+stripe*7;
-  rect(x+3,stripeY,w-6,3,S.crosswalk);
-  rect(x+5,stripeY+3,w-10,1,S.curbShadow);
+  const stripeX=x+4+stripe*14;
+  rect(stripeX,y+3,4,h-6,S.crosswalk);
+  rect(stripeX+4,y+5,1,h-10,S.curbShadow);
  }
 }
 
