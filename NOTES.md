@@ -20,29 +20,7 @@
 |---|---|
 | `index.html` | DOM structure and the single module entry point |
 | `styles.css` | Layout, responsive sizing, touch controls, dialogs |
-| `js/config.js` | Logical canvas/viewport dimensions, fixed world bounds and DOM lookup helper `# Neon Ashes — AI handover
-
-**Use:** compact project context for AI coders. Start at `AGENTS.md`, then read this file and inspect only task-relevant source. Source code wins if docs drift. Keep this file concise; update it with changes to architecture/contracts.
-
-## Constraints and decisions
-
-- Static mobile-first game: HTML/CSS/vanilla browser JS. No runtime framework, bundler or build step. `package.json` contains development-only verification tools; nothing from it is shipped to the browser.
-- JS is **native ES modules**; `index.html` loads only `js/main.js`. Imports are explicit, and only names used by another file are exported.
-- Mutable bindings now live with their primary owners (`state.js`, `districts.js`, `battle.js`, `explore.js`, `input.js`, `main.js`) rather than in the general config file. The shared `state` object is still mutated by several systems; this is intentional for now, not full encapsulation.
-- `initialize.js` is the composition root. `main.js` calls `initializeGame()`, which registers domain consumers in order, loads/normalises state, attaches dialog/input listeners, and presents the initial screen. Event subscriptions and browser listener attachment must use explicit, idempotent initialisers rather than script-load side effects.
-- Modules import each other in cycles. That is safe only while evaluation-time code uses the leaf modules `config.js`, `events.js`, `district-data.js` and pure-data `render-theme.js`. Keep `render-theme.js` free of DOM/canvas access. Never import `main.js`. Vite and TypeScript are not used.
-- Stable IDs identify districts, relays, hostile instances, buildings, exits, milestones and loot. Never use array position as identity.
-- Keep state/gameplay mutation out of drawing modules. Drawers render current shared state.
-- A small synchronous event bus carries `relayActivated`, `roomLootCollected`, `enemyDefeated`, `questCompleted` and `districtCompleted`. `progression.js` owns local rewards; `districts.js` owns area/chapter transitions; `quests.js` owns configurable objectives and rewards.
-- Saves use `neon-ashes-save-v2`. Active-district progress is persisted once in `districtProgress[districtId]`; root arrays on `state` are runtime views only. `worldSpaceVersion` marks the fixed world-coordinate format. On first startup after this migration, `reconcileViewport()` converts legacy field coordinates using the saved `mapOffset`; it never reapplies that conversion. `rows` remains viewport geometry for room interiors, not district placement.
-
-## Source map
-
-| File | Source of truth / responsibility |
-|---|---|
-| `index.html` | DOM structure and the single module entry point |
-| `styles.css` | Layout, responsive sizing, touch controls, dialogs |
- |
+| `js/config.js` | Logical canvas/viewport dimensions, fixed world bounds and DOM lookup helper `$` |
 | `js/render-theme.js` | Shared neon-noir palette, app-shell colour tokens, material ramps and pure colour helpers |
 | `js/render-theme-dom.js` | Explicit adapter that applies core palette tokens to CSS custom properties during startup |
 | `js/render-math.js` | Pure clamping/interpolation and seeded procedural noise helpers |
