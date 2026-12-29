@@ -22,6 +22,8 @@ export function createCamera({
   worldHeight,
   targetX,
   targetY,
+  anchorX = 0.5,
+  anchorY = 0.5,
   pixelSnap = true
 } = {}) {
   const viewWidth = positive(viewportWidth, 'viewportWidth');
@@ -30,14 +32,21 @@ export function createCamera({
   const mapHeight = positive(worldHeight, 'worldHeight');
   const focusX = targetX === undefined ? mapWidth / 2 : finite(targetX, 'targetX');
   const focusY = targetY === undefined ? mapHeight / 2 : finite(targetY, 'targetY');
+  const frameX = finite(anchorX, 'anchorX');
+  const frameY = finite(anchorY, 'anchorY');
+  if (frameX < 0 || frameX > 1 || frameY < 0 || frameY > 1) {
+    throw new RangeError('Camera anchors must be between zero and one.');
+  }
 
   // A smaller world is centred inside the viewport rather than pinned to a corner.
+  // Larger worlds place the focus at a configurable viewport fraction, not
+  // necessarily the centre. This lets a follow camera leave more space ahead.
   const originX = mapWidth <= viewWidth
     ? (mapWidth - viewWidth) / 2
-    : clamp(focusX - viewWidth / 2, 0, mapWidth - viewWidth);
+    : clamp(focusX - viewWidth * frameX, 0, mapWidth - viewWidth);
   const originY = mapHeight <= viewHeight
     ? (mapHeight - viewHeight) / 2
-    : clamp(focusY - viewHeight / 2, 0, mapHeight - viewHeight);
+    : clamp(focusY - viewHeight * frameY, 0, mapHeight - viewHeight);
 
   const cameraX = pixelSnap ? Math.round(originX) : originX;
   const cameraY = pixelSnap ? Math.round(originY) : originY;
@@ -69,6 +78,8 @@ export function createCamera({
     offsetX,
     offsetY,
     pixelSnap: Boolean(pixelSnap),
+    anchor: Object.freeze({x: frameX, y: frameY}),
+    focus: Object.freeze({x: focusX, y: focusY}),
     viewport: Object.freeze({width: viewWidth, height: viewHeight}),
     world: Object.freeze({width: mapWidth, height: mapHeight}),
     visibleWorldRect: Object.freeze({
@@ -80,5 +91,30 @@ export function createCamera({
     worldToScreen,
     screenToWorld,
     isOnScreen
+  });
+}
+
+
+// Follow an actor while allowing the view to look ahead of their facing direction.
+// lookAheadX/Y are world-pixel offsets added to the actor's position; the actor
+// consequently appears just behind the chosen screen anchor.
+export function createFollowCamera({
+  viewportWidth,
+  viewportHeight,
+  worldWidth,
+  worldHeight,
+  actorX,
+  actorY,
+  lookAheadX = 0,
+  lookAheadY = 0,
+  anchorX = 0.5,
+  anchorY = 0.55,
+  pixelSnap = true
+} = {}) {
+  const focusX = finite(actorX, 'actorX') + finite(lookAheadX, 'lookAheadX');
+  const focusY = finite(actorY, 'actorY') + finite(lookAheadY, 'lookAheadY');
+  return createCamera({
+    viewportWidth, viewportHeight, worldWidth, worldHeight,
+    targetX: focusX, targetY: focusY, anchorX, anchorY, pixelSnap
   });
 }
