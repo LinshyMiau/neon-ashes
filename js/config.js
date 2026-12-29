@@ -15,4 +15,3 @@ ctx.imageSmoothingEnabled=false;
 const $=id=>document.getElementById(id);
 // Active district content is swapped by districts.js; gameplay systems keep using these
 // active-content references while the district registry remains the source of truth.
-let frame=0,walkFrame=0,facing=2,moveTimer=null,moveDir=null;

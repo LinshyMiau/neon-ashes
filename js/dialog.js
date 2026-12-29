@@ -18,9 +18,15 @@ class DialogueBox{
  }
  close(){this.root.classList.remove('show');const fn=this.action;this.action=null;$('dialogButton').style.display='block';if(fn)fn()}
 }
-const dialogueBox=new DialogueBox($('overlay'));
+let dialogueBox=null,dialogUiInitialized=false;
+function initializeDialogUI(){
+ if(dialogUiInitialized)return false;
+ dialogueBox=new DialogueBox($('overlay'));
+ $('dialogButton').addEventListener('click',closeDialog);
+ $('dismissHint').addEventListener('click',()=>$('installHint').style.display='none');
+ dialogUiInitialized=true;
+ return true;
+}
 function showDialog(title,body,btn,action){dialogueBox.open({speaker:'SYSTEM',title,text:body,button:btn,action})}
 function showChoiceDialog(speaker,title,body,choices){dialogueBox.open({speaker,title,text:body,choices})}
 function closeDialog(){dialogueBox.close()}
-$('dialogButton').addEventListener('click',closeDialog);
-$('dismissHint').addEventListener('click',()=>$('installHint').style.display='none');
