@@ -1,4 +1,5 @@
 import {MAP_OFFSET,rows} from './config.js';
+import {applyRenderTheme} from './render-theme-dom.js';
 import {initializeDialogUI} from './dialog.js';
 import {getCurrentDistrict,initializeDistrictEvents} from './districts.js';
 import {doorForRoom,solid} from './explore.js';
@@ -34,6 +35,7 @@ function reconcileViewport(){
 
 export function initializeGame(){
  if(gameInitialized)return false;
+ applyRenderTheme();
  initializeGameSystems();
  load();
  reconcileViewport();

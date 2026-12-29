@@ -50,6 +50,77 @@ test('browser startup renders the field and produces no uncaught JavaScript erro
   await context.close();
 });
 
+test('app-shell base colours are applied from the shared render palette', async () => {
+  const { context, page } = await openGamePage();
+  const values = await page.evaluate(async () => {
+    const { PALETTE } = await import('/js/render-theme.js');
+    const style = getComputedStyle(document.documentElement);
+    return {
+      palette: PALETTE.chrome,
+      css: {
+        bg: style.getPropertyValue('--chrome-bg').trim(),
+        panel: style.getPropertyValue('--chrome-panel').trim(),
+        panelRaised: style.getPropertyValue('--chrome-panel-raised').trim(),
+        line: style.getPropertyValue('--chrome-line').trim(),
+        muted: style.getPropertyValue('--chrome-muted').trim(),
+        ink: style.getPropertyValue('--chrome-ink').trim(),
+        cyan: style.getPropertyValue('--chrome-cyan').trim(),
+        gold: style.getPropertyValue('--chrome-gold').trim(),
+        red: style.getPropertyValue('--chrome-red').trim()
+      },
+      resolvedBackground: getComputedStyle(document.body).backgroundColor
+    };
+  });
+  assert.deepEqual(values.css, values.palette, 'CSS tokens should match the shared palette');
+  const hex = values.palette.bg.slice(1);
+  const expectedBackground = 'rgb(' + [0, 2, 4].map(index => parseInt(hex.slice(index, index + 2), 16)).join(', ') + ')';
+  assert.equal(values.resolvedBackground, expectedBackground);
+  await context.close();
+});
+
+test('district appearance data uses named palette styles and valid render-profile tokens', async () => {
+  const { context, page } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{ DISTRICTS }, { PALETTE, paletteColor }, { PROP_KINDS }] = await Promise.all([
+      import('/js/district-data.js'),
+      import('/js/render-theme.js'),
+      import('/js/draw-environment.js')
+    ]);
+    const buildingStyles = Object.keys(PALETTE.exterior.buildings.styles);
+    const mapBuildingStyles = Object.keys(PALETTE.screens.map.buildingStyles);
+    const issues = [];
+    for (const district of DISTRICTS) {
+      for (const building of district.buildings || []) {
+        if (!buildingStyles.includes(building.style)) issues.push('building:' + building.id + ':' + building.style);
+        if (!mapBuildingStyles.includes(building.style)) issues.push('map:' + building.id + ':' + building.style);
+      }
+      for (const prop of district.props || []) {
+        if (!PROP_KINDS.includes(prop.kind)) issues.push('prop:' + prop.kind);
+      }
+      const profile = district.rendering || {};
+      if (profile.reflections?.enabled && !paletteColor(profile.reflections.color)) {
+        issues.push('reflection-colour:' + profile.reflections.color);
+      }
+      if (profile.lighting?.enabled) {
+        if (!paletteColor(profile.lighting.ambientColor)) issues.push('ambient-colour:' + profile.lighting.ambientColor);
+        for (const light of profile.lighting.lights || []) {
+          if (!paletteColor(light.color)) issues.push('light-colour:' + light.color);
+          if (![light.x,light.y,light.radius,light.intensity].every(Number.isFinite)) issues.push('light-values');
+        }
+      }
+      if (profile.atmosphere?.enabled && (!paletteColor(profile.atmosphere.color) || !profile.atmosphere.color.startsWith('exterior.'))) {
+        issues.push('atmosphere-colour:' + profile.atmosphere.color);
+      }
+    }
+    return {districtCount:DISTRICTS.length,buildingStyles,propKinds:PROP_KINDS,issues};
+  });
+  assert.deepEqual(result.issues, []);
+  assert.ok(result.districtCount > 0);
+  assert.ok(result.buildingStyles.length >= 4);
+  assert.ok(result.propKinds.length >= 5);
+  await context.close();
+});
+
 test('main tabs switch screens and continue rendering', async () => {
   const { context, page } = await openGamePage();
   for (const screen of ['map', 'crew', 'journal', 'field']) {
@@ -131,6 +202,88 @@ test('render foundation modules load in-browser and restore canvas state after e
   assert.ok(result.grainMarks > 0, 'seeded grain should create repeatable surface marks');
   assert.equal(result.streakMarks, 10);
   assert.equal(result.lightCount, 1);
+  await context.close();
+});
+
+
+test('field and interior scene passes preserve the caller canvas state', async () => {
+  const { context, page } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{ drawWorld }, { ctx }, { state }, { buildings }] = await Promise.all([
+      import('/js/draw-world.js'),
+      import('/js/config.js'),
+      import('/js/state.js'),
+      import('/js/districts.js')
+    ]);
+
+    const renderAndMeasure = () => {
+      ctx.save();
+      ctx.translate(3, 5);
+      ctx.globalAlpha = 0.37;
+      ctx.globalCompositeOperation = 'source-over';
+      const transform = ctx.getTransform();
+      const before = {
+        alpha: ctx.globalAlpha,
+        composite: ctx.globalCompositeOperation,
+        transform: [transform.a, transform.b, transform.c, transform.d, transform.e, transform.f]
+      };
+      drawWorld();
+      const afterTransform = ctx.getTransform();
+      const after = {
+        alpha: ctx.globalAlpha,
+        composite: ctx.globalCompositeOperation,
+        transform: [afterTransform.a, afterTransform.b, afterTransform.c, afterTransform.d, afterTransform.e, afterTransform.f]
+      };
+      ctx.restore();
+      return { before, after };
+    };
+
+    const field = renderAndMeasure();
+    const room = buildings.find(building => building.room);
+    if (!room) throw new Error('No test room is configured');
+    state.room = room.id;
+    const interior = renderAndMeasure();
+    state.room = null;
+    return { field, interior };
+  });
+
+  assert.deepEqual(result.field.after, result.field.before, 'field passes should restore caller canvas state');
+  assert.deepEqual(result.interior.after, result.interior.before, 'interior passes should restore caller canvas state');
+  await context.close();
+});
+
+test('all data-defined room styles, layouts and furniture render independently', async () => {
+  const { context, page } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{ drawWorld }, { state }, { buildings }, { ROOM_STYLE_IDS, ROOM_FURNITURE_KINDS, validateRoomVisuals }] = await Promise.all([
+      import('/js/draw-world.js'),
+      import('/js/state.js'),
+      import('/js/districts.js'),
+      import('/js/draw-interiors.js')
+    ]);
+    const rooms = buildings.filter(building => building.room);
+    const rendered = [];
+    for (const building of rooms) {
+      if (!ROOM_STYLE_IDS.includes(building.room.style)) throw new Error('Unknown room style: ' + building.room.style);
+      if (!building.room.furniture.every(item => ROOM_FURNITURE_KINDS.includes(item.kind))) throw new Error('Unknown furniture fixture');
+      if (!validateRoomVisuals(building.room)) throw new Error('Room visual validation did not return true');
+      state.room = building.id;
+      drawWorld();
+      rendered.push({ id:building.id, style:building.room.style, layout:building.room.layout, furniture:building.room.furniture.length });
+    }
+    let invalidStyleRejected = false;
+    try { validateRoomVisuals({...rooms[0].room,style:'missing-style'}); }
+    catch { invalidStyleRejected = true; }
+    if (!invalidStyleRejected) throw new Error('Unknown room styles must be rejected');
+    state.room = null;
+    return rendered;
+  });
+  assert.equal(result.length, 4);
+  assert.deepEqual(result.map(room => room.style), ['stationOffice','clinicWard','residentialFlat','recordsArchive']);
+  assert.ok(result.every(room => room.furniture > 0));
+  assert.notDeepEqual(result[0].layout, result[1].layout, 'clinic shell should have its own geometry');
+  assert.notDeepEqual(result[1].layout, result[2].layout, 'residential shell should have its own geometry');
+  assert.notDeepEqual(result[2].layout, result[3].layout, 'archive shell should have its own geometry');
   await context.close();
 });
 

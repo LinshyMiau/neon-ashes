@@ -1,9 +1,13 @@
-// Shared visual language for the code-drawn renderer.
+// Single source of truth for the game's code-drawn visual language.
 // Keep this module pure: no DOM, canvas, window or gameplay-state access.
-
-const freeze = value => Object.freeze(value);
+const freeze = value => {
+  if (!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
+  Object.values(value).forEach(freeze);
+  return Object.freeze(value);
+};
 
 export const PALETTE = freeze({
+  // Shared foundation colours used by primitives, materials and effects.
   void: '#070b14',
   night: '#0c1422',
   nightRaised: '#142234',
@@ -29,7 +33,297 @@ export const PALETTE = freeze({
   danger: '#f16f78',
   rain: '#5f879b',
   text: '#d8e8e8',
-  mutedText: '#91a9b6'
+  mutedText: '#91a9b6',
+
+  // Shared application-shell CSS tokens are applied through render-theme-dom.js.
+  chrome: {
+    bg: '#08121b',
+    panel: '#101f2b',
+    panelRaised: '#172a38',
+    line: '#355263',
+    muted: '#8aa2ad',
+    ink: '#e1edf0',
+    cyan: '#76d9d5',
+    gold: '#f2c978',
+    red: '#df7779'
+  },
+
+  exterior: {
+    background: '#0b1821',
+    rain: '#355366',
+    ground: {
+      base: '#172a32',
+      tileShades: ['#1a3038', '#1d333b', '#20353c'],
+      textureMarks: ['#38515a', '#40515a', '#30464e'],
+      road: '#263b42',
+      roadMark: '#617078',
+      debris: '#52636b'
+    },
+    buildings: {
+      styles: {
+        station: {wall: '#43545c', roof: '#1d3039', window: '#a9c7b9'},
+        clinic: {wall: '#46565b', roof: '#25343b', window: '#c4c29a'},
+        residential: {wall: '#574f4b', roof: '#342f31', window: '#d2a47a'},
+        archive: {wall: '#40525e', roof: '#20313e', window: '#a4c3c9'}
+      },
+      shadow: '#08141b',
+      inset: '#111f27',
+      innerWall: '#526168',
+      roofEdge: '#718087',
+      roofHighlight: '#849097',
+      darkTrim: '#263943',
+      trim: '#344953',
+      windowFrame: '#182a33',
+      windowMullion: '#344b54',
+      windowCrossbar: '#314650',
+      windowSill: '#829196',
+      doorFrame: '#172a34',
+      doorBase: '#8b9a99',
+      doorInset: '#293c46',
+      doorLight: '#f2c978',
+      threshold: '#a6b4b2',
+      step: '#b39162',
+      stepShadow: '#594c3e',
+      sign: '#10212a',
+      signText: '#d8e5dc',
+      facadeMark: '#8d9a9a',
+      accent: '#e4c27b'
+    },
+    props: {
+      planter: '#334a4c',
+      foliage: '#4f6b61',
+      leafHighlight: '#8ca88c',
+      container: '#3a4850',
+      containerHighlight: '#7a8583',
+      containerShadow: '#1a2830',
+      pole: '#46535a',
+      signFrame: '#263b4b',
+      signLight: '#e6bd73',
+      crate: '#76594b',
+      crateTop: '#9b7460',
+      crateShadow: '#493b38',
+      markerPole: '#49575d',
+      markerBase: '#2c4855',
+      markerLight: '#5a9e9c',
+      detail: '#34515c',
+      detailHighlight: '#65898a'
+    },
+    relays: {
+      activeFill: '#39857c',
+      activeCore: '#c7ffe6'
+    }
+  },
+
+  actors: {
+    relay: {
+      active: '#3c887f',
+      inactive: '#705d40',
+      activeCore: '#9af1d0',
+      inactiveCore: '#f4c879',
+      highlight: '#f9ffff',
+      spark: '#f0c875'
+    },
+    kira: {
+      shadow: '#0a1319',
+      boots: '#17242e',
+      bootHighlight: '#52616a',
+      coatShadow: '#324c5b',
+      coat: '#4e7d85',
+      coatHighlight: '#6c9ca0',
+      face: '#b4b6a2',
+      skin: '#c3a38c',
+      hair: '#242c3b',
+      hairHighlight: '#27323a',
+      hairBack: '#172331',
+      skinHighlight: '#bda38e',
+      hairSide: '#202a38',
+      faceHighlight: '#e6c4a4',
+      accessory: '#e8c87d'
+    },
+    enemies: {
+      shadow: '#081118',
+      huskBody: '#34444c',
+      huskHead: '#5a6263',
+      huskTorso: '#778580',
+      huskLegs: '#222f38',
+      huskEyes: '#d77b70',
+      huskArms: '#7d625c',
+      scoutBody: '#3b6871',
+      scoutHead: '#293943',
+      scoutBand: '#608c91',
+      scoutMark: '#f0b96d',
+      scoutLegs: '#24333c',
+      scoutHighlight: '#a5d1c5'
+    },
+    gate: {
+      frame: '#111d27',
+      closedBase: '#273d49',
+      openBase: '#174b4a',
+      closedFace: '#415762',
+      openFace: '#5ac6b2',
+      openGlow: '#b5e8cf',
+      closedInset: '#182b36',
+      openInset: '#12363a',
+      deepInset: '#0b1720',
+      rivet: '#76868b',
+      openLabel: '#8cf0d2',
+      closedLabel: '#b9c6c9'
+    }
+  },
+
+  interiors: {
+    styles: {
+      stationOffice: {background:'#222b32',floor:'#3b4549',wall:'#4d5453',wallPanel:'#606966',floorLine:'#626b67',header:'#26333c',title:'#e6d8b9'},
+      clinicWard: {background:'#1c2931',floor:'#34434b',wall:'#485861',wallPanel:'#647681',floorLine:'#53656e',header:'#203640',title:'#c6e4e6'},
+      residentialFlat: {background:'#29272a',floor:'#4a403c',wall:'#61554d',wallPanel:'#78675b',floorLine:'#76675c',header:'#3b3030',title:'#ead5b4'},
+      recordsArchive: {background:'#1b2630',floor:'#303d47',wall:'#3e4d58',wallPanel:'#5b6d78',floorLine:'#485a65',header:'#1d303b',title:'#d7dfd5'}
+    },
+    background: '#222b32',
+    floor: '#3b4549',
+    wall: '#4d5453',
+    wallPanel: '#606966',
+    floorLine: '#626b67',
+    header: '#26333c',
+    title: '#e6d8b9',
+    windowFrame: '#243b49',
+    windowGlass: '#91a89d',
+    windowDivider: '#35474f',
+    desk: '#6d6053',
+    deskTop: '#8e7f6a',
+    deskShadow: '#4b4037',
+    bench: '#52616a',
+    benchTop: '#8b9997',
+    furnitureShadow: '#17242a',
+    bedFrame: '#4a6670',
+    bedSheet: '#a5c4c2',
+    bedPillow: '#d8e5dc',
+    bedLeg: '#253943',
+    cabinet: '#53646b',
+    cabinetHighlight: '#77888a',
+    cabinetShadow: '#17262d',
+    cabinetHandle: '#e0bd7b',
+    sofa: '#485e60',
+    sofaBack: '#66817b',
+    sofaSeat: '#78938a',
+    sofaLeg: '#293b3e',
+    tableTop: '#88745b',
+    tableLeg: '#4d4035',
+    shelfBacking: '#293c46',
+    shelf: '#77817b',
+    bookA: '#a8795f',
+    bookB: '#73918e',
+    bookC: '#c0a16f',
+    sideboard: '#5f554b',
+    sideboardPanel: '#796b5c',
+    sideboardTrim: '#a48b69',
+    paper: '#d1d8c9',
+    paperHighlight: '#f0e6cb',
+    partition: '#76868a',
+    partitionShadow: '#263d45',
+    rug: '#354c51',
+    rugEdge: '#a17c5d',
+    lootCrate: '#946c42',
+    lootLid: '#c09a60',
+    lootLatch: '#49382d',
+    exitFrame: '#26353e',
+    exitDoor: '#9c7951',
+    exitLabel: '#f2d59b'
+  },
+
+  screens: {
+    healthTrack: '#4c3035',
+    healthFill: '#75c7b0',
+    map: {
+      background: '#0b1821',
+      title: '#d3e7e5',
+      objective: '#e8c98a',
+      frameOuter: '#142832',
+      frameInner: '#192f39',
+      road: '#293e46',
+      grid: '#263c45',
+      buildingStyles: {
+        station: {fill: '#465b63', edge: '#819397'},
+        clinic: {fill: '#495b60', edge: '#8f9b96'},
+        residential: {fill: '#5a504b', edge: '#9b8975'},
+        archive: {fill: '#425964', edge: '#7e969d'}
+      },
+      buildingShadow: '#07141c',
+      buildingInner: '#334951',
+      buildingHighlight: '#52646a',
+      door: '#172a33',
+      doorLight: '#d3b078',
+      buildingLabelPlate: '#263d47',
+      buildingLabel: '#f0e6c9',
+      relayActive: '#62c6a4',
+      relayInactive: '#e2b66d',
+      markerCenter: '#f6fff1',
+      objectiveMarker: '#fff0af',
+      hostile: '#c57975',
+      player: '#55ded2',
+      playerHighlight: '#f2fffc',
+      playerLabel: '#10242a',
+      exitFrame: '#1c3e43',
+      exitOpen: '#6ed4bd',
+      exitClosed: '#8a9d9a',
+      exitInner: '#152a31',
+      exitLabel: '#d9e7df',
+      route: '#f0d18b',
+      footer: '#132833',
+      legendText: '#cfe0df',
+      sectionText: '#83d4c5'
+    },
+    crew: {
+      background: '#10212b',
+      cardShadow: '#0a1821',
+      cardBorder: '#29434e',
+      cardBody: '#182e39',
+      cardInner: '#1b3540',
+      name: '#f3d49b',
+      role: '#a7bdc2',
+      stats: '#c8d7d8',
+      hpText: '#83d9cb',
+      footnote: '#9fc7c9'
+    },
+    journal: {
+      background: '#10212b',
+      title: '#d9e9e9',
+      panel: '#1a303b',
+      chapter: '#e4c98f',
+      questPanel: '#203945',
+      body: '#d3e0df',
+      completed: '#83d4c5',
+      objective: '#cad9da',
+      muted: '#9fc6c7',
+      bullet: '#79c8c0'
+    },
+    battle: {
+      background: '#111f2b',
+      skyline: '#1c333d',
+      skylineTrim: '#29414a',
+      floor: '#1a2d34',
+      floorDetail: '#34515a',
+      cardShadow: '#0c1b25',
+      cardPanel: '#1b303b',
+      title: '#ebdfc0',
+      muted: '#91abb4',
+      enemyHealth: '#d47978',
+      body: '#cbdada',
+      character: '#eddfbf',
+      playerHealthText: '#a5ded1',
+      detail: '#9eb8c0'
+    },
+    event: {
+      background: '#091720',
+      skyline: '#1b3039',
+      floor: '#132b31',
+      gateFrame: '#29545a',
+      gateGlow: '#a0d9c1',
+      gateInner: '#0e292e',
+      gateAccent: '#e3c17a',
+      title: '#edd69d',
+      subtitle: '#b8d2cc'
+    }
+  }
 });
 
 export const MATERIALS = freeze({
@@ -61,11 +355,7 @@ export const MATERIALS = freeze({
 export const LIGHTING = freeze({
   ambientOpacity: 0.22,
   accentOpacity: 0.9,
-  glowRadius: freeze({
-    tight: 2,
-    local: 5,
-    broad: 10
-  })
+  glowRadius: {tight: 2, local: 5, broad: 10}
 });
 
 export const RENDER_THEME = freeze({
@@ -77,23 +367,25 @@ export const RENDER_THEME = freeze({
 
 // Convert a 3- or 6-digit hex colour into a clamped CSS rgba() value.
 export function rgba(hex, alpha = 1) {
-  if (typeof hex !== 'string') {
-    throw new TypeError('Colour must be a hex string.');
-  }
+  if (typeof hex !== 'string') throw new TypeError('Colour must be a hex string.');
   let digits = hex.trim().replace(/^#/, '');
   if (!/^(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(digits)) {
     throw new TypeError('Expected a 3- or 6-digit hex colour.');
   }
-  if (digits.length === 3) {
-    digits = digits.split('').map(channel => channel + channel).join('');
-  }
-
+  if (digits.length === 3) digits = digits.split('').map(channel => channel + channel).join('');
   const opacity = Number(alpha);
-  if (!Number.isFinite(opacity)) {
-    throw new TypeError('Alpha must be a finite number.');
-  }
-
+  if (!Number.isFinite(opacity)) throw new TypeError('Alpha must be a finite number.');
   const channels = [0, 2, 4].map(index => parseInt(digits.slice(index, index + 2), 16));
   const clampedAlpha = Math.round(Math.max(0, Math.min(1, opacity)) * 1000) / 1000;
   return 'rgba(' + channels.join(', ') + ', ' + clampedAlpha + ')';
+}
+
+
+// Resolve a semantic palette path (for example "exterior.rain") without allowing
+// renderer/data modules to introduce their own colour literals.
+export function paletteColor(path, fallback = null) {
+  if (typeof path !== 'string' || !path.trim()) return fallback;
+  const value = path.split('.').reduce((current, key) =>
+    current && typeof current === 'object' ? current[key] : undefined, PALETTE);
+  return typeof value === 'string' ? value : fallback;
 }
