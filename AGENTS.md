@@ -11,4 +11,4 @@
 9. Keep drawing separate from gameplay/state mutation. Use domain events for gameplay facts; `progression.js` owns local rewards, `districts.js` owns area/chapter transitions and `quests.js` owns configured objectives/rewards. Use the narrowest matching `draw-*.js` file.
 10. New JS file: update `index.html`, `sw.js` `ASSETS` and `NOTES.md`.
 11. Update `NOTES.md` with relevant architectural/data/save/control/progression/loading/validation changes. Keep it compact and AI-oriented.
-12. Run `node --test tests/*.test.js` and GitHub validation; test the Vercel preview in mobile Brave for affected flows. VM tests are not browser/touch tests.
+12. Run `npm test` and `npm run validate:assets`; CI also installs Chromium and runs the browser integration suite. Test the Vercel preview in mobile Brave for affected flows because automated Chromium cannot replace real-device touch validation.

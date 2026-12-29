@@ -16,7 +16,7 @@ The current build has one playable district. It now uses a reusable district reg
 
 ## Run locally
 
-No package installation or build step is required. Serve the repository root over HTTP:
+The game itself has no runtime package installation or build step. Serve the repository root over HTTP:
 
     python3 -m http.server 8000
 
@@ -26,6 +26,6 @@ Open http://localhost:8000. Do not open index.html using `file://`; root-relativ
 
 Start with [AGENTS.md](AGENTS.md), then read [NOTES.md](NOTES.md). AGENTS.md is the short instruction entry point; NOTES.md is the compact source map and technical handover. Both are intentionally written for efficient code navigation, not as introductory programming tutorials.
 
-The game currently uses classic JavaScript scripts sharing a global scope, but mutable state ownership and startup responsibilities are being made explicit ahead of a native ES-module migration. `initializeGame()` is the single application entry point; systems and browser listeners are wired through explicit initialisers. GitHub Actions runs JavaScript syntax checks, 25 gameplay-logic regression tests and script/offline-asset consistency checks. Run the tests locally with `node --test tests/*.test.js` (Node 22; no npm dependencies). The VM suite does not replace testing the Vercel preview in a real mobile browser for gameplay, touch and layout changes.
+The game currently uses classic JavaScript scripts sharing a global scope, but mutable state ownership and startup responsibilities are explicit ahead of a native ES-module migration. `initializeGame()` is the single application entry point. Development-only checks use Playwright and an ES-module lexer; these dependencies are not shipped with the game. Run `npm install`, `npx playwright install chromium`, `npm test` and `npm run validate:assets` (Node 22). CI tests browser startup, navigation, relay interaction, combat, save/reload and offline startup. Automated Chromium tests do not replace testing the Vercel preview in real mobile Brave.
 
 For changes, use a task branch and pull request into `main`; test the preview before merging.
