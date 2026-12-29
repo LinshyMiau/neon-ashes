@@ -59,6 +59,12 @@ test('world content uses unique IDs and valid enemy references', () => {
 
   assert.equal(game.read('buildings.every(building => !building.room || ENEMIES[building.room.encounter.enemy])'), true);
   assert.equal(game.read('HOSTILES.every(hostile => ENEMIES[hostile.enemy])'), true);
+  assert.equal(game.read('DISTRICTS.length > 0'), true);
+  assert.equal(game.read("new Set(DISTRICTS.map(district => district.id)).size === DISTRICTS.length"), true);
+  assert.equal(game.read("DISTRICTS.every(district => new Set(district.buildings.map(item => item.id)).size === district.buildings.length)"), true);
+  assert.equal(game.read("DISTRICTS.every(district => new Set(district.relays.map(item => item.id)).size === district.relays.length)"), true);
+  assert.equal(game.read("DISTRICTS.every(district => new Set(district.hostiles.map(item => item.id)).size === district.hostiles.length && district.hostiles.every(item => ENEMIES[item.enemy]))"), true);
+  assert.equal(game.read("DISTRICTS.every(district => (district.exits||[]).every(exit => !exit.destinationDistrictId || !!getDistrictById(exit.destinationDistrictId)) && (district.exits||[]).every(exit => !exit.completionMilestoneId || district.milestones.some(milestone => milestone.id===exit.completionMilestoneId)))"), true);
 });
 
 test('relay activation is ID-based, idempotent, and opens the gate after the final relay', () => {
@@ -90,7 +96,7 @@ test('relay activation is ID-based, idempotent, and opens the gate after the fin
   assert.deepEqual(game.array('state.activeRelays'), relays.map(relay => relay.id));
   assert.deepEqual(game.array('relayEvents'), relays.map(relay => relay.id));
   assert.equal(game.dialogs.some(dialog => dialog[0] === 'WARDEN RESPONSE'), true);
-  assert.deepEqual(game.savedState().activeRelays, relays.map(relay => relay.id));
+  assert.deepEqual(game.savedState().districtProgress['floodline-09'].activeRelays, relays.map(relay => relay.id));
 });
 
 test('a roaming hostile starts combat and its defeated instance persists by ID', () => {
@@ -158,10 +164,6 @@ test('save loading filters stale IDs, deduplicates progress and clamps invalid v
   game.storage.set('neon-ashes-save-v2', JSON.stringify({
     activeDistrictId:'floodline-09',
     districtProgress:{'floodline-09':{activeRelays:['civic','missing','civic'],defeatedHostiles:['market-husk','missing'],cleared:[0,999,0],looted:['room0','unknown','room0']}},
-    activeRelays: ['civic', 'missing', 'civic'],
-    defeatedHostiles: ['market-husk', 'missing'],
-    cleared: [0, 999, 0],
-    looted: ['room0', 'unknown', 'room0'],
     inventory: [1, 2],
     maxHp: 30,
     maxMp: 6,
@@ -303,11 +305,11 @@ test('quest progress is event-driven, ID-deduplicated, persisted and rewards are
   assert.equal(game.read("state.questProgress['relay-network']['synchronise-relays'].count"), 2,
     'objective progress must survive a save reload');
 
-  game.run(`emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED, { relayId: ${JSON.stringify(relays[0].id)} })`);
+  game.run(`emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED, { districtId:'floodline-09', relayId: ${JSON.stringify(relays[0].id)} })`);
   assert.equal(game.read("state.questProgress['relay-network']['synchronise-relays'].count"), 2,
     'the same relay ID must not count twice');
 
-  game.run(`emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED, { relayId: ${JSON.stringify(relays[2].id)} })`);
+  game.run(`emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED, { districtId:'floodline-09', relayId: ${JSON.stringify(relays[2].id)} })`);
   assert.deepEqual(game.array('state.completedQuests'), ['relay-network']);
   assert.deepEqual(game.array('questCompletions'), ['relay-network']);
   assert.equal(game.read('state.credits'), 22, 'quest reward adds the configured credits');
