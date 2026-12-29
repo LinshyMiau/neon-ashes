@@ -4,7 +4,7 @@
 // Keep this intentionally small: no queue, persistence, wildcard topics or async handlers.
 // Payloads: relayActivated {districtId,relayId}; roomLootCollected {districtId,buildingId,lootId};
 // enemyDefeated {districtId,enemyName,reward,roomId?,hostileId?,isBoss,districtExitId?};
-// questCompleted {questId,rewards}; districtCompleted {districtId,chapter}.
+// questCompleted {districtId,questId,rewards}; districtCompleted {districtId,chapter}.
 const GAME_EVENTS = Object.freeze({
  RELAY_ACTIVATED: 'relayActivated',
  ROOM_LOOT_COLLECTED: 'roomLootCollected',
