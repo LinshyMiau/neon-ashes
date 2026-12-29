@@ -24,7 +24,6 @@ export function drawRain(options = {}) {
 
 export function drawGround(){
  rect(0,0,W,H,G.base);
- drawMaterialSurface(0,0,W,H,{material:'concrete',seed:904,opacity:0.34});
  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
   let px=x*T,py=y*T,v=noise(x,y);
   rect(px,py,16,16,G.tileShades[v<3?0:v<6?1:2]);
