@@ -319,6 +319,54 @@ test('field movement can start combat and a real combat button resolves an actio
 });
 
 
+test('enemy wind-up damages Kira and returns control to the player', async () => {
+  const { context, page, errors } = await openGamePage();
+  const consoleErrors = [];
+  page.on('console', message => {
+    if (message.type() === 'error') consoleErrors.push(message.text());
+  });
+
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('#battleDock')).display !== 'none');
+
+  const initialHp = await page.evaluate(() => Number(document.querySelector('#hpPill').textContent.match(/[0-9]+/)?.[0]));
+  await page.locator('#battleOptions button[data-choice="strike"]').click();
+  await page.waitForFunction(() => document.querySelector('#battleText').textContent.startsWith('Kira uses Strike'));
+
+  const startingFrame = await page.evaluate(async () => {
+    const { frame } = await import('/js/draw-primitives.js');
+    return frame;
+  });
+  // The first player action resolves in 1.6s, followed by the enemy wind-up and response.
+  await page.waitForTimeout(5500);
+
+  const diagnostic = await page.evaluate(async () => {
+    const [{ battle }, { state }, { frame }] = await Promise.all([
+      import('/js/battle.js'),
+      import('/js/state.js'),
+      import('/js/draw-primitives.js')
+    ]);
+    return {
+      phase: battle?.phase ?? null,
+      hp: state.hp,
+      enemyHp: battle?.enemyHp ?? null,
+      message: document.querySelector('#battleText').textContent,
+      frame
+    };
+  });
+
+  assert.ok(diagnostic.frame > startingFrame + 100,
+    'the animation loop should keep advancing during combat; snapshot: ' + JSON.stringify(diagnostic));
+  assert.ok(diagnostic.hp < initialHp,
+    'the enemy should damage Kira after her first attack; snapshot: ' + JSON.stringify(diagnostic));
+  assert.equal(diagnostic.phase, 'player',
+    'combat should return to Kira after the enemy response; snapshot: ' + JSON.stringify(diagnostic));
+  assert.equal(diagnostic.message, 'Kira is ready. Choose an action.');
+  assert.deepEqual(errors, [], 'combat loop must not throw browser exceptions');
+  assert.deepEqual(consoleErrors, [], 'combat loop must not log browser errors');
+  await context.close();
+});
+
 test('render foundation modules load in-browser and restore canvas state after effects', async () => {
   const { context, page } = await openGamePage();
   const result = await page.evaluate(async () => {
@@ -366,6 +414,26 @@ test('render foundation modules load in-browser and restore canvas state after e
   await context.close();
 });
 
+
+test('Floodline hero house draws its front windows without browser errors', async () => {
+  const { context, page, errors } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{ drawBuilding }, { buildings }, { state }] = await Promise.all([
+      import('/js/draw-environment.js'),
+      import('/js/districts.js'),
+      import('/js/state.js')
+    ]);
+    const house = buildings.find(building => building.id === 2);
+    if (!house) throw new Error('Floodline hero house is missing');
+    drawBuilding(house, { player: { x: state.x, y: state.y } });
+    return { archetype: house.archetype, entranceY: house.door.threshold.y };
+  });
+
+  assert.equal(result.archetype, 'floodline-street-house');
+  assert.ok(Number.isSafeInteger(result.entranceY));
+  assert.deepEqual(errors, [], 'the house must render without uncaught browser errors');
+  await context.close();
+});
 
 test('field and interior scene passes preserve the caller canvas state', async () => {
   const { context, page } = await openGamePage();
