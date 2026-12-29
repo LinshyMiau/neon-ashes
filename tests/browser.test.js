@@ -86,6 +86,54 @@ test('field movement can start combat and a real combat button resolves an actio
   await context.close();
 });
 
+
+test('render foundation modules load in-browser and restore canvas state after effects', async () => {
+  const { context, page } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{ drawLightingPass }, { drawSurfaceGrain, drawWetStreaks }, { ctx, W, H }] = await Promise.all([
+      import('/js/draw-lighting.js'),
+      import('/js/draw-textures.js'),
+      import('/js/config.js')
+    ]);
+
+    ctx.save();
+    ctx.globalAlpha = 0.37;
+    ctx.globalCompositeOperation = 'source-over';
+    const before = {
+      alpha: ctx.globalAlpha,
+      composite: ctx.globalCompositeOperation
+    };
+
+    const grainMarks = drawSurfaceGrain(12, 12, 100, 64, {
+      seed: 19, spacing: 3, density: 0.5, opacity: 0.7
+    });
+    const streakMarks = drawWetStreaks(8, 18, 120, 48, {
+      seed: 31, count: 10, opacity: 0.4
+    });
+    const lightCount = drawLightingPass({
+      width: W,
+      height: H,
+      ambientColor: '#070b14',
+      ambientOpacity: 0.12,
+      lights: [{ x: 84, y: 72, radius: 24, color: '#5de8e4', intensity: 0.7 }],
+      vignetteOpacity: 0.15
+    });
+
+    const after = {
+      alpha: ctx.globalAlpha,
+      composite: ctx.globalCompositeOperation
+    };
+    ctx.restore();
+    return { before, after, grainMarks, streakMarks, lightCount };
+  });
+
+  assert.deepEqual(result.after, result.before, 'drawing helpers should restore global canvas state');
+  assert.ok(result.grainMarks > 0, 'seeded grain should create repeatable surface marks');
+  assert.equal(result.streakMarks, 10);
+  assert.equal(result.lightCount, 1);
+  await context.close();
+});
+
 test('service-worker precache keeps the app startable after the browser goes offline', async () => {
   const { context, page } = await openGamePage();
 

@@ -22,6 +22,8 @@
 | `styles.css` | Layout, responsive sizing, touch controls, dialogs |
 | `js/config.js` | Canvas/grid dimensions, canvas context and DOM lookup helper `$` |
 | `js/render-theme.js` | Shared neon-noir palette, material ramps, lighting tokens and pure colour helpers |
+| `js/render-math.js` | Pure clamping/interpolation and seeded procedural noise helpers |
+| `js/render-camera.js` | Pure, pixel-aware camera bounds and world/screen coordinate conversion |
 | `js/data.js` | `characterSheets`, `Effect`, `Spell`, `Item`, `spellBook`, `itemCatalog`, `attackList`, `battleContext()` |
 | `js/state.js` | `defaults()`; owns `state`/`screen`; save/load validation, per-district progress switching, HUD and `setScreen()` |
 | `js/events.js` | `GAME_EVENTS`, synchronous `onGameEvent()` / `emitGameEvent()`; in-memory listeners |
@@ -37,6 +39,8 @@
 | `js/initialize.js` | Explicit, idempotent composition root: registers systems, loads state and initialises browser UI |
 | `js/main.js` | Owns animation `frame`; application entry point, service-worker registration and animation loop |
 | `js/draw-primitives.js` | Pixel drawing primitives, gradients, local glow and vignette effects |
+| `js/draw-textures.js` | Deterministic pixel grain and wet-surface reflection marks |
+| `js/draw-lighting.js` | Shared ambient tint, point-light and vignette composition pass |
 | `js/draw-environment.js` | Ground, rain, roads, façades, props |
 | `js/draw-actors.js` | Kira/enemy sprites, relay markers and configured exits |
 | `js/draw-interiors.js` | Shared room renderer |
@@ -53,6 +57,7 @@
 | `tests/initialization.test.js` | Explicit system registration order/idempotency regression |
 | `tests/assets.test.js` | Import-graph/offline-manifest validator unit tests |
 | `tests/render-theme.test.js` | Shared palette, material-token and colour-helper contract tests |
+| `tests/render-foundation.test.js` | Camera bounds, coordinate transforms and deterministic procedural-math tests |
 | `tests/browser.test.js` | Playwright browser tests for startup, tabs, interaction, combat, save/reload and offline startup |
 | `tests/helpers/game-harness.js` | VM harness loading real gameplay scripts with browser/render boundaries stubbed |
 | `tests/helpers/static-server.js` | Minimal HTTP server used only by browser tests |
@@ -70,12 +75,15 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 
 - `render-theme.js` is pure shared style data: named palette colours, material ramps and lighting strengths/radii. It must not access the DOM or canvas, so it remains safe to import from renderer modules without introducing startup side effects.
 - `draw-primitives.js` owns reusable canvas operations: pixel-snapped shapes/text plus gradients, radial light, glow and vignette helpers. Effects preserve canvas state with `save()`/`restore()`.
+- `render-camera.js` is a pure camera model in logical canvas pixels. It clamps focus when a world is larger than the viewport, centres smaller worlds, and exposes inverse coordinate transforms plus the visible world rectangle. Renderers apply its `offsetX`/`offsetY` with `ctx.translate()`.
+- `render-math.js` provides deterministic seeded hashes and smooth value noise; use these for repeatable surface variation rather than `Math.random()` inside drawing code.
+- `draw-textures.js` draws stable pixel grain and wet reflection streaks. `draw-lighting.js` composites ambient tint, point lights and edge darkening after scene layers. Both preserve the canvas state and are opt-in until a scene chooses its lighting/material pass.
 - Keep renderers presentation-only. They may read game state and district data, but must not mutate gameplay state or invent separate colour systems. Use logical canvas coordinates; `config.js` owns the backing-store scale.
 
 ## World/data contracts
 
 - Geometry: logical width `W=320`; `T=16` px tiles; `cols=20`; `rows/H/MAP_OFFSET` depend on viewport. Data positions are **tile coordinates**; canvas positions multiply by `T`. Portrait exposes more rows. The canvas backing store is rendered at 2×; drawing APIs continue to use logical coordinates.
-- Graphics: the initial direction is code-drawn neon noir. Centralize colours/materials/lighting in `render-theme.js`; use reusable effects from `draw-primitives.js`. Do not add runtime image assets or a build step for this foundation.
+- Graphics: the initial direction is code-drawn neon noir. Centralize colours/materials/lighting in `render-theme.js`; use reusable effects from `draw-primitives.js`, `draw-textures.js` and `draw-lighting.js`. Use `render-camera.js` for world/viewport transforms. Do not use frame-random procedural detail or add a build step.
 - `buildings[]` (each record in `district-data.js`): `id,x,y,w,h,name,roomName,exteriorLabel,mapLabel,tone,door,room?`. `door={threshold,outsideSpawn,insideSpawn,insideExit}`; each point is `{x,y}`. Keep `threshold` even without a room (renderers use it). Optional `room.encounter={enemy,reward,trigger:{x,y},position:{x,y}}`; `room.loot={id,x,y,credits,journal}`.
 - `relays[]` (each district record, exposed at runtime as `relaySpots`): `{id,x,y,name}`. `activeRelays` stores IDs. Counts/HUD/map/journal/gate visual derive from this list; never hard-code totals.
 - `ENEMIES` (`explore.js`): reusable enemy types (`name,kind,hp,attack`, optional `reward,boss`). Each district's `hostiles[]` places instances (`id,enemy,x,y,reward`); `enemy` references an ENEMIES key.
@@ -128,6 +136,7 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 - Browser tests use Playwright with Chromium against a minimal local HTTP server; the game remains a static client app with no runtime dependencies.
 - The suite verifies clean startup/canvas/HUD, tab navigation, real relay interaction and save reload, movement-triggered combat/action selection, and service-worker offline startup.
 - `tests/render-theme.test.js` checks the shared theme contract, immutable tokens and safe hex-to-RGBA conversion used by drawing effects.
+- `tests/render-foundation.test.js` checks edge clamping, small-world centring, coordinate round-trips, pixel snapping and deterministic procedural noise.
 - The asset validator follows the module graph from the entry script in HTML (imports, re-exports, literal dynamic imports). It rejects unresolved/bare/external imports and dynamic import globs. Every runtime module must exist, be precached once, and no stale JavaScript cache entries may remain.
 - Browser tests reach game internals with `await import('/js/<file>.js')` inside `page.evaluate`.
 - Browser tests run in CI Chromium. They do not simulate every mobile-browser quirk or replace a Brave-on-phone check.
