@@ -1,5 +1,8 @@
 'use strict';
 
+// Active content references are runtime views owned by the district registry.
+let buildings=[],relaySpots=[],HOSTILES=[];
+
 // Districts are content records. Add another record here to create another area;
 // gameplay, saving, map markers and configured exits all consume this same shape.
 const DEFAULT_DISTRICT_ID='floodline-09';

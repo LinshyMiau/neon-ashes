@@ -45,6 +45,5 @@ const attackList=[
  {id:'heavy',name:'Heavy Blow',description:'Slow, high-impact attack.',min:14,max:18},
  {id:'quick',name:'Quick Jab',description:'Light hit that disrupts.',min:6,max:9,weaken:true}
 ];
-let battleCategory='attack';
 const battleContext=()=>({state,battle});
 

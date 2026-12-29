@@ -15,14 +15,4 @@ ctx.imageSmoothingEnabled=false;
 const $=id=>document.getElementById(id);
 // Active district content is swapped by districts.js; gameplay systems keep using these
 // active-content references while the district registry remains the source of truth.
-let buildings=[],relaySpots=[],HOSTILES=[];
-const defaults=()=>({
- x:10,y:7+MAP_OFFSET,hp:24,maxHp:24,mp:8,maxMp:8,
- inventory:{medkit:2,ether:2,stim:1},credits:12,
- activeDistrictId:null,districtProgress:{},completedDistricts:[],completedMilestones:[],
- activeRelays:[],room:null,crew:['Vex','Morrow'],
- journal:['Kira reached the Floodline.','A Warden signal is repeating beneath the rain.'],
- looted:[],cleared:[],defeatedHostiles:[],completedQuests:[],questProgress:{},chapter:1,
- pendingDistrictCompletion:null,lastDistrictCompletion:null
-});
-let state=defaults(),screen='field',battle=null,frame=0,walkFrame=0,facing=2,moveTimer=null,moveDir=null;
+let frame=0,walkFrame=0,facing=2,moveTimer=null,moveDir=null;

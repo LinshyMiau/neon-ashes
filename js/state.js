@@ -1,4 +1,15 @@
 'use strict';
+
+const defaults=()=>({
+ x:10,y:7+MAP_OFFSET,hp:24,maxHp:24,mp:8,maxMp:8,
+ inventory:{medkit:2,ether:2,stim:1},credits:12,
+ activeDistrictId:null,districtProgress:{},completedDistricts:[],completedMilestones:[],
+ activeRelays:[],room:null,crew:['Vex','Morrow'],
+ journal:['Kira reached the Floodline.','A Warden signal is repeating beneath the rain.'],
+ looted:[],cleared:[],defeatedHostiles:[],completedQuests:[],questProgress:{},chapter:1,
+ pendingDistrictCompletion:null,lastDistrictCompletion:null
+});
+let state=defaults(),screen='field';
 const SAVE_KEY='neon-ashes-save-v2';
 function resetState(){
  state=defaults();
