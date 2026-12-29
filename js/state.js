@@ -31,6 +31,7 @@ function load(){
   state.y=Number.isFinite(y)?Math.max(1,Math.min(rows-2,y)):base.y;
   state.credits=Number.isFinite(credits)?Math.max(0,credits):base.credits;
   state.chapter=Number.isFinite(chapter)?Math.max(1,chapter):base.chapter;
+  if(typeof normalizeQuestState==='function')normalizeQuestState(saved);
  }catch(e){state=defaults()}
 }
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(state))}catch(e){}}
