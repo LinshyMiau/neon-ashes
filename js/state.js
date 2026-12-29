@@ -37,7 +37,7 @@ function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(state))}catch(e
 function isRelayActive(relay){return state.activeRelays.includes(relay.id)}
 function relayCount(){return relaySpots.filter(isRelayActive).length}
 function allRelaysActive(){return relaySpots.length>0&&relayCount()===relaySpots.length}
-function say(t){lastInfo=t;$('statusText').textContent=t}
+function say(t){$('statusText').textContent=t}
 function hpUI(){$('hpPill').textContent='HP '+state.hp+'/'+state.maxHp;$('mpPill').textContent='MP '+state.mp+'/'+state.maxMp;$('relayPill').textContent='RELAYS '+relayCount()+'/'+relaySpots.length}
 function setScreen(s){
  if(s!=='field')stopHold();
