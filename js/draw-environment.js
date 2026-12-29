@@ -8,6 +8,7 @@ const E = PALETTE.exterior;
 const G = E.ground;
 const B = E.buildings;
 const P = E.props;
+const S = E.streetscape;
 const A = B.architecture;
 
 export {PROP_KINDS};
@@ -36,7 +37,6 @@ export function drawGround(district=getCurrentDistrict()){
   if(v===4)rect(px+11,py+11,2,1,G.textureMarks[1]);
   if((x*3+y*5)%17===0)rect(px+6,py+7,4,1,G.textureMarks[2]);
  }
- // Roads are world-space district data; their coordinates never depend on the viewport.
  (district.map?.roads||[]).forEach(road=>{
   rect(road.x*T,road.y*T,road.w*T,road.h*T,G.road);
   if(road.axis==='vertical'){
@@ -49,6 +49,112 @@ export function drawGround(district=getCurrentDistrict()){
  for(let i=0;i<Math.max(16,world.rows);i++){
   let x=(i*37+12)%worldWidth,y=(i*53+29)%worldHeight;rect(x,y,4,1,G.debris);
  }
+}
+
+function drawStreetSidewalk(sidewalk){
+ const x=sidewalk.x*T,y=sidewalk.y*T,w=sidewalk.w*T,h=sidewalk.h*T;
+ rect(x,y,w,h,S.pavement);
+ rect(x+1,y+3,w-2,h-6,S.paving);
+ for(let tile=0;tile<sidewalk.w;tile++){
+  const tileX=x+tile*T;
+  if(tile>0)rect(tileX,y+3,1,h-6,S.pavingJoint);
+  rect(tileX+4,y+7,T-8,1,S.pavingHighlight);
+  if((tile+sidewalk.y)%4===0)rect(tileX+7,y+12,4,1,S.pavingJoint);
+ }
+ const curbY=sidewalk.roadEdge==='south'?y+h-2:y;
+ rect(x,curbY,w,2,S.curbShadow);
+ rect(x,sidewalk.roadEdge==='south'?curbY+1:curbY,w,1,S.curb);
+}
+
+function drawStreetFacadeWindow(x,y,style,accent){
+ rect(x-1,y-1,12,9,B.windowFrame);
+ rect(x,y,10,7,accent||style.window);
+ rect(x+4,y,1,7,B.windowMullion);
+ rect(x,y+3,10,1,B.windowCrossbar);
+ rect(x-1,y+8,12,1,B.windowSill);
+ rect(x+2,y+1,2,1,B.windowGlint);
+}
+
+function drawStreetFacade(facade){
+ const style=B.styles[facade.style];
+ if(!style)throw new RangeError('Unknown streetscape facade style: '+String(facade.style));
+ const x=facade.x*T,y=facade.y*T,w=facade.w*T,h=facade.h*T;
+ const wallTop=y+h-18,wallBottom=y+h-4;
+ const centerX=x+w/2+(facade.doorOffset||0);
+ const accent=paletteColor(facade.accent,style.window);
+ poly([[x+3,y+15],[x+w-6,y+8],[x+w+2,y+16],[x+w+2,wallBottom+3],[x+6,wallBottom+3],[x+1,wallBottom-2]],S.facadeShadow);
+ poly([[x+5,y+14],[x+11,y+7],[x+w-10,y+7],[x+w-4,y+14],[x+w-7,wallTop],[x+7,wallTop]],style.roof);
+ poly([[x+5,y+14],[x+11,y+7],[x+w-10,y+7],[x+w-4,y+14],[centerX,wallTop]],S.roofWear);
+ for(let row=0;row<3;row++){
+  const sy=y+20+row*7,inset=9+row*3;
+  for(let sx=x+inset;sx<centerX-4;sx+=8)rect(sx,sy,5,1,row%2?B.darkTrim:S.roofWear);
+  for(let sx=centerX+4;sx<x+w-inset-4;sx+=8)rect(sx,sy,5,1,row%2?B.darkTrim:S.roofWear);
+ }
+ rect(x+w/2-9,y+20,18,5,B.sign);
+ text(facade.label||'ROW',x+w/2,y+24,B.signText,3,'center');
+ rect(x+7,wallTop,w-14,wallBottom-wallTop,style.wall);
+ rect(x+7,wallTop,w-14,1,A.highlight);
+ rect(x+7,wallBottom-2,w-14,2,B.darkTrim);
+ drawStreetFacadeWindow(x+9,wallTop+4,style,accent);
+ drawStreetFacadeWindow(x+w-21,wallTop+4,style,accent);
+ const doorX=Math.max(x+15,Math.min(x+w-15,centerX));
+ rect(doorX-6,wallTop+1,12,wallBottom-wallTop-1,B.doorFrame);
+ rect(doorX-4,wallTop+3,8,wallBottom-wallTop-4,B.doorInset);
+ rect(doorX+2,wallTop+7,1,2,B.doorLight);
+ rect(doorX-7,wallBottom,14,2,A.highlight);
+ rect(x+w-5,wallTop+2,2,wallBottom-wallTop-4,A.pipe);
+}
+
+function drawStreetCrossing(crossing){
+ const x=crossing.x*T,y=crossing.y*T,w=crossing.w*T;
+ for(let stripe=0;stripe<4;stripe++){
+  const stripeY=y+4+stripe*7;
+  rect(x+3,stripeY,w-6,3,S.crosswalk);
+  rect(x+5,stripeY+3,w-10,1,S.curbShadow);
+ }
+}
+
+function drawStreetPuddle(puddle){
+ const x=puddle.x*T,y=puddle.y*T,w=puddle.w*T;
+ const tint=paletteColor(puddle.tint,S.puddleHighlight);
+ poly([[x+3,y+8],[x+8,y+4],[x+w-7,y+5],[x+w-2,y+9],[x+w-6,y+12],[x+9,y+13]],S.puddle);
+ rect(x+Math.max(5,Math.floor(w*0.42)),y+7,Math.max(5,Math.floor(w*0.28)),1,tint);
+ rect(x+Math.max(8,Math.floor(w*0.2)),y+11,Math.max(4,Math.floor(w*0.16)),1,S.puddleHighlight);
+}
+
+function drawStreetDrain(drain){
+ const x=drain.x*T,y=drain.y*T;
+ rect(x+1,y+5,14,7,S.drain);
+ rect(x+2,y+5,12,1,S.drainBar);
+ for(let slot=0;slot<5;slot++)rect(x+3+slot*2,y+7,1,4,S.drainBar);
+}
+
+function drawStreetLamp(light){
+ const x=light.x*T,y=light.y*T;
+ const color=paletteColor(light.color,S.lampWarm);
+ poly([[x+4,y+14],[x+13,y+14],[x+11,y+16],[x+5,y+16]],S.facadeShadow);
+ rect(x+7,y+3,2,11,S.lampPole);
+ rect(x+4,y+2,8,3,S.lampHousing);
+ rect(x+5,y,6,3,S.lampHousing);
+ rect(x+6,y+1,4,1,color);
+ glowRect(x+6,y+1,4,1,color,8,0.24);
+}
+
+export function drawStreetComposition(district=getCurrentDistrict()){
+ const scene=district.streetScene;
+ if(!scene)return {facades:0,sidewalks:0,paths:0,crossings:0,puddles:0,drains:0,lights:0};
+ (scene.sidewalks||[]).forEach(drawStreetSidewalk);
+ (scene.facades||[]).forEach(drawStreetFacade);
+ (scene.paths||[]).forEach(path=>{
+  rect(path.x*T,path.y*T,path.w*T,path.h*T,S.pavement);
+  rect(path.x*T+2,path.y*T,path.w*T-4,path.h*T,S.paving);
+  rect(path.x*T+2,path.y*T+2,path.w*T-4,1,S.pavingHighlight);
+ });
+ (scene.crossings||[]).forEach(drawStreetCrossing);
+ (scene.puddles||[]).forEach(drawStreetPuddle);
+ (scene.drains||[]).forEach(drawStreetDrain);
+ (scene.lights||[]).forEach(drawStreetLamp);
+ return {facades:(scene.facades||[]).length,sidewalks:(scene.sidewalks||[]).length,paths:(scene.paths||[]).length,crossings:(scene.crossings||[]).length,puddles:(scene.puddles||[]).length,drains:(scene.drains||[]).length,lights:(scene.lights||[]).length};
 }
 
 function featureBounds(feature,bounds){
