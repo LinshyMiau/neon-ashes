@@ -66,6 +66,76 @@ test('camera viewport can change while the player remains at the same world coor
   assert.deepEqual(landscape.world, portrait.world);
 });
 
+test('camera can place its focus at a deliberate screen anchor', async () => {
+  const { createCamera } = await import('../js/render-camera.js');
+  const camera = createCamera({
+    viewportWidth:320, viewportHeight:224,
+    worldWidth:960, worldHeight:640,
+    targetX:480, targetY:320,
+    anchorX:0.5, anchorY:0.5625
+  });
+
+  assert.deepEqual(camera.anchor, {x:0.5,y:0.5625});
+  assert.deepEqual(camera.worldToScreen(480,320), {x:160,y:126});
+  assert.throws(() => createCamera({
+    viewportWidth:320,viewportHeight:224,worldWidth:960,worldHeight:640,anchorY:1.1
+  }), /anchors/);
+});
+
+test('follow camera looks in the travel direction and remains safe at world edges', async () => {
+  const { createFollowCamera } = await import('../js/render-camera.js');
+  const camera = createFollowCamera({
+    viewportWidth:320,viewportHeight:224,
+    worldWidth:512,worldHeight:768,
+    actorX:240,actorY:384,
+    lookAheadX:16,lookAheadY:-16,
+    anchorX:0.5,anchorY:0.5625
+  });
+  assert.deepEqual(camera.worldToScreen(256,368), {x:160,y:126},
+    'the point ahead of the actor should sit on the screen anchor');
+  assert.deepEqual(camera.worldToScreen(240,384), {x:144,y:142},
+    'the actor should sit behind the look-ahead point');
+
+  const topLeft = createFollowCamera({
+    viewportWidth:320,viewportHeight:224,
+    worldWidth:512,worldHeight:768,
+    actorX:24,actorY:24,
+    lookAheadX:-16,lookAheadY:-16
+  });
+  const topLeftActor = topLeft.worldToScreen(24,24);
+  assert.deepEqual(topLeftActor, {x:24,y:24});
+  assert.ok(topLeft.isOnScreen(topLeftActor.x,topLeftActor.y));
+
+  const bottomRight = createFollowCamera({
+    viewportWidth:320,viewportHeight:224,
+    worldWidth:512,worldHeight:768,
+    actorX:488,actorY:744,
+    lookAheadX:16,lookAheadY:16
+  });
+  const bottomRightActor = bottomRight.worldToScreen(488,744);
+  assert.deepEqual(bottomRightActor, {x:296,y:200});
+  assert.ok(bottomRight.isOnScreen(bottomRightActor.x,bottomRightActor.y));
+});
+
+test('follow framing scales with portrait height without changing world coordinates', async () => {
+  const { createFollowCamera } = await import('../js/render-camera.js');
+  const focus = {x:264,y:395};
+  const common = {
+    viewportWidth:320,worldWidth:512,worldHeight:768,
+    actorX:focus.x,actorY:focus.y,anchorX:0.5,anchorY:0.55
+  };
+  const landscape = createFollowCamera({...common,viewportHeight:224});
+  const portrait = createFollowCamera({...common,viewportHeight:576});
+  const landscapePoint = landscape.worldToScreen(focus.x,focus.y);
+  const portraitPoint = portrait.worldToScreen(focus.x,focus.y);
+
+  assert.equal(landscapePoint.x,160);
+  assert.equal(portraitPoint.x,160);
+  assert.ok(Math.abs(landscapePoint.y/224-0.55)<0.01);
+  assert.ok(Math.abs(portraitPoint.y/576-0.55)<0.01);
+  assert.deepEqual(landscape.world,portrait.world);
+});
+
 test('camera supports fractional coordinates when pixel snapping is disabled', async () => {
   const { createCamera } = await import('../js/render-camera.js');
   const camera = createCamera({

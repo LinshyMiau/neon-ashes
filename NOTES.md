@@ -24,7 +24,7 @@
 | `js/render-theme.js` | Shared neon-noir palette, app-shell colour tokens, material ramps and pure colour helpers |
 | `js/render-theme-dom.js` | Explicit adapter that applies core palette tokens to CSS custom properties during startup |
 | `js/render-math.js` | Pure clamping/interpolation and seeded procedural noise helpers |
-| `js/render-camera.js` | Pixel-aware world-camera bounds and world/screen coordinate conversion used by field rendering |
+| `js/render-camera.js` | Pixel-aware world bounds, screen-anchor framing and directional actor-follow camera conversion |
 | `js/render-scene.js` | Canonical scene-layer order, layer validation and isolated pass dispatch |
 | `js/data.js` | `characterSheets`, `Effect`, `Spell`, `Item`, `spellBook`, `itemCatalog`, `attackList`, `battleContext()` |
 | `js/state.js` | `defaults()`; owns `state`/`screen`; save/load validation, per-district progress switching, HUD and `setScreen()` |
@@ -96,6 +96,7 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 - `render-math.js` provides deterministic seeded hashes and smooth value noise; use these for repeatable surface variation rather than `Math.random()` inside drawing code.
 - `draw-textures.js` draws stable pixel grain and wet reflection streaks. `draw-lighting.js` composites ambient tint, point lights and edge darkening after scene layers. Both preserve the canvas state and are opt-in until a scene chooses its lighting/material pass.
 - `draw-actors.js` owns the shared Kira sprite used in the street and interiors. Keep her 3/4 top-down footprint tile-centred; `walkFrame` selects one of four presentation-only gait poses, and facing changes only the drawn view. Her signature scarf/hair accents live in `PALETTE.actors.kira`.
+- `render-camera.js` exposes `createCamera()` for pure anchored world/screen transforms and `createFollowCamera()` for actor tracking with directional look-ahead. Larger worlds clamp at their edges; smaller worlds remain centred. Field framing places Kira slightly below centre and leans toward `explore.js` facing without altering actor/world coordinates.
 - Keep renderers presentation-only. They may read game state and district data, but must not mutate gameplay state or invent separate colour systems. Use logical canvas coordinates; `config.js` owns the backing-store scale.
 
 ## Scene inspector
