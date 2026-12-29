@@ -1,9 +1,9 @@
 'use strict';
 
-// Event consumers own persistent gameplay side effects. Each event is scoped to the
-// district where it happened, so switching areas cannot alter another area's progress.
+// Event consumers own persistent local progression. Every gameplay event carries the
+// district where it happened so an event can never mutate the currently selected area by accident.
 function isCurrentDistrictEvent(payload){
- return !payload?.districtId||payload.districtId===state.activeDistrictId;
+ return payload?.districtId===state.activeDistrictId;
 }
 
 onGameEvent(GAME_EVENTS.RELAY_ACTIVATED,({relayId,districtId}={})=>{
@@ -21,14 +21,29 @@ onGameEvent(GAME_EVENTS.ROOM_LOOT_COLLECTED,({buildingId,lootId,districtId}={})=
  const loot=building?.room?.loot;
  if(!building||state.room!==buildingId||!loot||loot.id!==lootId||state.looted.includes(lootId))return;
  state.looted.push(loot.id);
- state.credits+=loot.credits;
+ state.credits+=Math.max(0,Number(loot.credits)||0);
  state.journal.push(loot.journal||('Recovered supplies from '+building.roomName+'.'));
  save();
 });
 
-onGameEvent(GAME_EVENTS.ENEMY_DEFEATED,({enemyName,reward,roomId,hostileId,districtId}={})=>{
+function enemyDefeatAlreadyApplied({roomId,hostileId,districtExitId}){
+ if(hostileId&&state.defeatedHostiles.includes(hostileId))return true;
+ if(roomId!==undefined&&state.cleared.includes(roomId))return true;
+ if(districtExitId){
+  const exit=getCurrentDistrict().exits?.find(item=>item.id===districtExitId);
+  if(exit?.completionMilestoneId&&state.completedMilestones.includes(exit.completionMilestoneId))return true;
+ }
+ return false;
+}
+
+onGameEvent(GAME_EVENTS.ENEMY_DEFEATED,({enemyName,reward,roomId,hostileId,districtExitId,districtId}={})=>{
  if(!isCurrentDistrictEvent({districtId})||typeof enemyName!=='string'||!enemyName)return;
- const credits=reward||6;
+ if(hostileId&&!HOSTILES.some(item=>item.id===hostileId))return;
+ if(roomId!==undefined&&!buildings.some(item=>item.id===roomId))return;
+ if(districtExitId&&!getCurrentDistrict().exits?.some(item=>item.id===districtExitId))return;
+ if(enemyDefeatAlreadyApplied({roomId,hostileId,districtExitId}))return;
+
+ const credits=Number.isFinite(Number(reward))?Math.max(0,Math.floor(Number(reward))):6;
  state.credits+=credits;
  if(roomId!==undefined&&!state.cleared.includes(roomId))state.cleared.push(roomId);
  if(hostileId&&!state.defeatedHostiles.includes(hostileId))state.defeatedHostiles.push(hostileId);
