@@ -73,7 +73,61 @@ function drawReflections(profile,district,interior){
  }
 }
 
-function drawLighting(profile,camera){
+function sceneLightingSurfaces(district,interiorRoom,camera,interior){
+ const surfaces=[];
+ const add=(x,y,width,height,options={})=>{
+  if(![x,y,width,height].every(Number.isFinite)||width<=0||height<=0)return;
+  if(x+width<=0||y+height<=0||x>=W||y>=H)return;
+  surfaces.push({
+   x,y,width,height,material:options.material||'asphalt',
+   wetness:options.wetness??0,response:options.response??1
+  });
+ };
+ if(interior&&interiorRoom){
+  const layout=interiorRoom.room?.layout||{};
+  const inset=Number(layout.wallInset??17);
+  add(inset,inset,W-inset*2,H-inset*2,{
+   material:layout.floorMaterial||'interiorTile',wetness:layout.floorWetness??0,response:0.9
+  });
+  return surfaces;
+ }
+ for(const road of district.map?.roads||[]){
+  add(road.x*T+camera.offsetX,road.y*T+camera.offsetY,road.w*T,road.h*T,{
+   material:road.material||'asphalt',wetness:road.wetness??0,response:road.lightResponse??0.7
+  });
+ }
+ for(const building of district.buildings||[]){
+  const worldX=building.x*T,worldY=building.y*T;
+  if(building.archetype==='floodline-street-house'){
+   const wallTop=(building.y+building.h)*T-22;
+   const wallBottom=(building.y+building.h)*T-4;
+   add(worldX+8+camera.offsetX,wallTop+2+camera.offsetY,building.w*T-20,wallBottom-wallTop-3,{
+    material:'facade',wetness:building.wetness??0,response:building.lightResponse??0.55
+   });
+  }else{
+   add(worldX+3+camera.offsetX,worldY+12+camera.offsetY,building.w*T-6,building.h*T-16,{
+    material:building.material||'facade',wetness:building.wetness??0,response:building.lightResponse??0.55
+   });
+  }
+ }
+ const scene=district.streetScene||{};
+ for(const facade of scene.facades||[]){
+  const x=facade.x*T+camera.offsetX,y=facade.y*T+camera.offsetY;
+  const wallTop=y+facade.h*T-18,wallBottom=y+facade.h*T-4;
+  add(x+7,wallTop,facade.w*T-14,wallBottom-wallTop,{
+   material:facade.material||'facade',wetness:facade.wetness??0,response:facade.lightResponse??0.5
+  });
+ }
+ for(const sidewalk of scene.sidewalks||[]){
+  add(sidewalk.x*T+camera.offsetX+1,sidewalk.y*T+camera.offsetY+3,
+   sidewalk.w*T-2,sidewalk.h*T-6,{
+    material:sidewalk.material||'pavement',wetness:sidewalk.wetness??0,response:sidewalk.lightResponse??0.35
+   });
+ }
+ return surfaces;
+}
+
+function drawLighting(profile,camera,surfaces){
  const settings=profile.lighting;
  if(!settings||settings.enabled===false)return;
  const lights=(Array.isArray(settings.lights)?settings.lights:[]).map(light=>({
@@ -83,10 +137,8 @@ function drawLighting(profile,camera){
   y:Number(light.y)+(light.space==='screen'?0:camera.offsetY)
  }));
  drawLightingPass({
-  width:W,height:H,
-  ambientColor:paletteColor(settings.ambientColor,PALETTE.void),
-  ambientOpacity:settings.ambientOpacity??0,
-  lights,
+  width:W,height:H,ambientColor:paletteColor(settings.ambientColor,PALETTE.void),
+  ambientOpacity:settings.ambientOpacity??0,lights,surfaces,
   vignetteOpacity:settings.vignetteOpacity??0
  });
 }
@@ -117,6 +169,7 @@ export function drawWorld(){
    lookAheadY:lookDirection.y*lookAhead,
    anchorX:0.5,anchorY:0.55
   });
+ const lightingSurfaces=sceneLightingSurfaces(district,interiorRoom,camera,interior);
  const sceneSpace=interior?'screen':'world';
 
  const layers=[
@@ -144,7 +197,7 @@ export function drawWorld(){
     drawKira(state.x*T+8,state.y*T+11,facing,walkFrame);
    }
   }},
-  {id:'lighting',space:'screen',draw:()=>drawLighting(profile,camera)},
+  {id:'lighting',space:'screen',draw:()=>drawLighting(profile,camera,lightingSurfaces)},
   {id:'atmosphere',space:'screen',draw:()=>{
    if(!interior||profile.atmosphere?.enabled){
     const atmosphere=profile.atmosphere||{};
