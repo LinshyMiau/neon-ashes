@@ -14,10 +14,22 @@ function initializeGameSystems(){
  return true;
 }
 
+// Saved tile rows depend on screen height. Shift them to this screen, then rescue a blocked position.
+function reconcileViewport(){
+ if(state.room===null){
+  if(Number.isFinite(state.mapOffset))state.y=Math.max(1,Math.min(rows-2,state.y+MAP_OFFSET-state.mapOffset));
+  if(solid(state.x,state.y))Object.assign(state,getCurrentDistrict().entry);
+ }else if(state.rows!==rows){
+  const spawn=doorForRoom(state.room).insideSpawn;state.x=spawn.x;state.y=spawn.y;
+ }
+ state.mapOffset=MAP_OFFSET;state.rows=rows;save();
+}
+
 function initializeGame(){
  if(gameInitialized)return false;
  initializeGameSystems();
  load();
+ reconcileViewport();
  initializeDialogUI();
  initializeInput();
  hpUI();

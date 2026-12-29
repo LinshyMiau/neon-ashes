@@ -24,6 +24,8 @@ function initializeDialogUI(){
  dialogueBox=new DialogueBox($('overlay'));
  $('dialogButton').addEventListener('click',closeDialog);
  $('dismissHint').addEventListener('click',()=>$('installHint').style.display='none');
+ // Capture phase: keep movement and interact keys away from the game while a dialog is open.
+ window.addEventListener('keydown',e=>{if($('overlay').classList.contains('show'))e.stopPropagation()},true);
  dialogUiInitialized=true;
  return true;
 }
