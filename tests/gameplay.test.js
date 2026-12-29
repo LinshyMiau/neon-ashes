@@ -399,6 +399,10 @@ test('district exits, milestones and destination transitions are configured as d
   game.run('state.activeRelays=relaySpots.map(relay=>relay.id);');
   assert.equal(game.read("isDistrictExitUnlocked(getCurrentDistrict().exits[0])"), true);
 
+  game.run("startBattle({name:'Unrelated Boss',hp:1,attack:1,reward:4,boss:true,districtExitId:'another-gate'}); finishBattle(true)");
+  assert.deepEqual(game.array('state.completedDistricts'), [],
+    'an unrelated boss must not complete the district');
+
   game.run("startBattle({name:'Configured Sentinel',hp:1,attack:1,reward:4,boss:true,districtExitId:'warden-gate'}); finishBattle(true)");
   assert.deepEqual(game.array('state.completedDistricts'), ['floodline-09']);
   assert.equal(game.read('state.chapter'), 3);
