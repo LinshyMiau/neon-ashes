@@ -30,7 +30,8 @@
 | `js/state.js` | `defaults()`; owns `state`/`screen`; save/load validation, per-district progress switching, HUD and `setScreen()` |
 | `js/events.js` | `GAME_EVENTS`, synchronous `onGameEvent()` / `emitGameEvent()`; in-memory listeners |
 | `js/progression.js` | `initializeProgressionEvents()`; owns relay/loot/enemy rewards, local progress IDs, journal and saves |
-| `js/district-data.js` | `DISTRICTS` content, `DEFAULT_DISTRICT_ID`, `getDistrictById()` |
+| `js/district-schema.js` | Pure district descriptor defaults and structural/coordinate/ID validation |
+| `js/district-data.js` | `DISTRICTS` content validated against the descriptor contract, `DEFAULT_DISTRICT_ID`, `getDistrictById()` |
 | `js/districts.js` | Owns active `buildings`, `relaySpots`, `HOSTILES`; area swapping, saves, exits, milestones and `initializeDistrictEvents()` |
 | `js/quests.js` | Configurable district-bound or world-spanning quests; event matching, objective progress, prerequisites, rewards and `initializeQuestEvents()` |
 | `js/explore.js` | Owns `facing`/`walkFrame`; reusable enemy types, movement/collision, doors, relays, room/field interactions and configured exits |
@@ -56,6 +57,7 @@
 | `sw.js` | Network-first fetch; cache is offline fallback; `ASSETS` |
 | `manifest.webmanifest` | Installable-app metadata |
 | `tests/gameplay.test.js` | 26 persistent gameplay/state regression tests (`node:test`) |
+| `tests/district-schema.test.js` | District descriptor defaults, bounds, coordinates and stable-ID validation |
 | `tests/initialization.test.js` | Explicit system registration order/idempotency regression |
 | `tests/assets.test.js` | Import-graph/offline-manifest validator unit tests |
 | `tests/render-theme.test.js` | Shared palette, material-token, colour-helper and no-renderer-hex contract tests |
@@ -90,14 +92,14 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 
 ## World/data contracts
 
-- Geometry: logical viewport width `W=320`; `T=16` px tiles. Viewport `rows/H` still vary with orientation, but field geometry does not: the current world is 32×48 tiles (512×768 logical px), with Floodline's original 20×14 playable footprint centred inside it. Each district owns `world={cols,rows,movementBounds}`; field positions, roads, props, buildings, relays, hostiles and exits are absolute world tile coordinates. Interior room geometry remains viewport-sized. The map fits the full district world independently of camera position. Canvas backing store is 2×; drawing uses logical coordinates.
+- Geometry: logical viewport width `W=320`; `T=16` px tiles. Viewport `rows/H` still vary with orientation, but field geometry does not: the current world is 32×48 tiles (512×768 logical px), with Floodline's original 20×14 playable footprint centred inside it. Each district descriptor is validated against `district-schema.js`: it defines `schemaVersion`, identity/chapter, `world={cols,rows,movementBounds}`, world-space `entry`, map roads, rendering profile and the `buildings`, `props`, `relays`, `hostiles`, `exits`, and `milestones` collections. World positions use absolute tile coordinates; `door.insideSpawn`, `door.insideExit` and room layout positions are viewport-relative interior coordinates. Optional collections and map roads default to empty arrays. The map fits the full district world independently of camera position. Canvas backing store is 2×; drawing uses logical coordinates.
 - Graphics: the direction is code-drawn neon noir. All canvas renderer colours must come from the grouped palette in `render-theme.js`; do not add hex literals to `draw-*.js`. Building records use a named `style` key (`station`, `clinic`, `residential`, `archive`); environment props use semantic `kind` values (`planter`, `container`, `litSign`, `crate`, `relaySign`), never numeric tone/type indices. District `rendering` data configures reflections, lighting and atmosphere by palette-token path. Reuse `draw-primitives.js`, `draw-textures.js` and `draw-lighting.js`; use `render-scene.js` for pass ordering and `render-camera.js` when world bounds expand. Do not use frame-random procedural detail or add a build step.
 - `buildings[]` (each record in `district-data.js`): `id,x,y,w,h,name,roomName,exteriorLabel,mapLabel,style,door,room?`. `style` must exist in both `PALETTE.exterior.buildings.styles` and `PALETTE.screens.map.buildingStyles`. `door={threshold,outsideSpawn,insideSpawn,insideExit}`; each point is `{x,y}`. Keep `threshold` even without a room (renderers use it). Optional `room.encounter={enemy,reward,trigger:{x,y},position:{x,y}}`; `room.loot={id,x,y,credits,journal}`.
 - `props[]` uses `{x,y,kind}` with a supported semantic kind exported as `PROP_KINDS` from `draw-environment.js`. `rendering` is a district-owned optional profile: `reflections`, `lighting` and `atmosphere` settings are independently enabled/configured; colour values are palette paths (for example `glassReflection`, `neonCyan`, `exterior.rain`). Coordinates in lighting use logical canvas pixels. Room-level `room.rendering` overrides the district profile for interiors.
 - `relays[]` (each district record, exposed at runtime as `relaySpots`): `{id,x,y,name}`. `activeRelays` stores IDs. Counts/HUD/map/journal/gate visual derive from this list; never hard-code totals.
 - `ENEMIES` (`explore.js`): reusable enemy types (`name,kind,hp,attack`, optional `reward,boss`). Each district's `hostiles[]` places instances (`id,enemy,x,y,reward`); `enemy` references an ENEMIES key.
 - Save progress is ID-based inside `districtProgress[districtId]`: `activeRelays`, `defeatedHostiles`, `cleared` (building IDs), `looted` (loot IDs) and `completedMilestones`; `room` stores the active building ID. Keep IDs stable or that district's progress is discarded on load.
-- Add ordinary content in data first. New enemy visual kinds, room mechanics/art, interaction types or boss behaviour still need code.
+- Add ordinary content as a descriptor in `district-data.js`; `defineDistrictDescriptor()` applies safe collection defaults and validates its shape before the game starts. Invalid bounds, world coordinates, missing required door/exit data or duplicate content IDs fail during module evaluation. New enemy visual kinds, room mechanics/art, interaction types or boss behaviour still need code.
 
 ## Domain events
 

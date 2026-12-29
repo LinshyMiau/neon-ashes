@@ -1,11 +1,12 @@
 import {T,W,cols,portraitLayout,rows,WORLD_COLS,WORLD_ROWS,WORLD_OFFSET_X,WORLD_OFFSET_Y} from './config.js';
 import {GAME_EVENTS} from './events.js';
+import {defineDistrictDescriptor} from './district-schema.js';
 
 // Districts are content records. Add another record here to create another area;
 // gameplay, saving, map markers and configured exits all consume this same shape.
 export const DEFAULT_DISTRICT_ID='floodline-09';
 export const DISTRICTS=[
- {
+ defineDistrictDescriptor({
   id:'floodline-09',
   chapter:1,
   world:{
@@ -81,7 +82,7 @@ export const DISTRICTS=[
     }
    }
   ]
- }
+ })
 ];
 
 export function getDistrictById(id){return DISTRICTS.find(district=>district.id===id)||null}

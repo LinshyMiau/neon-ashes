@@ -121,6 +121,36 @@ test('district appearance data uses named palette styles and valid render-profil
   await context.close();
 });
 
+test('district records conform to the explicit area descriptor contract', async () => {
+  const { context, page } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{ DISTRICTS }, { validateDistrictDescriptor, DISTRICT_SCHEMA_VERSION }] = await Promise.all([
+      import('/js/district-data.js'),
+      import('/js/district-schema.js')
+    ]);
+    return {
+      version: DISTRICT_SCHEMA_VERSION,
+      districts: DISTRICTS.map(district => ({
+        id: district.id,
+        valid: validateDistrictDescriptor(district),
+        collections: ['buildings','props','relays','hostiles','exits','milestones']
+          .every(key => Array.isArray(district[key])),
+        roads: Array.isArray(district.map.roads),
+        world: district.world
+      }))
+    };
+  });
+  assert.equal(result.version, 1);
+  assert.ok(result.districts.length > 0);
+  assert.ok(result.districts.every(district => district.valid && district.collections && district.roads));
+  assert.deepEqual(result.districts[0].world, {
+    cols: 32,
+    rows: 48,
+    movementBounds: { x: 7, y: 18, width: 18, height: 12 }
+  });
+  await context.close();
+});
+
 test('main tabs switch screens and continue rendering', async () => {
   const { context, page } = await openGamePage();
   for (const screen of ['map', 'crew', 'journal', 'field']) {
