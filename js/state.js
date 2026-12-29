@@ -68,7 +68,16 @@ function setScreen(s){
  $('districtLabel').textContent=getCurrentDistrict().header||getCurrentDistrict().name.toUpperCase();
  if(s==='field'){
   const room=buildings.find(b=>b.id===state.room);
-  say(room?room.roomName+' // Search the room.':'Find the '+relaySpots.length+' relays. Follow the gold marker on your map.');
+  const district=getCurrentDistrict();
+  const nextRelay=relaySpots.find(relay=>!isRelayActive(relay));
+  const nextExit=(district.exits||[]).find(exit=>
+   !state.completedDistricts.includes(district.id)||
+   (exit.destinationDistrictId&&getDistrictById(exit.destinationDistrictId))
+  );
+  say(room?room.roomName+' // Search the room.':
+   nextRelay?'Find the '+relaySpots.length+' relays. Follow the gold marker on your map.':
+   nextExit?'Reach the '+nextExit.name+'.':
+   'District secured. The signal has fallen silent.');
  }
  if(s==='map')say(getCurrentDistrict().name+' // district overview, buildings, relays and next objective.');
  if(s==='crew')say('Party dossiers // tap Kira, Vex or Morrow to inspect.');
