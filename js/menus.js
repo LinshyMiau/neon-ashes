@@ -1,0 +1,48 @@
+'use strict';
+function openCharacterSheet(name='Kira'){
+ const c=characterSheets[name];if(!c)return;
+ const detail=name==='Kira'?'CURRENT CONDITION\nHP '+state.hp+'/'+state.maxHp+'   MP '+state.mp+'/'+state.maxMp:
+  'CONDITION\nOn field duty · available for deployment';
+ const body='LEVEL '+c.level+'  //  '+c.className+'\n'+c.role+'\n\nPOWER '+c.power+'   DEFENCE '+c.defence+'   SPEED '+c.speed+'\n\nEQUIPMENT\n'+c.equipment+'\n\nABILITIES\n'+c.abilities+'\n\n'+detail;
+ showDialog('DOSSIER // '+name.toUpperCase(),body,'CLOSE');
+}
+function useFieldItem(id){
+ const item=itemCatalog.find(x=>x.id===id);if(!item)return;
+ if(item.combatOnly){say(item.name+' can only be used during combat.');return}
+ if(id==='medkit'&&state.hp>=state.maxHp){say('Kira is already at full HP.');return}
+ if(id==='ether'&&state.mp>=state.maxMp){say('Kira is already at full MP.');return}
+ const result=item.use(battleContext());if(result.startsWith('No '))return;
+ save();hpUI();say(item.name+' used: '+result+'.');
+}
+function openBag(){
+ const choices=itemCatalog.map(item=>({
+  label:item.name.toUpperCase()+'  ×'+Number(state.inventory[item.id]||0),
+  description:item.description+(item.combatOnly?' · combat only':''),
+  disabled:!item.canUse(battleContext())||item.combatOnly||(item.id==='medkit'&&state.hp>=state.maxHp)||(item.id==='ether'&&state.mp>=state.maxMp),
+  action:()=>useFieldItem(item.id)
+ }));
+ choices.push({label:'CLOSE',description:'Return to the Floodline',action:()=>{}});
+ showChoiceDialog('KIRA','FIELD INVENTORY','Supplies are limited. Choose an item to use.',choices);
+}
+
+function openFieldMenu(){
+ const restDescription=state.hp>=state.maxHp?'Kira is already fully recovered.':
+  state.credits<5?'Requires 5 credits; you have '+state.credits+'.':'Restore 10 HP for 5 credits.';
+ showChoiceDialog('FIELD MENU','FIELD OPTIONS','Choose what to do.',[
+  {label:'BAG // INVENTORY',description:'Use a medkit, ether cell or other supplies.',action:()=>openBag()},
+  {label:'REST // 5 CREDITS',description:restDescription,disabled:state.hp>=state.maxHp||state.credits<5,action:()=>rest()},
+  {label:'HOW TO PLAY',description:'Controls, interactions and combat basics.',action:()=>help()},
+  {label:'CLOSE',description:'Return to the district.',action:()=>{}}
+ ]);
+}
+function help(){
+ showDialog('HOW TO PLAY',
+ 'MOVEMENT\nUse the small circle on the right. Keep your thumb near its centre to stop; push gently in a direction to walk.\n\nINTERACTION\nMove beside a doorway, relay, crate or gate and press INTERACT. You never enter a building just by walking into its door.\n\nMENU\nBAG contains consumables. REST spends 5 credits to recover 10 HP.\n\nMAP\nThe map is a district overview: it marks your position, buildings, relay status, hostiles and the next objective. It is not another playable area.\n\nCOMBAT\nChoose ATTACK, SPELL or ITEM, then select an action before the turn timer expires.',
+ 'GOT IT',()=>{});
+}
+function rest(){
+ if(screen!=='field')return;
+ if(state.hp===state.maxHp){say('Kira is already at full health.');return}
+ if(state.credits<5){say('Rest costs 5 credits. Not enough credits.');return}
+ state.credits-=5;state.hp=Math.min(state.maxHp,state.hp+10);save();hpUI();say('Kira rests: +10 HP, −5 credits.');
+}
