@@ -36,7 +36,7 @@ function descriptor(overrides = {}) {
     exits: [{
       id: 'east-gate',
       position: { x: 10, y: 10 },
-      trigger: { area: { x: 10, y: 10, w: 2, h: 1 } }
+      trigger: { area: { x: 9, y: 10, w: 2, h: 1 } }
     }],
     milestones: [{ id: 'relay-restored', event: 'relayActivated' }],
     ...overrides
@@ -88,7 +88,7 @@ test('descriptor rejects invalid world bounds and an entry outside movement boun
   })), /movementBounds must fit inside the world/);
   assert.throws(() => defineDistrictDescriptor(descriptor({
     entry: { x: 0, y: 0 }
-  })), /district.entry must be inside movementBounds/);
+  })), /district.entry must be inside district movementBounds/);
   assert.throws(() => defineDistrictDescriptor(descriptor({
     world: { cols: 12, rows: 12 }
   })), /district.world.movementBounds/);
@@ -111,7 +111,7 @@ test('descriptor rejects out-of-world roads, buildings, decorations, relays, hos
     hostiles: [{ id: 'bad-hostile', x: -1, y: 2, enemy: 'scout' }]
   })), /hostiles\[0\]\.x/);
   assert.throws(() => defineDistrictDescriptor(descriptor({
-    exits: [{ id: 'bad-exit', position: { x: 10, y: 10 }, trigger: { area: { x: 9, y: 10, w: 2, h: 1 } } }]
+    exits: [{ id: 'bad-exit', position: { x: 10, y: 10 }, trigger: { area: { x: 11, y: 10, w: 2, h: 1 } } }]
   })), /exits\[0\].trigger.area.*fit inside the world/);
 });
 
