@@ -44,7 +44,7 @@ test('environment prop recipes use valid palette paths and tile-local geometry',
   import('../js/environment-archetypes.js'),
   import('../js/render-theme.js')
  ]);
- assert.deepEqual(PROP_KINDS,['planter','container','litSign','crate','relaySign']);
+ assert.deepEqual(PROP_KINDS,['planter','container','vendingMachine','litSign','crate','relaySign']);
  for(const [kind,archetype] of Object.entries(PROP_ARCHETYPES)){
   assert.ok(Object.isFrozen(archetype));
   assert.ok(archetype.elements.length>0);

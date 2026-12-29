@@ -655,6 +655,9 @@ test('Floodline residential street composes connected facades, pavement and junc
       crosswalk: district.streetScene.crossings[0],
       housePath: district.streetScene.paths[0],
       puddleRecords: district.streetScene.puddles || [],
+      vendingMachines: district.props.filter(prop => prop.kind === 'vendingMachine')
+        .map(({x,y,accent}) => ({x,y,accent})),
+      streetLightCount: district.rendering?.lighting?.lights?.length || 0,
       reflectionsEnabled: district.rendering?.reflections?.enabled === true,
       roadsAreDryAndMatte: district.map.roads.every(road =>
         road.material === 'asphalt' && road.wetness === 0 && road.lightResponse === 0
@@ -670,8 +673,67 @@ test('Floodline residential street composes connected facades, pavement and junc
   assert.deepEqual(result.crosswalk, {x:14,y:34,w:4,h:2});
   assert.deepEqual(result.housePath, {x:9,y:31,w:1,h:1});
   assert.deepEqual(result.composition.paths, 2);
+  assert.deepEqual(result.vendingMachines, [
+    {x:8,y:32,accent:'neonCyan'},
+    {x:22,y:36,accent:'neonMagenta'}
+  ]);
+  assert.equal(result.streetLightCount,11,'two subtle vending glows should supplement the existing street lighting');
   await page.evaluate(async () => (await import('/js/draw-world.js')).drawWorld());
   assert.deepEqual(errors, [], 'the full street scene must render without browser exceptions');
+  await context.close();
+});
+
+test('Floodline facades show neon signage, worn foundations and lit vending machines', async () => {
+  const { context, page, errors } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{ drawStreetComposition, drawProps }, { getCurrentDistrict }, { ctx }, { PALETTE }] = await Promise.all([
+      import('/js/draw-environment.js'),
+      import('/js/districts.js'),
+      import('/js/config.js'),
+      import('/js/render-theme.js')
+    ]);
+    const district = getCurrentDistrict();
+    const sample = (x,y) => Array.from(ctx.getImageData(Math.round(x*2),Math.round(y*2),1,1).data.slice(0,3)).join(',');
+    ctx.save();
+    const viewOffsetY = 26*16 - 12;
+    const renderStreetWindow = offsetX => {
+      ctx.setTransform(2,0,0,2,0,0);
+      ctx.clearRect(0,0,320,224);
+      ctx.translate(-offsetX,-viewOffsetY);
+      drawStreetComposition(district);
+      drawProps(district);
+    };
+    const wallTop = 26*16 + 4*16 - 18;
+    const wallBottom = 26*16 + 4*16 - 4;
+    renderStreetWindow(0);
+    const pixels = {
+      westSign: sample(29,wallTop+1-viewOffsetY),
+      foundation: sample(40,wallBottom-4-viewOffsetY),
+      cyanMachine: sample(8*16+7,32*16+4-viewOffsetY)
+    };
+    renderStreetWindow(64);
+    pixels.eastSign = sample(205-64,wallTop+1-viewOffsetY);
+    pixels.magentaMachine = sample(22*16+7-64,36*16+4-viewOffsetY);
+    const expected = {
+      westSign: PALETTE.amber,
+      eastSign: PALETTE.neonCyan,
+      foundation: PALETTE.exterior.streetscape.facadeFoundation,
+      cyanMachine: PALETTE.neonCyan,
+      magentaMachine: PALETTE.neonMagenta
+    };
+    ctx.restore();
+    return {pixels,expected};
+  });
+  const rgb = hex => hex.slice(1).match(/.{2}/g).map(value => parseInt(value,16));
+  for (const key of Object.keys(result.expected)) {
+    const actual = result.pixels[key].split(',').map(Number);
+    const expected = rgb(result.expected[key]);
+    assert.equal(actual.length,3,key+' should produce an RGB pixel');
+    assert.ok(actual.every((channel,index) => Math.abs(channel-expected[index])<=1),
+      key+' pixel '+actual.join(',')+' should match palette '+expected.join(','));
+  }
+  await page.evaluate(async () => (await import('/js/draw-world.js')).drawWorld());
+  assert.deepEqual(errors,[],'the full Floodline scene must render without browser exceptions');
   await context.close();
 });
 
