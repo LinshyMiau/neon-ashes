@@ -1,6 +1,6 @@
 import {H,T,W,WORLD_COLS,WORLD_ROWS,ctx} from './config.js';
 import {getCurrentDistrict} from './districts.js';
-import {frame,line,noise,poly,rect,text,glowRect} from './draw-primitives.js';
+import {frame,noise,poly,rect,text,glowRect} from './draw-primitives.js';
 import {PALETTE,paletteColor} from './render-theme.js';
 import {createBuildingPresentation,validateBuildingArchitecture,PROP_ARCHETYPES,PROP_KINDS} from './environment-archetypes.js';
 
