@@ -415,6 +415,26 @@ test('render foundation modules load in-browser and restore canvas state after e
 });
 
 
+test('Floodline hero house draws its front windows without browser errors', async () => {
+  const { context, page, errors } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{ drawBuilding }, { buildings }, { state }] = await Promise.all([
+      import('/js/draw-environment.js'),
+      import('/js/districts.js'),
+      import('/js/state.js')
+    ]);
+    const house = buildings.find(building => building.id === 2);
+    if (!house) throw new Error('Floodline hero house is missing');
+    drawBuilding(house, { player: { x: state.x, y: state.y } });
+    return { archetype: house.archetype, entranceY: house.door.threshold.y };
+  });
+
+  assert.equal(result.archetype, 'floodline-street-house');
+  assert.ok(Number.isSafeInteger(result.entranceY));
+  assert.deepEqual(errors, [], 'the house must render without uncaught browser errors');
+  await context.close();
+});
+
 test('field and interior scene passes preserve the caller canvas state', async () => {
   const { context, page } = await openGamePage();
   const result = await page.evaluate(async () => {
