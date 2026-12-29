@@ -1,8 +1,8 @@
 import {H,T,W,WORLD_COLS,WORLD_ROWS,ctx} from './config.js';
 import {getCurrentDistrict} from './districts.js';
-import {frame,line,noise,rect,text,glowRect} from './draw-primitives.js';
+import {frame,line,noise,poly,rect,text,glowRect} from './draw-primitives.js';
 import {PALETTE,paletteColor} from './render-theme.js';
-import {createBuildingPresentation,PROP_ARCHETYPES,PROP_KINDS} from './environment-archetypes.js';
+import {createBuildingPresentation,validateBuildingArchitecture,PROP_ARCHETYPES,PROP_KINDS} from './environment-archetypes.js';
 
 const E = PALETTE.exterior;
 const G = E.ground;
@@ -138,11 +138,119 @@ function drawFacadeFeature(feature,bounds){
  }
 }
 
+
+function drawRoofWindow(x,y,lit){
+ const glass=lit?PALETTE.windowWarm:B.unlitWindow;
+ rect(x-2,y-2,16,13,B.shadow);
+ rect(x,y,12,9,B.windowFrame);
+ rect(x+1,y+1,10,7,glass);
+ rect(x+5,y+1,1,7,B.windowMullion);
+ rect(x+1,y+4,10,1,B.windowCrossbar);
+ rect(x,y+9,12,2,A.highlight);
+ if(lit)glowRect(x+2,y+2,8,4,glass,4,0.18);
+}
+
+function drawFrontWindow(x,y,lit,style){
+ const glass=lit?style.window:B.unlitWindow;
+ rect(x-2,y-2,15,14,B.shadow);
+ rect(x,y,11,10,B.windowFrame);
+ rect(x+1,y+1,9,8,glass);
+ rect(x+5,y+1,1,8,B.windowMullion);
+ rect(x+1,y+5,9,1,B.windowCrossbar);
+ rect(x-1,y+10,13,2,A.highlight);
+ if(lit)glowRect(x+2,y+2,7,5,glass,5,0.2);
+}
+
+function drawStreetHouse(building,archetype,style,windowLights){
+ const {x,y,w,h}=building,px=x*T,py=y*T,bw=w*T,bh=h*T;
+ const centerX=building.door.threshold.x*T+T/2;
+ const frontageY=py+bh-23;
+ const roofBottom=frontageY-2;
+
+ // Foundation and dark contact shadow establish a separate building footprint.
+ poly([
+  [px-3,py+15],[centerX,py+3],[px+bw+3,py+15],
+  [px+bw+1,py+bh-8],[centerX,py+bh+3],[px-1,py+bh-8]
+ ],B.shadow);
+ rect(px+6,py+13,bw-12,bh-15,B.inset);
+ rect(px+8,py+15,bw-16,bh-18,style.wall);
+
+ // Hip roof: two distinct planes, a visible ridge, eaves and staggered shingle seams.
+ poly([
+  [px+1,py+14],[centerX,py+2],[px+bw-1,py+14],
+  [px+bw-8,roofBottom],[px+8,roofBottom]
+ ],B.shadow);
+ poly([
+  [px+4,py+14],[centerX,py+6],[px+bw-4,py+14],
+  [px+bw-11,roofBottom-2],[px+11,roofBottom-2]
+ ],style.roof);
+ poly([
+  [px+4,py+14],[centerX,py+6],[centerX,roofBottom-2],[px+11,roofBottom-2]
+ ],A.metal);
+ poly([
+  [centerX,py+6],[px+bw-4,py+14],[px+bw-11,roofBottom-2],[centerX,roofBottom-2]
+ ],B.darkTrim);
+ rect(centerX-1,py+7,2,roofBottom-py-8,A.highlight);
+ rect(px+5,py+14,bw-10,2,A.highlight);
+ rect(px+10,roofBottom-2,bw-20,3,A.shadow);
+ for(let row=0;row<3;row++){
+  const sy=py+19+row*6,inset=12+row*2;
+  for(let sx=px+inset;sx<centerX-5;sx+=11)rect(sx,sy,7,1,A.highlight);
+  for(let sx=centerX+5;sx<px+bw-inset-6;sx+=11)rect(sx,sy,7,1,A.shadow);
+ }
+
+ // Roof hardware and two roof windows read as details on the roof plane, not doors.
+ rect(px+12,py+17,11,12,B.shadow);
+ rect(px+14,py+18,7,9,A.metal);
+ rect(px+14,py+18,7,2,A.highlight);
+ rect(px+14,py+25,7,1,A.shadow);
+ drawRoofWindow(px+27,py+22,windowLights[0]);
+ drawRoofWindow(px+bw-43,py+22,windowLights[1]);
+ rect(px+bw-18,py+17,7,9,B.shadow);
+ rect(px+bw-17,py+18,5,7,A.glass);
+ rect(px+bw-17,py+18,5,1,A.glassHighlight);
+
+ // The south-facing ground-floor frontage is a distinct wall below the roof.
+ const facadeHeight=py+bh-frontageY;
+ rect(px+5,frontageY,bw-10,facadeHeight+2,B.shadow);
+ rect(px+7,frontageY+2,bw-14,facadeHeight-4,style.wall);
+ rect(px+7,frontageY+1,bw-14,3,A.highlight);
+ rect(px+9,frontageY+5,bw-18,1,B.darkTrim);
+ rect(px+9,frontageY+6,2,facadeHeight-9,A.shadow);
+ rect(px+bw-11,frontageY+6,2,facadeHeight-9,A.shadow);
+ rect(px+6,py+bh-4,bw-12,4,B.shadow);
+
+ // Ground-floor windows sit in the same wall band as the entrance.
+ drawFrontWindow(px+11,frontageY+8,windowLights[0],style);
+ drawFrontWindow(px+bw-24,frontageY+8,windowLights[1],style);
+
+ // The door is attached to the south wall and meets the pavement at the threshold.
+ const doorY=py+bh-20;
+ rect(centerX-9,doorY-2,18,21,B.shadow);
+ rect(centerX-7,doorY,14,19,B.doorFrame);
+ rect(centerX-5,doorY+2,10,16,B.doorBase);
+ rect(centerX-4,doorY+3,8,14,B.doorInset);
+ rect(centerX-1,doorY+4,1,12,B.darkTrim);
+ rect(centerX+2,doorY+9,2,2,B.doorLight);
+ rect(centerX-8,py+bh-2,16,3,A.highlight);
+
+ // A short porch and two steps make the entrance visibly meet the street.
+ rect(centerX-15,py+bh+1,30,6,B.shadow);
+ rect(centerX-13,py+bh+1,26,3,B.step);
+ rect(centerX-10,py+bh+4,20,3,B.stepShadow);
+ rect(centerX-8,py+bh+2,16,1,A.highlight);
+}
+
 export function drawBuilding(b){
  const {x,y,w,h}=b,px=x*T,py=y*T,bw=w*T,bh=h*T;
  const {archetype,windowLights}=createBuildingPresentation(b);
  const style=B.styles[archetype.style];
  if(!style)throw new RangeError('Unknown building palette style: '+String(archetype.style));
+ validateBuildingArchitecture(b);
+ if(archetype.form==='street-house'){
+  drawStreetHouse(b,archetype,style,windowLights);
+  return;
+ }
  const threshold=b.door.threshold;
  const doorX=threshold.x*T+T/2;
  const northEntry=threshold.y<b.y;

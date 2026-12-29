@@ -62,6 +62,22 @@ export const BUILDING_ARCHETYPES=freeze({
    {kind:'pilaster',x:0.9,y:0.08,w:0.045,h:0.84},
    {kind:'lamp',x:0.12,y:0.27,w:0.06,h:0.18}
   ]
+ },
+ 'floodline-street-house':{
+  style:'residential',
+  form:'street-house',
+  specialized:true,
+  entranceSide:'south',
+  windows:{columns:2,width:9,height:9,litChance:0.84},
+  sign:null,
+  roof:[
+   {kind:'tank',x:0.12,y:0.12,w:0.18,h:0.7},
+   {kind:'solar',x:0.62,y:0.16,w:0.22,h:0.66}
+  ],
+  facade:[
+   {kind:'awning',x:0.24,y:0.35,w:0.52,h:0.18},
+   {kind:'pipe',x:0.9,y:0.12,w:0.035,h:0.76}
+  ]
  }
 });
 
@@ -72,7 +88,7 @@ export const LEGACY_BUILDING_ARCHETYPES=Object.freeze({
  archive:'records-annex'
 });
 
-export const BUILDING_ARCHETYPE_IDS=Object.freeze(Object.keys(BUILDING_ARCHETYPES));
+export const BUILDING_ARCHETYPE_IDS=Object.freeze(Object.keys(BUILDING_ARCHETYPES).filter(id=>!BUILDING_ARCHETYPES[id].specialized));
 
 // A prop recipe is a set of palette-backed rectangles in 16px tile-local space.
 // New districts can reuse a prop kind without introducing renderer branches.
@@ -115,6 +131,44 @@ export function resolveBuildingArchetype(building){
   throw new RangeError('Building style "'+building.style+'" does not match archetype "'+id+'".');
  }
  return {id,...archetype};
+}
+
+
+function entranceSideFor(building){
+ if(!building||typeof building!=='object')return null;
+ const {x,y,w,h}=building;
+ const point=building.door?.threshold;
+ if(![x,y,w,h,point?.x,point?.y].every(Number.isSafeInteger))return null;
+ if(point.x>=x&&point.x<x+w&&point.y===y-1)return 'north';
+ if(point.x>=x&&point.x<x+w&&point.y===y+h)return 'south';
+ if(point.y>=y&&point.y<y+h&&point.x===x-1)return 'west';
+ if(point.y>=y&&point.y<y+h&&point.x===x+w)return 'east';
+ return null;
+}
+
+// Specialized building forms declare their entrance edge in the architecture data.
+// This prevents a visual recipe from accidentally drawing a ground-floor door on its roof.
+export function validateBuildingArchitecture(building){
+ const archetype=resolveBuildingArchetype(building);
+ if(!archetype.entranceSide)return true;
+ const actualSide=entranceSideFor(building);
+ if(actualSide!==archetype.entranceSide){
+  throw new RangeError(
+   'Building "'+String(building.id)+'" with archetype "'+archetype.id+
+   '" requires a '+archetype.entranceSide+'-facing ground-level entrance.'
+  );
+ }
+ const threshold=building.door.threshold,outside=building.door.outsideSpawn;
+ const expectedOutside={
+  north:{x:threshold.x,y:threshold.y-1},
+  south:{x:threshold.x,y:threshold.y+1},
+  west:{x:threshold.x-1,y:threshold.y},
+  east:{x:threshold.x+1,y:threshold.y}
+ }[actualSide];
+ if(!outside||outside.x!==expectedOutside.x||outside.y!==expectedOutside.y){
+  throw new RangeError('Building "'+String(building.id)+'" outsideSpawn must be one tile beyond its entrance.');
+ }
+ return true;
 }
 
 function hashIdentifier(value){
