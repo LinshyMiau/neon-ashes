@@ -27,7 +27,7 @@ test('event listeners run synchronously in registration order and can unsubscrib
 test('combat reports enemy defeat as an event with a stable payload', () => {
   const game = createGame();
   game.run("globalThis.defeatEvents = []; onGameEvent(GAME_EVENTS.ENEMY_DEFEATED, event => defeatEvents.push(event))");
-  game.run("startBattle({name:'Event Warden', hp:10, reward:17, room:2, hostileId:'test-hostile', boss:true})");
+  game.run("startBattle({name:'Event Warden', hp:10, reward:17, room:2, hostileId:'test-hostile', boss:true, districtExitId:'warden-gate'})");
   game.run('finishBattle(true)');
 
   assert.deepEqual(game.json('defeatEvents[0]'), {
@@ -36,7 +36,8 @@ test('combat reports enemy defeat as an event with a stable payload', () => {
     reward: 17,
     roomId: 2,
     hostileId: 'test-hostile',
-    isBoss: true
+    isBoss: true,
+    districtExitId: 'warden-gate'
   });
   assert.equal(game.read('state.credits'), 29);
   assert.deepEqual(game.array('state.cleared'), [2]);
@@ -344,7 +345,7 @@ test('quest prerequisites, multiple objectives, event filters and completion rew
   assert.equal(game.read("state.questProgress['warden-sentinel']['defeat-sentinel'].count"), 0,
     'the boss objective must ignore ordinary enemy defeats');
 
-  game.run("startBattle({name:'Warden Sentinel', hp:12, attack:5, reward:35, boss:true})");
+  game.run("startBattle({name:'Warden Sentinel', hp:12, attack:5, reward:35, boss:true, districtExitId:'warden-gate'})");
   game.run('finishBattle(true)');
   assert.deepEqual(game.array('state.completedQuests'), ['relay-network', 'secure-floodline', 'warden-sentinel']);
   assert.equal(game.read('getActiveQuest()'), null);
@@ -398,7 +399,7 @@ test('district exits, milestones and destination transitions are configured as d
   game.run('state.activeRelays=relaySpots.map(relay=>relay.id);');
   assert.equal(game.read("isDistrictExitUnlocked(getCurrentDistrict().exits[0])"), true);
 
-  game.run("startBattle({name:'Configured Sentinel',hp:1,attack:1,reward:4,boss:true}); finishBattle(true)");
+  game.run("startBattle({name:'Configured Sentinel',hp:1,attack:1,reward:4,boss:true,districtExitId:'warden-gate'}); finishBattle(true)");
   assert.deepEqual(game.array('state.completedDistricts'), ['floodline-09']);
   assert.equal(game.read('state.chapter'), 3);
   assert.equal(game.read('screen'), 'event');
