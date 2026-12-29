@@ -154,7 +154,7 @@ function applyQuestRewards(quest){
  return labels;
 }
 
-function completeReadyQuests(){
+function completeReadyQuests(eventDistrictId=state.activeDistrictId){
  let completedOne=true;
  while(completedOne){
   completedOne=false;
@@ -167,6 +167,7 @@ function completeReadyQuests(){
   state.journal.push('Quest complete: '+quest.title+'.');
   if(rewardLabels.length)state.journal.push('Quest rewards: '+rewardLabels.join(', ')+'.');
   emitGameEvent(GAME_EVENTS.QUEST_COMPLETED,{
+   districtId:quest.districtId||eventDistrictId,
    questId:quest.id,rewards:quest.rewards.map(reward=>({...reward}))
   });
   completedOne=true;
@@ -176,35 +177,39 @@ function completeReadyQuests(){
 function handleQuestDomainEvent(eventName,payload={}){
  let changed=false;
  QUESTS.forEach(quest=>{
-  const eventDistrictId=payload?.districtId||state.activeDistrictId;
+  const eventDistrictId=payload?.districtId;
+  if(!getDistrictById(eventDistrictId))return;
   if(quest.districtId&&quest.districtId!==eventDistrictId)return;
   if(state.completedQuests.includes(quest.id))return;
   quest.objectives.forEach(objective=>{
    if(objective.event!==eventName||!questObjectiveMatches(objective,payload))return;
    const progress=state.questProgress[quest.id][objective.id];
    if(progress.count>=objective.target)return;
-   const uniqueValue=payload?.[objective.uniqueBy];
-   if(uniqueValue===undefined||uniqueValue===null)return;
-   // District-bound quests retain their original seen IDs for save compatibility.
-   // A world-spanning quest prefixes district IDs to avoid collisions between areas.
-   const uniqueKey=quest.districtId?String(uniqueValue):String(eventDistrictId)+':'+String(uniqueValue);
-   if(progress.seen.includes(uniqueKey))return;
-   progress.seen.push(uniqueKey);
-   progress.count=Math.min(objective.target,progress.seen.length);
+   if(objective.uniqueBy){
+    const uniqueValue=payload?.[objective.uniqueBy];
+    if(uniqueValue===undefined||uniqueValue===null)return;
+    // World-spanning quests prefix IDs to avoid collisions between districts.
+    const uniqueKey=quest.districtId?String(uniqueValue):String(eventDistrictId)+':'+String(uniqueValue);
+    if(progress.seen.includes(uniqueKey))return;
+    progress.seen.push(uniqueKey);
+    progress.count=Math.min(objective.target,progress.seen.length);
+   }else{
+    progress.count=Math.min(objective.target,progress.count+1);
+   }
    state.journal.push('Quest progress: '+quest.title+' // '+objective.label+' ('+progress.count+'/'+objective.target+').');
    changed=true;
   });
  });
  if(changed){
-  completeReadyQuests();
+  completeReadyQuests(payload?.districtId);
   save();
  }
 }
 
-onGameEvent(GAME_EVENTS.RELAY_ACTIVATED,payload=>handleQuestDomainEvent(GAME_EVENTS.RELAY_ACTIVATED,payload));
-onGameEvent(GAME_EVENTS.ROOM_LOOT_COLLECTED,payload=>handleQuestDomainEvent(GAME_EVENTS.ROOM_LOOT_COLLECTED,payload));
-onGameEvent(GAME_EVENTS.ENEMY_DEFEATED,payload=>handleQuestDomainEvent(GAME_EVENTS.ENEMY_DEFEATED,payload));
-onGameEvent(GAME_EVENTS.DISTRICT_COMPLETED,payload=>handleQuestDomainEvent(GAME_EVENTS.DISTRICT_COMPLETED,payload));
+// Quests may react to any declared domain event, including another quest completing.
+Object.values(GAME_EVENTS).forEach(eventName=>
+ onGameEvent(eventName,payload=>handleQuestDomainEvent(eventName,payload))
+);
 
 // Populate empty/default saves before load() is first called from main.js.
 normalizeQuestState(state);
