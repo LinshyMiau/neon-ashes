@@ -165,7 +165,19 @@ export function validateDistrictDescriptor(input){
  const map=record(district.map,'district.map');
  label(map.title,'district.map.title');
  if(!Array.isArray(map.roads))throw new TypeError('district.map.roads must be an array.');
- map.roads.forEach((road,index)=>rectangle(road,'district.map.roads['+index+']',bounds));
+ map.roads.forEach((road,index)=>{
+  const path='district.map.roads['+index+']';
+  rectangle(road,path,bounds);
+  if(road.material!==undefined)label(road.material,path+'.material');
+  for(const key of ['wetness','textureOpacity','lightResponse']){
+   if(road[key]!==undefined&&(!Number.isFinite(Number(road[key]))||Number(road[key])<0||Number(road[key])>1)){
+    throw new RangeError(path+'.'+key+' must be between 0 and 1.');
+   }
+  }
+  if(road.seed!==undefined&&!Number.isFinite(Number(road.seed))){
+   throw new TypeError(path+'.seed must be finite.');
+  }
+ });
 
  COLLECTIONS.forEach(key=>{
   if(!Array.isArray(district[key]))throw new TypeError('district.'+key+' must be an array.');
