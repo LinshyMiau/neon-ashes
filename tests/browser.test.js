@@ -328,6 +328,33 @@ test('atmosphere effects add subtle haze, directional rain and road-aligned neon
   await context.close();
 });
 
+test('Floodline uses restrained, steady diagonal airborne rain', async () => {
+  const { context, page, errors } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{ getCurrentDistrict }, { drawWorld }] = await Promise.all([
+      import('/js/districts.js'),
+      import('/js/draw-world.js')
+    ]);
+    const district = getCurrentDistrict();
+    const layers = district.rendering.atmosphere.rainLayers;
+    drawWorld();
+    return {
+      layers: layers.map(({ count, speedX, speedY, opacity, length, slant, color }) =>
+        ({ count, speedX, speedY, opacity, length, slant, color })
+      ),
+      totalCount: layers.reduce((total, layer) => total + layer.count, 0)
+    };
+  });
+
+  assert.deepEqual(result.layers, [
+    { count:22, speedX:0.8, speedY:2.4, opacity:0.19, length:4, slant:2, color:'exterior.weather.rainFar' },
+    { count:16, speedX:1.2, speedY:3.6, opacity:0.28, length:6, slant:3, color:'exterior.weather.rainMid' }
+  ]);
+  assert.equal(result.totalCount, 38, 'Floodline rain should remain a light, readable field texture');
+  assert.deepEqual(errors, [], 'the tuned rain layers and full field scene should render without browser errors');
+  await context.close();
+});
+
 test('Kira sprite has distinct facing views, signature colours and walk poses', async () => {
   const { context, page, errors } = await openGamePage();
   const result = await page.evaluate(async () => {
