@@ -24,6 +24,10 @@ test('neon-noir theme exposes an immutable, grouped colour palette and material 
   assert.ok(Object.isFrozen(PALETTE));
   assert.ok(Object.isFrozen(PALETTE.exterior));
   assert.ok(Object.isFrozen(PALETTE.exterior.ground.tileShades));
+  assert.ok(Object.isFrozen(PALETTE.exterior.streetscape.houseRoof));
+  for (const colour of Object.values(PALETTE.exterior.streetscape.houseRoof)) {
+    assert.match(colour, /^#[0-9a-f]{6}$/i);
+  }
   assert.ok(Object.isFrozen(PALETTE.actors.kira));
   assert.ok(Object.isFrozen(MATERIALS));
   for (const id of ['asphalt','pavement','concrete','facade','glass','metal','polishedConcrete','interiorTile','timber']) {
