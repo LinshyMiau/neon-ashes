@@ -100,6 +100,7 @@ class GameHarness {
       'js/explore.js',
       'js/battle.js',
       'js/progression.js',
+      'js/districts.js',
       'js/quests.js',
       'js/menus.js'
     ];
