@@ -220,7 +220,7 @@ function handleDistrictDomainEvent(eventName,payload={}){
   if(!districtPayloadMatches(milestone.match,payload))return;
   if(!isDistrictConditionMet(milestone.requires))return;
   state.completedMilestones.push(milestone.id);
-  if(Number.isFinite(milestone.chapter))state.chapter=milestone.chapter;
+  if(Number.isFinite(milestone.chapter))state.chapter=Math.max(Number(state.chapter)||1,milestone.chapter);
   if(milestone.journal)state.journal.push(milestone.journal);
   if(milestone.completesDistrict){
    if(!state.completedDistricts.includes(district.id))state.completedDistricts.push(district.id);
