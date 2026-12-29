@@ -10,7 +10,7 @@ import {ENEMIES,facing,walkFrame} from './explore.js';
 import {isRelayActive,state} from './state.js';
 import {PALETTE,paletteColor} from './render-theme.js';
 import {renderSceneLayers} from './render-scene.js';
-import {createCamera} from './render-camera.js';
+import {createFollowCamera} from './render-camera.js';
 
 // Each named pass has its own canvas save/restore boundary. Every world-space
 // pass receives the same bounded camera transform; screen-space passes do not.
@@ -99,12 +99,23 @@ export function drawWorld(){
  const interior=state.room!==null;
  const profile=sceneProfile(district,interiorRoom);
  const dimensions=district.world||{cols:WORLD_COLS,rows:WORLD_ROWS};
+ const lookDirection={
+  0:{x:0,y:-1}, // north
+  1:{x:1,y:0},  // east
+  2:{x:0,y:1},  // south
+  3:{x:-1,y:0}  // west
+ }[facing]||{x:0,y:0};
+ const lookAhead=Math.max(10,Math.min(22,Math.round(Math.min(W,H)*0.06)));
+ const actorX=state.x*T+8,actorY=state.y*T+11;
  const camera=interior
   ?{offsetX:0,offsetY:0}
-  :createCamera({
+  :createFollowCamera({
    viewportWidth:W,viewportHeight:H,
    worldWidth:dimensions.cols*T,worldHeight:dimensions.rows*T,
-   targetX:state.x*T+8,targetY:state.y*T+11
+   actorX,actorY,
+   lookAheadX:lookDirection.x*lookAhead,
+   lookAheadY:lookDirection.y*lookAhead,
+   anchorX:0.5,anchorY:0.55
   });
  const sceneSpace=interior?'screen':'world';
 
