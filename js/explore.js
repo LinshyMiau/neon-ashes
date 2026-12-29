@@ -5,12 +5,12 @@ const ENEMIES={
  husk:{name:'Signal Husk',kind:'husk',hp:28,attack:5},
  warden:{name:'Warden Sentinel',kind:'husk',hp:48,attack:7,reward:35,boss:true}
 };
-const HOSTILES=[{id:'scout',x:8,y:6+MAP_OFFSET,reward:7},{id:'husk',x:12,y:10+MAP_OFFSET,reward:10}];
+const HOSTILES=[{id:'floodline-scout',enemy:'scout',x:8,y:6+MAP_OFFSET,reward:7},{id:'market-husk',enemy:'husk',x:12,y:10+MAP_OFFSET,reward:10}];
 const fight=(type,extra={})=>startBattle({id:type,...ENEMIES[type],...extra});
 function buildingById(id){return buildings.find(b=>b.id===id)}
 function fightRoom(id){
  const building=buildingById(id),encounter=building?.room?.encounter;
- if(!encounter)return;
+ if(!encounter||!ENEMIES[encounter.enemy])return;
  fight(encounter.enemy,{id:'room'+building.id,room:building.id,reward:encounter.reward});
 }
 function doorForRoom(id){return buildingById(id)?.door||null}
@@ -74,5 +74,5 @@ function move(dx,dy){
 }
 function checkHostiles(){
  const hostile=HOSTILES.find(h=>!state.defeatedHostiles.includes(h.id)&&Math.max(Math.abs(h.x-state.x),Math.abs(h.y-state.y))<=2);
- if(hostile)fight(hostile.id,{reward:hostile.reward,hostileId:hostile.id});
+ if(hostile)fight(hostile.enemy,{reward:hostile.reward,hostileId:hostile.id});
 }
