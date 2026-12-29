@@ -2,7 +2,7 @@
 // Seeded patterns are stable across frames, reloads and devices.
 
 import {ctx} from './config.js';
-import {PALETTE} from './render-theme.js';
+import {PALETTE,rgba} from './render-theme.js';
 import {clamp, hash2D} from './render-math.js';
 
 export function drawSurfaceGrain(x, y, width, height, options = {}) {
