@@ -170,6 +170,39 @@ test('Floodline hero house keeps its ground entrance below a roof that fades nea
 });
 
 
+test('utilitarian saddle roofs use two planes, a horizontal ridge and a recessed low-profile vent', async () => {
+  const { context, page } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{ drawSaddleRoof }, { ctx }, { PALETTE }] = await Promise.all([
+      import('/js/draw-environment.js'),
+      import('/js/config.js'),
+      import('/js/render-theme.js')
+    ]);
+    const before={alpha:ctx.globalAlpha,composite:ctx.globalCompositeOperation};
+    const sample=(x,y)=>Array.from(ctx.getImageData(Math.round(x*2),Math.round(y*2),1,1).data.slice(0,3)).join(',');
+    ctx.save();
+    ctx.setTransform(2,0,0,2,0,0);
+    ctx.clearRect(0,0,320,224);
+    const shape=drawSaddleRoof(40,20,100,32,80,{ventX:105});
+    const pixels={
+      rear:sample(90,25),ridge:sample(90,32),front:sample(90,35),
+      vent:sample(107,62),course:sample(90,44)
+    };
+    const colors=PALETTE.exterior.streetscape.houseRoof;
+    ctx.restore();
+    return {pixels,colors,shape,before,after:{alpha:ctx.globalAlpha,composite:ctx.globalCompositeOperation}};
+  });
+  const rgb=hex=>hex.slice(1).match(/.{2}/g).map(value=>parseInt(value,16)).join(',');
+  assert.equal(result.pixels.rear,rgb(result.colors.rear),'rear slope should be the narrow dark plane');
+  assert.equal(result.pixels.ridge,rgb(result.colors.ridge),'ridge should be a continuous horizontal seam');
+  assert.equal(result.pixels.front,rgb(result.colors.front),'front slope should be the broad visible plane');
+  assert.equal(result.pixels.vent,rgb(result.colors.ventFace),'vent should be recessed into the front slope');
+  assert.notEqual(result.pixels.course,result.pixels.front,'front plane should have subtle horizontal courses');
+  assert.ok(result.shape.frontDepth>result.shape.rearDepth*3,'front slope should be substantially broader than rear slope');
+  assert.deepEqual(result.after,result.before,'roof renderer should restore canvas state');
+  await context.close();
+});
+
 test('district appearance data uses named palette styles and valid render-profile tokens', async () => {
   const { context, page } = await openGamePage();
   const result = await page.evaluate(async () => {
