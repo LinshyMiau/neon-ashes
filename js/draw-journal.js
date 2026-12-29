@@ -21,15 +21,15 @@ function drawJournal(){
  rect(10,30,300,H-42,'#1a303b');
  text('CHAPTER '+state.chapter+' // THE FLOODLINE',18,46,'#e4c98f',7);
 
- const next=relaySpots.find((r,i)=>!state.relays[i]);
+ const next=relaySpots.find(r=>!isRelayActive(r));
  const objective=state.chapter>=3?'The signal beyond the gate is waiting.':
-  state.gateOpen?'Reach the Warden Gate to the north.':
-  next?'Locate and synchronise '+next.name+'.':'Synchronise all three relays.';
+  allRelaysActive()?'Reach the Warden Gate to the north.':
+  next?'Locate and synchronise '+next.name+'.':'Synchronise all '+relaySpots.length+' relays.';
  rect(18,58,284,Math.floor(H*.17),'#203945');
  text('ACTIVE OBJECTIVE',27,76,'#e4c98f',7);
  const objectiveLines=wrapJournalLine(objective,260,8);
  objectiveLines.slice(0,2).forEach((line,i)=>text(line,27,96+i*15,'#d3e0df',6));
- text('RELAYS  '+relayCount()+'/3',27,126,'#83d4c5',7);
+ text('RELAYS  '+relayCount()+'/'+relaySpots.length,27,126,'#83d4c5',7);
 
  const footer=Math.floor(H*.92);
  const start=Math.floor(H*.29),lineHeight=14;
