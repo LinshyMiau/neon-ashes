@@ -84,6 +84,7 @@
 | `tests/helpers/game-harness.js` | VM harness loading real gameplay scripts with browser/render boundaries stubbed |
 | `tests/helpers/static-server.js` | Minimal HTTP server used only by browser tests |
 | `scripts/validate-assets.js` | Follows module imports/re-exports/literal dynamic imports and checks the service-worker precache |
+| `tools/screenshot.mjs` | Development-only Playwright screenshot capture; positions Kira and writes a 412×892 image at 2× scale |
 | `package.json` | Pinned development-only Playwright and ES-module lexer dependencies/scripts |
 | `.github/workflows/validate.yml` | JS syntax, gameplay/browser regression, import-graph and offline-cache validation |
 
@@ -112,6 +113,12 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 - `draw-actors.js` owns the shared Kira sprite used in the street and interiors. Keep her 3/4 top-down footprint tile-centred; `walkFrame` selects one of four presentation-only gait poses, and facing changes only the drawn view. Her signature scarf/hair accents live in `PALETTE.actors.kira`.
 - `render-camera.js` exposes `createCamera()` for pure anchored world/screen transforms and `createFollowCamera()` for actor tracking with directional look-ahead. Larger worlds clamp at their edges; smaller worlds remain centred. Field framing places Kira slightly below centre and leans toward `explore.js` facing without altering actor/world coordinates.
 - Keep renderers presentation-only. They may read game state and district data, but must not mutate gameplay state or invent separate colour systems. Use logical canvas coordinates; `config.js` owns the backing-store scale.
+
+## Screenshot capture
+
+- Run `node tools/screenshot.mjs [tile-x tile-y [output.png]]` after installing the pinned dependencies and Chromium (`npm ci` and `npx playwright install chromium`). The default position is tile `7,33`; without an output path, the PNG is written to the system temporary directory.
+- The tool serves the repository through the existing test static server, blocks service workers, and captures a 412×892 mobile viewport at device scale 2. It sets `state.x` and `state.y` through a page-side dynamic import of `/js/state.js`, and exits non-zero if the page raises an uncaught error.
+- This is development-only tooling. Do not add it to the game's entry point or `sw.js` offline precache.
 
 ## Scene inspector
 
