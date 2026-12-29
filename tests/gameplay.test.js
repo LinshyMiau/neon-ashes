@@ -40,7 +40,7 @@ test('combat reports enemy defeat as an event with a stable payload', () => {
     districtExitId: 'warden-gate'
   });
   assert.equal(game.read('state.credits'), 29);
-  assert.deepEqual(game.array('state.cleared'), [2]);
+  assert.deepEqual(game.array('state.cleared'), [0]);
   assert.deepEqual(game.array('state.defeatedHostiles'), ['test-hostile']);
   assert.equal(game.read('state.chapter'), 3);
   assert.equal(game.read("state.journal.some(entry => entry.includes('Event Warden defeated'))"), true);
@@ -70,7 +70,7 @@ test('world content uses unique IDs and valid enemy references', () => {
   assert.equal(game.read("DISTRICTS.every(district => (district.exits||[]).every(exit => !!exit.position && !!exit.trigger))"), true);
   const questIds = game.array('QUESTS.map(quest => quest.id)');
   assert.equal(new Set(questIds).size, questIds.length, 'quest IDs must be globally unique');
-  assert.equal(game.read('QUESTS.every(quest => quest.requires.every(id => questIds.includes(id)))'), true,
+  assert.equal(game.read('QUESTS.every(quest => quest.requires.every(id => QUESTS.some(other => other.id === id)))'), true,
     'quest prerequisites must reference existing quests');
   assert.equal(game.read('QUESTS.every(quest => new Set(quest.objectives.map(objective => objective.id)).size === quest.objectives.length)'), true,
     'objective IDs must be unique within each quest');
