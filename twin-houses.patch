@@ -1,0 +1,214 @@
+From 1bbf7ac61f270d4ab4bf90e3e4d2eecbbfa03a3f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 21:19:09 +0000
+Subject: [PATCH] art: add twin house, lawn, fences, porch steps and neon signs
+
+---
+ NOTES.md               |  2 +-
+ js/district-data.js    | 11 ++++++-----
+ js/draw-environment.js | 43 ++++++++++++++++++++++++++++++++++--------
+ js/render-theme.js     |  2 +-
+ sw.js                  |  2 +-
+ tests/browser.test.js  | 18 ++++++++----------
+ 6 files changed, 52 insertions(+), 26 deletions(-)
+
+diff --git a/NOTES.md b/NOTES.md
+index 78fee2a..86c9c73 100644
+--- a/NOTES.md
++++ b/NOTES.md
+@@ -7,7 +7,7 @@
+ - The approved Floodline street-reference implementation pass is complete and merged: [6.1 roofs / PR #32](https://github.com/LinshyMiau/neon-ashes/pull/32), [6.2 dry matte ground / PR #33](https://github.com/LinshyMiau/neon-ashes/pull/33), [6.3 airborne rain / PR #34](https://github.com/LinshyMiau/neon-ashes/pull/34), and [6.4 street details and lighting / PR #35](https://github.com/LinshyMiau/neon-ashes/pull/35).
+ - The current authored street includes the two-plane utilitarian saddle roofs, dry matte asphalt with no Floodline puddles or road reflections, two restrained diagonal airborne-rain layers, subtle haze, two house-front neon signs, weathered lower facades, two decorative cyan/magenta vending machines, and local low-intensity machine lighting.
+ - The visual target remains a vertical 9:16 top-down neon-noir street: simple pitched roofs (one horizontal ridge, narrow rear slope and modest broad front slope), dark matte ground, crisp pixel shapes, restrained neon, and subtle diagonal rain in the air. Do not reintroduce wet-road sheen, puddles or road-aligned reflections. Keep changes palette-driven and deterministic.
+-- The approved reference image is `docs/reference.png`; judge visual work against it side by side. The street view is zoomed 1.5x; decorative facades block movement. Matching twin houses, lawns and porches are still to do.
++- The approved reference image is `docs/reference.png`; judge visual work against it side by side. The street view is zoomed 1.5x; decorative facades block movement. The hero house has a decorative twin (`facades[].copyOf`), with `lawns` and `signs` in `streetScene`. Lamp posts, lighting and rain are still to do.
+ - **Next gate: manual visual review on a real phone**, in portrait and landscape, using the Vercel preview in mobile Brave. Compare framing, house silhouettes, prop placement, sprite readability, rain density and touch usability with the approved reference. Automated Chromium does not establish that this visual review has happened.
+ - Do not begin the next city-expansion phase until the user has reviewed and approved the mobile result. The project still has one playable district; the reusable registry and fixed-seed generation foundations do not themselves make a second district playable.
+ - The merged 6.4 revision passed GitHub Actions: 98/98 tests, JavaScript syntax validation, and the asset/import-graph check (1 module entry point, 36 imported module files, 36 runtime assets checked against 40 offline precache entries). Treat this as the recorded result for that merge; rerun checks after later edits.
+diff --git a/js/district-data.js b/js/district-data.js
+index e14cf78..771ebf5 100644
+--- a/js/district-data.js
++++ b/js/district-data.js
+@@ -44,8 +44,8 @@ export const DISTRICT_GENERATION_PLANS=Object.freeze({
+   ],
+   clearance:{entry:2,relay:2,hostile:2,exit:2,door:1,route:0},
+   protectedAreas:[
+-   {x:1,y:26,w:4,h:4},{x:12,y:26,w:3,h:4},
+-   {x:9,y:31,w:1,h:1},{x:13,y:31,w:1,h:1},
++   {x:1,y:26,w:12,h:6},
++   {x:9,y:30,w:1,h:2},{x:3,y:30,w:1,h:2},
+    {x:4,y:32,w:1,h:1},{x:18,y:32,w:1,h:1}
+   ]
+  }
+@@ -106,14 +106,15 @@ const AUTHORED_DISTRICTS=[
+   },
+   streetScene:{
+    facades:[
+-    {id:'west-terrace',x:1,y:26,w:4,h:4,style:'residential',label:'ROW 04',accent:'amber',neon:'ROOM',neonColor:'neonMagenta'},
+-    {id:'east-meter-house',x:12,y:26,w:3,h:4,style:'archive',label:'METER 06',accent:'neonCyan',neon:'BAR'}
++    {id:'twin-house',x:1,y:26,w:5,h:4,style:'residential',copyOf:2,accent:'amber'}
+    ],
++   lawns:[{x:1,y:26,w:12,h:6}],
++   signs:[{x:6,y:29,letters:'ROOM',color:'neonCyan'},{x:12,y:29,letters:'BAR',color:'neonMagenta'}],
+    sidewalks:[
+     {id:'north-pavement',x:1,y:32,w:30,h:2,roadEdge:'south'},
+     {id:'south-pavement',x:1,y:36,w:30,h:2,roadEdge:'north'}
+    ],
+-   paths:[{x:9,y:31,w:1,h:1},{x:13,y:31,w:1,h:1}],
++   paths:[{x:3,y:30,w:1,h:2},{x:9,y:30,w:1,h:2}],
+    crossings:[{x:14,y:34,w:4,h:2}],
+    drains:[{id:'west-drain',x:11,y:34},{id:'east-drain',x:24,y:34}],
+    lights:[{id:'west-streetlamp',x:4,y:32,color:'amber'},{id:'east-streetlamp',x:18,y:32,color:'neonCyan'}]
+diff --git a/js/draw-environment.js b/js/draw-environment.js
+index ff2b7c2..fdbbdf0 100644
+--- a/js/draw-environment.js
++++ b/js/draw-environment.js
+@@ -110,7 +110,32 @@ function drawStreetFacadeWindow(x,y,style,accent){
+  rect(x+2,y+1,2,1,B.windowGlint);
+ }
+ 
+-function drawStreetFacade(facade){
++function drawNeonSign({x,y,letters,color}){
++ const tone=paletteColor(color,S.lampWarm),nx=x*T+3,nh=letters.length*6+3,ny=y*T-nh;
++ glowRect(nx,ny,9,nh,tone,10,0.35);
++ rect(nx,ny,9,nh,S.facadeShadow);
++ rect(nx,ny,1,nh,tone);rect(nx+8,ny,1,nh,tone);
++ [...letters].forEach((letter,i)=>text(letter,nx+4.5,ny+7+i*6,tone,6,'center'));
++}
++
++function drawLawn(lawn){
++ const x=lawn.x*T,y=lawn.y*T,w=lawn.w*T,h=lawn.h*T;
++ rect(x,y,w,h,S.lawn);
++ for(let i=0;i<w*h/90;i++)rect(x+(i*37)%(w-2),y+(i*23)%(h-3),1,2,S.lawnTuft);
++ // Timber fence behind the houses, iron railings along the front.
++ for(let px=x;px<x+w;px+=4)rect(px,y-6,3,10,S.fence);
++ rect(x,y+h-7,w,1,S.lampPole);
++ for(let px=x;px<x+w;px+=5)rect(px,y+h-9,1,8,S.lampPole);
++}
++
++function drawStreetFacade(facade,district){
++ // A twin reuses an authored house drawing, shifted sideways; it stays decorative.
++ const source=facade.copyOf===undefined?null:district.buildings.find(b=>b.id===facade.copyOf);
++ if(source){
++  const shift=point=>({...point,x:point.x-source.x+facade.x}),door=source.door;
++  drawBuilding({...source,x:facade.x,y:facade.y,door:{...door,threshold:shift(door.threshold),outsideSpawn:shift(door.outsideSpawn)}});
++  return;
++ }
+  const style=B.styles[facade.style];
+  if(!style)throw new RangeError('Unknown streetscape facade style: '+String(facade.style));
+  const x=facade.x*T,y=facade.y*T,w=facade.w*T,h=facade.h*T;
+@@ -145,12 +170,6 @@ function drawStreetFacade(facade){
+  rect(doorX+2,wallTop+7,1,2,B.doorLight);
+  rect(doorX-7,wallBottom,14,2,A.highlight);
+  rect(x+w-5,wallTop+2,2,wallBottom-wallTop-4,A.pipe);
+- if(facade.neon){
+-  const glow=paletteColor(facade.neonColor,accent),nx=x+w-8,ny=wallTop-facade.neon.length*6,nh=facade.neon.length*6+3;
+-  glowRect(nx,ny,9,nh,glow,10,0.35);
+-  rect(nx+1,ny+1,7,nh-2,S.facadeShadow);
+-  [...facade.neon].forEach((letter,i)=>text(letter,nx+4.5,ny+7+i*6,glow,6,'center'));
+- }
+ }
+ 
+ function drawStreetCrossing(crossing){
+@@ -185,12 +204,20 @@ export function drawStreetComposition(district=getCurrentDistrict()){
+  const scene=district.streetScene;
+  if(!scene)return {facades:0,sidewalks:0,paths:0,crossings:0,puddles:0,drains:0,lights:0};
+  (scene.sidewalks||[]).forEach(drawStreetSidewalk);
+- (scene.facades||[]).forEach(drawStreetFacade);
++ (scene.lawns||[]).forEach(drawLawn);
++ (scene.facades||[]).forEach(facade=>drawStreetFacade(facade,district));
+  (scene.paths||[]).forEach(path=>{
+   rect(path.x*T,path.y*T,path.w*T,path.h*T,S.pavement);
+   rect(path.x*T+2,path.y*T,path.w*T-4,path.h*T,S.paving);
+   rect(path.x*T+2,path.y*T+2,path.w*T-4,1,S.pavingHighlight);
+  });
++ // Porch steps and hand rails at the top of each path.
++ (scene.paths||[]).forEach(path=>{
++  const x=path.x*T,y=path.y*T;
++  for(let step=0;step<4;step++){rect(x-1,y+step*4,T+2,3,S.pavement);rect(x-1,y+step*4,T+2,1,S.pavingHighlight)}
++  rect(x-3,y-2,2,18,S.lampHousing);rect(x+T+1,y-2,2,18,S.lampHousing);
++ });
++ (scene.signs||[]).forEach(drawNeonSign);
+  (scene.crossings||[]).forEach(drawStreetCrossing);
+  (scene.drains||[]).forEach(drawStreetDrain);
+  (scene.lights||[]).forEach(drawStreetLamp);
+diff --git a/js/render-theme.js b/js/render-theme.js
+index 263c327..492eaee 100644
+--- a/js/render-theme.js
++++ b/js/render-theme.js
+@@ -71,7 +71,7 @@ export const PALETTE = freeze({
+       puddle: '#123542', puddleHighlight: '#4a929d', drain: '#101c24', drainBar: '#64777c',
+       lampHousing: '#172a34', lampPole: '#465b63', lampWarm: '#f3bf72', lampCool: '#5de8e4',
+       facadeShadow: '#07131b', roofWear: '#59636a',
+-      facadeFoundation: '#1b2b33', facadeGrime: '#14232b',
++      lawn:'#14261f',lawnTuft:'#28463a',fence:'#3a2c26',facadeFoundation: '#1b2b33', facadeGrime: '#14232b',
+       facadeWear: '#65747a', facadeSign: '#142733',
+       houseRoof: {
+         shadow: '#111b25', rear: '#26343e', front: '#34434d',
+diff --git a/sw.js b/sw.js
+index f26209c..852d9de 100644
+--- a/sw.js
++++ b/sw.js
+@@ -1,5 +1,5 @@
+ // Network first: updates appear without version bumps. The cache is only the offline fallback.
+-const CACHE='neon-ashes-v24';
++const CACHE='neon-ashes-v25';
+ const ASSETS=['/','/manifest.webmanifest','/icon.svg','/styles.css','/js/render-theme.js','/js/render-theme-dom.js','/js/render-math.js','/js/environment-archetypes.js','/js/district-generation.js','/js/render-camera.js','/js/render-scene.js','/js/draw-lighting.js','/js/draw-textures.js','/js/draw-primitives.js','/js/draw-environment.js','/js/draw-actors.js','/js/draw-interiors.js','/js/draw-world.js','/js/draw-map.js','/js/draw-crew.js','/js/draw-journal.js','/js/draw-combat.js','/js/draw-event.js','/js/draw-screens.js','/js/config.js','/js/data.js','/js/state.js','/js/events.js','/js/dialog.js','/js/explore.js','/js/battle.js','/js/progression.js','/js/district-schema.js','/js/district-data.js','/js/districts.js','/js/quests.js','/js/initialize.js','/js/menus.js','/js/input.js','/js/main.js'];
+ self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
+ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+diff --git a/tests/browser.test.js b/tests/browser.test.js
+index c5f500e..460d523 100644
+--- a/tests/browser.test.js
++++ b/tests/browser.test.js
+@@ -664,14 +664,14 @@ test('Floodline residential street composes connected facades, pavement and junc
+       )
+     };
+   });
+-  assert.deepEqual(result.composition, {facades:2,sidewalks:2,paths:2,crossings:1,puddles:0,drains:2,lights:2});
++  assert.deepEqual(result.composition, {facades:1,sidewalks:2,paths:2,crossings:1,puddles:0,drains:2,lights:2});
+   assert.deepEqual(result.puddleRecords, [], 'Floodline must not author any puddles');
+   assert.equal(result.reflectionsEnabled,false,'Floodline road reflection pass must be disabled');
+   assert.equal(result.roadsAreDryAndMatte,true,'all Floodline asphalt must remain dry and non-reflective');
+-  assert.deepEqual(result.facadeIds, ['west-terrace', 'east-meter-house']);
++  assert.deepEqual(result.facadeIds, ['twin-house']);
+   assert.deepEqual(result.sidewalkIds, ['north-pavement', 'south-pavement']);
+   assert.deepEqual(result.crosswalk, {x:14,y:34,w:4,h:2});
+-  assert.deepEqual(result.housePath, {x:9,y:31,w:1,h:1});
++  assert.deepEqual(result.housePath, {x:3,y:30,w:1,h:2});
+   assert.deepEqual(result.composition.paths, 2);
+   assert.deepEqual(result.vendingMachines, [
+     {x:8,y:32,accent:'neonCyan'},
+@@ -683,7 +683,7 @@ test('Floodline residential street composes connected facades, pavement and junc
+   await context.close();
+ });
+ 
+-test('Floodline facades show neon signage, worn foundations and lit vending machines', async () => {
++test('Floodline facades show neon signage and lit vending machines', async () => {
+   const { context, page, errors } = await openGamePage();
+   const result = await page.evaluate(async () => {
+     const [{ drawStreetComposition, drawProps }, { getCurrentDistrict }, { ctx }, { PALETTE }] = await Promise.all([
+@@ -707,17 +707,15 @@ test('Floodline facades show neon signage, worn foundations and lit vending mach
+     const wallBottom = 26*16 + 4*16 - 4;
+     renderStreetWindow(0);
+     const pixels = {
+-      westSign: sample(29,wallTop+1-viewOffsetY),
+-      foundation: sample(40,wallBottom-4-viewOffsetY),
++      westSign: sample(99.5,450-viewOffsetY),
+       cyanMachine: sample(8*16+7,32*16+4-viewOffsetY)
+     };
+     renderStreetWindow(64);
+-    pixels.eastSign = sample(205-64,wallTop+1-viewOffsetY);
++    pixels.eastSign = sample(195.5-64,450-viewOffsetY);
+     pixels.magentaMachine = sample(22*16+7-64,36*16+4-viewOffsetY);
+     const expected = {
+-      westSign: PALETTE.amber,
+-      eastSign: PALETTE.neonCyan,
+-      foundation: PALETTE.exterior.streetscape.facadeFoundation,
++      westSign: PALETTE.neonCyan,
++      eastSign: PALETTE.neonMagenta,
+       cyanMachine: PALETTE.neonCyan,
+       magentaMachine: PALETTE.neonMagenta
+     };
+-- 
+2.43.0
+
