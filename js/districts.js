@@ -41,7 +41,7 @@ const DISTRICTS=[
    {
     id:'warden-gate',name:'Warden Gate',position:{x:10,y:1+MAP_OFFSET},
     trigger:{x:10,y:1+MAP_OFFSET,radius:1},visual:'gate',
-    requires:{type:'allRelaysActive'},encounter:{enemy:'warden'},
+    requires:{type:'allRelaysActive'},encounter:{enemy:'warden'},openedTitle:'WARDEN RESPONSE',
     completionMilestoneId:'sentinel-felled',destinationDistrictId:null,
     lockedMessage:'The Warden Gate is sealed. Synchronise every relay first.',
     openedMessage:'All relays are synchronised. The Warden Gate is open. Something is waiting beyond it.',
