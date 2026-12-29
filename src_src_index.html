@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#08121b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Neon Ashes</title>
+<style>
+:root{color-scheme:dark;--bg:#08121b;--panel:#101f2b;--panel2:#172a38;--line:#355263;--muted:#8aa2ad;--ink:#e1edf0;--cyan:#76d9d5;--gold:#f2c978;--red:#df7779}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);overscroll-behavior:none;touch-action:pan-x pan-y}
+body{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--ink);user-select:none}
+button{font:inherit;color:inherit;touch-action:manipulation;user-select:none}
+#app{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;display:flex;justify-content:center;background:radial-gradient(ellipse at 50% 45%,#172d3b 0%,#0a1721 65%,#061019 100%);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#shell{width:100%;max-width:780px;height:100%;min-height:0;display:grid;grid-template-rows:42px minmax(0,1fr) auto;gap:5px;padding:5px 8px 5px}
+header{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;border-bottom:1px solid #294251;padding:0 2px 4px}
+.brand{min-width:0}.brand strong{font-size:14px;letter-spacing:2px;color:#c3e4e6;display:block;line-height:17px}.brand small{font-size:8px;letter-spacing:1.6px;color:#7896a3}
+#hud{display:flex;align-items:center;gap:6px;font-size:9px;color:#abc0c7;white-space:nowrap}
+.hudpill{border:1px solid #314c5c;border-radius:4px;padding:5px 6px;background:#0c1a25}
+#fullscreen{border:1px solid #54717e;background:#182c3a;border-radius:4px;padding:5px 7px;font-size:9px;color:#d8eaec}
+#stageWrap{min-height:0;position:relative;display:grid;place-items:center;overflow:hidden;border:1px solid #2c4655;border-radius:5px;background:#07111a;box-shadow:inset 0 0 32px #03080c}
+canvas{display:block;width:100%;height:100%;max-width:100%;max-height:100%;aspect-ratio:auto;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
+@media(orientation:landscape){#stageWrap canvas{width:auto;height:100%;max-width:100%;max-height:100%}}
+#overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;background:#06111bdc}
+#overlay.show{display:flex}
+.dialog{width:min(100%,420px);border:1px solid #63818b;background:linear-gradient(145deg,#172b37,#0b1923);padding:14px;box-shadow:0 0 32px #000b}
+.dialog h2{margin:0 0 8px;color:var(--gold);font-size:13px;letter-spacing:2px}
+.dialog p{font-size:11px;line-height:1.6;color:#d1e0e2;margin:0 0 12px}
+.dialog button{width:100%;padding:10px;background:#254654;border:1px solid #79aaa9;border-radius:3px;color:white;font-size:11px}
+#dock{display:grid;grid-template-rows:24px 32px 76px;gap:5px;min-height:0}
+#statusline{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:0 7px;background:#0d1b25;border:1px solid #294554;border-radius:3px;font-size:11px;color:#d0dfe2;white-space:nowrap;overflow:hidden}
+#statusline span{overflow:hidden;text-overflow:ellipsis}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#tabs button{background:#142633;border:1px solid #385364;border-radius:3px;color:#c0d2d7;font-size:11px;letter-spacing:.7px}
+#tabs button.active{background:#22404a;border-color:#7ccac6;color:#ecffff;box-shadow:inset 0 -2px #77c9c3}
+#controls{display:grid;grid-template-rows:13px 1fr;gap:4px;min-height:0}
+#touchHint{font-size:10px;letter-spacing:.8px;color:#a9c9cc;text-align:center;line-height:13px}
+#pad{display:none}
+#joystick{position:absolute;right:clamp(12px,4vw,22px);bottom:clamp(12px,3vh,22px);width:clamp(108px,30vw,126px);height:clamp(108px,30vw,126px);z-index:5;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
+#stickBase{position:absolute;inset:0;border-radius:50%;border:1px solid #a8c9c96b;background:radial-gradient(circle at 50% 48%,#243f4b66 0%,#13293652 68%,#0b1a244d 100%);box-shadow:0 3px 12px #0003,inset 0 0 0 7px #b7d6d30b,inset 0 0 18px #7fc6c312}
+#stickBase:before{content:"";position:absolute;inset:14px;border-radius:50%;border:1px dashed #c4dddd26}
+#stickKnob{position:absolute;left:50%;top:50%;width:48%;height:48%;border-radius:50%;transform:translate(-50%,-50%);border:1px solid #c0dfdf80;background:radial-gradient(circle at 35% 28%,#557d837d,#25465070 60%,#142b376b);box-shadow:0 2px 7px #0004,inset 0 1px 3px #d5f1e82b;pointer-events:none}
+#stickLabel{position:absolute;left:0;right:0;bottom:-17px;text-align:center;color:#bfd8d9;font-size:9px;letter-spacing:1px;text-shadow:0 1px 3px #000;pointer-events:none}
+#joystick:active #stickKnob{border-color:#d1e9d7}
+#actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(28px,1fr));gap:5px;width:100%;flex:1;max-width:none}
+#actions button,.battleActions button{min-height:34px;padding:6px 5px;border:1px solid #466272;background:#192e3b;border-radius:4px;font-size:11px;letter-spacing:.45px;color:#e3eff0}
+#actions button.primary,.battleActions button.primary{border-color:#77b9b7;background:#244650;color:#f3ffff}
+#actions button:active,.battleActions button:active{background:#38616a}
+#battleDock{display:none;grid-template-rows:30px 6px 12px 64px;gap:4px;min-height:0}
+#battleText{display:flex;align-items:center;padding:0 9px;border:1px solid #456171;background:#0d1b25;border-radius:3px;font-size:12px;line-height:1.35;color:#f0f6f6;min-width:0}
+#tempo{height:6px;background:#253942;border:1px solid #3c5964;border-radius:3px;overflow:hidden}
+#tempoFill{height:100%;width:100%;background:linear-gradient(90deg,#73c4b7,#e3c27e);transition:width .08s linear}
+#tempoMeta{font-size:10px;letter-spacing:.45px;color:#b5cbd0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:2px}
+.brand strong{font-size:16px}
+.brand small{font-size:10px;letter-spacing:1.2px}
+#hud{font-size:10px}
+.hudpill{font-size:10px}
+#fullscreen{font-size:10px}
+.dialog h2{font-size:16px}
+.dialog p{font-size:13px;line-height:1.55}
+.dialog button{font-size:13px}
+@media(max-height:700px){#controls{grid-template-rows:12px 1fr}#touchHint{font-size:8px}#actions button,.battleActions button{font-size:10px}}
+.battleActions button:disabled{opacity:.38;filter:saturate(.45)}
+.battleActions{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,minmax(32px,1fr));gap:6px;min-height:0}
+#installHint{position:absolute;left:8px;top:8px;z-index:4;display:none;background:#162b37ed;border:1px solid #688b91;color:#d6e7e8;padding:7px 9px;border-radius:4px;font-size:9px;max-width:calc(100% - 16px)}
+#installHint button{margin-left:8px;border:0;background:none;color:var(--gold);font-weight:bold}
+@media(max-height:700px){#shell{grid-template-rows:36px minmax(0,1fr) auto;padding:3px 6px}#dock{grid-template-rows:21px 27px 62px;gap:3px}#pad{grid-template-columns:repeat(3,34px);grid-template-rows:repeat(2,25px)}#actions button{min-height:28px;font-size:8px}#statusline{font-size:8px}#tabs button{font-size:8px}}
+@media(min-width:600px){#shell{padding:9px 12px 10px;gap:8px}#dock{grid-template-rows:28px 38px 82px}#pad{grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,34px)}#pad button{font-size:17px}#statusline{font-size:10px}#tabs button{font-size:10px}}
+@media(orientation:landscape) and (max-height:500px){#shell{grid-template-columns:minmax(0,1fr) 176px;grid-template-rows:1fr;height:100%;padding:4px;gap:6px}header{grid-column:1;grid-row:1;position:absolute;top:4px;left:8px;right:190px;height:31px;z-index:2;border:0}#stageWrap{grid-column:1;grid-row:1;height:100%;padding-top:27px}#dock,#battleDock{grid-column:2;grid-row:1;align-self:center}#dock{grid-template-rows:24px 1fr 70px}#tabs{grid-template-columns:repeat(2,1fr)}#controls{display:block}#pad{margin:4px auto}#actions{max-width:none}#battleDock{height:100%;padding-top:18px;grid-template-rows:minmax(54px,1fr) 5px 12px minmax(66px,1fr)}#battleText{align-self:end;min-height:60px}}
+
+/* Thumb-first control layout: left hand commands, right hand movement. */
+#dock{grid-template-rows:24px 32px 0;gap:5px}
+#controls{display:none!important}
+#leftControls{position:absolute;left:clamp(9px,3vw,18px);bottom:clamp(12px,3vh,22px);z-index:6;width:clamp(112px,32vw,142px);display:none;gap:5px;padding:6px;border:1px solid #9bc1c04c;border-radius:8px;background:linear-gradient(145deg,#10232bbd,#081720a8);box-shadow:0 3px 14px #0004;backdrop-filter:blur(3px);touch-action:manipulation}
+#leftControls button{min-height:31px;padding:6px 5px;border:1px solid #85a9aa70;border-radius:4px;background:#19333dbd;color:#e6f1ef;font:700 10px ui-monospace,monospace;letter-spacing:.45px}
+#leftControls button.primary{grid-column:1/-1;min-height:38px;border-color:#8bd1c7;background:#28515abb;color:#f3ffff;font-size:11px}
+.leftUtility{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#leftControls #help{font-size:8px;min-height:25px;background:#132832a8;color:#a9c1c2}
+#joystick{right:clamp(12px,4vw,22px);left:auto;bottom:clamp(12px,3vh,22px);z-index:5}
+#stickLabel{bottom:-16px}
+#hpPill,#mpPill{padding:4px 5px;font-size:9px}
+#battleDock{grid-template-rows:30px 6px 12px 104px;gap:4px}
+#battleMenu{display:grid;grid-template-columns:clamp(76px,22vw,94px) minmax(0,1fr);gap:6px;min-height:0}
+#battleCategories{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:4px}
+#battleCategories button{min-width:0;border:1px solid #486777;border-radius:4px;background:#172c38;color:#c4d8da;font:700 10px ui-monospace,monospace;letter-spacing:.35px}
+#battleCategories button.active{border-color:#8ed0c8;background:#28505a;color:#fff}
+#battleOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(30px,1fr);gap:4px;align-content:stretch;min-width:0}
+#battleOptions button{min-width:0;min-height:30px;padding:4px 5px;border:1px solid #496576;border-radius:4px;background:#1a303d;color:#e3eff0;text-align:left;font:700 9px ui-monospace,monospace;line-height:1.25;white-space:normal}
+#battleOptions button small{display:block;margin-top:2px;color:#9fc4c6;font-size:8px;font-weight:400}
+#battleOptions button:disabled{opacity:.38;filter:saturate(.4)}
+#battleDock button:active,#leftControls button:active{filter:brightness(1.25)}
+#dialogSpeaker{margin:0 0 6px;color:#8bd3c8;font-size:9px;letter-spacing:1.8px;font-weight:bold}
+#dialogChoices{display:grid;grid-template-columns:1fr;gap:6px;margin:0 0 8px}
+#dialogChoices button{width:100%;min-height:36px;padding:8px;background:#1b3743;border:1px solid #648d91;border-radius:3px;color:#e9f3f1;text-align:left;font-size:11px}
+#dialogChoices button:disabled{opacity:.4}
+#dialogChoices button small{display:block;margin-top:3px;color:#a9c5c7;font-size:9px;font-weight:normal}
+.dialog{max-height:82%;overflow:auto}
+.dialog p{white-space:pre-line}
+@media(max-height:700px){
+ #leftControls{width:112px;gap:3px;padding:4px}
+ #leftControls button{min-height:27px;font-size:9px}
+ #leftControls button.primary{min-height:32px}
+ #battleDock{grid-template-rows:27px 5px 11px 92px}
+ #battleOptions{grid-auto-rows:minmax(27px,1fr)}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #battleDock{grid-template-rows:minmax(48px,1fr) 5px 11px minmax(85px,1.2fr);padding-top:18px}
+ #battleMenu{grid-template-columns:68px minmax(0,1fr)}
+ #battleOptions button{font-size:8px;padding:3px}
+ #leftControls{width:118px}
+}
+
+
+/* Minimal single-dot thumbstick: the full hit area stays invisible. */
+#joystick{width:132px;height:132px;right:clamp(9px,3vw,18px);bottom:clamp(10px,2.5vh,18px);background:transparent;border:0;box-shadow:none;outline:0}
+#stickBase,#stickLabel{display:none!important}
+#stickKnob{width:32px;height:32px;max-width:32px;max-height:32px;border-radius:50%;border:1px solid #b5d3cf63;background:#78a6a32b;box-shadow:none;opacity:.68;transform:translate(-50%,-50%);transition:opacity .12s ease,background .12s ease;pointer-events:none}
+#joystick:active #stickKnob{opacity:.9;background:#8dbab23d;border-color:#c4ded58c}
+
+
+/* Unified shell: readable title, compact HUD and no clipped subtitle. */
+#shell{grid-template-rows:50px minmax(0,1fr) auto}
+header{min-height:50px;padding:0 2px 4px;gap:4px}
+.brand{flex:0 0 104px;min-width:104px;overflow:visible}
+.brand strong{font-size:15px;line-height:18px;letter-spacing:1.35px;white-space:nowrap}
+.brand small{display:block;font-size:7px;line-height:11px;letter-spacing:.65px;white-space:nowrap;color:#89a4ac}
+#hud{flex:1;min-width:0;justify-content:flex-end;gap:3px;font-size:8px}
+.hudpill{padding:3px 4px;font-size:8px}
+#fullscreen{padding:3px 4px;font-size:8px;white-space:nowrap}
+#statusline #statusText{flex:1 1 auto;min-width:0;text-align:left}
+#statusline #whereText{flex:0 0 auto;max-width:none;overflow:visible;text-overflow:clip;color:#9cb9be}
+#overlay{z-index:20}
+#dialogSpeaker{font-size:10px}
+.dialog{width:min(100%,440px);max-height:84%;overflow:auto;padding:16px}
+.dialog h2{font-size:17px;line-height:1.25}
+.dialog p{font-size:14px;line-height:1.55}
+#dialogChoices button{font-size:12px;line-height:1.3}
+#leftControls{z-index:6}
+#leftControls .leftUtility{grid-template-columns:repeat(2,minmax(0,1fr))}
+#leftControls #help{font-size:9px;letter-spacing:.35px}
+@media(max-width:430px){
+ .brand{flex-basis:99px;min-width:99px}
+ .brand strong{font-size:14px;letter-spacing:1px}
+ .brand small{font-size:6.5px;letter-spacing:.35px}
+ #hud{gap:2px}
+ .hudpill{padding:3px 3px;font-size:7.5px}
+ #fullscreen{font-size:7.5px;padding:3px}
+}
+@media(min-width:600px){
+ .brand{flex-basis:150px;min-width:150px}
+ .brand strong{font-size:17px;letter-spacing:1.7px}
+ .brand small{font-size:8px;letter-spacing:.85px}
+ #hud{gap:5px}
+ .hudpill,#fullscreen{font-size:10px;padding:5px 6px}
+}
+
+
+#leftControls{width:clamp(104px,28vw,124px);grid-template-columns:1fr;gap:6px}
+#leftControls .primary{min-height:46px;font-size:12px}
+#leftControls #menu{min-height:34px;font-size:10px;letter-spacing:1px}
+#leftControls .leftUtility{display:none}
+#leftControls #help{display:none}
+#statusline #statusText{max-width:none}
+
+</style>
+</head>
+<body>
+<div id="app"><div id="shell">
+<header>
+ <div class="brand"><strong>NEON ASHES</strong><small>SECTOR 09 // THE FLOODLINE</small></div>
+ <div id="hud"><span class="hudpill" id="hpPill">HP 24/24</span><span class="hudpill" id="mpPill">MP 8/8</span><span class="hudpill" id="relayPill">RELAYS 0/3</span><button id="fullscreen" aria-label="Fullscreen">⛶ FULL</button></div>
+</header>
+<div id="stageWrap">
+ <canvas id="screen" width="320" height="224" aria-label="Neon Ashes game screen"></canvas>
+ <div id="joystick" aria-label="Virtual movement joystick" role="application">
+  <div id="stickBase"></div><div id="stickKnob"></div><div id="stickLabel">MOVE</div>
+ </div>
+ <div id="installHint">For a clean fullscreen app: Brave ⋮ → Add to Home screen.<button id="dismissHint">×</button></div>
+ <div id="leftControls" aria-label="Left-hand command controls"><button class="primary" id="interact">INTERACT</button><button id="menu">MENU</button></div>
+ <div id="overlay"><div class="dialog"><div id="dialogSpeaker">SYSTEM</div><h2 id="dialogTitle">SIGNAL RECEIVED</h2><p id="dialogText"></p><div id="dialogChoices"></div><button id="dialogButton">CONTINUE</button></div></div>
+</div>
+<div id="dock">
+ <div id="statusline"><span id="statusText">The rain carries a signal through the ruins.</span><span id="whereText">FIELD</span></div>
+ <nav id="tabs"><button data-screen="field" class="active">FIELD</button><button data-screen="map">MAP</button><button data-screen="crew">CREW</button><button data-screen="journal">LOG</button></nav>
+ <div id="controls">
+  <div id="touchHint">LEFT THUMBSTICK // DRAG TO MOVE</div>
+  <div id="actions"></div>
+ </div>
+</div>
+<div id="battleDock">
+ <div id="battleText">A hostile signal locks on to Kira.</div>
+ <div id="tempo"><div id="tempoFill"></div></div>
+ <div id="tempoMeta">KIRA SPEED 8 // READY</div>
+ <div id="battleMenu"><div id="battleCategories"><button class="active" data-category="attack">ATTACK</button><button data-category="spell">SPELL</button><button data-category="item">ITEM</button></div><div id="battleOptions"></div></div>
+</div>
+</div></div>
+<script>
+(()=>{'use strict';
+const W=320,T=16,cols=20;
+const canvas=document.getElementById('screen');
+const stage=document.getElementById('stageWrap');
+const portraitLayout=window.matchMedia('(orientation: portrait)').matches;
+// Derive the internal pixel height from the real scene viewport. This reveals more map rows
+// on tall screens instead of stretching the artwork or leaving half of the scene area empty.
+const rawTallRows=portraitLayout?Math.max(24,Math.ceil((stage.clientHeight/Math.max(1,stage.clientWidth)*W)/T)):14;
+const rows=portraitLayout?rawTallRows:14,H=rows*T,MAP_OFFSET=portraitLayout?Math.floor((rows-14)/2):0;
+const ctx=canvas.getContext('2d');
+// Render at 2× backing resolution so labels stay legible on modern phone screens.
+// Drawing functions continue to use the original 320px logical coordinate system.
+canvas.width=W*2;canvas.height=H*2;ctx.setTransform(2,0,0,2,0,0);
+ctx.imageSmoothingEnabled=false;
+const $=id=>document.getElementById(id);
+// Each building owns its door geometry. The same definition controls the visible threshold,
+// the safe tile outside, and the spawn/exit tiles inside; adding a house needs no new door logic.
+const buildings=[
+ {id:0,x:1,y:1+MAP_OFFSET,w:6,h:3,name:'Old Station Office',roomName:'STATION OFFICE',tone:0,door:{threshold:{x:4,y:4+MAP_OFFSET},outsideSpawn:{x:4,y:5+MAP_OFFSET},insideSpawn:{x:10,y:portraitLayout?rows-4:11},insideExit:{x:10,y:portraitLayout?rows-2:12}}},
+ {id:1,x:13,y:1+MAP_OFFSET,w:6,h:3,name:'Shuttered Clinic',roomName:'CLINIC',tone:1,door:{threshold:{x:16,y:4+MAP_OFFSET},outsideSpawn:{x:16,y:5+MAP_OFFSET},insideSpawn:{x:10,y:portraitLayout?rows-4:11},insideExit:{x:10,y:portraitLayout?rows-2:12}}},
+ {id:2,x:1,y:9+MAP_OFFSET,w:5,h:4,name:'Floodline Flat',roomName:'FLOODLINE FLAT',tone:2,door:{threshold:{x:3,y:8+MAP_OFFSET},outsideSpawn:{x:3,y:7+MAP_OFFSET},insideSpawn:{x:10,y:portraitLayout?rows-4:11},insideExit:{x:10,y:portraitLayout?rows-2:12}}},
+ {id:3,x:14,y:9+MAP_OFFSET,w:5,h:4,name:'Records Annex',roomName:'RECORDS ANNEX',tone:3,door:{threshold:{x:16,y:8+MAP_OFFSET},outsideSpawn:{x:16,y:7+MAP_OFFSET},insideSpawn:{x:10,y:portraitLayout?rows-4:11},insideExit:{x:10,y:portraitLayout?rows-2:12}}}
+];
+// Compatibility view used by the map and collision code; coordinates are derived, never duplicated.
+const doors=buildings.map(b=>({x:b.door.threshold.x,y:b.door.threshold.y,room:b.id,outside:b.door.outsideSpawn,insideSpawn:b.door.insideSpawn,insideExit:b.door.insideExit}));
+const relaySpots=[{x:10,y:6+MAP_OFFSET,name:'Civic relay'},{x:9,y:11+MAP_OFFSET,name:'Floodline relay'},{x:17,y:7+MAP_OFFSET,name:'Archive relay'}];
+const roomNames=buildings.map(b=>b.roomName);
+const defaults=()=>({x:10,y:7+MAP_OFFSET,worldLayout:2,hp:24,maxHp:24,mp:8,maxMp:8,inventory:{medkit:2,ether:2,stim:1},credits:12,relays:[false,false,false],room:null,crew:['Vex','Morrow'],journal:['Kira reached the Floodline.','A Warden signal is repeating beneath the rain.'],looted:[],cleared:[],hostiles:[true,true],chapter:1,gateOpen:false});
+let state=defaults(),screen='field',battle=null,dialogAction=null,frame=0,walkFrame=0,facing=2,scanUntil=0,moveTimer=null,moveDir=null,lastInfo='The rain carries a signal through the ruins.';
+
+// Reusable party dossiers feed both the Crew screen and the modal character sheets.
+const characterSheets={
+ Kira:{name:'Kira',role:'Field operative',className:'Relay Adept',level:3,hp:24,mp:8,speed:8,power:8,defence:6,equipment:'Floodline jacket // Arc baton',abilities:'Strike · Signal Pulse · Mend'},
+ Vex:{name:'Vex',role:'Tactical support',className:'Signal Scout',level:3,hp:21,mp:10,speed:10,power:6,defence:5,equipment:'Scout rig // Signal lens',abilities:'Trace · Jam · Feint'},
+ Morrow:{name:'Morrow',role:'Field medic',className:'Warden Medic',level:3,hp:26,mp:9,speed:6,power:5,defence:8,equipment:'Med harness // Salvaged shield',abilities:'Triage · Barrier · Extract'}
+};
+// Effects are small, composable operations. Spells and items merely package effects and costs.
+class Effect{
+ constructor(type,power=0,duration=0){this.type=type;this.power=power;this.duration=duration}
+ apply(ctx){
+  const s=ctx.state,b=ctx.battle;
+  if(this.type==='damage'&&b){b.enemyHp=Math.max(0,b.enemyHp-this.power);return this.power+' damage'}
+  if(this.type==='heal'){const n=Math.min(this.power,s.maxHp-s.hp);s.hp+=n;return n>0?'+'+n+' HP':'HP already full'}
+  if(this.type==='restoreMp'){const n=Math.min(this.power,s.maxMp-s.mp);s.mp+=n;return n>0?'+'+n+' MP':'MP already full'}
+  if(this.type==='guard'&&b){b.guard=true;return 'barrier raised'}
+  if(this.type==='weaken'&&b){b.weaken=true;return 'hostile weakened'}
+  if(this.type==='focus'&&b){b.focusBonus=(b.focusBonus||0)+this.power;return 'next attack empowered'}
+  return 'no effect';
+ }
+}
+class Spell{
+ constructor({id,name,cost,description,effects}){Object.assign(this,{id,name,cost,description,effects})}
+ canUse(ctx){return ctx.state.mp>=this.cost}
+ use(ctx){if(!this.canUse(ctx))return 'Not enough MP.';ctx.state.mp-=this.cost;return this.effects.map(e=>e.apply(ctx)).join(' · ')}
+}
+class Item{
+ constructor({id,name,description,effects,combatOnly=false}){Object.assign(this,{id,name,description,effects,combatOnly})}
+ quantity(ctx){return Number(ctx.state.inventory?.[this.id]||0)}
+ canUse(ctx){return this.quantity(ctx)>0&&(!this.combatOnly||!!ctx.battle)}
+ use(ctx){if(!this.canUse(ctx))return this.quantity(ctx)<=0?'No '+this.name+' left.':'This item can only be used in combat.';ctx.state.inventory[this.id]=this.quantity(ctx)-1;return this.effects.map(e=>e.apply(ctx)).join(' · ')}
+}
+const spellBook=[
+ new Spell({id:'pulse',name:'Signal Pulse',cost:3,description:'Arc damage; disrupts the target.',effects:[new Effect('damage',15),new Effect('weaken')]}),
+ new Spell({id:'mend',name:'Mend',cost:4,description:'Restore 12 HP.',effects:[new Effect('heal',12)]}),
+ new Spell({id:'veil',name:'Static Veil',cost:2,description:'Reduce the next incoming hit.',effects:[new Effect('guard')]})
+];
+const itemCatalog=[
+ new Item({id:'medkit',name:'Medkit',description:'Restore 14 HP.',effects:[new Effect('heal',14)]}),
+ new Item({id:'ether',name:'Ether Cell',description:'Restore 5 MP.',effects:[new Effect('restoreMp',5)]}),
+ new Item({id:'stim',name:'Adrenaline',description:'Empower the next attack.',effects:[new Effect('focus',5)],combatOnly:true})
+];
+const attackList=[
+ {id:'strike',name:'Strike',description:'Reliable single-target hit.',min:9,max:13},
+ {id:'heavy',name:'Heavy Blow',description:'Slow, high-impact attack.',min:14,max:18},
+ {id:'quick',name:'Quick Jab',description:'Light hit that disrupts.',min:6,max:9,weaken:true}
+];
+let battleCategory='attack';
+const battleContext=()=>({state,battle});
+
+function load(){
+ try{const old=JSON.parse(localStorage.getItem('neon-ashes-save-v4')||'null');if(!old)return;
+ const d=defaults();state={...d,...old};
+ const raw=Array.isArray(old.relays)?old.relays:(Array.isArray(old.relayFlags)?old.relayFlags:null);
+ let count=Number(old.relayCount??old.relay??0);if(!Number.isFinite(count))count=0;
+ if(raw)state.relays=raw.map(Boolean).slice(0,3).concat([false,false,false]).slice(0,3);
+ const n=Math.max(count, state.relays.filter(Boolean).length);
+ if(n>=3)state.relays=[true,true,true];else for(let i=0;i<n;i++)state.relays[i]=true;
+ state.relays=state.relays.map(Boolean);
+ state.mp=Math.max(0,Math.min(state.maxMp,Number(old.mp??d.mp)||0));
+ state.inventory={...d.inventory,...(old.inventory||{})};
+ state.hostiles=Array.isArray(old.hostiles)?old.hostiles:[true,true];
+ state.cleared=Array.isArray(old.cleared)?old.cleared:[];
+ state.looted=Array.isArray(old.looted)?old.looted:[];
+ state.journal=Array.isArray(old.journal)?old.journal:d.journal;
+ state.crew=Array.isArray(old.crew)?old.crew:d.crew;
+ state.room=typeof old.room==='number'?old.room:(typeof old.interior==='number'?old.interior:null);
+ if(state.room!==null&&(!Number.isInteger(state.room)||state.room<0||state.room>3))state.room=null;
+ if(old.worldLayout!==2){if(state.room===null)state.y+=MAP_OFFSET;state.worldLayout=2;}
+ state.x=Math.max(1,Math.min(18,Number(state.x)||10));state.y=Math.max(1,Math.min(rows-2,Number(state.y)||defaults().y));
+ if(state.relays.every(Boolean))state.gateOpen=true;
+ }catch(e){state=defaults()}
+}
+function save(){try{localStorage.setItem('neon-ashes-save-v4',JSON.stringify({...state,relayCount:state.relays.filter(Boolean).length}));}catch(e){}}
+function relayCount(){return state.relays.filter(Boolean).length}
+function say(t){lastInfo=t;$('statusText').textContent=t}
+function hpUI(){$('hpPill').textContent='HP '+state.hp+'/'+state.maxHp;$('mpPill').textContent='MP '+state.mp+'/'+state.maxMp;$('relayPill').textContent='RELAYS '+relayCount()+'/3'}
+function setScreen(s){
+ if(s!=='field')stopHold();
+ screen=s;
+ $('joystick').style.display=s==='field'?'block':'none';
+ $('leftControls').style.display=s==='field'?'grid':'none';
+ const battleMode=s==='battle';
+ $('dock').style.display=battleMode?'none':'grid';
+ $('battleDock').style.display=battleMode?'grid':'none';
+ $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.screen===s));
+ $('whereText').textContent=s.toUpperCase();
+ $('controls').style.visibility=['field','map'].includes(s)?'visible':'hidden';
+ if(s==='field')say(state.room===null?'Find the three relays. Follow the gold marker on your map.':roomNames[state.room]+' // Search the room.');
+ if(s==='map')say('District overview // your position, buildings, relay progress and next objective.');
+ if(s==='crew')say('Party dossiers // tap Kira, Vex or Morrow to inspect.');
+ if(s==='journal')say('Mission log // Chapter '+state.chapter);
+ render();
+}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function line(x,y,w,h,c){rect(x,y,w,h,c)}
+function text(t,x,y,c='#d8e8e8',size=7,align='left'){const readableSize=Math.max(7,size*1.25);ctx.fillStyle=c;ctx.font='bold '+readableSize+'px monospace';ctx.textAlign=align;ctx.fillText(t,x,y);ctx.textAlign='left'}
+function poly(points,c){ctx.fillStyle=c;ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill()}
+function noise(x,y){return ((x*17+y*31+x*y*7)%11)}
+function drawRain(){for(let i=0;i<Math.max(30,Math.floor(W*H/2400));i++){let x=(i*47+frame*2)%W,y=(i*29+frame*3)%H;line(x,y,1,4,'#355366')}}
+function drawGround(){rect(0,0,W,H,'#172a32');for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){let px=x*T,py=y*T;let v=noise(x,y);rect(px,py,16,16,v<3?'#1a3038':v<6?'#1d333b':'#20353c');if(v===1)rect(px+3,py+4,3,1,'#38515a');if(v===4)rect(px+11,py+11,2,1,'#40515a');if((x*3+y*5)%17===0)rect(px+6,py+7,4,1,'#30464e')}
+ // A north-south service road connects the original cross street to the added blocks.
+ for(let y=0;y<rows;y++){rect(9*T,y*T,2*T,16,'#263b42');if(y%2===0)rect(9*T+7,y*T+7,18,1,'#617078')}
+ for(let y=5+MAP_OFFSET;y<9+MAP_OFFSET;y++){rect(7*T,y*T,6*T,16,'#263b42');if(y%2===0)rect(8*T,y*T+7,3,1,'#617078')}
+ for(let x=0;x<cols;x++)rect(x*T,(8+MAP_OFFSET)*T,16,1,'#42545b');
+ for(let i=0;i<Math.max(16,rows);i++){let x=(i*37+12)%W,y=(i*53+29)%H;rect(x,y,4,1,'#52636b');}
+}
+function drawBuilding(b){
+ const {x,y,w,h,tone}=b,px=x*T,py=y*T,bw=w*T,bh=h*T;
+ const walls=['#43545c','#46565b','#574f4b','#40525e'];
+ const roofs=['#1d3039','#25343b','#342f31','#20313e'];
+ const lit=['#a9c7b9','#c4c29a','#d2a47a','#a4c3c9'];
+ const labels=['STATION','CLINIC','FLOODLINE','ARCHIVE'];
+ const threshold=b.door.threshold;
+ const doorX=threshold.x*T+T/2;
+ const northEntry=threshold.y<b.y;
+
+ // One foundation and one shadow keep every footprint grounded on the same plane.
+ rect(px-3,py+7,bw+6,bh+5,'#08141b');
+ rect(px-1,py+5,bw+2,bh-2,'#111f27');
+ rect(px,py+9,bw,bh-11,walls[tone]);
+ rect(px+3,py+12,bw-6,bh-16,'#526168');
+
+ // Roof cornice: broad cap, narrow highlight and restrained drainage details.
+ rect(px-2,py+5,bw+4,5,'#718087');
+ rect(px+1,py+3,bw-2,3,roofs[tone]);
+ rect(px+5,py+1,bw-10,3,'#849097');
+ rect(px+8,py+7,bw-16,2,'#263943');
+ rect(px+8,py+bh-5,bw-16,2,'#344953');
+
+ // Three aligned windows share one frame and mullion design.
+ const windowY=northEntry?py+bh-15:py+15;
+ const windowXs=[px+8,px+bw/2-5,px+bw-18];
+ windowXs.forEach((wx,i)=>{
+  const doorWindowOverlap=Math.abs((wx+5)-doorX)<10;
+  if(doorWindowOverlap)return;
+  rect(wx-2,windowY-2,14,13,'#182a33');
+  rect(wx,windowY,10,8,lit[tone]);
+  rect(wx+4,windowY,2,8,'#344b54');
+  rect(wx,windowY+4,10,1,'#314650');
+  rect(wx-2,windowY+9,14,2,'#829196');
+ });
+
+ // A single recessed doorway is cut into the correct side of the building.
+ // Top row buildings open south; bottom row buildings open north.
+ const doorY=northEntry?py+10:py+bh-23;
+ rect(doorX-8,doorY,16,24,'#172a34');
+ rect(doorX-6,doorY+2,12,22,'#8b9a99');
+ rect(doorX-4,doorY+3,8,19,'#293c46');
+ rect(doorX+2,doorY+12,1,2,'#f2c978');
+ rect(doorX-10,doorY+22,20,3,'#a6b4b2');
+ const stepY=northEntry?py-2:py+bh-2;
+ rect(doorX-10,stepY,20,4,'#b39162');
+ rect(doorX-7,stepY+1,14,2,'#594c3e');
+
+ // Plaque, roof equipment and corner lamps make the four buildings distinct but coherent.
+ rect(px+bw/2-27,py-9,54,7,'#10212a');
+ text(labels[tone],px+bw/2,py-3,'#d8e5dc',5,'center');
+ rect(px+9,py+7,11,2,'#8d9a9a');
+ rect(px+bw-20,py+7,11,2,'#8d9a9a');
+ rect(px+4,py+bh-8,2,2,'#e4c27b');
+ rect(px+bw-6,py+bh-8,2,2,'#e4c27b');
+}
+function drawProps(){const props=[{x:8,y:3,t:0},{x:11,y:10,t:1},{x:12,y:5,t:2},{x:7,y:11,t:3},{x:8,y:7,t:4},{x:12,y:7,t:4}];if(portraitLayout)props.push({x:4,y:rows-5-MAP_OFFSET,t:0},{x:16,y:rows-7-MAP_OFFSET,t:1},{x:6,y:rows-4-MAP_OFFSET,t:2},{x:14,y:rows-3-MAP_OFFSET,t:4},{x:3,y:5,t:3},{x:16,y:4,t:0});for(const p of props){let x=p.x*T,y=(p.y+MAP_OFFSET)*T;if(p.t===0){rect(x+4,y+8,8,7,'#334a4c');rect(x+5,y+5,6,4,'#4f6b61');rect(x+7,y+2,3,5,'#8ca88c')}if(p.t===1){rect(x+3,y+7,10,8,'#3a4850');rect(x+4,y+5,8,2,'#7a8583');rect(x+5,y+9,6,1,'#1a2830')}if(p.t===2){rect(x+7,y+3,2,10,'#46535a');rect(x+4,y+4,8,5,'#263b4b');rect(x+5,y+5,6,3,'#e6bd73')}if(p.t===3){rect(x+4,y+7,9,8,'#76594b');rect(x+5,y+5,7,3,'#9b7460');rect(x+5,y+10,7,1,'#493b38')}if(p.t===4){rect(x+7,y+3,2,10,'#49575d');rect(x+3,y+5,10,6,'#2c4855');rect(x+5,y+6,6,3,'#5a9e9c')}}
+ // Puddles catch reflected window light.
+ for(let i=0;i<Math.max(8,Math.floor(rows/2));i++){let x=(i*61+21)%300,y=(i*43+45)%H;rect(x,y,7,2,'#34515c');rect(x+2,y-1,3,1,'#65898a')}
+}
+function drawRelay(r,i){let px=r.x*T+8,py=r.y*T+8,active=state.relays[i];rect(px-5,py-5,10,10,active?'#3c887f':'#705d40');rect(px-3,py-3,6,6,active?'#9af1d0':'#f4c879');rect(px-1,py-1,2,2,'#f9ffff');if(!active){rect(px-1,py-9,2,3,'#f0c875');rect(px-8,py-1,3,2,'#f0c875');rect(px+5,py-1,3,2,'#f0c875')}}
+function drawKira(x,y,dir=2,walk=0,scale=1){ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);const bob=walk%2?1:0;
+ // Shadow, boots, coat, skin and dark hair are deliberately drawn as reusable pixel clusters.
+ rect(-7,8,14,3,'#0a1319');rect(-5,5+bob,4,5,'#17242e');rect(1,5-bob,4,5,'#17242e');rect(-5,7+bob,4,2,'#52616a');rect(1,7-bob,4,2,'#52616a');
+ rect(-6,-2,12,9,'#4e7d85');rect(-5,-1,10,7,'#6c9ca0');rect(-7,0,3,5,'#324c5b');rect(4,0,3,5,'#324c5b');rect(-2,1,4,4,'#b4b6a2');
+ rect(-5,-9,10,8,'#c3a38c');rect(-6,-10,12,5,'#242c3b');rect(-6,-7,3,4,'#242c3b');rect(3,-7,3,4,'#242c3b');rect(-3,-6,1,1,'#27323a');rect(2,-6,1,1,'#27323a');
+ if(dir===0){rect(-6,-10,12,5,'#172331');rect(-5,-4,10,2,'#bda38e')}if(dir===1){rect(3,-10,4,7,'#202a38');rect(3,-5,3,1,'#e6c4a4')}if(dir===3){rect(-7,-10,4,7,'#202a38')}
+ rect(3,1,2,3,'#e8c87d');ctx.restore()}
+function drawEnemy(x,y,kind='scout',scale=1){ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);rect(-9,8,18,3,'#081118');if(kind==='husk'){rect(-7,-8,14,16,'#34444c');rect(-5,-12,10,7,'#5a6263');rect(-4,-5,8,7,'#778580');rect(-6,0,4,7,'#222f38');rect(2,0,4,7,'#222f38');rect(-3,-9,2,2,'#d77b70');rect(2,-9,2,2,'#d77b70');rect(-10,-2,3,6,'#7d625c');rect(7,-2,3,6,'#7d625c')}else{rect(-7,-7,14,12,'#3b6871');rect(-5,-12,10,7,'#293943');rect(-9,-4,18,4,'#608c91');rect(-3,-4,6,3,'#f0b96d');rect(-3,4,3,5,'#24333c');rect(2,4,3,5,'#24333c');rect(-2,-10,4,2,'#a5d1c5')}ctx.restore()}
+function drawGate(){let open=state.gateOpen,gy=MAP_OFFSET*T;rect(9*T,gy,2*T,2,'#111d27');rect(9*T+2,gy+2,28,17,open?'#174b4a':'#273d49');rect(9*T+5,gy+3,22,14,open?'#5ac6b2':'#415762');rect(9*T+8,gy+5,16,12,open?'#b5e8cf':'#182b36');rect(9*T+10,gy+6,12,11,open?'#12363a':'#0b1720');for(let i=0;i<4;i++)rect(9*T+3+i*7,gy,2,3,'#76868b');text(open?'WARDEN GATE OPEN':'WARDEN GATE',160,gy+31,open?'#8cf0d2':'#b9c6c9',6,'center')}
+function drawWorld(){
+ rect(0,0,W,H,'#0b1821');ctx.save();
+ // Camera follows Kira while preserving the same world geometry used by the map.
+ const cameraX=Math.round(W/2-(state.x*T+8)),cameraY=Math.round(H/2-(state.y*T+11));
+ ctx.translate(cameraX,cameraY);
+ if(state.room===null){
+  drawGround();
+  buildings.forEach(drawBuilding);
+  drawProps();
+  relaySpots.forEach((r,i)=>{
+   if(!state.relays[i])drawRelay(r,i);
+   else{rect(r.x*T+6,r.y*T+6,4,4,'#39857c');rect(r.x*T+7,r.y*T+7,2,2,'#c7ffe6')}
+  });
+  drawGate();
+  const host=[{x:8,y:6+MAP_OFFSET,alive:state.hostiles[0]},{x:12,y:10+MAP_OFFSET,alive:state.hostiles[1]}];
+  host.forEach((e,i)=>{if(e.alive)drawEnemy(e.x*T+8,e.y*T+9,i?'husk':'scout')});
+  drawKira(state.x*T+8,state.y*T+11,facing,walkFrame);
+ }else{
+  drawRoom();
+ }
+ ctx.restore();drawRain();
+}
+function roomLootTile(){return {x:10,y:Math.max(5,rows-7)}}
+function drawRoom(){const loot=roomLootTile(),enemyY=rows-10,deskY=rows-13;rect(0,0,W,H,'#222b32');rect(12,12,296,H-24,'#3b4549');rect(17,17,286,H-34,'#4d5453');for(let x=22;x<300;x+=20)rect(x,20,1,H-40,'#606966');for(let y=24;y<H-20;y+=20)rect(20,y,280,1,'#626b67');rect(20,20,280,16,'#26333c');text(roomNames[state.room],160,31,'#e6d8b9',9,'center');
+ for(let i=0;i<5;i++){let x=35+i*52;rect(x,53,22,18,'#243b49');rect(x+2,55,18,14,'#91a89d');rect(x+10,55,1,14,'#35474f')}
+ rect(48,deskY*T+5,55,24,'#6d6053');rect(51,deskY*T,49,6,'#8e7f6a');rect(200,deskY*T+22,66,26,'#52616a');rect(205,deskY*T+17,56,6,'#8b9997');
+ if(!state.cleared.includes(state.room))drawEnemy(210,enemyY*T+8,state.room%2?'husk':'scout');
+ if(!state.looted.includes('room'+state.room)){rect(loot.x*T,loot.y*T,15,12,'#946c42');rect(loot.x*T+2,loot.y*T-2,11,3,'#c09a60');rect(loot.x*T+7,loot.y*T,2,8,'#49382d')}
+ const exit=buildings[state.room].door.insideExit;rect(exit.x*T-18,exit.y*T-8,36,12,'#26353e');rect(exit.x*T-7,exit.y*T-7,14,11,'#9c7951');text('EXIT',exit.x*T,exit.y*T-11,'#f2d59b',6,'center');drawKira(state.x*T+8,state.y*T+11,facing,walkFrame);
+}
+function drawMap(){
+ rect(0,0,W,H,'#0b1821');
+ const next=relaySpots.find((r,i)=>!state.relays[i]);
+ text('FLOODLINE // DISTRICT MAP',12,16,'#d3e7e5',8);
+ const objective=state.gateOpen?'OBJECTIVE  REACH THE WARDEN GATE':next?'NEXT  '+next.name.toUpperCase():'OBJECTIVE  ALL RELAYS SYNCHRONISED';
+ text(objective.slice(0,38),12,31,'#e8c98a',6);
+
+ // A deliberately simplified cartographic view: no character-scale props or camera offset.
+ const sx=12.5,sy=9.5,mapX=35,mapY=47;
+ const mx=x=>mapX+x*sx,my=y=>mapY+y*sy;
+ rect(mapX-7,mapY-5,cols*sx+14,rows*sy+10,'#142832');
+ rect(mapX-5,mapY-3,cols*sx+10,rows*sy+6,'#192f39');
+
+ // Streets form a clear cross through the four blocks.
+ rect(mx(9),mapY-3,sx*2,rows*sy+6,'#293e46');
+ rect(mapX-5,my(8+MAP_OFFSET),cols*sx+10,sy*1.2,'#293e46');
+ for(let y=0;y<rows;y+=2)rect(mx(9.9),my(y)+sy*.4,4,2,'#64747a');
+
+ // Low-contrast district grid helps estimate relative position without looking like a tile puzzle.
+ for(let x=0;x<=cols;x+=2)rect(mx(x),mapY,1,rows*sy,'#263c45');
+ for(let y=0;y<=rows;y+=2)rect(mapX,my(y),cols*sx,1,'#263c45');
+
+ const fill=['#465b63','#495b60','#5a504b','#425964'];
+ const edge=['#819397','#8f9b96','#9b8975','#7e969d'];
+ const labels=['STATION','CLINIC','FLAT','ARCHIVE'];
+ buildings.forEach((b,i)=>{
+  const x=mx(b.x),y=my(b.y),w=b.w*sx,h=b.h*sy;
+  rect(x+2,y+3,w,h,'#07141c');
+  rect(x,y,w,h,fill[i]);
+  rect(x+2,y+2,w-4,h-4,'#334951');
+  rect(x+3,y+3,w-6,2,edge[i]);
+  rect(x+5,y+7,w-10,h-14,'#52646a');
+  // Door symbol is derived from the same threshold tile used by INTERACT.
+  const d=b.door.threshold,dx=mx(d.x)+sx/2,dy=my(d.y)+sy/2;
+  const doorY=d.y<b.y?y+1:y+h-5;
+  rect(dx-3,doorY,6,6,'#172a33');
+  rect(dx-2,doorY+1,4,4,'#d3b078');
+  text(labels[i],x+w/2,y+h/2+2,'#f0e6c9',5,'center');
+ });
+
+ // Relays use one unmistakable symbol with colour and shape indicating their state.
+ relaySpots.forEach((r,i)=>{
+  const x=mx(r.x)+sx/2,y=my(r.y)+sy/2,active=state.relays[i];
+  const c=active?'#62c6a4':'#e2b66d';
+  poly([[x,y-5],[x+5,y],[x,y+5],[x-5,y]],c);
+  rect(x-1,y-1,2,2,'#f6fff1');
+  if(i===relayCount()&&!active){
+   rect(x-7,y-8,14,1,'#fff0af');rect(x-7,y+7,14,1,'#fff0af');
+  }
+ });
+
+ // Hostile markers are distinct from objectives but less prominent than the player.
+ if(state.hostiles[0])rect(mx(8)+sx/2-2,my(6+MAP_OFFSET)+sy/2-2,4,4,'#c57975');
+ if(state.hostiles[1])rect(mx(12)+sx/2-2,my(10+MAP_OFFSET)+sy/2-2,4,4,'#c57975');
+
+ // If Kira is inside a building, place her marker inside that building on the overview.
+ const player=state.room===null?{x:state.x,y:state.y}:{
+  x:buildings[state.room].x+buildings[state.room].w/2,
+  y:buildings[state.room].y+buildings[state.room].h/2
+ };
+ const kx=mx(player.x)+sx/2,ky=my(player.y)+sy/2;
+ rect(kx-5,ky-5,10,10,'#55ded2');rect(kx-2,ky-2,4,4,'#f2fffc');
+ text('K',kx,ky+2,'#10242a',4,'center');
+
+ // Gate marker points north, at the actual world gate location.
+ const gx=mx(10)+sx/2,gy=my(2+MAP_OFFSET)+sy/2;
+ rect(gx-6,gy-5,12,10,'#1c3e43');
+ rect(gx-4,gy-4,8,8,state.gateOpen?'#6ed4bd':'#8a9d9a');
+ rect(gx-2,gy-2,4,4,'#152a31');
+ text('N',gx,gy-9,'#a9c7c6',5,'center');
+
+ // Small dotted guide from Kira to the next relay keeps the overview actionable.
+ if(next&&!state.gateOpen){
+  let x=player.x,y=player.y;
+  for(let n=0;n<9;n++){
+   x+=Math.sign(next.x-x);y+=Math.sign(next.y-y);
+   if(x===next.x&&y===next.y)break;
+   rect(mx(x)+sx/2-1,my(y)+sy/2-1,2,2,'#f0d18b');
+  }
+ }
+
+ // Legend and progress are fixed at the bottom, not hidden in the scenery.
+ const ly=H-42;
+ rect(10,ly-8,W-20,34,'#132833');
+ rect(18,ly,6,6,'#55ded2');text('YOU',28,ly+6,'#cfe0df',5);
+ poly([[91,ly-1],[96,ly+4],[91,ly+9],[86,ly+4]],'#e2b66d');text('RELAY',100,ly+6,'#cfe0df',5);
+ rect(160,ly,6,6,'#62c6a4');text('SYNCED',170,ly+6,'#cfe0df',5);
+ rect(244,ly,6,6,'#c57975');text('HOSTILE',254,ly+6,'#cfe0df',5);
+ text('RELAYS  '+relayCount()+'/3',12,H-7,'#83d4c5',6);
+}
+function drawCrew(){
+ rect(0,0,W,H,'#10212b');
+ text('PARTY // OPERATIVE DOSSIERS',14,22,'#d8e8e8',9);
+ const people=[
+  {key:'Kira',kind:'kira',y:Math.floor(H*.17)},
+  {key:'Vex',kind:'scout',y:Math.floor(H*.41)},
+  {key:'Morrow',kind:'husk',y:Math.floor(H*.65)}
+ ];
+ const cardH=Math.max(68,Math.floor(H*.205));
+ people.forEach(p=>{
+  const c=characterSheets[p.key],y=p.y;
+  rect(11,y+3,W-22,cardH,'#0a1821');
+  rect(12,y,W-24,cardH,'#29434e');
+  rect(16,y+4,W-32,cardH-8,'#182e39');
+  rect(18,y+6,W-36,cardH-12,'#1b3540');
+  if(p.kind==='kira')drawKira(43,y+Math.floor(cardH*.52),2,frame%2,1.45);
+  else drawEnemy(43,y+Math.floor(cardH*.52),p.kind,1.05);
+
+  text(c.name.toUpperCase()+'  //  '+c.className.toUpperCase(),72,y+18,'#f3d49b',7);
+  text(c.role.toUpperCase(),72,y+32,'#a7bdc2',6);
+  text('LV '+c.level+'   SPD '+c.speed+'   POW '+c.power+'   DEF '+c.defence,72,y+46,'#c8d7d8',5.5);
+
+  const hp=p.key==='Kira'?state.hp:c.hp,maxHp=p.key==='Kira'?state.maxHp:c.hp;
+  const mp=p.key==='Kira'?state.mp:c.mp,maxMp=p.key==='Kira'?state.maxMp:c.mp;
+  const barX=72,barW=W-100;
+  rect(barX,y+cardH-23,barW,4,'#4c3035');
+  rect(barX,y+cardH-23,Math.max(1,barW*hp/maxHp),4,'#75c7b0');
+  text('HP '+hp+'/'+maxHp+'   MP '+mp+'/'+maxMp,barX,y+cardH-9,'#83d9cb',5.5);
+ });
+ text('TAP A DOSSIER TO VIEW EQUIPMENT AND ABILITIES',14,Math.floor(H*.92),'#9fc7c9',5.5);
+}
+function wrapJournalLine(value,maxWidth,fontSize){
+ ctx.save();ctx.font='bold '+fontSize+'px monospace';
+ const words=String(value).split(/\s+/),lines=[];let line='';
+ for(const word of words){
+  const test=line?line+' '+word:word;
+  if(line&&ctx.measureText(test).width>maxWidth){lines.push(line);line=word}
+  else line=test;
+ }
+ if(line)lines.push(line);
+ ctx.restore();return lines;
+}
+function drawJournal(){
+ rect(0,0,W,H,'#10212b');
+ text('MISSION LOG',14,22,'#d9e9e9',9);
+ rect(10,30,300,H-42,'#1a303b');
+ text('CHAPTER '+state.chapter+' // THE FLOODLINE',18,46,'#e4c98f',7);
+
+ const next=relaySpots.find((r,i)=>!state.relays[i]);
+ const objective=state.chapter>=3?'The signal beyond the gate is waiting.':
+  state.gateOpen?'Reach the Warden Gate to the north.':
+  next?'Locate and synchronise '+next.name+'.':'Synchronise all three relays.';
+ rect(18,58,284,Math.floor(H*.17),'#203945');
+ text('ACTIVE OBJECTIVE',27,76,'#e4c98f',7);
+ const objectiveLines=wrapJournalLine(objective,260,8);
+ objectiveLines.slice(0,2).forEach((line,i)=>text(line,27,96+i*15,'#d3e0df',6));
+ text('RELAYS  '+relayCount()+'/3',27,126,'#83d4c5',7);
+
+ const footer=Math.floor(H*.92);
+ const start=Math.floor(H*.29),lineHeight=14;
+ text('RECENT EVENTS',18,start,'#e4c98f',7);
+ let y=start+18;
+ const entries=state.journal.slice(-12);
+ entries.forEach(entry=>{
+  if(y>=footer-12)return;
+  const lines=wrapJournalLine(entry,265,8);
+  rect(19,y-6,3,3,'#79c8c0');
+  lines.slice(0,2).forEach((line,i)=>{
+   if(y+i*lineHeight<footer-8)text(line,27,y+i*lineHeight,'#cad9da',6);
+  });
+  y+=Math.max(1,Math.min(2,lines.length))*lineHeight+3;
+ });
+ rect(18,footer,284,19,'#203945');
+ text('FIELD LOG // FLOODLINE SECTOR 09',27,footer+13,'#9fc6c7',6);
+}
+function drawBattle(){let e=battle?.enemy||{name:'WARDEN SCOUT',kind:'scout'};rect(0,0,W,H,'#111f2b');if(!portraitLayout){for(let i=0;i<10;i++){let x=i*35-10;poly([[x,135],[x+17,90],[x+34,135]],'#1c333d');rect(x+8,118,3,34,'#29414a')}rect(0,150,320,74,'#1a2d34');for(let i=0;i<12;i++)rect(i*28,155+(i%3)*12,18,2,'#34515a');rect(10,10,120,58,'#0c1b25');rect(11,11,118,56,'#1b303b');text(e.name.toUpperCase(),18,24,'#ebdfc0',7);text('WARDEN HOSTILE',18,36,'#91abb4',6);rect(18,44,98,7,'#4c3035');rect(19,45,Math.max(0,96*(battle.enemyHp/battle.enemyMax)),5,'#d47978');text('HP '+battle.enemyHp+'/'+battle.enemyMax,18,62,'#cbdada',6);rect(187,158,123,55,'#0c1b25');rect(188,159,121,53,'#1b303b');text('KIRA',196,173,'#eddfbf',7);text('HP '+state.hp+'/'+state.maxHp,196,186,'#a5ded1',6);rect(196,192,102,7,'#4c3035');rect(197,193,Math.max(0,100*(state.hp/state.maxHp)),5,'#75c7b0');drawEnemy(249,96,e.kind||'scout',1.85);drawKira(76,158,0,frame%2,1.7);drawRain();return;}
+ const floor=Math.floor(H*.72);for(let i=0;i<16;i++){let x=i*25-10;poly([[x,floor],[x+12,H*.34+(i%3)*15],[x+28,floor]],'#1c333d');rect(x+8,H*.48,3,floor-H*.48,'#29414a')}rect(0,floor,W,H-floor,'#1a2d34');for(let i=0;i<Math.max(12,Math.floor(W/12));i++)rect(i*28,floor+8+(i%3)*14,18,2,'#34515a');rect(10,12,150,58,'#0c1b25');rect(11,13,148,56,'#1b303b');text(e.name.toUpperCase(),18,27,'#ebdfc0',8);text('WARDEN HOSTILE',18,41,'#91abb4',6);rect(18,49,120,8,'#4c3035');rect(19,50,Math.max(0,118*(battle.enemyHp/battle.enemyMax)),6,'#d47978');text('HP '+battle.enemyHp+'/'+battle.enemyMax,18,67,'#cbdada',7);drawEnemy(248,Math.floor(H*.32),e.kind||'scout',2.35);
+ const heroY=Math.floor(H*.79);drawKira(73,heroY,0,frame%2,2.25);rect(167,heroY-28,142,64,'#0c1b25');rect(168,heroY-27,140,62,'#1b303b');text('KIRA',178,heroY-9,'#eddfbf',9);text('HP '+state.hp+'/'+state.maxHp,178,heroY+7,'#a5ded1',7);rect(178,heroY+15,116,8,'#4c3035');rect(179,heroY+16,Math.max(0,114*(state.hp/state.maxHp)),6,'#75c7b0');text('OPERATIVE // SPEED '+(battle?.playerSpeed||8),178,heroY+31,'#9eb8c0',6);drawRain();
+}
+function drawEvent(){rect(0,0,W,H,'#091720');const gateY=Math.floor(H*.28),floorY=Math.floor(H*.73);for(let i=0;i<20;i++){let x=i*17-10;poly([[x,floorY],[x+10,gateY-25+(i%3)*15],[x+22,floorY]],'#1b3039')}rect(0,floorY,W,H-floorY,'#132b31');rect(112,gateY-30,96,floorY-gateY+30,'#29545a');rect(124,gateY-20,72,floorY-gateY+20,'#a0d9c1');rect(132,gateY-14,56,floorY-gateY+14,'#0e292e');for(let i=0;i<8;i++)rect(118+i*12,gateY-36,2,10,'#e3c17a');text('THE WARDEN GATE',160,gateY-48,'#edd69d',9,'center');drawKira(90,Math.floor(H*.78),1,frame%2,2);drawRain()}
+function render(){ctx.clearRect(0,0,W,H);if(screen==='field')drawWorld();else if(screen==='map')drawMap();else if(screen==='crew')drawCrew();else if(screen==='journal')drawJournal();else if(screen==='battle')drawBattle();else if(screen==='event')drawEvent();hpUI();$('whereText').textContent=screen.toUpperCase();if(battle)renderBattleMenu();}
+class DialogueBox{
+ constructor(root){this.root=root;this.action=null}
+ open({speaker='SYSTEM',title='MESSAGE',text='',button='CONTINUE',action=null,choices=null}){
+  $('dialogSpeaker').textContent=speaker.toUpperCase();$('dialogTitle').textContent=title;$('dialogText').textContent=text;
+  const host=$('dialogChoices');host.replaceChildren();this.action=action;
+  const main=$('dialogButton');
+  if(Array.isArray(choices)&&choices.length){
+   main.style.display='none';
+   choices.forEach(choice=>{
+    const b=document.createElement('button');b.type='button';b.disabled=!!choice.disabled;
+    const label=document.createElement('span');label.textContent=choice.label;b.appendChild(label);
+    if(choice.description){const small=document.createElement('small');small.textContent=choice.description;b.appendChild(small)}
+    b.addEventListener('click',()=>{if(b.disabled)return;const fn=choice.action;this.close();if(fn)fn()});host.appendChild(b);
+   });
+  }else{main.style.display='block';main.textContent=button}
+  this.root.classList.add('show');
+ }
+ close(){this.root.classList.remove('show');const fn=this.action;this.action=null;$('dialogButton').style.display='block';if(fn)fn()}
+}
+const dialogueBox=new DialogueBox($('overlay'));
+function showDialog(title,body,btn,action){dialogueBox.open({speaker:'SYSTEM',title,text:body,button:btn,action})}
+function showChoiceDialog(speaker,title,body,choices){dialogueBox.open({speaker,title,text:body,choices})}
+function closeDialog(){dialogueBox.close()}
+$('dialogButton').addEventListener('click',closeDialog);
+$('dismissHint').addEventListener('click',()=>$('installHint').style.display='none');
+function doorForRoom(i){return doors.find(d=>d.room===i)}
+function openRoom(i){const door=doorForRoom(i);if(!door)return;state.room=i;state.x=door.insideSpawn.x;state.y=door.insideSpawn.y;save();setScreen('field');say('You entered '+roomNames[i]+'.');if(!state.cleared.includes(i))startBattle({id:'room'+i,name:i%2?'Signal Husk':'Warden Scout',kind:i%2?'husk':'scout',hp:i%2?28:23,attack:i%2?5:4,reward:8+2*i,room:i});}
+function nearestDoor(){return doors.find(d=>Math.abs(d.x-state.x)+Math.abs(d.y-state.y)<=1)}
+function nearInteriorExit(){if(state.room===null)return false;const door=doorForRoom(state.room);return !!door&&Math.abs(door.insideExit.x-state.x)+Math.abs(door.insideExit.y-state.y)<=1}
+function exitRoom(){const door=doorForRoom(state.room);if(!door)return;state.room=null;state.x=door.outside.x;state.y=door.outside.y;save();say('Back outside '+buildings[door.room].name+'.');render();}
+function solid(x,y){if(x<1||x>18||y<1||y>rows-2)return true;if(state.room!==null)return x<1||x>18||y<1||y>rows-2;for(const b of buildings){if(x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h){if(doors.some(d=>d.x===x&&d.y===y))return false;return true}}if(y===0)return true;return false}
+function nearRelay(){return relaySpots.findIndex(r=>Math.abs(r.x-state.x)+Math.abs(r.y-state.y)<=1)}
+function interact(){if(screen!=='field')return;if(state.room!==null){if(nearInteriorExit()){exitRoom();return}let key='room'+state.room;const loot=roomLootTile();if(!state.looted.includes(key)&&Math.abs(state.x-loot.x)<=2&&Math.abs(state.y-loot.y)<=1){state.looted.push(key);state.credits+=6;state.journal.push('Recovered supplies from '+roomNames[state.room]+'.');save();say('Supply crate opened. +6 credits.');return}say('Nothing to interact with here.');return}
+ const ri=nearRelay();if(ri>=0){if(state.relays[ri]){say(relaySpots[ri].name+' is already synchronised.');return}state.relays[ri]=true;state.journal.push(relaySpots[ri].name+' synchronised.');save();if(relayCount()===3){state.gateOpen=true;state.chapter=2;state.journal.push('All relays active. The Warden Gate has opened.');save();setScreen('event');say('A deeper signal answers from the north.');$('dock').style.display='none';showDialog('WARDEN RESPONSE','All three relays are synchronised. The signal is no longer repeating — it is answering. A gate has opened to the north. Something is waiting beyond it.','CONTINUE',()=>{setScreen('field');$('dock').style.display='grid';say('The Warden Gate is open. Reach the northern gate.');});}else{say(relaySpots[ri].name+' synchronised. '+relayCount()+'/3 relays active.');}return}
+ const d=nearestDoor();if(d){openRoom(d.room);return}
+ if(state.gateOpen&&state.y<=2+MAP_OFFSET&&Math.abs(state.x-10)<=1){startBattle({id:'warden',name:'Warden Sentinel',kind:'husk',hp:48,attack:7,reward:35,boss:true});return}
+ say('Move next to a relay, door or gate and press INTERACT.');}
+function move(dx,dy){if(screen!=='field')return;let nx=state.x+dx,ny=state.y+dy;facing=dx<0?3:dx>0?1:dy<0?0:2;if(solid(nx,ny))return;state.x=nx;state.y=ny;walkFrame++;if(state.room===null){if(state.gateOpen&&ny===1+MAP_OFFSET&&Math.abs(nx-10)<=1){startBattle({id:'warden',name:'Warden Sentinel',kind:'husk',hp:48,attack:7,reward:35,boss:true});return}checkHostiles()}else{if(nearInteriorExit()){say('The exit is behind you. Press INTERACT.')}else if(!state.cleared.includes(state.room)&&state.x>=8&&state.y>=Math.max(5,rows-11))startBattle({id:'room'+state.room,name:state.room%2?'Signal Husk':'Warden Scout',kind:state.room%2?'husk':'scout',hp:state.room%2?28:23,attack:5,reward:8+2*state.room,room:state.room})}
+ save();render()}
+function checkHostiles(){const h=[{x:8,y:6+MAP_OFFSET,alive:state.hostiles[0],name:'Warden Scout',kind:'scout',hp:23,attack:4,reward:7,id:'scout'},{x:12,y:10+MAP_OFFSET,alive:state.hostiles[1],name:'Signal Husk',kind:'husk',hp:28,attack:5,reward:10,id:'husk'}];for(const e of h){if(e.alive&&Math.max(Math.abs(e.x-state.x),Math.abs(e.y-state.y))<=2){startBattle(e);return}}}
+function startBattle(e){if(screen==='battle')return;const playerSpeed=8;const enemySpeed=Number(e.speed)||(e.boss?7:(e.kind==='husk'?5:6));battle={enemy:e,enemyHp:e.hp,enemyMax:e.hp,guard:false,weaken:false,focusBonus:0,playerSpeed,enemySpeed,phase:'player',phaseStarted:Date.now(),phaseDuration:0};battleCategory='attack';setScreen('battle');beginPlayerTurn();renderBattleMenu();}
+function finishBattle(win){let e=battle.enemy;if(win){state.credits+=e.reward||6;if(e.room!==undefined){if(!state.cleared.includes(e.room))state.cleared.push(e.room)}else if(e.id==='scout')state.hostiles[0]=false;else if(e.id==='husk')state.hostiles[1]=false;state.journal.push(e.name+' defeated. +'+(e.reward||6)+' credits.');if(e.boss){state.chapter=3;state.journal.push('The Warden Sentinel fell. The gate beyond the Floodline is open.');}save();battle=null;if(e.boss){setScreen('event');$('dock').style.display='none';showDialog('CHAPTER COMPLETE','The Warden signal falls silent. Beyond the gate, a new district waits — and the signal has already reached it.','CONTINUE',()=>{setScreen('field');$('dock').style.display='grid';say('Chapter 1 complete. The next district is beyond this demo.');});}else{setScreen('field');say(e.name+' defeated. +'+e.reward+' credits.');}}else{battle=null;state.hp=Math.max(8,Math.floor(state.maxHp*.55));state.room=null;state.x=10;state.y=7;save();setScreen('field');say('Kira was extracted to the relay hub. HP restored to 55%.');}}
+function setBattlePhase(phase,message,duration){if(!battle)return;battle.phase=phase;battle.phaseStarted=Date.now();battle.phaseDuration=duration||0;$('battleText').textContent=message;render();}
+function beginPlayerTurn(){if(!battle)return;const windowMs=Math.max(9000,Math.min(15000,10500+(battle.playerSpeed-battle.enemySpeed)*850));setBattlePhase('player','Kira is ready. Choose an action.',windowMs);}
+function beginEnemyTurn(timedOut=false){if(!battle)return;const windup=Math.max(850,Math.min(2200,2200-(battle.enemySpeed-4)*260));const msg=timedOut?'Kira hesitates — '+battle.enemy.name+' seizes the opening.':battle.enemy.name+' is preparing to strike...';setBattlePhase('enemyWindup',msg,windup);}
+function resolveEnemyAttack(){if(!battle)return;if(battle.enemyHp<=0){finishBattle(true);return}let dmg=battle.enemy.attack||4;if(battle.weaken)dmg=Math.max(1,dmg-3);if(battle.guard)dmg=Math.max(1,Math.floor(dmg/2));battle.weaken=false;battle.guard=false;state.hp=Math.max(0,state.hp-dmg);hpUI();setBattlePhase('enemyResult',battle.enemy.name+' hits Kira for '+dmg+' damage!',1550);}
+function updateBattleClock(){if(!battle)return;const now=Date.now(),elapsed=Math.max(0,now-battle.phaseStarted),duration=battle.phaseDuration||1;let fill=1,label='';if(battle.phase==='player'){const remaining=Math.max(0,duration-elapsed);fill=remaining/duration;label='KIRA SPEED '+battle.playerSpeed+' // ACT IN '+(remaining/1000).toFixed(1)+'s';if(remaining<=0)beginEnemyTurn(true);}else if(battle.phase==='enemyWindup'){fill=Math.min(1,elapsed/duration);label=battle.enemy.name.toUpperCase()+' // SPEED '+battle.enemySpeed+' // WIND-UP';if(elapsed>=duration)resolveEnemyAttack();}else if(battle.phase==='playerResult'){fill=1;label='ACTION RESOLVED // ENEMY RESPONSE INCOMING';if(elapsed>=duration){if(battle.enemyHp<=0)finishBattle(true);else beginEnemyTurn(false);}}else if(battle.phase==='enemyResult'){fill=1;label='HOSTILE ACTION RESOLVED';if(elapsed>=duration){if(state.hp<=0)finishBattle(false);else beginPlayerTurn();}}else{label='BATTLE // SPEED '+battle.playerSpeed;}const bar=$('tempoFill');if(bar)bar.style.width=(Math.max(0,Math.min(1,fill))*100)+'%';const meta=$('tempoMeta');if(meta)meta.textContent=label;}
+function renderBattleMenu(){
+ const cats=$('battleCategories'),opts=$('battleOptions');if(!cats||!opts)return;
+ cats.querySelectorAll('[data-category]').forEach(b=>b.classList.toggle('active',b.dataset.category===battleCategory));
+ const entries=battleCategory==='attack'?attackList:battleCategory==='spell'?spellBook:itemCatalog;
+ opts.replaceChildren();
+ entries.forEach(entry=>{
+  const b=document.createElement('button');b.type='button';b.dataset.choice=entry.id;
+  const label=document.createElement('span');label.textContent=entry.name;b.appendChild(label);
+  const small=document.createElement('small');
+  if(battleCategory==='spell')small.textContent=entry.cost+' MP · '+entry.description;
+  else if(battleCategory==='item')small.textContent='×'+Number(state.inventory[entry.id]||0)+' · '+entry.description;
+  else small.textContent=entry.description;
+  b.appendChild(small);
+  let disabled=!battle||battle.phase!=='player';
+  if(battleCategory==='spell')disabled=disabled||state.mp<entry.cost;
+  if(battleCategory==='item')disabled=disabled||!entry.canUse(battleContext());
+  b.disabled=disabled;opts.appendChild(b);
+ });
+}
+function battleMove(category,id){
+ if(!battle||battle.phase!=='player')return;
+ const ctx=battleContext();let msg='';
+ if(category==='attack'){
+  const a=attackList.find(x=>x.id===id);if(!a)return;
+  let dmg=a.min+Math.floor(Math.random()*(a.max-a.min+1));
+  if(battle.focusBonus){dmg+=battle.focusBonus;battle.focusBonus=0}
+  new Effect('damage',dmg).apply(ctx);
+  if(a.weaken)new Effect('weaken').apply(ctx);
+  msg='Kira uses '+a.name+' for '+dmg+' damage.'+(a.weaken?' The target is disrupted.':'');
+ }else if(category==='spell'){
+  const spell=spellBook.find(x=>x.id===id);if(!spell)return;
+  if(!spell.canUse(ctx)){say('Not enough MP for '+spell.name+'.');return}
+  msg=spell.name+': '+spell.use(ctx)+'.';
+ }else if(category==='item'){
+  const item=itemCatalog.find(x=>x.id===id);if(!item)return;
+  if(!item.canUse(ctx)){say(item.name+' is unavailable.');return}
+  msg=item.name+': '+item.use(ctx)+'.';
+ }else return;
+ save();hpUI();renderBattleMenu();setBattlePhase('playerResult',msg,1600);
+}
+
+function openCharacterSheet(name='Kira'){
+ const c=characterSheets[name];if(!c)return;
+ const detail=name==='Kira'?'CURRENT CONDITION\nHP '+state.hp+'/'+state.maxHp+'   MP '+state.mp+'/'+state.maxMp:
+  'CONDITION\nOn field duty · available for deployment';
+ const body='LEVEL '+c.level+'  //  '+c.className+'\n'+c.role+'\n\nPOWER '+c.power+'   DEFENCE '+c.defence+'   SPEED '+c.speed+'\n\nEQUIPMENT\n'+c.equipment+'\n\nABILITIES\n'+c.abilities+'\n\n'+detail;
+ showDialog('DOSSIER // '+name.toUpperCase(),body,'CLOSE');
+}
+function useFieldItem(id){
+ const item=itemCatalog.find(x=>x.id===id);if(!item)return;
+ if(item.combatOnly){say(item.name+' can only be used during combat.');return}
+ if(id==='medkit'&&state.hp>=state.maxHp){say('Kira is already at full HP.');return}
+ if(id==='ether'&&state.mp>=state.maxMp){say('Kira is already at full MP.');return}
+ const result=item.use(battleContext());if(result.startsWith('No '))return;
+ save();hpUI();say(item.name+' used: '+result+'.');
+}
+function openBag(){
+ const choices=itemCatalog.map(item=>({
+  label:item.name.toUpperCase()+'  ×'+Number(state.inventory[item.id]||0),
+  description:item.description+(item.combatOnly?' · combat only':''),
+  disabled:!item.canUse(battleContext())||item.combatOnly||(item.id==='medkit'&&state.hp>=state.maxHp)||(item.id==='ether'&&state.mp>=state.maxMp),
+  action:()=>useFieldItem(item.id)
+ }));
+ choices.push({label:'CLOSE',description:'Return to the Floodline',action:()=>{}});
+ showChoiceDialog('KIRA','FIELD INVENTORY','Supplies are limited. Choose an item to use.',choices);
+}
+
+function openFieldMenu(){
+ const restDescription=state.hp>=state.maxHp?'Kira is already fully recovered.':
+  state.credits<5?'Requires 5 credits; you have '+state.credits+'.':'Restore 10 HP for 5 credits.';
+ showChoiceDialog('FIELD MENU','FIELD OPTIONS','Choose what to do.',[
+  {label:'BAG // INVENTORY',description:'Use a medkit, ether cell or other supplies.',action:()=>openBag()},
+  {label:'REST // 5 CREDITS',description:restDescription,disabled:state.hp>=state.maxHp||state.credits<5,action:()=>rest()},
+  {label:'HOW TO PLAY',description:'Controls, interactions and combat basics.',action:()=>help()},
+  {label:'CLOSE',description:'Return to the district.',action:()=>{}}
+ ]);
+}
+function help(){
+ showDialog('HOW TO PLAY',
+ 'MOVEMENT\nUse the small circle on the right. Keep your thumb near its centre to stop; push gently in a direction to walk.\n\nINTERACTION\nMove beside a doorway, relay, crate or gate and press INTERACT. You never enter a building just by walking into its door.\n\nMENU\nBAG contains consumables. REST spends 5 credits to recover 10 HP.\n\nMAP\nThe map is a district overview: it marks your position, buildings, relay status, hostiles and the next objective. It is not another playable area.\n\nCOMBAT\nChoose ATTACK, SPELL or ITEM, then select an action before the turn timer expires.',
+ 'GOT IT',()=>{});
+}
+function rest(){
+ if(screen!=='field')return;
+ if(state.hp===state.maxHp){say('Kira is already at full health.');return}
+ if(state.credits<5){say('Rest costs 5 credits. Not enough credits.');return}
+ state.credits-=5;state.hp=Math.min(state.maxHp,state.hp+10);save();hpUI();say('Kira rests: +10 HP, −5 credits.');
+}
+let movePointerId=null,stickX=0,stickY=0,moveRepeatTimer=null;
+const joystick=$('joystick'),stickKnob=$('stickKnob');
+// The neutral zone is deliberately wide so a thumb can rest near centre and stop movement.
+// The invisible touch field is larger than the small visible thumb dot.
+const STICK_DEAD_ZONE=24,STICK_RADIUS=43,STICK_FIRST_STEP_MS=190,STICK_REPEAT_MS=235;
+function clearStickMovement(){
+ if(moveTimer){clearTimeout(moveTimer);clearInterval(moveTimer);moveTimer=null}
+ if(moveRepeatTimer){clearInterval(moveRepeatTimer);moveRepeatTimer=null}
+}
+function queueStickMovement(){
+ clearStickMovement();
+ if(screen!=='field'||moveDir===null)return;
+ // A short first-step pause prevents a tiny touch correction from immediately moving a tile.
+ moveTimer=setTimeout(()=>{
+  moveTimer=null;
+  if(screen!=='field'||moveDir===null)return;
+  stepHeldDirection();
+  moveRepeatTimer=setInterval(stepHeldDirection,STICK_REPEAT_MS);
+ },STICK_FIRST_STEP_MS);
+}
+// Translate thumb offset into one cardinal direction. A small hysteresis margin prevents
+// diagonal hand wobble from rapidly switching between horizontal and vertical movement.
+function updateStick(e){
+ const r=joystick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let dx=e.clientX-cx,dy=e.clientY-cy;
+ const distance=Math.hypot(dx,dy),limit=Math.min(STICK_RADIUS,r.width*.34);
+ if(distance>limit){dx=dx/distance*limit;dy=dy/distance*limit}
+ stickX=dx;stickY=dy;
+ stickKnob.style.left='calc(50% + '+dx+'px)';
+ stickKnob.style.top='calc(50% + '+dy+'px)';
+ const magnitude=Math.hypot(dx,dy);
+ if(magnitude<STICK_DEAD_ZONE){
+  if(moveDir!==null){moveDir=null;clearStickMovement()}
+  return;
+ }
+ let next;
+ const ax=Math.abs(dx),ay=Math.abs(dy),margin=8;
+ if(moveDir===1||moveDir===3){
+  next=ax+margin>=ay?moveDir:(dy>0?2:0);
+ }else if(moveDir===0||moveDir===2){
+  next=ay+margin>=ax?moveDir:(dx>0?1:3);
+ }else{
+  next=ax>=ay?(dx>0?1:3):(dy>0?2:0);
+ }
+ if(next!==moveDir){moveDir=next;queueStickMovement()}
+}
+function stepHeldDirection(){
+ if(screen!=='field'||moveDir===null)return;
+ const [dx,dy]=[[0,-1],[1,0],[0,1],[-1,0]][moveDir];
+ move(dx,dy);
+}
+function stopHold(){
+ clearStickMovement();moveDir=null;movePointerId=null;stickX=0;stickY=0;
+ if(stickKnob){stickKnob.style.left='50%';stickKnob.style.top='50%'}
+}
+joystick.addEventListener('pointerdown',e=>{
+ if(screen!=='field'||movePointerId!==null)return;
+ e.preventDefault();movePointerId=e.pointerId;
+ try{joystick.setPointerCapture(e.pointerId)}catch(_){}
+ updateStick(e);
+});
+joystick.addEventListener('pointermove',e=>{
+ if(movePointerId!==e.pointerId||screen!=='field')return;
+ e.preventDefault();updateStick(e);
+});
+joystick.addEventListener('pointerup',e=>{if(movePointerId===e.pointerId)stopHold()});
+joystick.addEventListener('pointercancel',e=>{if(movePointerId===e.pointerId)stopHold()});
+joystick.addEventListener('lostpointercapture',e=>{if(movePointerId===e.pointerId)stopHold()});
+$('interact').addEventListener('click',interact);$('menu').addEventListener('click',openFieldMenu);
+$('tabs').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setScreen(b.dataset.screen)));
+canvas.addEventListener('pointerup',e=>{
+ if(screen!=='crew'||$('overlay').classList.contains('show'))return;
+ const r=canvas.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*W,py=(e.clientY-r.top)/r.height*H;
+ if(px<10||px>W-10)return;
+ const cardH=Math.max(68,Math.floor(H*.205));
+ const cards=[{name:'Kira',y:Math.floor(H*.17)},{name:'Vex',y:Math.floor(H*.41)},{name:'Morrow',y:Math.floor(H*.65)}];
+ const hit=cards.find(c=>py>=c.y&&py<=c.y+cardH);
+ if(hit)openCharacterSheet(hit.name);
+ });
+$('battleCategories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;battleCategory=b.dataset.category;renderBattleMenu()});$('battleOptions').addEventListener('click',e=>{const b=e.target.closest('[data-choice]');if(!b||b.disabled)return;battleMove(battleCategory,b.dataset.choice)});
+window.addEventListener('pointerup',e=>{if(movePointerId===e.pointerId)stopHold()});window.addEventListener('blur',stopHold);
+document.addEventListener('visibilitychange',()=>{if(!battle)return;if(document.hidden){battle.hiddenAt=Date.now()}else if(battle.hiddenAt){battle.phaseStarted+=Date.now()-battle.hiddenAt;battle.hiddenAt=0;}});
+window.addEventListener('keydown',e=>{let map={ArrowUp:0,w:0,ArrowRight:1,d:1,ArrowDown:2,s:2,ArrowLeft:3,a:3};let dir=map[e.key];if(dir!==undefined){e.preventDefault();const [dx,dy]=[[0,-1],[1,0],[0,1],[-1,0]][dir];move(dx,dy)}if(e.key===' '||e.key==='Enter'){if(screen==='field')interact()}});
+$('fullscreen').addEventListener('click',async()=>{try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else if(document.exitFullscreen)await document.exitFullscreen()}catch(e){showDialog('FULLSCREEN MODE','For the cleanest view, install Neon Ashes from Brave’s menu: ⋮ → Add to Home screen. Launch it from the new home-screen icon to hide the browser address bar and menus.','OK',()=>{})}});
+function loop(){frame++;if(frame%5===0)render();updateBattleClock();requestAnimationFrame(loop)}
+load();hpUI();setScreen('field');
+if(!window.matchMedia('(display-mode:fullscreen)').matches&&!window.matchMedia('(display-mode:standalone)').matches&&!navigator.standalone){$('installHint').style.display='block';setTimeout(()=>$('installHint').style.display='none',8500)}
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+loop();
+})();
+</script>
+</body></html>
