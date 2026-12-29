@@ -74,7 +74,9 @@ const AUTHORED_DISTRICTS=[
      {x:9*T+8,y:39*T+8,radius:54,color:'neonMagenta',intensity:0.14,pulse:0.045,phase:1.1,haloOpacity:0.14},
      {x:29*T+8,y:39*T+8,radius:48,color:'amber',intensity:0.12,pulse:0.035,phase:2.5,haloOpacity:0.12},
      {x:4*T+8,y:32*T+8,radius:34,color:'amber',intensity:0.13,pulse:0.025,phase:0.7},
-     {x:18*T+8,y:32*T+8,radius:44,color:'neonCyan',intensity:0.16,pulse:0.04,phase:2.4}
+     {x:18*T+8,y:32*T+8,radius:44,color:'neonCyan',intensity:0.16,pulse:0.04,phase:2.4},
+     {x:8*T+8,y:32*T+8,radius:36,color:'neonCyan',intensity:0.085,pulse:0.018,phase:0.6,haloOpacity:0.1},
+     {x:22*T+8,y:36*T+8,radius:38,color:'neonMagenta',intensity:0.085,pulse:0.018,phase:2.1,haloOpacity:0.1}
     ]
    },
    atmosphere:{
@@ -118,7 +120,8 @@ const AUTHORED_DISTRICTS=[
   },
   props:[
    {x:8+WORLD_OFFSET_X,y:3+WORLD_OFFSET_Y,kind:'planter'},{x:11+WORLD_OFFSET_X,y:10+WORLD_OFFSET_Y,kind:'container'},{x:12+WORLD_OFFSET_X,y:5+WORLD_OFFSET_Y,kind:'litSign'},
-   {x:7+WORLD_OFFSET_X,y:11+WORLD_OFFSET_Y,kind:'crate'},{x:8+WORLD_OFFSET_X,y:7+WORLD_OFFSET_Y,kind:'relaySign'},{x:12+WORLD_OFFSET_X,y:7+WORLD_OFFSET_Y,kind:'relaySign'}
+   {x:7+WORLD_OFFSET_X,y:11+WORLD_OFFSET_Y,kind:'crate'},{x:8+WORLD_OFFSET_X,y:7+WORLD_OFFSET_Y,kind:'relaySign'},{x:12+WORLD_OFFSET_X,y:7+WORLD_OFFSET_Y,kind:'relaySign'},
+   {x:8,y:32,kind:'vendingMachine',accent:'neonCyan'},{x:22,y:36,kind:'vendingMachine',accent:'neonMagenta'}
   ],
   buildings:[
    {id:0,x:1+WORLD_OFFSET_X,y:1+WORLD_OFFSET_Y,w:6,h:3,name:'Old Station Office',roomName:'STATION OFFICE',exteriorLabel:'STATION',mapLabel:'STATION',style:'station',archetype:'civic-office',door:{threshold:{x:4+WORLD_OFFSET_X,y:4+WORLD_OFFSET_Y},outsideSpawn:{x:4+WORLD_OFFSET_X,y:5+WORLD_OFFSET_Y},insideSpawn:{x:10,y:portraitLayout?rows-4:11},insideExit:{x:10,y:portraitLayout?rows-2:12}},room:{style:'stationOffice',layout:{panelSpacingX:20,floorLineSpacingY:20,floorMaterial:'interiorTile',floorWetness:0,textureOpacity:0.62},rendering:{lighting:{enabled:true,ambientColor:'void',ambientOpacity:0.025,vignetteOpacity:0.045,lights:[{x:84,y:72,radius:86,color:'amber',intensity:0.12,space:'screen'}]}},furniture:[{kind:'windowRow',x:2.1875,y:3.3125,count:5,spacing:3.25},{kind:'desk',x:3,yFromBottom:13},{kind:'bench',x:12.5,yFromBottom:13},{kind:'medicalCabinet',x:2,yFromBottom:8}],encounter:{enemy:'scout',reward:8,trigger:{x:8,y:Math.max(5,rows-11)},position:{x:13,y:rows-10}},loot:{id:'room0',x:10,y:Math.max(5,rows-7),credits:6,journal:'Recovered supplies from the station office.'}}},
