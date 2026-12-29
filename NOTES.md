@@ -41,7 +41,9 @@
 | `js/draw-screens.js` | `render()` dispatcher |
 | `sw.js` | Network-first fetch; cache is offline fallback; `ASSETS` |
 | `manifest.webmanifest` | Installable-app metadata |
-| `.github/workflows/validate.yml` | JS syntax + HTML script/SW asset consistency |
+| `tests/gameplay.test.js` | Persistent regression tests for core gameplay/state rules (`node:test`) |
+| `tests/helpers/game-harness.js` | VM harness loading real gameplay scripts with browser/render boundaries stubbed |
+| `.github/workflows/validate.yml` | JS syntax + gameplay regressions + HTML script/SW asset consistency |
 
 **Load order:** `config → data → state → draw-primitives → other draw modules → draw-screens → dialog → explore → battle → menus → input → main`. Check `index.html` for the exact order.
 
@@ -75,8 +77,16 @@ The bindings listed under `config.js` are declared there for classic-script visi
 2. Follow this source map; avoid duplicate sources of truth and unrelated refactors.
 3. New JS file (current architecture): add one script tag in `index.html` in dependency order, add `/js/...` to `sw.js` `ASSETS`, update this map.
 4. Update `NOTES.md` in the same PR when module ownership, data/IDs, saves, controls, progression, loading, cache or validation changes.
-5. CI runs `node --check` on JS and checks script tags/SW entries/file existence. It is **not** a browser or gameplay test.
+5. Run `node --test tests/*.test.js`. CI also runs this suite, `node --check`, and script/SW asset consistency checks.
 6. Test the Vercel preview in mobile Brave for affected flows; check portrait/landscape if layout/coordinates change. Verify save/reload and offline paths when relevant.
+
+## Gameplay regression tests
+
+- Run locally: `node --test tests/*.test.js` (Node 22; no npm install/dependencies).
+- The harness executes the real `config.js`, `data.js`, `state.js`, `explore.js`, `battle.js` and `menus.js` in production dependency order inside Node's VM.
+- Canvas drawing, DOM layout, dialogs, touch listeners and render dispatch are stubbed. These are **game-logic regression tests**, not browser/E2E, visual or real-device tests.
+- Current coverage: content ID/reference integrity; relay activation/gate progression; hostile trigger/reward/persistence; room encounter/clear/loot/exit; save filtering/clamping; spell effects/guard; battle victory/defeat; field items/rest; collision/world bounds; portrait world geometry.
+- When fixing a bug, add a focused failing regression test first where practical, then the fix. Keep tests deterministic; control randomness/time explicitly when a rule depends on them.
 
 ## Run/deploy
 

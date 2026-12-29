@@ -10,4 +10,4 @@
 8. Keep drawing separate from gameplay/state mutation; use the narrowest matching `draw-*.js` file.
 9. New JS file: update `index.html`, `sw.js` `ASSETS` and `NOTES.md`.
 10. Update `NOTES.md` with relevant architectural/data/save/control/progression/loading/validation changes. Keep it compact and AI-oriented.
-11. Run GitHub validation and test the Vercel preview in mobile Brave for affected flows. CI syntax checks are not gameplay tests.
+11. Run `node --test tests/*.test.js` and GitHub validation; test the Vercel preview in mobile Brave for affected flows. VM tests are not browser/touch tests.

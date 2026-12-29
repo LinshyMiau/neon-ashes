@@ -1,0 +1,238 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { createGame } = require('./helpers/game-harness');
+
+test('world content uses unique IDs and valid enemy references', () => {
+  const game = createGame();
+  const buildingIds = game.array('buildings.map(building => building.id)');
+  const relayIds = game.array('relaySpots.map(relay => relay.id)');
+  const hostileIds = game.array('HOSTILES.map(hostile => hostile.id)');
+  const lootIds = game.array('buildings.map(building => building.room?.loot?.id).filter(Boolean)');
+
+  for (const ids of [buildingIds, relayIds, hostileIds, lootIds]) {
+    assert.equal(new Set(ids).size, ids.length, 'content IDs must be unique');
+  }
+
+  assert.equal(game.read('buildings.every(building => !building.room || ENEMIES[building.room.encounter.enemy])'), true);
+  assert.equal(game.read('HOSTILES.every(hostile => ENEMIES[hostile.enemy])'), true);
+});
+
+test('relay activation is ID-based, idempotent, and opens the gate after the final relay', () => {
+  const game = createGame();
+  const relays = game.json('relaySpots');
+
+  for (const relay of relays.slice(0, 2)) {
+    game.setPosition(relay.x - 1, relay.y);
+    game.run('interact()');
+    assert.equal(game.read('relayCount()'), relays.indexOf(relay) + 1);
+  }
+
+  const firstRelay = relays[0];
+  game.setPosition(firstRelay.x - 1, firstRelay.y);
+  const journalLength = game.read('state.journal.length');
+  game.run('interact()');
+  assert.equal(game.array('state.activeRelays').length, 2, 'repeat interaction must not duplicate relay progress');
+  assert.equal(game.read('state.journal.length'), journalLength, 'repeat interaction must not duplicate journal entries');
+
+  const finalRelay = relays[2];
+  game.setPosition(finalRelay.x - 1, finalRelay.y);
+  game.run('interact()');
+
+  assert.equal(game.read('allRelaysActive()'), true);
+  assert.equal(game.read('screen'), 'event');
+  assert.equal(game.read('state.chapter'), 2);
+  assert.deepEqual(game.array('state.activeRelays'), relays.map(relay => relay.id));
+  assert.equal(game.dialogs.some(dialog => dialog[0] === 'WARDEN RESPONSE'), true);
+  assert.deepEqual(game.savedState().activeRelays, relays.map(relay => relay.id));
+});
+
+test('a roaming hostile starts combat and its defeated instance persists by ID', () => {
+  const game = createGame();
+  const hostile = game.json('HOSTILES[0]');
+  const enemy = game.json('ENEMIES[HOSTILES[0].enemy]');
+
+  game.setPosition(hostile.x - 2, hostile.y);
+  game.run('checkHostiles()');
+
+  assert.equal(game.read('screen'), 'battle');
+  assert.equal(game.read('battle.enemy.name'), enemy.name);
+  assert.equal(game.read('battle.enemy.hostileId'), hostile.id);
+
+  game.run('finishBattle(true)');
+  assert.equal(game.read('screen'), 'field');
+  assert.equal(game.read('state.credits'), 12 + hostile.reward);
+  assert.deepEqual(game.array('state.defeatedHostiles'), [hostile.id]);
+
+  game.run('load()');
+  assert.deepEqual(game.array('state.defeatedHostiles'), [hostile.id]);
+  game.run('checkHostiles()');
+  assert.equal(game.read('battle'), null, 'a defeated hostile must not trigger again');
+});
+
+test('room entry, encounter clearing, loot collection and exit use configured IDs', () => {
+  const game = createGame();
+  const building = game.json('buildings.find(building => building.id === 0)');
+  const loot = building.room.loot;
+
+  game.setPosition(building.door.threshold.x, building.door.threshold.y + 1);
+  game.run('interact()');
+
+  assert.equal(game.read('state.room'), building.id);
+  assert.equal(game.read('battle.enemy.room'), building.id);
+  assert.equal(game.read('battle.enemy.reward'), building.room.encounter.reward);
+
+  game.run('finishBattle(true)');
+  assert.deepEqual(game.array('state.cleared'), [building.id]);
+
+  game.setPosition(loot.x, loot.y);
+  const creditsBeforeLoot = game.read('state.credits');
+  game.run('interact()');
+  assert.equal(game.read('state.credits'), creditsBeforeLoot + loot.credits);
+  assert.deepEqual(game.array('state.looted'), [loot.id]);
+
+  game.run('interact()');
+  assert.equal(game.read('state.credits'), creditsBeforeLoot + loot.credits, 'a collected crate must not pay out twice');
+
+  game.setPosition(building.door.insideExit.x, building.door.insideExit.y - 1);
+  game.run('interact()');
+  assert.equal(game.read('state.room'), null);
+  assert.equal(game.read('state.x'), building.door.outsideSpawn.x);
+  assert.equal(game.read('state.y'), building.door.outsideSpawn.y);
+
+  game.run('load()');
+  assert.deepEqual(game.array('state.cleared'), [building.id]);
+  assert.deepEqual(game.array('state.looted'), [loot.id]);
+});
+
+test('save loading filters stale IDs, deduplicates progress and clamps invalid values', () => {
+  const game = createGame();
+  game.storage.set('neon-ashes-save', JSON.stringify({
+    activeRelays: ['civic', 'missing', 'civic'],
+    defeatedHostiles: ['market-husk', 'missing'],
+    cleared: [0, 999, 0],
+    looted: ['room0', 'unknown', 'room0'],
+    inventory: [1, 2],
+    maxHp: 30,
+    maxMp: 6,
+    hp: 100,
+    mp: -5,
+    x: 999,
+    y: -5,
+    credits: -10,
+    chapter: -1,
+    room: 999
+  }));
+
+  game.run('load()');
+
+  assert.deepEqual(game.array('state.activeRelays'), ['civic']);
+  assert.deepEqual(game.array('state.defeatedHostiles'), ['market-husk']);
+  assert.deepEqual(game.array('state.cleared'), [0]);
+  assert.deepEqual(game.array('state.looted'), ['room0']);
+  assert.deepEqual(game.json('state.inventory'), { medkit: 2, ether: 2, stim: 1 });
+  assert.equal(game.read('state.hp'), 30);
+  assert.equal(game.read('state.maxHp'), 30);
+  assert.equal(game.read('state.mp'), 0);
+  assert.equal(game.read('state.x'), 18);
+  assert.equal(game.read('state.y'), 1);
+  assert.equal(game.read('state.credits'), 0);
+  assert.equal(game.read('state.chapter'), 1);
+  assert.equal(game.read('state.room'), null);
+});
+
+test('Signal Pulse spends MP, damages the target and weakens its next attack', () => {
+  const game = createGame();
+  game.run("startBattle({name:'Training Husk', kind:'husk', hp:23, attack:8})");
+  game.run("battleMove('spell', 'pulse')");
+
+  assert.equal(game.read('state.mp'), 5);
+  assert.equal(game.read('battle.enemyHp'), 8);
+  assert.equal(game.read('battle.weaken'), true);
+  assert.equal(game.read('battle.phase'), 'playerResult');
+
+  game.run('resolveEnemyAttack()');
+  assert.equal(game.read('state.hp'), 19, 'weakening reduces the 8-damage attack to 5');
+  assert.equal(game.read('battle.weaken'), false);
+});
+
+test('Static Veil halves the next incoming attack and is consumed', () => {
+  const game = createGame();
+  game.run("startBattle({name:'Training Husk', kind:'husk', hp:23, attack:8})");
+  game.run("battleMove('spell', 'veil')");
+
+  assert.equal(game.read('state.mp'), 6);
+  assert.equal(game.read('battle.guard'), true);
+
+  game.run('resolveEnemyAttack()');
+  assert.equal(game.read('state.hp'), 20, 'guard halves 8 damage to 4');
+  assert.equal(game.read('battle.guard'), false);
+});
+
+test('a lethal player attack awards the configured reward and ends combat', () => {
+  const game = createGame();
+  game.run('Math.random = () => 0');
+  game.run("startBattle({name:'Training Drone', kind:'scout', hp:5, attack:2, reward:9})");
+  game.run("battleMove('attack', 'strike')");
+
+  assert.equal(game.read('battle.enemyHp'), 0);
+  game.run('battle.phaseStarted = Date.now() - 2000; updateBattleClock()');
+
+  assert.equal(game.read('battle'), null);
+  assert.equal(game.read('screen'), 'field');
+  assert.equal(game.read('state.credits'), 21);
+  assert.equal(game.read('state.journal.some(entry => entry.includes(\'Training Drone defeated\'))'), true);
+});
+
+test('combat defeat extracts Kira and restores the minimum recovery health', () => {
+  const game = createGame();
+  game.run("state.room = 1; state.hp = 1; startBattle({name:'Overwhelming Hostile', hp:99, attack:99})");
+  game.run('finishBattle(false)');
+
+  assert.equal(game.read('battle'), null);
+  assert.equal(game.read('screen'), 'field');
+  assert.equal(game.read('state.room'), null);
+  assert.equal(game.read('state.hp'), 13);
+  assert.equal(game.read('state.x'), 10);
+  assert.equal(game.read('state.y'), 7);
+});
+
+test('field consumables and rest update resources without allowing invalid use', () => {
+  const game = createGame();
+  game.run("state.hp = 10; useFieldItem('medkit')");
+  assert.equal(game.read('state.hp'), 24);
+  assert.equal(game.read('state.inventory.medkit'), 1);
+
+  game.run("state.mp = 0; useFieldItem('ether')");
+  assert.equal(game.read('state.mp'), 5);
+  assert.equal(game.read('state.inventory.ether'), 1);
+
+  game.run("useFieldItem('stim')");
+  assert.equal(game.read('state.inventory.stim'), 1, 'combat-only item must not be consumed in the field');
+
+  game.run('state.hp = 10; state.credits = 8; rest()');
+  assert.equal(game.read('state.hp'), 20);
+  assert.equal(game.read('state.credits'), 3);
+
+  game.run('rest()');
+  assert.equal(game.read('state.hp'), 20, 'rest must not be available without 5 credits');
+  assert.equal(game.read('state.credits'), 3);
+});
+
+test('building footprints and outer bounds block movement', () => {
+  const game = createGame({ portrait: false });
+  game.setPosition(7, 2);
+  game.run('move(-1, 0)');
+  assert.equal(game.read('state.x'), 7, 'movement must not pass into the station building');
+
+  game.setPosition(1, 2);
+  game.run('move(-1, 0)');
+  assert.equal(game.read('state.x'), 1, 'movement must not leave the world bounds');
+});
+
+test('portrait layout expands world rows and offsets the configured district', () => {
+  const game = createGame({ portrait: true });
+  assert.ok(game.read('rows') > 14);
+  assert.ok(game.read('MAP_OFFSET') > 0);
+  assert.equal(game.read('relaySpots[0].y'), 6 + game.read('MAP_OFFSET'));
+  assert.equal(game.read('buildings[0].door.threshold.y'), 4 + game.read('MAP_OFFSET'));
+});
