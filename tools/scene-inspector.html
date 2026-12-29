@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08121b">
+<title>Neon Ashes — Scene Inspector</title>
+<link rel="stylesheet" href="/tools/scene-inspector.css">
+</head>
+<body>
+<div class="inspector-shell">
+ <header class="topbar">
+  <a class="brand" href="/" aria-label="Return to Neon Ashes">
+   <span class="brand-mark">NA</span>
+   <span><strong>NEON ASHES</strong><small>WORLD TOOLS / SCENE INSPECTOR</small></span>
+  </a>
+  <div class="topbar-meta"><span class="live-dot"></span> DEVELOPMENT TOOL <span class="version">v1.0</span></div>
+ </header>
+
+ <main class="workspace">
+  <aside class="control-panel">
+   <div class="panel-heading">
+    <div class="eyebrow">PROCEDURAL WORKBENCH / 05</div>
+    <h1>Scene inspector</h1>
+    <p>Shape a district preview with reproducible seeds, modular architecture and atmosphere controls.</p>
+   </div>
+
+   <section class="control-section">
+    <div class="section-title"><span>01</span> GENERATION</div>
+    <label class="field-label" for="seed">Layout seed</label>
+    <div class="seed-row">
+     <input id="seed" name="seed" type="text" value="FLOODLINE-NEON-01" maxlength="64" autocomplete="off" spellcheck="false">
+     <button id="random-seed" class="icon-button" type="button" title="Create a new seed" aria-label="Create a new seed">↻</button>
+    </div>
+
+    <div class="range-heading"><label class="field-label" for="building-density">Building density</label><output id="building-density-value" for="building-density">76%</output></div>
+    <input id="building-density" type="range" min="0" max="100" step="1" value="76">
+    <div class="range-ends"><span>EMPTY</span><span>BUILT-UP</span></div>
+
+    <div class="range-heading"><label class="field-label" for="prop-density">Street dressing</label><output id="prop-density-value" for="prop-density">72%</output></div>
+    <input id="prop-density" type="range" min="0" max="100" step="1" value="72">
+    <div class="range-ends"><span>SPARSE</span><span>CLUTTERED</span></div>
+
+    <label class="field-label" for="archetype">Architecture set</label>
+    <select id="archetype">
+     <option value="all">Mixed district</option>
+     <option value="civic-office">Civic / administrative</option>
+     <option value="medical-clinic">Medical / clinical</option>
+     <option value="residential-block">Residential</option>
+     <option value="records-annex">Industrial archive</option>
+    </select>
+   </section>
+
+   <section class="control-section">
+    <div class="section-title"><span>02</span> COLOUR & ATMOSPHERE</div>
+    <label class="field-label" for="grade">Colour wash</label>
+    <select id="grade">
+     <option value="none">Original neon noir</option>
+     <option value="cyan">Cold cyan</option>
+     <option value="magenta">Bleak magenta</option>
+     <option value="amber">Sodium amber</option>
+     <option value="violet">Ultraviolet</option>
+    </select>
+
+    <div class="range-heading"><label class="field-label" for="rain">Rain intensity</label><output id="rain-value" for="rain">48%</output></div>
+    <input id="rain" type="range" min="0" max="100" step="1" value="48">
+
+    <div class="range-heading"><label class="field-label" for="fog">Low fog</label><output id="fog-value" for="fog">24%</output></div>
+    <input id="fog" type="range" min="0" max="60" step="1" value="24">
+
+    <div class="range-heading"><label class="field-label" for="night">Night exposure</label><output id="night-value" for="night">28%</output></div>
+    <input id="night" type="range" min="0" max="70" step="1" value="28">
+   </section>
+
+   <section class="control-section">
+    <div class="section-title"><span>03</span> DEBUG OVERLAYS</div>
+    <label class="toggle-row"><input id="show-markers" type="checkbox" checked><span class="toggle-ui"></span><span><strong>Gameplay anchors</strong><small>Entry, relays, hostiles, exit and doors</small></span></label>
+    <label class="toggle-row"><input id="show-routes" type="checkbox" checked><span class="toggle-ui"></span><span><strong>Protected routes</strong><small>Reserved movement corridors</small></span></label>
+    <label class="toggle-row"><input id="show-grid" type="checkbox"><span class="toggle-ui"></span><span><strong>Tile grid</strong><small>32 × 48 world-space cells</small></span></label>
+   </section>
+
+   <div class="actions">
+    <button id="regenerate" class="primary-button" type="button"><span>↻</span> REBUILD PREVIEW</button>
+    <button id="export" class="secondary-button" type="button"><span>↓</span> EXPORT LAYOUT JSON</button>
+   </div>
+   <p class="panel-footnote">Preview only. Gameplay data and saves are never modified.</p>
+  </aside>
+
+  <section class="preview-panel">
+   <div class="preview-toolbar">
+    <div><div class="eyebrow">LIVE DISTRICT PREVIEW</div><h2>SCENE / <span id="seed-display">FLOODLINE-NEON-01</span></h2></div>
+    <div class="preview-actions"><span class="status-pill" id="validation-status"><i></i> VALIDATED</span><a href="/" class="return-link">BACK TO GAME ↗</a></div>
+   </div>
+   <div class="preview-stage" id="stageWrap">
+    <div class="canvas-frame"><canvas id="screen" width="1024" height="1536" aria-label="Generated district preview"></canvas></div>
+    <div class="canvas-corner top-left">WORLD 32 × 48</div>
+    <div class="canvas-corner top-right">TOP-DOWN / TILE 16</div>
+    <div class="canvas-corner bottom-left">NEON ASHES / GENERATION LAB</div>
+    <div class="canvas-corner bottom-right" id="seed-hash">SEED 00000000</div>
+   </div>
+   <div class="metrics" id="layout-summary" aria-live="polite">
+    <div class="metric"><span>STRUCTURES</span><strong id="building-count">—</strong><small>GENERATED BUILDINGS</small></div>
+    <div class="metric"><span>STREET PROPS</span><strong id="prop-count">—</strong><small>DECORATIVE OBJECTS</small></div>
+    <div class="metric"><span>WALKABLE</span><strong id="walkable-count">—</strong><small>REACHABLE TILES</small></div>
+    <div class="metric"><span>SKIPPED LOTS</span><strong id="skipped-count">—</strong><small>UNSAFE / NOT SELECTED</small></div>
+   </div>
+   <div class="legend">
+    <span><i class="legend-dot entry"></i> ENTRY</span>
+    <span><i class="legend-dot relay"></i> RELAY</span>
+    <span><i class="legend-dot hostile"></i> HOSTILE</span>
+    <span><i class="legend-dot exit"></i> EXIT</span>
+    <span><i class="legend-line"></i> RESERVED ROUTE</span>
+   </div>
+   <div class="message" id="inspector-message" role="status">Seeded scene ready.</div>
+  </section>
+ </main>
+ <footer><span>NEON ASHES / AI-ASSISTED WORLD AUTHORING</span><span>LOCAL PREVIEW • NO GAMEPLAY STATE WRITTEN</span></footer>
+</div>
+<script type="module" src="/js/scene-inspector.js"></script>
+</body>
+</html>

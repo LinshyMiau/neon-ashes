@@ -37,6 +37,64 @@ async function openGamePage() {
   return { context, page, errors };
 }
 
+test('scene inspector previews seeded layouts and exports valid JSON', async () => {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    acceptDownloads: true
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(baseURL + '/tools/scene-inspector.html', { waitUntil: 'domcontentloaded' });
+  await page.locator('#layout-summary').waitFor({ state: 'visible' });
+  await page.waitForFunction(() => Number(document.querySelector('#building-count').textContent) > 0);
+
+  assert.equal(await page.locator('#validation-status').textContent(), ' VALIDATED');
+  assert.equal(await page.locator('#screen').evaluate(canvas => canvas.width === 1024 && canvas.height === 1536), true);
+  const hasRenderedPixels = await page.locator('#screen').evaluate(canvas => {
+    const pixels = canvas.getContext('2d').getImageData(20, 20, 80, 80).data;
+    return pixels.some((value, index) => index % 4 !== 3 && value > 0);
+  });
+  assert.equal(hasRenderedPixels, true, 'preview canvas should contain rendered world content');
+
+  await page.locator('#seed').fill('browser-inspector-22');
+  await page.waitForFunction(() => document.querySelector('#seed-display').textContent === 'BROWSER-INSPECTOR-22');
+
+  await page.locator('#building-density').evaluate(element => {
+    element.value = '0';
+    element.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.locator('#prop-density').evaluate(element => {
+    element.value = '0';
+    element.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  assert.equal(await page.locator('#building-count').textContent(), '0');
+  assert.equal(await page.locator('#prop-count').textContent(), '0');
+
+  await page.locator('#building-density').evaluate(element => {
+    element.value = '100';
+    element.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.locator('#archetype').selectOption('medical-clinic');
+  await page.waitForFunction(() => Number(document.querySelector('#building-count').textContent) > 0);
+  const selectedArchetypes = await page.evaluate(async () => {
+    const { createSceneInspectorLayout } = await import('/js/scene-inspector-data.js');
+    return createSceneInspectorLayout({
+      seed: 'browser-inspector-22', buildingDensity: 100, propDensity: 0, archetype: 'medical-clinic'
+    }).generatedBuildings.map(building => building.archetype);
+  });
+  assert.ok(selectedArchetypes.length > 0);
+  assert.ok(selectedArchetypes.every(id => id === 'medical-clinic'));
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('#export').click()
+  ]);
+  assert.match(download.suggestedFilename(), /^neon-ashes-browser-inspector-22\.json$/);
+  assert.deepEqual(errors, [], 'inspector should load and render without uncaught errors');
+  await context.close();
+});
+
 test('browser startup renders the field and produces no uncaught JavaScript errors', async () => {
   const { context, page, errors } = await openGamePage();
   await page.locator('#districtLabel').waitFor();

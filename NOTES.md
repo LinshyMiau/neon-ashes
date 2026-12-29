@@ -33,6 +33,8 @@
 | `js/district-schema.js` | Pure district descriptor defaults and structural/coordinate/ID validation |
 | `js/environment-archetypes.js` | Immutable building/prop visual recipes, legacy style mapping and stable per-building presentation variants |
 | `js/district-generation.js` | Pure seeded building/prop placement, protected gameplay clearances and walkability/connectivity validation |
+| `js/scene-inspector-data.js` | Sandbox district template, candidate lots, protected routes and reproducible inspector layout configuration |
+| `js/scene-inspector.js` | Development-only visual workbench, shared world rendering, atmosphere overlays and JSON export |
 | `js/district-data.js` | `DISTRICTS` content validated against the descriptor contract, `DEFAULT_DISTRICT_ID`, `getDistrictById()` |
 | `js/districts.js` | Owns active `buildings`, `relaySpots`, `HOSTILES`; area swapping, saves, exits, milestones and `initializeDistrictEvents()` |
 | `js/quests.js` | Configurable district-bound or world-spanning quests; event matching, objective progress, prerequisites, rewards and `initializeQuestEvents()` |
@@ -93,6 +95,13 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 - `render-math.js` provides deterministic seeded hashes and smooth value noise; use these for repeatable surface variation rather than `Math.random()` inside drawing code.
 - `draw-textures.js` draws stable pixel grain and wet reflection streaks. `draw-lighting.js` composites ambient tint, point lights and edge darkening after scene layers. Both preserve the canvas state and are opt-in until a scene chooses its lighting/material pass.
 - Keep renderers presentation-only. They may read game state and district data, but must not mutate gameplay state or invent separate colour systems. Use logical canvas coordinates; `config.js` owns the backing-store scale.
+
+## Scene inspector
+
+- Open `/tools/scene-inspector.html` for the isolated authoring workbench. It uses a sandbox district rather than the live Floodline descriptor, and it does not write gameplay state or local saves.
+- The inspector calls the real `generateDistrictLayout()` and shared `drawGround()`, `drawBuilding()` and `drawProps()` renderer. Its controls cover deterministic seed, building density/archetype set, prop density, colour wash, rain/fog/night, tile grid, gameplay markers and protected-route overlays.
+- Export downloads a versioned JSON payload containing the seed/settings, generated district content, stats, semantic validation and reserved routes. The sandbox template and lot catalogue live in `scene-inspector-data.js`; add new authoring controls there only when they need to affect generated layout data.
+- The workbench is intentionally not linked into the game HUD and is not part of the normal app entry point or service-worker precache. It is a development tool that requires network access to load its page and module.
 
 ## District layout generation and safety
 
