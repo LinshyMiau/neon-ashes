@@ -135,6 +135,7 @@ export function validateDistrictDescriptor(input){
  district.buildings.forEach((building,index)=>{
   const path='district.buildings['+index+']';
   rectangle(building,path,bounds);
+  if(building.archetype!==undefined)label(building.archetype,path+'.archetype');
   const door=record(building.door,path+'.door');
   const threshold=insideWorld(position(door.threshold,path+'.door.threshold'),bounds,path+'.door.threshold');
   const outsideSpawn=insideWorld(position(door.outsideSpawn,path+'.door.outsideSpawn'),bounds,path+'.door.outsideSpawn');
