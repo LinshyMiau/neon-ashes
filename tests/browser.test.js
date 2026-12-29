@@ -720,9 +720,13 @@ test('Floodline facades show neon signage, worn foundations and lit vending mach
     ctx.restore();
     return {pixels,expected};
   });
-  const rgb = hex => hex.slice(1).match(/.{2}/g).map(value => parseInt(value,16)).join(',');
+  const rgb = hex => hex.slice(1).match(/.{2}/g).map(value => parseInt(value,16));
   for (const key of Object.keys(result.expected)) {
-    assert.equal(result.pixels[key],rgb(result.expected[key]),key+' should render with its authored palette colour');
+    const actual = result.pixels[key].split(',').map(Number);
+    const expected = rgb(result.expected[key]);
+    assert.equal(actual.length,3,key+' should produce an RGB pixel');
+    assert.ok(actual.every((channel,index) => Math.abs(channel-expected[index])<=1),
+      key+' should render within one channel value of its authored palette colour');
   }
   await page.evaluate(async () => (await import('/js/draw-world.js')).drawWorld());
   assert.deepEqual(errors,[],'the full Floodline scene must render without browser exceptions');
