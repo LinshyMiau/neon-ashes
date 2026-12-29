@@ -146,7 +146,8 @@ function questIsReadyToComplete(quest){
 function applyQuestRewards(quest){
  const labels=[];
  quest.rewards.forEach(reward=>{
-  const amount=Math.max(0,Math.floor(Number(reward.amount)||0));
+  const rawAmount=Number(reward.amount);
+  const amount=Number.isFinite(rawAmount)?Math.max(0,Math.floor(rawAmount)):0;
   if(!amount)return;
   if(reward.type==='credits'){
    state.credits+=amount;
