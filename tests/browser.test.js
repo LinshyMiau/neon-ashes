@@ -81,10 +81,11 @@ test('app-shell base colours are applied from the shared render palette', async 
 test('district appearance data uses named palette styles and valid render-profile tokens', async () => {
   const { context, page } = await openGamePage();
   const result = await page.evaluate(async () => {
-    const [{ DISTRICTS }, { PALETTE, paletteColor }, { PROP_KINDS }] = await Promise.all([
+    const [{ DISTRICTS }, { PALETTE, paletteColor }, { PROP_KINDS }, { BUILDING_ARCHETYPES, resolveBuildingArchetype }] = await Promise.all([
       import('/js/district-data.js'),
       import('/js/render-theme.js'),
-      import('/js/draw-environment.js')
+      import('/js/draw-environment.js'),
+      import('/js/environment-archetypes.js')
     ]);
     const buildingStyles = Object.keys(PALETTE.exterior.buildings.styles);
     const mapBuildingStyles = Object.keys(PALETTE.screens.map.buildingStyles);
@@ -93,6 +94,12 @@ test('district appearance data uses named palette styles and valid render-profil
       for (const building of district.buildings || []) {
         if (!buildingStyles.includes(building.style)) issues.push('building:' + building.id + ':' + building.style);
         if (!mapBuildingStyles.includes(building.style)) issues.push('map:' + building.id + ':' + building.style);
+        try {
+          const archetype = resolveBuildingArchetype(building);
+          if (!Object.prototype.hasOwnProperty.call(BUILDING_ARCHETYPES, archetype.id)) issues.push('archetype:' + building.id);
+        } catch (error) {
+          issues.push('archetype:' + building.id + ':' + error.message);
+        }
       }
       for (const prop of district.props || []) {
         if (!PROP_KINDS.includes(prop.kind)) issues.push('prop:' + prop.kind);
@@ -112,11 +119,12 @@ test('district appearance data uses named palette styles and valid render-profil
         issues.push('atmosphere-colour:' + profile.atmosphere.color);
       }
     }
-    return {districtCount:DISTRICTS.length,buildingStyles,propKinds:PROP_KINDS,issues};
+    return {districtCount:DISTRICTS.length,buildingStyles,buildingArchetypes:Object.keys(BUILDING_ARCHETYPES),propKinds:PROP_KINDS,issues};
   });
   assert.deepEqual(result.issues, []);
   assert.ok(result.districtCount > 0);
   assert.ok(result.buildingStyles.length >= 4);
+  assert.ok(result.buildingArchetypes.length >= 4);
   assert.ok(result.propKinds.length >= 5);
   await context.close();
 });

@@ -1,0 +1,58 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+
+test('building archetypes are immutable and map to existing palette styles',async()=>{
+ const [{BUILDING_ARCHETYPES,BUILDING_ARCHETYPE_IDS,resolveBuildingArchetype},{PALETTE}]=await Promise.all([
+  import('../js/environment-archetypes.js'),
+  import('../js/render-theme.js')
+ ]);
+ assert.deepEqual(BUILDING_ARCHETYPE_IDS,['civic-office','medical-clinic','residential-block','records-annex']);
+ for(const [id,archetype] of Object.entries(BUILDING_ARCHETYPES)){
+  assert.ok(Object.isFrozen(archetype));
+  assert.ok(Object.isFrozen(archetype.roof));
+  assert.ok(Object.isFrozen(archetype.facade));
+  assert.ok(PALETTE.exterior.buildings.styles[archetype.style],id+' must resolve a facade palette style');
+  assert.ok(Number.isInteger(archetype.windows.columns)&&archetype.windows.columns>=2);
+  assert.ok(archetype.roof.length>0);
+  assert.ok(archetype.facade.length>0);
+  assert.equal(resolveBuildingArchetype({archetype:id,style:archetype.style}).id,id);
+ }
+});
+
+test('legacy building styles resolve to compatible archetypes',async()=>{
+ const {resolveBuildingArchetype}=await import('../js/environment-archetypes.js');
+ assert.equal(resolveBuildingArchetype({style:'station'}).id,'civic-office');
+ assert.equal(resolveBuildingArchetype({style:'clinic'}).id,'medical-clinic');
+ assert.equal(resolveBuildingArchetype({style:'residential'}).id,'residential-block');
+ assert.equal(resolveBuildingArchetype({style:'archive'}).id,'records-annex');
+ assert.throws(()=>resolveBuildingArchetype({style:'unknown'}),/Unknown building archetype/);
+ assert.throws(()=>resolveBuildingArchetype({archetype:'civic-office',style:'clinic'}),/does not match/);
+});
+
+test('building window variants are deterministic and tied to stable building data',async()=>{
+ const {createBuildingPresentation}=await import('../js/environment-archetypes.js');
+ const building={id:'annex-east',x:14,y:9,w:5,h:4,archetype:'records-annex',style:'archive'};
+ const first=createBuildingPresentation(building);
+ const second=createBuildingPresentation({...building});
+ assert.deepEqual(second.windowLights,first.windowLights);
+ assert.equal(first.windowLights.length,4);
+ assert.ok(first.windowLights.every(value=>typeof value==='boolean'));
+});
+
+test('environment prop recipes use valid palette paths and tile-local geometry',async()=>{
+ const [{PROP_ARCHETYPES,PROP_KINDS},{paletteColor}]=await Promise.all([
+  import('../js/environment-archetypes.js'),
+  import('../js/render-theme.js')
+ ]);
+ assert.deepEqual(PROP_KINDS,['planter','container','litSign','crate','relaySign']);
+ for(const [kind,archetype] of Object.entries(PROP_ARCHETYPES)){
+  assert.ok(Object.isFrozen(archetype));
+  assert.ok(archetype.elements.length>0);
+  for(const element of archetype.elements){
+   assert.ok([element.x,element.y,element.w,element.h].every(Number.isFinite),kind+' geometry must be numeric');
+   assert.ok(element.w>0&&element.h>0,kind+' rectangles must have positive size');
+   assert.ok(paletteColor(element.color),kind+' colour path must resolve');
+   assert.ok(element.x>=0&&element.y>=0&&element.x+element.w<=16&&element.y+element.h<=16);
+  }
+ }
+});

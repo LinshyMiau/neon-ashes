@@ -1,0 +1,140 @@
+import {hash2D} from './render-math.js';
+
+// Reusable, immutable visual recipes. Geometry in building features is normalized
+// to the roof/facade bounds; prop elements use logical pixels within one 16px tile.
+function freeze(value){
+ if(!value||typeof value!=='object'||Object.isFrozen(value))return value;
+ Object.values(value).forEach(freeze);
+ return Object.freeze(value);
+}
+
+export const BUILDING_ARCHETYPES=freeze({
+ 'civic-office':{
+  style:'station',
+  windows:{columns:3,width:10,height:8,litChance:0.58},
+  sign:{width:54,height:7,kind:'plaque'},
+  roof:[
+   {kind:'vent',x:0.12,y:0.08,w:0.2,h:0.78},
+   {kind:'duct',x:0.42,y:0.22,w:0.31,h:0.52},
+   {kind:'antenna',x:0.84,y:0.02,w:0.05,h:0.94}
+  ],
+  facade:[
+   {kind:'pilaster',x:0.035,y:0.08,w:0.045,h:0.84},
+   {kind:'pipe',x:0.91,y:0.12,w:0.035,h:0.76}
+  ]
+ },
+ 'medical-clinic':{
+  style:'clinic',
+  windows:{columns:4,width:9,height:8,litChance:0.7},
+  sign:{width:50,height:7,kind:'lightbox'},
+  roof:[
+   {kind:'skylight',x:0.13,y:0.12,w:0.28,h:0.72},
+   {kind:'vent',x:0.64,y:0.08,w:0.18,h:0.78}
+  ],
+  facade:[
+   {kind:'awning',x:0.24,y:0.48,w:0.52,h:0.13},
+   {kind:'lamp',x:0.88,y:0.24,w:0.07,h:0.2}
+  ]
+ },
+ 'residential-block':{
+  style:'residential',
+  windows:{columns:3,width:10,height:8,litChance:0.76},
+  sign:{width:52,height:7,kind:'plaque'},
+  roof:[
+   {kind:'tank',x:0.67,y:0.04,w:0.18,h:0.9},
+   {kind:'dish',x:0.2,y:0.12,w:0.18,h:0.78}
+  ],
+  facade:[
+   {kind:'balcony',x:0.31,y:0.38,w:0.4,h:0.25},
+   {kind:'pipe',x:0.09,y:0.12,w:0.035,h:0.76}
+  ]
+ },
+ 'records-annex':{
+  style:'archive',
+  windows:{columns:4,width:9,height:8,litChance:0.46},
+  sign:{width:54,height:7,kind:'plaque'},
+  roof:[
+   {kind:'solar',x:0.12,y:0.1,w:0.43,h:0.8},
+   {kind:'duct',x:0.68,y:0.24,w:0.2,h:0.5}
+  ],
+  facade:[
+   {kind:'pilaster',x:0.055,y:0.08,w:0.045,h:0.84},
+   {kind:'pilaster',x:0.9,y:0.08,w:0.045,h:0.84},
+   {kind:'lamp',x:0.12,y:0.27,w:0.06,h:0.18}
+  ]
+ }
+});
+
+export const LEGACY_BUILDING_ARCHETYPES=Object.freeze({
+ station:'civic-office',
+ clinic:'medical-clinic',
+ residential:'residential-block',
+ archive:'records-annex'
+});
+
+export const BUILDING_ARCHETYPE_IDS=Object.freeze(Object.keys(BUILDING_ARCHETYPES));
+
+// A prop recipe is a set of palette-backed rectangles in 16px tile-local space.
+// New districts can reuse a prop kind without introducing renderer branches.
+export const PROP_ARCHETYPES=freeze({
+ planter:{elements:[
+  {x:4,y:8,w:8,h:7,color:'exterior.props.planter'},
+  {x:5,y:5,w:6,h:4,color:'exterior.props.foliage'},
+  {x:7,y:2,w:3,h:5,color:'exterior.props.leafHighlight'}
+ ]},
+ container:{elements:[
+  {x:3,y:7,w:10,h:8,color:'exterior.props.container'},
+  {x:4,y:5,w:8,h:2,color:'exterior.props.containerHighlight'},
+  {x:5,y:9,w:6,h:1,color:'exterior.props.containerShadow'}
+ ]},
+ litSign:{elements:[
+  {x:7,y:3,w:2,h:10,color:'exterior.props.pole'},
+  {x:4,y:4,w:8,h:5,color:'exterior.props.signFrame'},
+  {x:5,y:5,w:6,h:3,color:'exterior.props.signLight'}
+ ]},
+ crate:{elements:[
+  {x:4,y:7,w:9,h:8,color:'exterior.props.crate'},
+  {x:5,y:5,w:7,h:3,color:'exterior.props.crateTop'},
+  {x:5,y:10,w:7,h:1,color:'exterior.props.crateShadow'}
+ ]},
+ relaySign:{elements:[
+  {x:7,y:3,w:2,h:10,color:'exterior.props.markerPole'},
+  {x:3,y:5,w:10,h:6,color:'exterior.props.markerBase'},
+  {x:5,y:6,w:6,h:3,color:'exterior.props.markerLight'}
+ ]}
+});
+
+export const PROP_KINDS=Object.freeze(Object.keys(PROP_ARCHETYPES));
+
+export function resolveBuildingArchetype(building){
+ if(!building||typeof building!=='object')throw new TypeError('Building must be an object.');
+ const id=building.archetype||LEGACY_BUILDING_ARCHETYPES[building.style];
+ const archetype=BUILDING_ARCHETYPES[id];
+ if(!archetype)throw new RangeError('Unknown building archetype: '+String(id||building.style));
+ if(building.style&&building.style!==archetype.style){
+  throw new RangeError('Building style "'+building.style+'" does not match archetype "'+id+'".');
+ }
+ return {id,...archetype};
+}
+
+function hashIdentifier(value){
+ const source=String(value??'building');
+ let hash=2166136261;
+ for(let i=0;i<source.length;i++){
+  hash^=source.charCodeAt(i);
+  hash=Math.imul(hash,16777619);
+ }
+ return hash>>>0;
+}
+
+// Lit-window choices are stable per building ID and coordinates, never frame-random.
+export function createBuildingPresentation(building){
+ const archetype=resolveBuildingArchetype(building);
+ const x=Number(building.x),y=Number(building.y);
+ if(!Number.isFinite(x)||!Number.isFinite(y))throw new TypeError('Building coordinates must be finite.');
+ const seed=hash2D(x,y,hashIdentifier(building.id));
+ const windowLights=Array.from({length:archetype.windows.columns},(_,index)=>
+  hash2D(index,y,seed)<archetype.windows.litChance
+ );
+ return {archetype,windowLights};
+}
