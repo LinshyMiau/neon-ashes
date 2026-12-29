@@ -11,7 +11,7 @@ test('field world dimensions and Floodline landmarks stay fixed across orientati
   assert.deepEqual(world, {
     cols: 32,
     rows: 48,
-    movementBounds: { x: 7, y: 18, width: 18, height: 12 }
+    movementBounds: { x: 1, y: 1, width: 30, height: 46 }
   });
   assert.deepEqual(portrait.json("getCurrentDistrict().world"), world);
   assert.deepEqual(portrait.json("getCurrentDistrict().entry"), landscape.json("getCurrentDistrict().entry"));
@@ -28,6 +28,59 @@ test('field world dimensions and Floodline landmarks stay fixed across orientati
   assert.equal(landscape.read("solid(state.x,state.y)"), false);
   assert.equal(landscape.read("solid(" + (bounds.x - 1) + "," + bounds.y + ")"), true);
   assert.equal(landscape.read("solid(" + bounds.x + "," + (bounds.y + bounds.height) + ")"), true);
+});
+
+
+test('Floodline compiles a seeded city layout without replacing authored gameplay content', () => {
+  const game = createGame();
+  const district = game.json('getCurrentDistrict()');
+  const plan = game.json("DISTRICT_GENERATION_PLANS['floodline-09']");
+  const generated = district.buildings.filter(building =>
+    String(building.id).startsWith('generated:floodline-09:')
+  );
+
+  assert.equal(plan.seed, 'FLOODLINE-EXPANSION-01');
+  assert.equal(new Set(plan.buildingLots.map(lot => lot.id)).size, plan.buildingLots.length);
+  assert.ok(generated.length >= 8, 'the fixed plan should create a substantial set of exterior shells');
+  assert.ok(generated.every(building => !building.room), 'generated shells must not have unauthored interiors');
+  assert.ok(district.props.length > 6, 'the fixed plan should add decorative street props');
+  assert.deepEqual(
+    district.buildings.filter(building => [0,1,2,3].includes(building.id))
+      .map(building => ({id:building.id,lootId:building.room?.loot?.id})),
+    [{id:0,lootId:'room0'},{id:1,lootId:'room1'},{id:2,lootId:'room2'},{id:3,lootId:'room3'}]
+  );
+
+  const safety = game.json(
+    "validateDistrictLayout(getCurrentDistrict(),{protectedRoutes:DISTRICT_GENERATION_PLANS['floodline-09'].protectedRoutes})"
+  );
+  assert.equal(safety.valid, true, safety.issues.join('\\n'));
+  assert.ok(safety.reachableTileCount > 900, 'the expanded district should remain broadly walkable');
+
+  for (const prop of district.props.slice(6)) {
+    assert.equal(district.map.roads.some(road =>
+      prop.x >= road.x && prop.x < road.x + road.w &&
+      prop.y >= road.y && prop.y < road.y + road.h
+    ), false, 'generated props must stay off the road network');
+  }
+});
+
+
+test('generated exterior shells are sealed and explain that they cannot be entered', () => {
+  const game = createGame();
+  const shell = game.json("buildings.find(building => String(building.id).startsWith('generated:floodline-09:'))");
+
+  assert.ok(shell, 'Floodline should contain generated exterior shells');
+  assert.equal(shell.access, 'sealed');
+  assert.equal(shell.room, undefined);
+
+  game.setPosition(shell.door.threshold.x, shell.door.threshold.y);
+  game.run('interact()');
+
+  assert.equal(game.read('state.room'), null, 'a decorative shell must not create an interior');
+  assert.equal(
+    game.read("$('statusText').textContent"),
+    'The entrance to ' + shell.name + ' is sealed.'
+  );
 });
 
 test('legacy viewport-relative saves migrate once into stable world coordinates', () => {

@@ -28,7 +28,7 @@ function openRoom(id){
  state.room=id;state.x=door.insideSpawn.x;state.y=door.insideSpawn.y;save();setScreen('field');say('You entered '+building.roomName+'.');
  if(!state.cleared.includes(id))fightRoom(id);
 }
-function nearestDoor(){return buildings.find(b=>b.room&&Math.abs(b.door.threshold.x-state.x)+Math.abs(b.door.threshold.y-state.y)<=1)||null}
+function nearestBuilding(){return buildings.find(b=>b.door&&Math.abs(b.door.threshold.x-state.x)+Math.abs(b.door.threshold.y-state.y)<=1)||null}
 function nearInteriorExit(){const door=doorForRoom(state.room);return !!door&&Math.abs(door.insideExit.x-state.x)+Math.abs(door.insideExit.y-state.y)<=1}
 function exitRoom(){
  const building=buildingById(state.room),door=building?.door;
@@ -70,7 +70,12 @@ export function interact(){
   }else say(relay.name+' synchronised. '+relayCount()+'/'+relaySpots.length+' relays active.');
   return;
  }
- const building=nearestDoor();if(building){openRoom(building.id);return}
+ const building=nearestBuilding();
+ if(building){
+  if(building.room)openRoom(building.id);
+  else say('The entrance to '+building.name+' is sealed.');
+  return;
+ }
  const exit=findDistrictExitAt();
  if(exit){activateDistrictExit(exit);return}
  say('Move beside an available objective, doorway or district exit and press INTERACT.');
