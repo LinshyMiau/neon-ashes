@@ -117,16 +117,9 @@ function drawStreetFacade(facade){
  const wallTop=y+h-18,wallBottom=y+h-4;
  const centerX=x+w/2+(Number(facade.doorOffset)||0);
  const accent=paletteColor(facade.accent,style.window);
- poly([[x+3,y+15],[x+w-6,y+8],[x+w+2,y+16],[x+w+2,wallBottom+3],[x+6,wallBottom+3],[x+1,wallBottom-2]],S.facadeShadow);
- poly([[x+5,y+14],[x+11,y+7],[x+w-10,y+7],[x+w-4,y+14],[x+w-7,wallTop],[x+7,wallTop]],style.roof);
- poly([[x+5,y+14],[x+11,y+7],[x+w-10,y+7],[x+w-4,y+14],[centerX,wallTop]],S.roofWear);
- for(let row=0;row<3;row++){
-  const sy=y+20+row*7,inset=9+row*3;
-  for(let sx=x+inset;sx<centerX-4;sx+=8)rect(sx,sy,5,1,row%2?B.darkTrim:S.roofWear);
-  for(let sx=centerX+4;sx<x+w-inset-4;sx+=8)rect(sx,sy,5,1,row%2?B.darkTrim:S.roofWear);
- }
- rect(x+w/2-9,y+20,18,5,B.sign);
- text(facade.label||'ROW',x+w/2,y+24,B.signText,3,'center');
+ // Compact footprint shadow; the roof itself is a plain two-plane saddle.
+ poly([[x+3,y+8],[x+w-5,y+8],[x+w+2,wallBottom+3],[x+6,wallBottom+3],[x+1,wallBottom-2]],S.facadeShadow);
+ drawSaddleRoof(x+6,y+7,w-12,y+16,wallTop-2,{ventX:x+w-23});
  rect(x+7,wallTop,w-14,wallBottom-wallTop,style.wall);
  drawMaterialSurface(x+7,wallTop,w-14,wallBottom-wallTop,{
   material:facade.material||'facade',
@@ -325,58 +318,49 @@ function drawHouseCutawayFloor(px,py,bw,wallTop,roofAlpha){
  rect(px+Math.floor(bw/2)-4,py+28,9,5,PALETTE.interiors.deskTop);
 }
 
-function drawHouseRoof(px,py,bw,eaveY,centerX,roofAlpha){
- ctx.save();
- ctx.globalAlpha*=roofAlpha;
-
- // One continuous roof mass with a rear slope and a broad south-facing roof plane.
- poly([
-  [px+7,py+17],[px+12,py+7],[px+bw-12,py+7],[px+bw-7,py+17],
-  [px+bw-3,eaveY],[px+3,eaveY]
- ],B.shadow);
- poly([
-  [px+9,py+16],[px+14,py+9],[px+bw-14,py+9],[px+bw-9,py+16],
-  [px+bw-6,eaveY-3],[px+6,eaveY-3]
- ],styleRoofColor());
- poly([
-  [px+9,py+16],[px+14,py+9],[px+bw-14,py+9],[px+bw-9,py+16],
-  [centerX,eaveY-3]
- ],A.highlight);
- poly([
-  [px+9,py+16],[centerX,eaveY-3],[px+6,eaveY-3]
- ],A.metal);
-
- // Shingle courses follow the roof plane; the irregular ends make them read as material.
- for(let row=0;row<4;row++){
-  const sy=py+20+row*5;
-  const inset=10+row*2;
-  for(let sx=px+inset;sx<centerX-3;sx+=9){
-   rect(sx,sy,6,1,row%2?A.highlight:A.metal);
-  }
-  for(let sx=centerX+4;sx<px+bw-inset-5;sx+=9){
-   rect(sx,sy,6,1,row%2?B.darkTrim:A.shadow);
-  }
+export function drawSaddleRoof(left,top,width,ridgeY,frontY,options={}){
+ const x=Number(left),y=Number(top),w=Number(width),ridge=Number(ridgeY),front=Number(frontY);
+ if(![x,y,w,ridge,front].every(Number.isFinite)||w<24||ridge<=y||front<=ridge){
+  throw new RangeError('Saddle roof requires finite bounds, width >= 24 and top < ridge < front eave.');
  }
- // Ridge cap, eaves and gutter are architectural edges, not an outline around the whole sprite.
- rect(px+13,py+8,bw-26,2,A.highlight);
- rect(px+5,eaveY-2,bw-10,2,A.metal);
- rect(px+6,eaveY,bw-12,2,B.shadow);
- rect(px+9,py+16,2,eaveY-py-18,A.shadow);
- rect(px+bw-11,py+16,2,eaveY-py-18,A.shadow);
+ const alpha=Number(options.alpha??1);
+ const requestedVentX=Number(options.ventX??(x+w*0.68));
+ if(!Number.isFinite(alpha)||!Number.isFinite(requestedVentX))throw new TypeError('Saddle roof options must be finite.');
+ const colors=S.houseRoof,right=x+w,ventX=Math.max(x+3,Math.min(right-12,requestedVentX));
+ ctx.save();
+ try{
+  ctx.globalAlpha*=Math.max(0,Math.min(1,alpha));
+  // Two continuous planes meet on one horizontal ridge. The rear plane is
+  // deliberately short; the visible front pitch is broad but not steep.
+  poly([[x-2,y-1],[right+2,y-1],[right+3,front+2],[x-3,front+2]],colors.shadow);
+  poly([[x,y],[right,y],[right,ridge],[x,ridge]],colors.rear);
+  poly([[x,ridge],[right,ridge],[right+2,front],[x-2,front]],colors.front);
+  rect(x,ridge-1,w,2,colors.ridge);
 
- // Asymmetric chimney and one small roof hatch break the silhouette without a face-like window row.
- rect(px+bw-25,py+17,11,12,B.shadow);
- rect(px+bw-24,py+18,9,10,A.metal);
- rect(px+bw-25,py+17,11,2,A.highlight);
- rect(px+bw-23,py+21,7,1,A.shadow);
- rect(px+16,py+27,12,8,B.shadow);
- rect(px+17,py+28,10,6,A.glass);
- rect(px+18,py+29,4,1,A.glassHighlight);
- ctx.restore();
+  const depth=front-ridge;
+  const courseCount=Math.max(2,Math.floor(depth/6));
+  for(let row=1;row<courseCount;row++){
+   const lineY=Math.round(ridge+depth*row/courseCount);
+   const stagger=row%2?0:7;
+   for(let sx=Math.round(x+5+stagger);sx<right-5;sx+=18){
+    const length=Math.min(12,right-5-sx);
+    if(length>2)rect(sx,lineY,length,1,row%3===0?colors.courseWear:colors.course);
+   }
+  }
+
+  if(options.vent!==false){
+   const ventY=Math.round(ridge+depth*0.56);
+   rect(ventX-1,ventY-1,12,7,colors.ventShadow);
+   rect(ventX,ventY,10,5,colors.ventFace);
+   rect(ventX+1,ventY+1,8,1,colors.ventLip);
+   rect(ventX+1,ventY+3,8,1,colors.ventSlat);
+  }
+ }finally{ctx.restore();}
+ return Object.freeze({rearDepth:ridge-y,frontDepth:front-ridge});
 }
 
-function styleRoofColor(){
- return B.styles.residential.roof;
+function drawHouseRoof(px,py,bw,eaveY,roofAlpha){
+ drawSaddleRoof(px+7,py+8,bw-14,py+17,eaveY-3,{alpha:roofAlpha,ventX:px+bw-27});
 }
 
 function drawStreetHouse(building,archetype,style,windowLights,player){
@@ -404,7 +388,7 @@ function drawStreetHouse(building,archetype,style,windowLights,player){
  rect(px+bw-9,py+31,1,7,A.pipe);
 
  // The roof sits above the walls; its south eave overhangs the front wall consistently.
- drawHouseRoof(px,py,bw,eaveY,Math.floor(px+bw*0.52),roofAlpha);
+ drawHouseRoof(px,py,bw,eaveY,roofAlpha);
 
  // A shallow front wall is visible beneath the roof, not a full-height front elevation.
  poly([
