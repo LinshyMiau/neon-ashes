@@ -212,7 +212,7 @@ test('district records conform to the explicit area descriptor contract', async 
   assert.deepEqual(result.districts[0].world, {
     cols: 32,
     rows: 48,
-    movementBounds: { x: 7, y: 18, width: 18, height: 12 }
+    movementBounds: { x: 1, y: 1, width: 30, height: 46 }
   });
   await context.close();
 });
@@ -220,16 +220,19 @@ test('district records conform to the explicit area descriptor contract', async 
 test('loaded district layouts are connected and safe for seeded expansion', async () => {
   const { context, page } = await openGamePage();
   const result = await page.evaluate(async () => {
-    const [{ DISTRICTS }, { validateDistrictLayout, generateDistrictLayout }] = await Promise.all([
+    const [{ DISTRICTS, DISTRICT_GENERATION_PLANS }, { validateDistrictLayout, generateDistrictLayout }] = await Promise.all([
       import('/js/district-data.js'),
       import('/js/district-generation.js')
     ]);
     const district = DISTRICTS[0];
-    const safety = validateDistrictLayout(district);
+    const plan = DISTRICT_GENERATION_PLANS[district.id];
+    const safety = validateDistrictLayout(district, { protectedRoutes: plan?.protectedRoutes || [] });
     const generated = generateDistrictLayout(district, { seed: 'browser-smoke-09' });
     return {
       safety,
       seed: generated.seedValue,
+      generatedBuildingCount: district.buildings.filter(building => String(building.id).startsWith('generated:' + district.id + ':')).length,
+      generatedPropCount: district.props.length - 6,
       buildingsBefore: district.buildings.length,
       buildingsAfter: generated.buildings.length,
       propsBefore: district.props.length,
@@ -239,7 +242,9 @@ test('loaded district layouts are connected and safe for seeded expansion', asyn
   assert.equal(result.safety.valid, true, result.safety.issues.join('\\n'));
   assert.equal(result.buildingsAfter, result.buildingsBefore);
   assert.equal(result.propsAfter, result.propsBefore);
-  assert.ok(result.safety.reachableTileCount > 0);
+  assert.ok(result.safety.reachableTileCount > 900);
+  assert.ok(result.generatedBuildingCount >= 8);
+  assert.ok(result.generatedPropCount > 0);
   await context.close();
 });
 

@@ -1,18 +1,58 @@
 import {T,W,cols,portraitLayout,rows,WORLD_COLS,WORLD_ROWS,WORLD_OFFSET_X,WORLD_OFFSET_Y} from './config.js';
 import {GAME_EVENTS} from './events.js';
 import {defineDistrictDescriptor} from './district-schema.js';
-import {validateDistrictLayout} from './district-generation.js';
+import {generateDistrictLayout,validateDistrictLayout} from './district-generation.js';
 
 // Districts are content records. Add another record here to create another area;
 // gameplay, saving, map markers and configured exits all consume this same shape.
 export const DEFAULT_DISTRICT_ID='floodline-09';
-export const DISTRICTS=[
+
+export const DISTRICT_GENERATION_PLANS=Object.freeze({
+ 'floodline-09':{
+  seed:'FLOODLINE-EXPANSION-01',
+  maxBuildings:14,
+  buildingLots:[
+   {id:'north-west-kiosk',x:1,y:2,w:3,h:4,chance:0.86,archetypes:['civic-office','records-annex'],doorSides:['north','south'],name:'North Power Kiosk',label:'POWER',mapLabel:'POWER'},
+   {id:'north-west-market',x:8,y:2,w:5,h:4,chance:0.88,archetypes:['residential-block','medical-clinic'],doorSides:['north','south'],name:'North Market Hall',label:'MARKET',mapLabel:'MKT'},
+   {id:'north-east-annex',x:18,y:2,w:5,h:4,chance:0.84,archetypes:['records-annex','civic-office'],doorSides:['north','south'],name:'North Records Annex',label:'RECORDS',mapLabel:'REC'},
+   {id:'north-east-depot',x:28,y:2,w:3,h:4,chance:0.86,archetypes:['civic-office','medical-clinic'],doorSides:['north','south'],name:'East Transit Depot',label:'TRANSIT',mapLabel:'TRN'},
+   {id:'mid-west-housing',x:1,y:11,w:3,h:4,chance:0.82,archetypes:['residential-block','records-annex'],doorSides:['north','south'],name:'West Floodline Housing',label:'HOMES',mapLabel:'HOME'},
+   {id:'mid-west-workshop',x:8,y:11,w:5,h:4,chance:0.86,archetypes:['civic-office','records-annex'],doorSides:['north','south'],name:'Civic Service Workshop',label:'SERVICE',mapLabel:'SVC'},
+   {id:'mid-east-clinic',x:18,y:11,w:5,h:4,chance:0.86,archetypes:['medical-clinic','residential-block'],doorSides:['north','south'],name:'East Ward Clinic',label:'WARD',mapLabel:'WARD'},
+   {id:'mid-east-flats',x:28,y:11,w:3,h:4,chance:0.82,archetypes:['residential-block','medical-clinic'],doorSides:['north','south'],name:'East Floodline Flats',label:'FLATS',mapLabel:'FLAT'},
+   {id:'south-west-housing',x:1,y:30,w:3,h:3,chance:0.82,archetypes:['residential-block','records-annex'],doorSides:['north','south'],name:'South West Tenements',label:'TENANTS',mapLabel:'TEN'},
+   {id:'south-west-depot',x:8,y:30,w:5,h:3,chance:0.84,archetypes:['civic-office','medical-clinic'],doorSides:['north','south'],name:'South Service Depot',label:'DEPOT',mapLabel:'DEPOT'},
+   {id:'south-east-records',x:18,y:30,w:5,h:3,chance:0.84,archetypes:['records-annex','civic-office'],doorSides:['north','south'],name:'South Records Store',label:'ARCHIVE',mapLabel:'ARCH'},
+   {id:'south-east-storage',x:28,y:30,w:3,h:3,chance:0.82,archetypes:['civic-office','residential-block'],doorSides:['north','south'],name:'East Storage Block',label:'STORAGE',mapLabel:'STOR'},
+   {id:'lower-west-substation',x:1,y:37,w:3,h:4,chance:0.86,archetypes:['civic-office','records-annex'],doorSides:['north','south'],name:'Lower West Substation',label:'GRID',mapLabel:'GRID'},
+   {id:'lower-west-housing',x:8,y:37,w:5,h:4,chance:0.84,archetypes:['residential-block','medical-clinic'],doorSides:['north','south'],name:'Lower West Residences',label:'RESIDENTS',mapLabel:'HOME'},
+   {id:'lower-east-housing',x:18,y:37,w:5,h:4,chance:0.84,archetypes:['residential-block','records-annex'],doorSides:['north','south'],name:'Lower East Residences',label:'RESIDENTS',mapLabel:'HOME'},
+   {id:'lower-east-market',x:28,y:37,w:3,h:4,chance:0.86,archetypes:['medical-clinic','civic-office'],doorSides:['north','south'],name:'Lower East Market',label:'MARKET',mapLabel:'MKT'}
+  ],
+  propZones:[
+   {id:'north-block-verges',x:1,y:1,w:30,h:6,count:12,kinds:['planter','crate','litSign'],minSpacing:1},
+   {id:'middle-block-verges',x:1,y:10,w:30,h:5,count:18,kinds:['planter','container','crate','litSign'],minSpacing:1},
+   {id:'civic-quarter-verges',x:1,y:18,w:30,h:14,count:18,kinds:['container','crate','relaySign','litSign'],minSpacing:1},
+   {id:'south-block-verges',x:1,y:36,w:30,h:6,count:18,kinds:['planter','container','crate','relaySign'],minSpacing:1},
+   {id:'south-edge-verges',x:1,y:44,w:30,h:3,count:8,kinds:['container','crate','litSign'],minSpacing:1}
+  ],
+  protectedRoutes:[
+   {id:'north-south-spine',points:Array.from({length:46},(_,index)=>({x:16,y:index+1}))},
+   {id:'north-cross-street',points:Array.from({length:30},(_,index)=>({x:index+1,y:8}))},
+   {id:'civic-cross-street',points:Array.from({length:30},(_,index)=>({x:index+1,y:25}))},
+   {id:'south-cross-street',points:Array.from({length:30},(_,index)=>({x:index+1,y:34}))}
+  ],
+  clearance:{entry:2,relay:2,hostile:2,exit:2,door:1,route:0}
+ }
+});
+
+const AUTHORED_DISTRICTS=[
  defineDistrictDescriptor({
   id:'floodline-09',
   chapter:1,
   world:{
    cols:WORLD_COLS,rows:WORLD_ROWS,
-   movementBounds:{x:WORLD_OFFSET_X+1,y:WORLD_OFFSET_Y+1,width:cols-2,height:12}
+   movementBounds:{x:1,y:1,width:WORLD_COLS-2,height:WORLD_ROWS-2}
   },
   name:'Floodline Sector 09',
   header:'SECTOR 09 // THE FLOODLINE',
@@ -23,7 +63,11 @@ export const DISTRICTS=[
     lights:[
      {x:(10+WORLD_OFFSET_X)*T+8,y:(6+WORLD_OFFSET_Y)*T+8,radius:46,color:'neonCyan',intensity:0.22},
      {x:(17+WORLD_OFFSET_X)*T+8,y:(7+WORLD_OFFSET_Y)*T+8,radius:36,color:'neonMagenta',intensity:0.15},
-     {x:(10+WORLD_OFFSET_X)*T+8,y:(2+WORLD_OFFSET_Y)*T+8,radius:42,color:'amber',intensity:0.13}
+     {x:(10+WORLD_OFFSET_X)*T+8,y:(2+WORLD_OFFSET_Y)*T+8,radius:42,color:'amber',intensity:0.13},
+     {x:3*T+8,y:4*T+8,radius:36,color:'amber',intensity:0.14},
+     {x:22*T+8,y:12*T+8,radius:42,color:'neonCyan',intensity:0.12},
+     {x:9*T+8,y:39*T+8,radius:48,color:'neonMagenta',intensity:0.16},
+     {x:29*T+8,y:39*T+8,radius:42,color:'amber',intensity:0.13}
     ]
    },
    atmosphere:{enabled:true,count:Math.max(30,Math.floor(W*rows*T/2400)),speedX:2,speedY:3,opacity:0.82,color:'exterior.rain'}
@@ -32,9 +76,15 @@ export const DISTRICTS=[
   map:{
    title:'FLOODLINE // DISTRICT MAP',
    roads:[
+    {x:5,y:0,w:2,h:WORLD_ROWS,axis:'vertical'},
     {x:9+WORLD_OFFSET_X,y:0,w:2,h:WORLD_ROWS,axis:'vertical'},
+    {x:25,y:0,w:2,h:WORLD_ROWS,axis:'vertical'},
+    {x:0,y:8,w:WORLD_COLS,h:2,axis:'horizontal'},
+    {x:0,y:16,w:WORLD_COLS,h:2,axis:'horizontal'},
     {x:7+WORLD_OFFSET_X,y:5+WORLD_OFFSET_Y,w:6,h:4,axis:'horizontal'},
-    {x:WORLD_OFFSET_X,y:8+WORLD_OFFSET_Y,w:cols,h:1,axis:'none'}
+    {x:0,y:8+WORLD_OFFSET_Y,w:WORLD_COLS,h:1,axis:'none'},
+    {x:0,y:34,w:WORLD_COLS,h:2,axis:'horizontal'},
+    {x:0,y:43,w:WORLD_COLS,h:1,axis:'none'}
    ]
   },
   props:[
@@ -86,9 +136,17 @@ export const DISTRICTS=[
  })
 ];
 
+export const DISTRICTS=AUTHORED_DISTRICTS.map(district=>{
+ const plan=DISTRICT_GENERATION_PLANS[district.id];
+ if(!plan)return district;
+ const layout=generateDistrictLayout(district,plan);
+ return defineDistrictDescriptor({...district,buildings:layout.buildings,props:layout.props});
+});
+
 // A descriptor must be structurally valid and leave every gameplay anchor reachable.
 DISTRICTS.forEach(district=>{
- const report=validateDistrictLayout(district,{protectedRoutes:district.protectedRoutes||[]});
+ const plan=DISTRICT_GENERATION_PLANS[district.id];
+ const report=validateDistrictLayout(district,{protectedRoutes:plan?.protectedRoutes||[]});
  if(!report.valid){
   throw new RangeError('Unsafe district layout "'+district.id+'": '+report.issues.join(' '));
  }
