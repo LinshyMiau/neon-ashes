@@ -4,13 +4,13 @@ The game uses classic scripts (not ES modules). They load in the explicit order 
 
 | File in js/ | Responsibility |
 |---|---|
-| config.js | Canvas, buildings, relays and default save state |
+| config.js | Canvas, buildings/rooms, relays and default save state |
 | data.js | Party sheets, spells, items, attacks and Effect/Spell/Item classes |
 | state.js | Load/save, HUD and screen switching |
 | draw-primitives.js | Reusable pixel-canvas shapes, text and tile variation |
 | draw-environment.js | Rain, ground, building exteriors and environmental props |
 | draw-actors.js | Kira, crew, enemies, relays and gate sprites |
-| draw-interiors.js | Indoor rooms and loot/interaction tiles |
+| draw-interiors.js | Shared room template driven by room encounter/loot data |
 | draw-world.js | Field-scene composition |
 | draw-map.js | District map screen |
 | draw-crew.js | Party roster screen |
@@ -31,9 +31,12 @@ Rules:
 - A new JavaScript file needs a script tag in index.html and an entry in sw.js so it is available offline.
 - Scripts intentionally share globals. Preserve script order and avoid duplicate top-level let/const declarations.
 
+Data-driven world content:
+- Relay definitions (id, position and name) live in relaySpots (config.js). Save defaults, migration, HUD and gate progress derive their count from this list.
+- Each building owns its room definition: encounter enemy/reward/trigger/position and loot id/position/reward/journal text.
+- explore.js handles shared room entry, encounter and loot interactions; draw-interiors.js renders the shared room template from the same definitions.
+- Add a relay by adding one relaySpots entry. Add or configure a room by editing a building's room data; the shared systems should not need room-specific branches.
+
 Centralised data:
 - Hostile positions live in HOSTILES (explore.js); the world and map renderers read from that same list.
 - Exterior and map labels live on each building definition (config.js); drawing files do not maintain separate label arrays.
-
-Remaining known duplication:
-- The relay count is hard-coded in several places; derive it from the relay data.

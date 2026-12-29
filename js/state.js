@@ -4,9 +4,9 @@ function load(){
  const d=defaults();state={...d,...old};
  const raw=Array.isArray(old.relays)?old.relays:(Array.isArray(old.relayFlags)?old.relayFlags:null);
  let count=Number(old.relayCount??old.relay??0);if(!Number.isFinite(count))count=0;
- if(raw)state.relays=raw.map(Boolean).slice(0,3).concat([false,false,false]).slice(0,3);
- const n=Math.max(count, state.relays.filter(Boolean).length);
- if(n>=3)state.relays=[true,true,true];else for(let i=0;i<n;i++)state.relays[i]=true;
+ if(raw)state.relays=raw.map(Boolean).slice(0,relaySpots.length).concat(Array(Math.max(0,relaySpots.length-raw.length)).fill(false));
+ const n=Math.max(count,state.relays.filter(Boolean).length);
+ if(n>=relaySpots.length)state.relays=relaySpots.map(()=>true);else for(let i=0;i<n;i++)state.relays[i]=true;
  state.relays=state.relays.map(Boolean);
  state.mp=Math.max(0,Math.min(state.maxMp,Number(old.mp??d.mp)||0));
  state.inventory={...d.inventory,...(old.inventory||{})};
@@ -16,16 +16,16 @@ function load(){
  state.journal=Array.isArray(old.journal)?old.journal:d.journal;
  state.crew=Array.isArray(old.crew)?old.crew:d.crew;
  state.room=typeof old.room==='number'?old.room:(typeof old.interior==='number'?old.interior:null);
- if(state.room!==null&&(!Number.isInteger(state.room)||state.room<0||state.room>3))state.room=null;
+ if(state.room!==null&&(!Number.isInteger(state.room)||state.room<0||state.room>=buildings.length))state.room=null;
  if(old.worldLayout!==2){if(state.room===null)state.y+=MAP_OFFSET;state.worldLayout=2;}
  state.x=Math.max(1,Math.min(18,Number(state.x)||10));state.y=Math.max(1,Math.min(rows-2,Number(state.y)||defaults().y));
- if(state.relays.every(Boolean))state.gateOpen=true;
+ state.gateOpen=state.relays.length>0&&state.relays.every(Boolean);
  }catch(e){state=defaults()}
 }
 function save(){try{localStorage.setItem('neon-ashes-save-v4',JSON.stringify({...state,relayCount:state.relays.filter(Boolean).length}));}catch(e){}}
 function relayCount(){return state.relays.filter(Boolean).length}
 function say(t){lastInfo=t;$('statusText').textContent=t}
-function hpUI(){$('hpPill').textContent='HP '+state.hp+'/'+state.maxHp;$('mpPill').textContent='MP '+state.mp+'/'+state.maxMp;$('relayPill').textContent='RELAYS '+relayCount()+'/3'}
+function hpUI(){$('hpPill').textContent='HP '+state.hp+'/'+state.maxHp;$('mpPill').textContent='MP '+state.mp+'/'+state.maxMp;$('relayPill').textContent='RELAYS '+relayCount()+'/'+relaySpots.length}
 function setScreen(s){
  if(s!=='field')stopHold();
  screen=s;
@@ -37,7 +37,7 @@ function setScreen(s){
  $('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.screen===s));
  $('whereText').textContent=s.toUpperCase();
  $('controls').style.visibility=['field','map'].includes(s)?'visible':'hidden';
- if(s==='field')say(state.room===null?'Find the three relays. Follow the gold marker on your map.':roomNames[state.room]+' // Search the room.');
+ if(s==='field')say(state.room===null?'Find the '+relaySpots.length+' relays. Follow the gold marker on your map.':roomNames[state.room]+' // Search the room.');
  if(s==='map')say('District overview // your position, buildings, relay progress and next objective.');
  if(s==='crew')say('Party dossiers // tap Kira, Vex or Morrow to inspect.');
  if(s==='journal')say('Mission log // Chapter '+state.chapter);
