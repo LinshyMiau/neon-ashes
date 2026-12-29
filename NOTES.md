@@ -37,7 +37,7 @@ Neon Ashes is a small vanilla-JavaScript game. It deliberately has no bundler or
 
 To add content:
 1. Add a relay by adding one uniquely identified entry to `relaySpots`.
-2. Add a roaming enemy by referencing an existing `ENEMIES` ID in a new `HOSTILES` entry, or define a new enemy in `ENEMIES` first.
+2. Add a roaming hostile with a unique instance ID, an `enemy` reference to `ENEMIES`, a position and reward. Add a new `ENEMIES` definition only for a new enemy type.
 3. Add a building by giving it a unique ID, footprint, labels, door positions and (if enterable) room data. Give every loot crate a unique ID. The shared systems should not need room-specific branches.
 
 ## Development rules
