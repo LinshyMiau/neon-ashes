@@ -21,7 +21,7 @@ function openBag(){
   disabled:!item.canUse(battleContext())||item.combatOnly||(item.id==='medkit'&&state.hp>=state.maxHp)||(item.id==='ether'&&state.mp>=state.maxMp),
   action:()=>useFieldItem(item.id)
  }));
- choices.push({label:'CLOSE',description:'Return to the Floodline',action:()=>{}});
+ choices.push({label:'CLOSE',description:'Return to '+getCurrentDistrict().name,action:()=>{}});
  showChoiceDialog('KIRA','FIELD INVENTORY','Supplies are limited. Choose an item to use.',choices);
 }
 
