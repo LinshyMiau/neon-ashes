@@ -66,16 +66,27 @@ const AUTHORED_DISTRICTS=[
    lighting:{
     enabled:true,ambientColor:'void',ambientOpacity:0.045,vignetteOpacity:0.11,
     lights:[
-     {x:(10+WORLD_OFFSET_X)*T+8,y:(6+WORLD_OFFSET_Y)*T+8,radius:46,color:'neonCyan',intensity:0.22},
-     {x:(17+WORLD_OFFSET_X)*T+8,y:(7+WORLD_OFFSET_Y)*T+8,radius:36,color:'neonMagenta',intensity:0.15},
-     {x:(10+WORLD_OFFSET_X)*T+8,y:(2+WORLD_OFFSET_Y)*T+8,radius:42,color:'amber',intensity:0.13},
-     {x:3*T+8,y:4*T+8,radius:36,color:'amber',intensity:0.14},
-     {x:22*T+8,y:12*T+8,radius:42,color:'neonCyan',intensity:0.12},
-     {x:9*T+8,y:39*T+8,radius:48,color:'neonMagenta',intensity:0.16},
-     {x:29*T+8,y:39*T+8,radius:42,color:'amber',intensity:0.13}
+     {x:(10+WORLD_OFFSET_X)*T+8,y:(6+WORLD_OFFSET_Y)*T+8,radius:54,color:'neonCyan',intensity:0.2,pulse:0.055,phase:0.2,haloOpacity:0.14},
+     {x:(17+WORLD_OFFSET_X)*T+8,y:(7+WORLD_OFFSET_Y)*T+8,radius:44,color:'neonMagenta',intensity:0.14,pulse:0.045,phase:1.7,haloOpacity:0.13},
+     {x:(10+WORLD_OFFSET_X)*T+8,y:(2+WORLD_OFFSET_Y)*T+8,radius:48,color:'amber',intensity:0.12,pulse:0.035,phase:2.8,haloOpacity:0.12},
+     {x:3*T+8,y:4*T+8,radius:42,color:'amber',intensity:0.13,pulse:0.04,phase:0.9,haloOpacity:0.12},
+     {x:22*T+8,y:12*T+8,radius:46,color:'neonCyan',intensity:0.11,pulse:0.05,phase:2.2,haloOpacity:0.13},
+     {x:9*T+8,y:39*T+8,radius:54,color:'neonMagenta',intensity:0.14,pulse:0.045,phase:1.1,haloOpacity:0.14},
+     {x:29*T+8,y:39*T+8,radius:48,color:'amber',intensity:0.12,pulse:0.035,phase:2.5,haloOpacity:0.12},
+     {x:4*T+8,y:32*T+8,radius:34,color:'amber',intensity:0.13,pulse:0.025,phase:0.7,reflectionLength:30,reflectionOpacity:0.13},
+     {x:18*T+8,y:32*T+8,radius:44,color:'neonCyan',intensity:0.16,pulse:0.04,phase:2.4,reflectionLength:36,reflectionOpacity:0.14}
     ]
    },
-   atmosphere:{enabled:true,count:Math.max(30,Math.floor(W*rows*T/2400)),speedX:2,speedY:3,opacity:0.82,color:'exterior.rain'}
+   atmosphere:{
+    enabled:true,
+    color:'exterior.rain',
+    haze:{enabled:true,color:'exterior.weather.haze',opacity:0.075,horizon:0.4},
+    rainLayers:[
+     {count:26,speedX:0.45,speedY:1.6,opacity:0.22,color:'exterior.weather.rainFar',length:2,slant:1,seed:3},
+     {count:28,speedX:1.25,speedY:3.1,opacity:0.43,color:'exterior.weather.rainMid',length:4,slant:2,seed:11},
+     {count:12,speedX:2.2,speedY:5.2,opacity:0.58,color:'exterior.weather.rainNear',length:7,slant:3,width:1,seed:19}
+    ]
+   }
   },
   entry:{x:10+WORLD_OFFSET_X,y:7+WORLD_OFFSET_Y},
   map:{
