@@ -133,7 +133,7 @@ class GameHarness {
   }
 
   savedState() {
-    const raw = this.storage.get('neon-ashes-save');
+    const raw = this.storage.get('neon-ashes-save-v2');
     return raw ? JSON.parse(raw) : null;
   }
 
