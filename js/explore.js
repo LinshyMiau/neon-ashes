@@ -71,7 +71,7 @@ function move(dx,dy){
  state.x=nx;state.y=ny;walkFrame++;
  if(state.room===null){
   const exit=findDistrictExitAt(nx,ny,true);
-  if(exit){activateDistrictExit(exit);return}
+  if(exit){activateDistrictExit(exit);save();render();return}
   checkHostiles();
  }else{
   const encounter=buildingById(state.room)?.room?.encounter,trigger=encounter?.trigger;
