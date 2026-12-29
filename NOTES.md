@@ -31,7 +31,9 @@ Rules:
 - A new JavaScript file needs a script tag in index.html and an entry in sw.js so it is available offline.
 - Scripts intentionally share globals. Preserve script order and avoid duplicate top-level let/const declarations.
 
-Known duplication still to address separately:
-- Hostile positions are repeated in environment/actor drawing and the map; centralise them in HOSTILES.
-- Building labels are repeated across drawing/data code; move them into the building definitions.
+Centralised data:
+- Hostile positions live in HOSTILES (explore.js); the world and map renderers read from that same list.
+- Exterior and map labels live on each building definition (config.js); drawing files do not maintain separate label arrays.
+
+Remaining known duplication:
 - The relay count is hard-coded in several places; derive it from the relay data.

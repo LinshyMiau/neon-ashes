@@ -18,7 +18,6 @@ function drawBuilding(b){
  const walls=['#43545c','#46565b','#574f4b','#40525e'];
  const roofs=['#1d3039','#25343b','#342f31','#20313e'];
  const lit=['#a9c7b9','#c4c29a','#d2a47a','#a4c3c9'];
- const labels=['STATION','CLINIC','FLOODLINE','ARCHIVE'];
  const threshold=b.door.threshold;
  const doorX=threshold.x*T+T/2;
  const northEntry=threshold.y<b.y;
@@ -63,7 +62,7 @@ function drawBuilding(b){
 
  // Plaque, roof equipment and corner lamps make the four buildings distinct but coherent.
  rect(px+bw/2-27,py-9,54,7,'#10212a');
- text(labels[tone],px+bw/2,py-3,'#d8e5dc',5,'center');
+ text(b.exteriorLabel,px+bw/2,py-3,'#d8e5dc',5,'center');
  rect(px+9,py+7,11,2,'#8d9a9a');
  rect(px+bw-20,py+7,11,2,'#8d9a9a');
  rect(px+4,py+bh-8,2,2,'#e4c27b');

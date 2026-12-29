@@ -27,7 +27,6 @@ function drawMap(){
 
  const fill=['#465b63','#495b60','#5a504b','#425964'];
  const edge=['#819397','#8f9b96','#9b8975','#7e969d'];
- const labels=['STATION','CLINIC','FLAT','ARCHIVE'];
  buildings.forEach((b,i)=>{
   const x=mx(b.x),y=my(b.y),w=b.w*sx,h=b.h*sy;
   rect(x+2,y+3,w,h,'#07141c');
@@ -40,7 +39,7 @@ function drawMap(){
   const doorY=d.y<b.y?y+1:y+h-5;
   rect(dx-3,doorY,6,6,'#172a33');
   rect(dx-2,doorY+1,4,4,'#d3b078');
-  text(labels[i],x+w/2,y+h/2+2,'#f0e6c9',5,'center');
+  text(b.mapLabel,x+w/2,y+h/2+2,'#f0e6c9',5,'center');
  });
 
  // Relays use one unmistakable symbol with colour and shape indicating their state.
@@ -55,8 +54,9 @@ function drawMap(){
  });
 
  // Hostile markers are distinct from objectives but less prominent than the player.
- if(state.hostiles[0])rect(mx(8)+sx/2-2,my(6+MAP_OFFSET)+sy/2-2,4,4,'#c57975');
- if(state.hostiles[1])rect(mx(12)+sx/2-2,my(10+MAP_OFFSET)+sy/2-2,4,4,'#c57975');
+ HOSTILES.forEach((hostile,i)=>{
+  if(state.hostiles[i])rect(mx(hostile.x)+sx/2-2,my(hostile.y)+sy/2-2,4,4,'#c57975');
+ });
 
  // If Kira is inside a building, place her marker inside that building on the overview.
  const player=state.room===null?{x:state.x,y:state.y}:{
