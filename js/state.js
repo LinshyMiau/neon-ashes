@@ -19,7 +19,7 @@ function load(){
  if(state.room!==null&&(!Number.isInteger(state.room)||state.room<0||state.room>=buildings.length))state.room=null;
  if(old.worldLayout!==2){if(state.room===null)state.y+=MAP_OFFSET;state.worldLayout=2;}
  state.x=Math.max(1,Math.min(18,Number(state.x)||10));state.y=Math.max(1,Math.min(rows-2,Number(state.y)||defaults().y));
- if(state.relays.length>0&&state.relays.every(Boolean))state.gateOpen=true;
+ state.gateOpen=state.relays.length>0&&state.relays.every(Boolean);
  }catch(e){state=defaults()}
 }
 function save(){try{localStorage.setItem('neon-ashes-save-v4',JSON.stringify({...state,relayCount:state.relays.filter(Boolean).length}));}catch(e){}}
