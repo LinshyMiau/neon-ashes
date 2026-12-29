@@ -19,6 +19,17 @@ function materialSeed(x,y,salt=0){
  return Math.floor(x*73856093+y*19349663+salt*83492791)>>>0;
 }
 
+function hash32(value){
+ let n=Math.imul((value>>>0)^0x9e3779b9,0x85ebca6b);
+ n^=n>>>13;
+ n=Math.imul(n,0xc2b2ae35);
+ return (n^(n>>>16))>>>0;
+}
+
+function positionHash(x,y,salt=0){
+ return hash32(Math.imul(x+1,0x27d4eb2d)^Math.imul(y+1,0x165667b1)^salt);
+}
+
 // Screen-space atmospheric rain. Defaults preserve the original field/combat look.
 export function drawRain(options = {}) {
  const defaultCount=Math.max(30,Math.floor(W*H/2400));
@@ -61,25 +72,31 @@ export function drawGround(district=getCurrentDistrict()){
   rect(px,py,16,16,G.tileShades[v<3?0:v<6?1:2]);
   if(v===1)rect(px+3,py+4,3,1,G.textureMarks[0]);
   if(v===4)rect(px+11,py+11,2,1,G.textureMarks[1]);
-  if((x*3+y*5)%17===0)rect(px+6,py+7,4,1,G.textureMarks[2]);
+  if(positionHash(x,y,17)%17===0)rect(px+6,py+7,4,1,G.textureMarks[2]);
+ }
+ // Small ground flecks use a stable scatter so they do not form diagonal rows.
+ for(let i=0;i<Math.max(16,world.rows);i++){
+  const hash=hash32(i+0x51ed270b);
+  const x=hash%worldWidth,y=(hash>>>16)%worldHeight;
+  rect(x,y,4,1,G.debris);
  }
  (district.map?.roads||[]).forEach(road=>{
-  rect(road.x*T,road.y*T,road.w*T,road.h*T,G.road);
-  drawMaterialSurface(road.x*T,road.y*T,road.w*T,road.h*T,{
+  const x=road.x*T,y=road.y*T,w=road.w*T,h=road.h*T;
+  rect(x,y,w,h,G.road);
+  drawMaterialSurface(x,y,w,h,{
    material:road.material||'asphalt',
    seed:road.seed??materialSeed(road.x,road.y,road.w*31+road.h),
    wetness:road.wetness??0,opacity:road.textureOpacity??0.82
   });
+  // Centre-line dashes run in the direction of travel, not across each lane.
   if(road.axis==='vertical'){
-   for(let y=0;y<road.h;y+=2)rect((road.x*T)+7,(road.y+y)*T+7,18,1,G.roadMark);
+   const centerX=Math.floor(x+w/2);
+   for(let offset=8;offset+8<h;offset+=24)rect(centerX,y+offset,1,8,G.roadMark);
   }else if(road.axis==='horizontal'){
-   const centerY=road.y+Math.floor(road.h/2);
-   for(let x=road.x;x<road.x+road.w;x+=2)rect(x*T+7,centerY*T+7,3,1,G.roadMark);
+   const centerY=Math.floor(y+h/2);
+   for(let offset=8;offset+8<w;offset+=24)rect(x+offset,centerY,8,1,G.roadMark);
   }
  });
- for(let i=0;i<Math.max(16,world.rows);i++){
-  let x=(i*37+12)%worldWidth,y=(i*53+29)%worldHeight;rect(x,y,4,1,G.debris);
- }
 }
 
 function drawStreetSidewalk(sidewalk){
@@ -96,10 +113,31 @@ function drawStreetSidewalk(sidewalk){
   if(tile>0)rect(tileX,y+3,1,h-6,S.pavingJoint);
   rect(tileX+4,y+7,T-8,1,S.pavingHighlight);
   if((tile+sidewalk.y)%4===0)rect(tileX+7,y+12,4,1,S.pavingJoint);
+
+  // Short, broken cracks stay inside individual slabs and are stable per tile.
+  for(let row=0;row<Math.ceil(sidewalk.h);row++){
+   const hash=positionHash(sidewalk.x+tile,sidewalk.y+row,sidewalk.seed??0);
+   if(hash%4!==0)continue;
+   const crackX=tileX+2+(hash>>>4)%10;
+   const crackY=y+row*T+3+(hash>>>12)%8;
+   if(hash&1){
+    rect(crackX,crackY,1,2,S.pavingJoint);
+    rect(crackX+1,crackY+1,2,1,S.pavingJoint);
+    rect(crackX+2,crackY+2,1,2,S.pavingJoint);
+   }else{
+    rect(crackX,crackY,3,1,S.pavingJoint);
+    rect(crackX+2,crackY+1,1,1,S.pavingJoint);
+    rect(crackX+1,crackY+2,2,1,S.pavingJoint);
+   }
+  }
  }
  const curbY=sidewalk.roadEdge==='south'?y+h-2:y;
- rect(x,curbY,w,2,S.curbShadow);
- rect(x,sidewalk.roadEdge==='south'?curbY+1:curbY,w,1,S.curb);
+ // The stepped pixel silhouette softens both ends without rounding the long edge.
+ poly([
+  [x+2,curbY],[x+w-2,curbY],[x+w-1,curbY+1],
+  [x+w-2,curbY+2],[x+2,curbY+2],[x+1,curbY+1]
+ ],S.curbShadow);
+ rect(x+4,curbY,w-8,1,S.curb);
 }
 
 function drawStreetFacadeWindow(x,y,style,accent){
@@ -123,7 +161,7 @@ function drawLawn(lawn){
  const x=lawn.x*T,y=lawn.y*T,w=lawn.w*T,h=lawn.h*T;
  rect(x,y,w,h,S.lawn);
  for(let i=0;i<w*h/45;i++){
-  let n=Math.imul(i+1,0x9e3779b1);n^=n>>>15;n=Math.imul(n,0x85ebca6b);n=(n^(n>>>13))>>>0;
+  const n=hash32(i);
   rect(x+n%(w-1),y+(n>>>16)%(h-1),1,1,S.lawnTuft);
  }
  // Timber fence behind the houses, short iron railings at the outer ends.
@@ -461,7 +499,9 @@ export function drawProps(district=getCurrentDistrict()){
  const worldWidth=world.cols*T,worldHeight=world.rows*T;
  for(const prop of props)drawProp(prop);
  for(let i=0;i<Math.max(8,Math.floor(world.rows/2));i++){
-  let x=(i*61+21)%Math.max(1,worldWidth),y=(i*43+45)%Math.max(1,worldHeight);
+  const hash=hash32(i+0x2c1b3c6d);
+  const x=hash%Math.max(1,worldWidth-6);
+  const y=(hash>>>16)%Math.max(1,worldHeight-1);
   // No street litter on top of lawns or the houses standing on them.
   if((district.streetScene?.lawns||[]).some(l=>x+7>l.x*T&&x<(l.x+l.w)*T&&y+2>l.y*T-16&&y<(l.y+l.h)*T))continue;
   rect(x,y,7,2,P.detail);rect(x+2,y-1,3,1,P.detailHighlight);

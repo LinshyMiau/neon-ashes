@@ -35,6 +35,10 @@ export function drawMap(){
  (district.map?.roads||[]).forEach(road=>{
   rect(mx(road.x)-4,my(road.y)-3,road.w*sx+8,road.h*sy+6,PALETTE.screens.map.road);
  });
+ // Keep the overview faithful to the street: lawns cover the old side road here too.
+ (district.streetScene?.lawns||[]).forEach(lawn=>{
+  rect(mx(lawn.x),my(lawn.y),lawn.w*sx,lawn.h*sy,PALETTE.exterior.streetscape.lawn);
+ });
  for(let x=0;x<=world.cols;x+=2)rect(mx(x),mapY,1,mapHeight,PALETTE.screens.map.grid);
  for(let y=0;y<=world.rows;y+=2)rect(mapX,my(y),world.cols*sx,1,PALETTE.screens.map.grid);
  buildings.forEach(b=>{
