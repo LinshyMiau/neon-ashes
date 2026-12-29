@@ -1,7 +1,12 @@
-'use strict';
+import {H,W} from './config.js';
+import {getCurrentDistrict} from './districts.js';
+import {drawKira} from './draw-actors.js';
+import {drawRain} from './draw-environment.js';
+import {frame,poly,rect,text} from './draw-primitives.js';
+import {state} from './state.js';
 
 // The event scene is shared by every configured district completion.
-function drawEvent(){
+export function drawEvent(){
  const district=getCurrentDistrict();
  const exit=(district.exits||[]).find(item=>item.completionMilestoneId);
  const title=state.lastDistrictCompletion?.title||district.name.toUpperCase();

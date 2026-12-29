@@ -1,21 +1,27 @@
-'use strict';
+import {startBattle} from './battle.js';
+import {$,rows} from './config.js';
+import {showDialog} from './dialog.js';
+import {HOSTILES,activateDistrictExit,buildings,findDistrictExitAt,getCurrentDistrict,isDistrictExitUnlocked,relaySpots} from './districts.js';
+import {render} from './draw-screens.js';
+import {GAME_EVENTS,emitGameEvent} from './events.js';
+import {isRelayActive,relayCount,save,say,screen,setScreen,state} from './state.js';
 
 // Player movement animation state is owned by exploration.
-let walkFrame=0,facing=2;
+export let walkFrame=0,facing=2;
 // Enemy types describe reusable combatants. District placement lives in DISTRICTS.
-const ENEMIES={
+export const ENEMIES={
  scout:{name:'Warden Scout',kind:'scout',hp:23,attack:4},
  husk:{name:'Signal Husk',kind:'husk',hp:28,attack:5},
  warden:{name:'Warden Sentinel',kind:'husk',hp:48,attack:7,reward:35,boss:true}
 };
-const fight=(type,extra={})=>startBattle({id:type,...ENEMIES[type],...extra});
+export const fight=(type,extra={})=>startBattle({id:type,...ENEMIES[type],...extra});
 function buildingById(id){return buildings.find(b=>b.id===id)}
 function fightRoom(id){
  const building=buildingById(id),encounter=building?.room?.encounter;
  if(!encounter||!ENEMIES[encounter.enemy])return;
  fight(encounter.enemy,{id:'room'+building.id,room:building.id,reward:encounter.reward});
 }
-function doorForRoom(id){return buildingById(id)?.door||null}
+export function doorForRoom(id){return buildingById(id)?.door||null}
 function openRoom(id){
  const building=buildingById(id),door=building?.door;
  if(!building?.room||!door)return;
@@ -29,13 +35,13 @@ function exitRoom(){
  if(!building||!door)return;
  state.room=null;state.x=door.outsideSpawn.x;state.y=door.outsideSpawn.y;save();say('Back outside '+building.name+'.');render();
 }
-function solid(x,y){
+export function solid(x,y){
  if(x<1||x>18||y<1||y>rows-2)return true;
  if(state.room!==null)return false;
  return buildings.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
 }
 function nearRelay(){return relaySpots.find(r=>Math.abs(r.x-state.x)+Math.abs(r.y-state.y)<=1)||null}
-function interact(){
+export function interact(){
  if(screen!=='field')return;
  if(state.room!==null){
   if(nearInteriorExit()){exitRoom();return}
@@ -68,7 +74,7 @@ function interact(){
  if(exit){activateDistrictExit(exit);return}
  say('Move beside an available objective, doorway or district exit and press INTERACT.');
 }
-function move(dx,dy){
+export function move(dx,dy){
  if(screen!=='field')return;
  let nx=state.x+dx,ny=state.y+dy;facing=dx<0?3:dx>0?1:dy<0?0:2;if(solid(nx,ny))return;
  state.x=nx;state.y=ny;walkFrame++;

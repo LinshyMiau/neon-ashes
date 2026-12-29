@@ -1,8 +1,14 @@
-'use strict';
+import {$} from './config.js';
+import {Effect,attackList,battleContext,itemCatalog,spellBook} from './data.js';
+import {getCurrentDistrict,presentPendingDistrictCompletion} from './districts.js';
+import {render} from './draw-screens.js';
+import {GAME_EVENTS,emitGameEvent} from './events.js';
+import {hpUI,save,say,screen,setScreen,state} from './state.js';
 
 // The combat system owns its live battle and selected action category.
-let battle=null,battleCategory='attack';
-function startBattle(e){if(screen==='battle')return;const playerSpeed=8;const enemySpeed=Number(e.speed)||(e.boss?7:(e.kind==='husk'?5:6));battle={enemy:e,enemyHp:e.hp,enemyMax:e.hp,guard:false,weaken:false,focusBonus:0,playerSpeed,enemySpeed,phase:'player',phaseStarted:Date.now(),phaseDuration:0};battleCategory='attack';setScreen('battle');beginPlayerTurn();renderBattleMenu();}
+export let battle=null,battleCategory='attack';
+export function setBattleCategory(category){battleCategory=category}
+export function startBattle(e){if(screen==='battle')return;const playerSpeed=8;const enemySpeed=Number(e.speed)||(e.boss?7:(e.kind==='husk'?5:6));battle={enemy:e,enemyHp:e.hp,enemyMax:e.hp,guard:false,weaken:false,focusBonus:0,playerSpeed,enemySpeed,phase:'player',phaseStarted:Date.now(),phaseDuration:0};battleCategory='attack';setScreen('battle');beginPlayerTurn();renderBattleMenu();}
 function finishBattle(win){
  const e=battle.enemy;
  if(win){
@@ -26,8 +32,8 @@ function setBattlePhase(phase,message,duration){if(!battle)return;battle.phase=p
 function beginPlayerTurn(){if(!battle)return;const windowMs=Math.max(9000,Math.min(15000,10500+(battle.playerSpeed-battle.enemySpeed)*850));setBattlePhase('player','Kira is ready. Choose an action.',windowMs);}
 function beginEnemyTurn(timedOut=false){if(!battle)return;const windup=Math.max(850,Math.min(2200,2200-(battle.enemySpeed-4)*260));const msg=timedOut?'Kira hesitates — '+battle.enemy.name+' seizes the opening.':battle.enemy.name+' is preparing to strike...';setBattlePhase('enemyWindup',msg,windup);}
 function resolveEnemyAttack(){if(!battle)return;if(battle.enemyHp<=0){finishBattle(true);return}let dmg=battle.enemy.attack||4;if(battle.weaken)dmg=Math.max(1,dmg-3);if(battle.guard)dmg=Math.max(1,Math.floor(dmg/2));battle.weaken=false;battle.guard=false;state.hp=Math.max(0,state.hp-dmg);hpUI();setBattlePhase('enemyResult',battle.enemy.name+' hits Kira for '+dmg+' damage!',1550);}
-function updateBattleClock(){if(!battle)return;const now=Date.now(),elapsed=Math.max(0,now-battle.phaseStarted),duration=battle.phaseDuration||1;let fill=1,label='';if(battle.phase==='player'){const remaining=Math.max(0,duration-elapsed);fill=remaining/duration;label='KIRA SPEED '+battle.playerSpeed+' // ACT IN '+(remaining/1000).toFixed(1)+'s';if(remaining<=0)beginEnemyTurn(true);}else if(battle.phase==='enemyWindup'){fill=Math.min(1,elapsed/duration);label=battle.enemy.name.toUpperCase()+' // SPEED '+battle.enemySpeed+' // WIND-UP';if(elapsed>=duration)resolveEnemyAttack();}else if(battle.phase==='playerResult'){fill=1;label='ACTION RESOLVED // ENEMY RESPONSE INCOMING';if(elapsed>=duration){if(battle.enemyHp<=0)finishBattle(true);else beginEnemyTurn(false);}}else if(battle.phase==='enemyResult'){fill=1;label='HOSTILE ACTION RESOLVED';if(elapsed>=duration){if(state.hp<=0)finishBattle(false);else beginPlayerTurn();}}else{label='BATTLE // SPEED '+battle.playerSpeed;}const bar=$('tempoFill');if(bar)bar.style.width=(Math.max(0,Math.min(1,fill))*100)+'%';const meta=$('tempoMeta');if(meta)meta.textContent=label;}
-function renderBattleMenu(){
+export function updateBattleClock(){if(!battle)return;const now=Date.now(),elapsed=Math.max(0,now-battle.phaseStarted),duration=battle.phaseDuration||1;let fill=1,label='';if(battle.phase==='player'){const remaining=Math.max(0,duration-elapsed);fill=remaining/duration;label='KIRA SPEED '+battle.playerSpeed+' // ACT IN '+(remaining/1000).toFixed(1)+'s';if(remaining<=0)beginEnemyTurn(true);}else if(battle.phase==='enemyWindup'){fill=Math.min(1,elapsed/duration);label=battle.enemy.name.toUpperCase()+' // SPEED '+battle.enemySpeed+' // WIND-UP';if(elapsed>=duration)resolveEnemyAttack();}else if(battle.phase==='playerResult'){fill=1;label='ACTION RESOLVED // ENEMY RESPONSE INCOMING';if(elapsed>=duration){if(battle.enemyHp<=0)finishBattle(true);else beginEnemyTurn(false);}}else if(battle.phase==='enemyResult'){fill=1;label='HOSTILE ACTION RESOLVED';if(elapsed>=duration){if(state.hp<=0)finishBattle(false);else beginPlayerTurn();}}else{label='BATTLE // SPEED '+battle.playerSpeed;}const bar=$('tempoFill');if(bar)bar.style.width=(Math.max(0,Math.min(1,fill))*100)+'%';const meta=$('tempoMeta');if(meta)meta.textContent=label;}
+export function renderBattleMenu(){
  const cats=$('battleCategories'),opts=$('battleOptions');if(!cats||!opts)return;
  cats.querySelectorAll('[data-category]').forEach(b=>b.classList.toggle('active',b.dataset.category===battleCategory));
  const entries=battleCategory==='attack'?attackList:battleCategory==='spell'?spellBook:itemCatalog;
@@ -46,7 +52,7 @@ function renderBattleMenu(){
   b.disabled=disabled;opts.appendChild(b);
  });
 }
-function battleMove(category,id){
+export function battleMove(category,id){
  if(!battle||battle.phase!=='player')return;
  const ctx=battleContext();let msg='';
  if(category==='attack'){

@@ -1,4 +1,8 @@
-'use strict';
+import {H,W,ctx} from './config.js';
+import {getCurrentDistrict,relaySpots} from './districts.js';
+import {rect,text} from './draw-primitives.js';
+import {getActiveQuestSummary} from './quests.js';
+import {relayCount,state} from './state.js';
 
 // Journal text wrapping and journal screen.
 function wrapJournalLine(value,maxWidth,fontSize){
@@ -13,7 +17,7 @@ function wrapJournalLine(value,maxWidth,fontSize){
  ctx.restore();return lines;
 }
 
-function drawJournal(){
+export function drawJournal(){
  const district=getCurrentDistrict();
  rect(0,0,W,H,'#10212b');
  text('MISSION LOG',14,22,'#d9e9e9',9);

@@ -1,4 +1,10 @@
-'use strict';
+import {battle,battleCategory,battleMove,renderBattleMenu,setBattleCategory} from './battle.js';
+import {$,H,W,canvas} from './config.js';
+import {showDialog} from './dialog.js';
+import {interact,move} from './explore.js';
+import {openCharacterSheet,openFieldMenu} from './menus.js';
+import {screen,setScreen} from './state.js';
+
 let moveTimer=null,moveDir=null,movePointerId=null,moveRepeatTimer=null;
 let joystick=null,stickKnob=null;
 // The neutral zone is deliberately wide so a thumb can rest near centre and stop movement.
@@ -49,12 +55,12 @@ function stepHeldDirection(){
  const [dx,dy]=[[0,-1],[1,0],[0,1],[-1,0]][moveDir];
  move(dx,dy);
 }
-function stopHold(){
+export function stopHold(){
  clearStickMovement();moveDir=null;movePointerId=null;
  if(stickKnob){stickKnob.style.left='50%';stickKnob.style.top='50%'}
 }
 let inputInitialized=false;
-function initializeInput(){
+export function initializeInput(){
  if(inputInitialized)return false;
  joystick=$('joystick');
  stickKnob=$('stickKnob');
@@ -82,7 +88,7 @@ function initializeInput(){
   const hit=cards.find(c=>py>=c.y&&py<=c.y+cardH);
   if(hit)openCharacterSheet(hit.name);
   });
- $('battleCategories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;battleCategory=b.dataset.category;renderBattleMenu()});$('battleOptions').addEventListener('click',e=>{const b=e.target.closest('[data-choice]');if(!b||b.disabled)return;battleMove(battleCategory,b.dataset.choice)});
+ $('battleCategories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;setBattleCategory(b.dataset.category);renderBattleMenu()});$('battleOptions').addEventListener('click',e=>{const b=e.target.closest('[data-choice]');if(!b||b.disabled)return;battleMove(battleCategory,b.dataset.choice)});
  window.addEventListener('pointerup',e=>{if(movePointerId===e.pointerId)stopHold()});window.addEventListener('blur',stopHold);
  document.addEventListener('visibilitychange',()=>{if(!battle)return;if(document.hidden){battle.hiddenAt=Date.now()}else if(battle.hiddenAt){battle.phaseStarted+=Date.now()-battle.hiddenAt;battle.hiddenAt=0;}});
  window.addEventListener('keydown',e=>{let map={ArrowUp:0,w:0,ArrowRight:1,d:1,ArrowDown:2,s:2,ArrowLeft:3,a:3};let dir=map[e.key];if(dir!==undefined){e.preventDefault();const [dx,dy]=[[0,-1],[1,0],[0,1],[-1,0]][dir];move(dx,dy)}if(e.key===' '||e.key==='Enter'){if(screen==='field')interact()}});

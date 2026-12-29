@@ -1,8 +1,11 @@
-'use strict';
-let frame=0;
+import {updateBattleClock} from './battle.js';
+import {$} from './config.js';
+import {advanceFrame,frame} from './draw-primitives.js';
+import {render} from './draw-screens.js';
+import {initializeGame} from './initialize.js';
 
 function loop(){
- frame++;
+ advanceFrame();
  if(frame%5===0)render();
  updateBattleClock();
  requestAnimationFrame(loop);

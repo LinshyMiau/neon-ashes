@@ -1,4 +1,7 @@
-'use strict';
+import {itemCatalog} from './data.js';
+import {getDistrictById} from './district-data.js';
+import {GAME_EVENTS,emitGameEvent,onGameEvent} from './events.js';
+import {save,state} from './state.js';
 
 // Quests can be district-bound or world-spanning. Event payloads carry districtId;
 // leaving districtId off a quest lets its objectives listen across the whole game.
@@ -75,7 +78,7 @@ function questObjectiveTarget(objective){
  return Number.isFinite(value)?Math.max(1,Math.floor(value)):1;
 }
 
-function normalizeQuestState(source=state){
+export function normalizeQuestState(source=state){
  const saved=source&&typeof source==='object'?source:{};
  const validQuestIds=QUESTS.map(quest=>quest.id);
  state.completedQuests=Array.isArray(saved.completedQuests)
@@ -117,7 +120,7 @@ function getQuestObjectiveProgress(quest,objective){
  return state.questProgress?.[quest.id]?.[objective.id]||{count:0,seen:[]};
 }
 
-function getActiveQuestSummary(){
+export function getActiveQuestSummary(){
  const quest=getActiveQuest();
  if(!quest)return null;
  return {
@@ -161,7 +164,7 @@ function applyQuestRewards(quest){
  return labels;
 }
 
-function completeReadyQuests(eventDistrictId=state.activeDistrictId){
+export function completeReadyQuests(eventDistrictId=state.activeDistrictId){
  let completedOne=true;
  while(completedOne){
   completedOne=false;
@@ -217,7 +220,7 @@ function handleQuestDomainEvent(eventName,payload={}){
 
 // Quest subscriptions are installed after progression and district consumers.
 let questEventsInitialized=false;
-function initializeQuestEvents(){
+export function initializeQuestEvents(){
  if(questEventsInitialized)return false;
  questEventsInitialized=true;
  Object.values(GAME_EVENTS).forEach(eventName=>

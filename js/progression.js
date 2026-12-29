@@ -1,4 +1,6 @@
-'use strict';
+import {HOSTILES,buildings,getCurrentDistrict,relaySpots} from './districts.js';
+import {GAME_EVENTS,onGameEvent} from './events.js';
+import {isRelayActive,save,state} from './state.js';
 
 // Event consumers own persistent local progression. Every gameplay event carries the
 // district where it happened so an event can never mutate the currently selected area by accident.
@@ -17,7 +19,7 @@ function enemyDefeatAlreadyApplied({roomId,hostileId,districtExitId}){
 }
 
 let progressionEventsInitialized=false;
-function initializeProgressionEvents(){
+export function initializeProgressionEvents(){
  if(progressionEventsInitialized)return false;
  progressionEventsInitialized=true;
 onGameEvent(GAME_EVENTS.RELAY_ACTIVATED,({relayId,districtId}={})=>{

@@ -5,27 +5,28 @@
 ## Constraints and decisions
 
 - Static mobile-first game: HTML/CSS/vanilla browser JS. No runtime framework, bundler or build step. `package.json` contains development-only verification tools; nothing from it is shipped to the browser.
-- Current JS remains **classic scripts in one shared global scope** for this preparation stage. `index.html` order is still significant; do not mix `import/export` into the runtime yet.
+- JS is **native ES modules**; `index.html` loads only `js/main.js`. Imports are explicit, and only names used by another file are exported.
 - Mutable bindings now live with their primary owners (`state.js`, `districts.js`, `battle.js`, `explore.js`, `input.js`, `main.js`) rather than in the general config file. The shared `state` object is still mutated by several systems; this is intentional for now, not full encapsulation.
 - `initialize.js` is the composition root. `main.js` calls `initializeGame()`, which registers domain consumers in order, loads/normalises state, attaches dialog/input listeners, and presents the initial screen. Event subscriptions and browser listener attachment must use explicit, idempotent initialisers rather than script-load side effects.
-- Native ES modules are the planned next architecture stage, after browser-level regression tests exist. Do not partially convert files. Vite and TypeScript are not part of this migration plan.
+- Modules import each other in cycles. That is safe only while evaluation-time code uses nothing beyond the leaf modules `config.js`, `events.js` and `district-data.js`. Never import `main.js`. Vite and TypeScript are not used.
 - Stable IDs identify districts, relays, hostile instances, buildings, exits, milestones and loot. Never use array position as identity.
 - Keep state/gameplay mutation out of drawing modules. Drawers render current shared state.
 - A small synchronous event bus carries `relayActivated`, `roomLootCollected`, `enemyDefeated`, `questCompleted` and `districtCompleted`. `progression.js` owns local rewards; `districts.js` owns area/chapter transitions; `quests.js` owns configurable objectives and rewards.
-- Saves use `neon-ashes-save-v2`. There is intentionally no migration from older save formats. Active-district progress is persisted once in `districtProgress[districtId]`; root arrays on `state` are runtime views only.
+- Saves use `neon-ashes-save-v2`. There is intentionally no migration from older save formats. Active-district progress is persisted once in `districtProgress[districtId]`; root arrays on `state` are runtime views only. `mapOffset` and `rows` record the screen geometry of the save; `reconcileViewport()` uses them to move Kira to the matching tile (or a safe spot) when the screen height differs.
 
 ## Source map
 
 | File | Source of truth / responsibility |
 |---|---|
-| `index.html` | DOM structure and classic-script entry point/load order |
+| `index.html` | DOM structure and the single module entry point |
 | `styles.css` | Layout, responsive sizing, touch controls, dialogs |
 | `js/config.js` | Canvas/grid dimensions, canvas context and DOM lookup helper `$` |
 | `js/data.js` | `characterSheets`, `Effect`, `Spell`, `Item`, `spellBook`, `itemCatalog`, `attackList`, `battleContext()` |
 | `js/state.js` | `defaults()`; owns `state`/`screen`; save/load validation, per-district progress switching, HUD and `setScreen()` |
 | `js/events.js` | `GAME_EVENTS`, synchronous `onGameEvent()` / `emitGameEvent()`; in-memory listeners |
 | `js/progression.js` | `initializeProgressionEvents()`; owns relay/loot/enemy rewards, local progress IDs, journal and saves |
-| `js/districts.js` | Owns active `buildings`, `relaySpots`, `HOSTILES`; district registry/content, area swapping, saves, exits, milestones and `initializeDistrictEvents()` |
+| `js/district-data.js` | `DISTRICTS` content, `DEFAULT_DISTRICT_ID`, `getDistrictById()` |
+| `js/districts.js` | Owns active `buildings`, `relaySpots`, `HOSTILES`; area swapping, saves, exits, milestones and `initializeDistrictEvents()` |
 | `js/quests.js` | Configurable district-bound or world-spanning quests; event matching, objective progress, prerequisites, rewards and `initializeQuestEvents()` |
 | `js/explore.js` | Owns `facing`/`walkFrame`; reusable enemy types, movement/collision, doors, relays, room/field interactions and configured exits |
 | `js/battle.js` | Owns `battle`/`battleCategory`; battle clock/actions/rewards/victory/defeat |
@@ -57,16 +58,16 @@
 | `package.json` | Pinned development-only Playwright and ES-module lexer dependencies/scripts |
 | `.github/workflows/validate.yml` | JS syntax, gameplay/browser regression, import-graph and offline-cache validation |
 
-**Load order:** `config → data → state → events → draw-primitives → other draw modules → draw-screens → dialog → explore → battle → progression → districts → quests → initialize → menus → input → main`. Check `index.html` for exact order. `initializeGameSystems()` explicitly registers consumers in the deliberate order progression → districts → quests; that order is no longer a script-load side effect.
+**Loading:** the browser resolves the import graph from `js/main.js`. `initializeGameSystems()` registers consumers in the deliberate order progression → districts → quests, not as an import side effect.
 
-### Shared-state caveat
+### State ownership
 
-The classic-script global scope remains shared, but mutable bindings have primary owners: `state`/`screen` in `state.js`; `buildings`/`relaySpots`/`HOSTILES` in `districts.js`; `battle`/`battleCategory` in `battle.js`; `facing`/`walkFrame` in `explore.js`; pointer timers/direction in `input.js`; render `frame` in `main.js`. Systems still mutate selected properties on the shared `state` object, so ownership of individual state fields is not fully encapsulated. The ESM migration should introduce explicit module interfaces rather than mechanically exporting every current global.
+Mutable bindings have primary owners and are reassigned only there: `state`/`screen` in `state.js`; `buildings`/`relaySpots`/`HOSTILES` in `districts.js`; `battle`/`battleCategory` (`setBattleCategory()`) in `battle.js`; `facing`/`walkFrame` in `explore.js`; pointer timers/direction in `input.js`; render `frame` (`advanceFrame()`) in `draw-primitives.js`. Systems still mutate properties on the shared `state` object.
 
 ## World/data contracts
 
 - Geometry: logical width `W=320`; `T=16` px tiles; `cols=20`; `rows/H/MAP_OFFSET` depend on viewport. Data positions are **tile coordinates**; canvas positions multiply by `T`. Portrait exposes more rows.
-- `buildings[]` (each district record): `id,x,y,w,h,name,roomName,exteriorLabel,mapLabel,tone,door,room?`. `door={threshold,outsideSpawn,insideSpawn,insideExit}`; each point is `{x,y}`. Keep `threshold` even without a room (renderers use it). Optional `room.encounter={enemy,reward,trigger:{x,y},position:{x,y}}`; `room.loot={id,x,y,credits,journal}`.
+- `buildings[]` (each record in `district-data.js`): `id,x,y,w,h,name,roomName,exteriorLabel,mapLabel,tone,door,room?`. `door={threshold,outsideSpawn,insideSpawn,insideExit}`; each point is `{x,y}`. Keep `threshold` even without a room (renderers use it). Optional `room.encounter={enemy,reward,trigger:{x,y},position:{x,y}}`; `room.loot={id,x,y,credits,journal}`.
 - `relays[]` (each district record, exposed at runtime as `relaySpots`): `{id,x,y,name}`. `activeRelays` stores IDs. Counts/HUD/map/journal/gate visual derive from this list; never hard-code totals.
 - `ENEMIES` (`explore.js`): reusable enemy types (`name,kind,hp,attack`, optional `reward,boss`). Each district's `hostiles[]` places instances (`id,enemy,x,y,reward`); `enemy` references an ENEMIES key.
 - Save progress is ID-based inside `districtProgress[districtId]`: `activeRelays`, `defeatedHostiles`, `cleared` (building IDs), `looted` (loot IDs) and `completedMilestones`; `room` stores the active building ID. Keep IDs stable or that district's progress is discarded on load.
@@ -97,7 +98,7 @@ The classic-script global scope remains shared, but mutable bindings have primar
 
 1. Inspect latest `main` and relevant implementation; branch from current main.
 2. Follow this source map; avoid duplicate sources of truth and unrelated refactors.
-3. New JS file (current architecture): add one script tag in `index.html` in dependency order, add `/js/...` to `sw.js` `ASSETS`, update this map.
+3. New JS file: import it where used, add `/js/...` to `sw.js` `ASSETS`, update this map.
 4. Update `NOTES.md` in the same PR when module ownership, data/IDs, saves, controls, progression, loading, cache or validation changes.
 5. Run `npm install`, `npx playwright install chromium`, `npm test` and `npm run validate:assets` (Node 22). `npm test` includes the 24 gameplay tests, the initialisation test, asset-validator tests and Playwright browser tests.
 6. The browser suite covers startup/errors, navigation, relay interaction, combat, persistence/reload and service-worker offline startup. The asset validator follows static imports, re-exports and literal dynamic imports recursively when module entry points are introduced.
@@ -106,7 +107,7 @@ The classic-script global scope remains shared, but mutable bindings have primar
 ## Gameplay regression tests
 
 - Run locally: `npm install`, `npx playwright install chromium`, `npm test`, `npm run validate:assets` (Node 22). The browser test tooling is development-only.
-- The harness executes the real `config.js`, `data.js`, `state.js`, `events.js`, `explore.js`, `battle.js`, `progression.js`, `districts.js`, `quests.js`, `initialize.js` and `menus.js` in production dependency order inside Node's VM. It calls the explicit domain-system initialiser and `load()`; browser listener setup remains outside this logic harness.
+- The harness runs the real `config`, `data`, `state`, `events`, `explore`, `battle`, `progression`, `district-data`, `districts`, `quests`, `initialize` and `menus` files in one Node VM scope with `import`/`export` removed, so it does not catch missing imports. It calls the explicit initialiser and `load()`.
 - Canvas drawing, DOM layout, dialogs, touch listeners and render dispatch are stubbed in the VM harness. Those 24 tests are **game-logic regression tests**; the separate Playwright suite runs the browser app but is not a real-device touch test.
 - Gameplay coverage (24 tests): content/quest registry integrity; event order/unsubscribe/unknown names; strict district-event isolation and duplicate enemy-reward prevention; district progress isolation, switching and single-source save persistence; chapter milestones/transitions; district/world quest progress, prerequisite timing, deduplication and rewards; relay/gate progression; hostile trigger/reward/persistence; room encounter/clear/loot/exit; save filtering/clamping; spell effects/guard; battle victory/defeat; field items/rest; collision/world bounds; portrait world geometry.
 - Separate initialisation test verifies that script evaluation registers no domain listeners and that subscriber ordering/idempotency is preserved. Asset tests exercise transitive module imports, re-exports, literal dynamic imports and missing-precache detection.
@@ -117,8 +118,8 @@ The classic-script global scope remains shared, but mutable bindings have primar
 
 - Browser tests use Playwright with Chromium against a minimal local HTTP server; the game remains a static client app with no runtime dependencies.
 - The suite verifies clean startup/canvas/HUD, tab navigation, real relay interaction and save reload, movement-triggered combat/action selection, and service-worker offline startup.
-- The asset validator reads classic script roots from HTML and recursively follows module imports/re-exports/literal dynamic imports. It rejects unresolved/bare/external imports and dynamic import globs because these cannot be proven to exist in the offline precache. Every runtime script/module must exist, be precached once, and no stale JavaScript cache entries may remain.
-- Add a module script entry to index.html during the later native-ESM migration; scripts/validate-assets.js will then verify the complete local import graph without changing the checker.
+- The asset validator follows the module graph from the entry script in HTML (imports, re-exports, literal dynamic imports). It rejects unresolved/bare/external imports and dynamic import globs. Every runtime module must exist, be precached once, and no stale JavaScript cache entries may remain.
+- Browser tests reach game internals with `await import('/js/<file>.js')` inside `page.evaluate`.
 - Browser tests run in CI Chromium. They do not simulate every mobile-browser quirk or replace a Brave-on-phone check.
 
 ## Run/deploy

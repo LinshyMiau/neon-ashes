@@ -1,7 +1,12 @@
-'use strict';
+import {H,W,cols,rows} from './config.js';
+import {getDistrictById} from './district-data.js';
+import {HOSTILES,buildings,getCurrentDistrict,isDistrictExitUnlocked,relaySpots} from './districts.js';
+import {poly,rect,text} from './draw-primitives.js';
+import {getActiveQuestSummary} from './quests.js';
+import {isRelayActive,relayCount,state} from './state.js';
 
 // District map screen; all location markers and map geometry come from the active record.
-function drawMap(){
+export function drawMap(){
  rect(0,0,W,H,'#0b1821');
  const district=getCurrentDistrict();
  const next=relaySpots.find(r=>!isRelayActive(r));
