@@ -37,7 +37,8 @@ test('renderer modules consume the shared palette instead of embedding hex liter
   const root = path.resolve(__dirname, '..', 'js');
   const renderers = [
     'draw-primitives.js','draw-environment.js','draw-actors.js','draw-interiors.js',
-    'draw-world.js','draw-map.js','draw-crew.js','draw-journal.js','draw-combat.js','draw-event.js'
+    'draw-world.js','draw-map.js','draw-crew.js','draw-journal.js','draw-combat.js','draw-event.js',
+    'draw-lighting.js','draw-textures.js','draw-screens.js'
   ];
   for (const file of renderers) {
     const source = fs.readFileSync(path.join(root,file),'utf8');

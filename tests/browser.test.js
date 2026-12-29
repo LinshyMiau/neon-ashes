@@ -134,6 +134,53 @@ test('render foundation modules load in-browser and restore canvas state after e
   await context.close();
 });
 
+
+test('field and interior scene passes preserve the caller canvas state', async () => {
+  const { context, page } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{ drawWorld }, { ctx }, { state }, { buildings }] = await Promise.all([
+      import('/js/draw-world.js'),
+      import('/js/config.js'),
+      import('/js/state.js'),
+      import('/js/districts.js')
+    ]);
+
+    const renderAndMeasure = () => {
+      ctx.save();
+      ctx.translate(3, 5);
+      ctx.globalAlpha = 0.37;
+      ctx.globalCompositeOperation = 'source-over';
+      const transform = ctx.getTransform();
+      const before = {
+        alpha: ctx.globalAlpha,
+        composite: ctx.globalCompositeOperation,
+        transform: [transform.a, transform.b, transform.c, transform.d, transform.e, transform.f]
+      };
+      drawWorld();
+      const afterTransform = ctx.getTransform();
+      const after = {
+        alpha: ctx.globalAlpha,
+        composite: ctx.globalCompositeOperation,
+        transform: [afterTransform.a, afterTransform.b, afterTransform.c, afterTransform.d, afterTransform.e, afterTransform.f]
+      };
+      ctx.restore();
+      return { before, after };
+    };
+
+    const field = renderAndMeasure();
+    const room = buildings.find(building => building.room);
+    if (!room) throw new Error('No test room is configured');
+    state.room = room.id;
+    const interior = renderAndMeasure();
+    state.room = null;
+    return { field, interior };
+  });
+
+  assert.deepEqual(result.field.after, result.field.before, 'field passes should restore caller canvas state');
+  assert.deepEqual(result.interior.after, result.interior.before, 'interior passes should restore caller canvas state');
+  await context.close();
+});
+
 test('service-worker precache keeps the app startable after the browser goes offline', async () => {
   const { context, page } = await openGamePage();
 
