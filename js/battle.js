@@ -5,7 +5,7 @@ function finishBattle(win){
  if(win){
   emitGameEvent(GAME_EVENTS.ENEMY_DEFEATED,{
    districtId:state.activeDistrictId,enemyName:e.name,reward:e.reward||6,
-   roomId:e.room,hostileId:e.hostileId,isBoss:!!e.boss
+   roomId:e.room,hostileId:e.hostileId,isBoss:!!e.boss,districtExitId:e.districtExitId
   });
   battle=null;
   if(presentPendingDistrictCompletion())return;
