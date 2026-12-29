@@ -6,6 +6,20 @@ function isCurrentDistrictEvent(payload){
  return payload?.districtId===state.activeDistrictId;
 }
 
+function enemyDefeatAlreadyApplied({roomId,hostileId,districtExitId}){
+ if(hostileId&&state.defeatedHostiles.includes(hostileId))return true;
+ if(roomId!==undefined&&state.cleared.includes(roomId))return true;
+ if(districtExitId){
+  const exit=getCurrentDistrict().exits?.find(item=>item.id===districtExitId);
+  if(exit?.completionMilestoneId&&state.completedMilestones.includes(exit.completionMilestoneId))return true;
+ }
+ return false;
+}
+
+let progressionEventsInitialized=false;
+function initializeProgressionEvents(){
+ if(progressionEventsInitialized)return false;
+ progressionEventsInitialized=true;
 onGameEvent(GAME_EVENTS.RELAY_ACTIVATED,({relayId,districtId}={})=>{
  if(!isCurrentDistrictEvent({districtId}))return;
  const relay=relaySpots.find(item=>item.id===relayId);
@@ -26,16 +40,6 @@ onGameEvent(GAME_EVENTS.ROOM_LOOT_COLLECTED,({buildingId,lootId,districtId}={})=
  save();
 });
 
-function enemyDefeatAlreadyApplied({roomId,hostileId,districtExitId}){
- if(hostileId&&state.defeatedHostiles.includes(hostileId))return true;
- if(roomId!==undefined&&state.cleared.includes(roomId))return true;
- if(districtExitId){
-  const exit=getCurrentDistrict().exits?.find(item=>item.id===districtExitId);
-  if(exit?.completionMilestoneId&&state.completedMilestones.includes(exit.completionMilestoneId))return true;
- }
- return false;
-}
-
 onGameEvent(GAME_EVENTS.ENEMY_DEFEATED,({enemyName,reward,roomId,hostileId,districtExitId,districtId}={})=>{
  if(!isCurrentDistrictEvent({districtId})||typeof enemyName!=='string'||!enemyName)return;
  if(hostileId&&!HOSTILES.some(item=>item.id===hostileId))return;
@@ -50,3 +54,6 @@ onGameEvent(GAME_EVENTS.ENEMY_DEFEATED,({enemyName,reward,roomId,hostileId,distr
  state.journal.push(enemyName+' defeated. +'+credits+' credits.');
  save();
 });
+
+ return true;
+}

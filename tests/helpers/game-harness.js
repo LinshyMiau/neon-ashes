@@ -31,7 +31,7 @@ class FakeElement {
 }
 
 class GameHarness {
-  constructor({ portrait = false } = {}) {
+  constructor({ portrait = false, initialize = true } = {}) {
     this.elements = new Map();
     this.storage = new Map();
     this.dialogs = [];
@@ -102,6 +102,7 @@ class GameHarness {
       'js/progression.js',
       'js/districts.js',
       'js/quests.js',
+      'js/initialize.js',
       'js/menus.js'
     ];
 
@@ -110,6 +111,9 @@ class GameHarness {
       const source = fs.readFileSync(filename, 'utf8');
       vm.runInContext(source, this.context, { filename });
     }
+
+    // Mirror production domain setup: explicit event registration, then save initialisation.
+    if (initialize) this.run('initializeGameSystems(); load();');
   }
 
   run(source) {

@@ -215,10 +215,13 @@ function handleQuestDomainEvent(eventName,payload={}){
  }
 }
 
-// Quests may react to any declared domain event, including another quest completing.
-Object.values(GAME_EVENTS).forEach(eventName=>
- onGameEvent(eventName,payload=>handleQuestDomainEvent(eventName,payload))
-);
-
-// Populate empty/default saves before load() is first called from main.js.
-normalizeQuestState(state);
+// Quest subscriptions are installed after progression and district consumers.
+let questEventsInitialized=false;
+function initializeQuestEvents(){
+ if(questEventsInitialized)return false;
+ questEventsInitialized=true;
+ Object.values(GAME_EVENTS).forEach(eventName=>
+  onGameEvent(eventName,payload=>handleQuestDomainEvent(eventName,payload))
+ );
+ return true;
+}

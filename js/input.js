@@ -1,6 +1,6 @@
 'use strict';
-let movePointerId=null,moveRepeatTimer=null;
-const joystick=$('joystick'),stickKnob=$('stickKnob');
+let moveTimer=null,moveDir=null,movePointerId=null,moveRepeatTimer=null;
+let joystick=null,stickKnob=null;
 // The neutral zone is deliberately wide so a thumb can rest near centre and stop movement.
 // The invisible touch field is larger than the small visible thumb dot.
 const STICK_DEAD_ZONE=24,STICK_RADIUS=43,STICK_FIRST_STEP_MS=190,STICK_REPEAT_MS=235;
@@ -53,32 +53,40 @@ function stopHold(){
  clearStickMovement();moveDir=null;movePointerId=null;
  if(stickKnob){stickKnob.style.left='50%';stickKnob.style.top='50%'}
 }
-joystick.addEventListener('pointerdown',e=>{
- if(screen!=='field'||movePointerId!==null)return;
- e.preventDefault();movePointerId=e.pointerId;
- try{joystick.setPointerCapture(e.pointerId)}catch(_){}
- updateStick(e);
-});
-joystick.addEventListener('pointermove',e=>{
- if(movePointerId!==e.pointerId||screen!=='field')return;
- e.preventDefault();updateStick(e);
-});
-joystick.addEventListener('pointerup',e=>{if(movePointerId===e.pointerId)stopHold()});
-joystick.addEventListener('pointercancel',e=>{if(movePointerId===e.pointerId)stopHold()});
-joystick.addEventListener('lostpointercapture',e=>{if(movePointerId===e.pointerId)stopHold()});
-$('interact').addEventListener('click',interact);$('menu').addEventListener('click',openFieldMenu);
-$('tabs').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setScreen(b.dataset.screen)));
-canvas.addEventListener('pointerup',e=>{
- if(screen!=='crew'||$('overlay').classList.contains('show'))return;
- const r=canvas.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*W,py=(e.clientY-r.top)/r.height*H;
- if(px<10||px>W-10)return;
- const cardH=Math.max(68,Math.floor(H*.205));
- const cards=[{name:'Kira',y:Math.floor(H*.17)},{name:'Vex',y:Math.floor(H*.41)},{name:'Morrow',y:Math.floor(H*.65)}];
- const hit=cards.find(c=>py>=c.y&&py<=c.y+cardH);
- if(hit)openCharacterSheet(hit.name);
+let inputInitialized=false;
+function initializeInput(){
+ if(inputInitialized)return false;
+ joystick=$('joystick');
+ stickKnob=$('stickKnob');
+ joystick.addEventListener('pointerdown',e=>{
+  if(screen!=='field'||movePointerId!==null)return;
+  e.preventDefault();movePointerId=e.pointerId;
+  try{joystick.setPointerCapture(e.pointerId)}catch(_){}
+  updateStick(e);
  });
-$('battleCategories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;battleCategory=b.dataset.category;renderBattleMenu()});$('battleOptions').addEventListener('click',e=>{const b=e.target.closest('[data-choice]');if(!b||b.disabled)return;battleMove(battleCategory,b.dataset.choice)});
-window.addEventListener('pointerup',e=>{if(movePointerId===e.pointerId)stopHold()});window.addEventListener('blur',stopHold);
-document.addEventListener('visibilitychange',()=>{if(!battle)return;if(document.hidden){battle.hiddenAt=Date.now()}else if(battle.hiddenAt){battle.phaseStarted+=Date.now()-battle.hiddenAt;battle.hiddenAt=0;}});
-window.addEventListener('keydown',e=>{let map={ArrowUp:0,w:0,ArrowRight:1,d:1,ArrowDown:2,s:2,ArrowLeft:3,a:3};let dir=map[e.key];if(dir!==undefined){e.preventDefault();const [dx,dy]=[[0,-1],[1,0],[0,1],[-1,0]][dir];move(dx,dy)}if(e.key===' '||e.key==='Enter'){if(screen==='field')interact()}});
-$('fullscreen').addEventListener('click',async()=>{try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else if(document.exitFullscreen)await document.exitFullscreen()}catch(e){showDialog('FULLSCREEN MODE','For the cleanest view, install Neon Ashes from Brave’s menu: ⋮ → Add to Home screen. Launch it from the new home-screen icon to hide the browser address bar and menus.','OK',()=>{})}});
+ joystick.addEventListener('pointermove',e=>{
+  if(movePointerId!==e.pointerId||screen!=='field')return;
+  e.preventDefault();updateStick(e);
+ });
+ joystick.addEventListener('pointerup',e=>{if(movePointerId===e.pointerId)stopHold()});
+ joystick.addEventListener('pointercancel',e=>{if(movePointerId===e.pointerId)stopHold()});
+ joystick.addEventListener('lostpointercapture',e=>{if(movePointerId===e.pointerId)stopHold()});
+ $('interact').addEventListener('click',interact);$('menu').addEventListener('click',openFieldMenu);
+ $('tabs').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setScreen(b.dataset.screen)));
+ canvas.addEventListener('pointerup',e=>{
+  if(screen!=='crew'||$('overlay').classList.contains('show'))return;
+  const r=canvas.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*W,py=(e.clientY-r.top)/r.height*H;
+  if(px<10||px>W-10)return;
+  const cardH=Math.max(68,Math.floor(H*.205));
+  const cards=[{name:'Kira',y:Math.floor(H*.17)},{name:'Vex',y:Math.floor(H*.41)},{name:'Morrow',y:Math.floor(H*.65)}];
+  const hit=cards.find(c=>py>=c.y&&py<=c.y+cardH);
+  if(hit)openCharacterSheet(hit.name);
+  });
+ $('battleCategories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;battleCategory=b.dataset.category;renderBattleMenu()});$('battleOptions').addEventListener('click',e=>{const b=e.target.closest('[data-choice]');if(!b||b.disabled)return;battleMove(battleCategory,b.dataset.choice)});
+ window.addEventListener('pointerup',e=>{if(movePointerId===e.pointerId)stopHold()});window.addEventListener('blur',stopHold);
+ document.addEventListener('visibilitychange',()=>{if(!battle)return;if(document.hidden){battle.hiddenAt=Date.now()}else if(battle.hiddenAt){battle.phaseStarted+=Date.now()-battle.hiddenAt;battle.hiddenAt=0;}});
+ window.addEventListener('keydown',e=>{let map={ArrowUp:0,w:0,ArrowRight:1,d:1,ArrowDown:2,s:2,ArrowLeft:3,a:3};let dir=map[e.key];if(dir!==undefined){e.preventDefault();const [dx,dy]=[[0,-1],[1,0],[0,1],[-1,0]][dir];move(dx,dy)}if(e.key===' '||e.key==='Enter'){if(screen==='field')interact()}});
+ $('fullscreen').addEventListener('click',async()=>{try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else if(document.exitFullscreen)await document.exitFullscreen()}catch(e){showDialog('FULLSCREEN MODE','For the cleanest view, install Neon Ashes from Brave’s menu: ⋮ → Add to Home screen. Launch it from the new home-screen icon to hide the browser address bar and menus.','OK',()=>{})}});
+ inputInitialized=true;
+ return true;
+}

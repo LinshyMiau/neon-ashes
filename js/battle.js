@@ -1,4 +1,7 @@
 'use strict';
+
+// The combat system owns its live battle and selected action category.
+let battle=null,battleCategory='attack';
 function startBattle(e){if(screen==='battle')return;const playerSpeed=8;const enemySpeed=Number(e.speed)||(e.boss?7:(e.kind==='husk'?5:6));battle={enemy:e,enemyHp:e.hp,enemyMax:e.hp,guard:false,weaken:false,focusBonus:0,playerSpeed,enemySpeed,phase:'player',phaseStarted:Date.now(),phaseDuration:0};battleCategory='attack';setScreen('battle');beginPlayerTurn();renderBattleMenu();}
 function finishBattle(win){
  const e=battle.enemy;

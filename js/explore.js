@@ -1,4 +1,7 @@
 'use strict';
+
+// Player movement animation state is owned by exploration.
+let walkFrame=0,facing=2;
 // Enemy types describe reusable combatants. District placement lives in DISTRICTS.
 const ENEMIES={
  scout:{name:'Warden Scout',kind:'scout',hp:23,attack:4},
