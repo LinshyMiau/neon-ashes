@@ -431,11 +431,12 @@ test('Floodline residential street composes connected facades, pavement and junc
       housePath: district.streetScene.paths[0]
     };
   });
-  assert.deepEqual(result.composition, {facades:2,sidewalks:2,paths:1,crossings:1,puddles:2,drains:2,lights:2});
-  assert.deepEqual(result.facadeIds, ['west-terrace', 'east-pump-house']);
+  assert.deepEqual(result.composition, {facades:2,sidewalks:2,paths:2,crossings:1,puddles:2,drains:2,lights:2});
+  assert.deepEqual(result.facadeIds, ['west-terrace', 'east-meter-house']);
   assert.deepEqual(result.sidewalkIds, ['north-pavement', 'south-pavement']);
   assert.deepEqual(result.crosswalk, {x:14,y:34,w:4,h:2});
   assert.deepEqual(result.housePath, {x:9,y:31,w:1,h:1});
+  assert.deepEqual(result.composition.paths, 2);
   await page.evaluate(async () => (await import('/js/draw-world.js')).drawWorld());
   assert.deepEqual(errors, [], 'the full street scene must render without browser exceptions');
   await context.close();
