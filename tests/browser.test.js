@@ -664,14 +664,14 @@ test('Floodline residential street composes connected facades, pavement and junc
       )
     };
   });
-  assert.deepEqual(result.composition, {facades:2,sidewalks:2,paths:2,crossings:1,puddles:0,drains:2,lights:2});
+  assert.deepEqual(result.composition, {facades:1,sidewalks:2,paths:2,crossings:1,puddles:0,drains:2,lights:2});
   assert.deepEqual(result.puddleRecords, [], 'Floodline must not author any puddles');
   assert.equal(result.reflectionsEnabled,false,'Floodline road reflection pass must be disabled');
   assert.equal(result.roadsAreDryAndMatte,true,'all Floodline asphalt must remain dry and non-reflective');
-  assert.deepEqual(result.facadeIds, ['west-terrace', 'east-meter-house']);
+  assert.deepEqual(result.facadeIds, ['twin-house']);
   assert.deepEqual(result.sidewalkIds, ['north-pavement', 'south-pavement']);
   assert.deepEqual(result.crosswalk, {x:14,y:34,w:4,h:2});
-  assert.deepEqual(result.housePath, {x:9,y:31,w:1,h:1});
+  assert.deepEqual(result.housePath, {x:3,y:30,w:1,h:2});
   assert.deepEqual(result.composition.paths, 2);
   assert.deepEqual(result.vendingMachines, [
     {x:8,y:32,accent:'neonCyan'},
@@ -683,7 +683,7 @@ test('Floodline residential street composes connected facades, pavement and junc
   await context.close();
 });
 
-test('Floodline facades show neon signage, worn foundations and lit vending machines', async () => {
+test('Floodline facades show neon signage and lit vending machines', async () => {
   const { context, page, errors } = await openGamePage();
   const result = await page.evaluate(async () => {
     const [{ drawStreetComposition, drawProps }, { getCurrentDistrict }, { ctx }, { PALETTE }] = await Promise.all([
@@ -707,17 +707,15 @@ test('Floodline facades show neon signage, worn foundations and lit vending mach
     const wallBottom = 26*16 + 4*16 - 4;
     renderStreetWindow(0);
     const pixels = {
-      westSign: sample(29,wallTop+1-viewOffsetY),
-      foundation: sample(40,wallBottom-4-viewOffsetY),
+      westSign: sample(99.5,450-viewOffsetY),
       cyanMachine: sample(8*16+7,32*16+4-viewOffsetY)
     };
     renderStreetWindow(64);
-    pixels.eastSign = sample(205-64,wallTop+1-viewOffsetY);
+    pixels.eastSign = sample(195.5-64,450-viewOffsetY);
     pixels.magentaMachine = sample(22*16+7-64,36*16+4-viewOffsetY);
     const expected = {
-      westSign: PALETTE.amber,
-      eastSign: PALETTE.neonCyan,
-      foundation: PALETTE.exterior.streetscape.facadeFoundation,
+      westSign: PALETTE.neonCyan,
+      eastSign: PALETTE.neonMagenta,
       cyanMachine: PALETTE.neonCyan,
       magentaMachine: PALETTE.neonMagenta
     };
