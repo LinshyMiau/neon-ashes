@@ -70,7 +70,12 @@ export const PALETTE = freeze({
       curb: '#879497', curbShadow: '#172932', crosswalk: '#9aa8a8',
       puddle: '#123542', puddleHighlight: '#4a929d', drain: '#101c24', drainBar: '#64777c',
       lampHousing: '#172a34', lampPole: '#465b63', lampWarm: '#f3bf72', lampCool: '#5de8e4',
-      facadeShadow: '#07131b', roofWear: '#59636a'
+      facadeShadow: '#07131b', roofWear: '#59636a',
+      houseRoof: {
+        shadow: '#111b25', rear: '#26343e', front: '#34434d',
+        ridge: '#75828a', course: '#202d36', courseWear: '#46535b',
+        ventShadow: '#101a23', ventFace: '#53616a', ventLip: '#829096', ventSlat: '#24323c'
+      }
     },
     buildings: {
       styles: {
