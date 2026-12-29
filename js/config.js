@@ -13,17 +13,16 @@ const ctx=canvas.getContext('2d');
 canvas.width=W*2;canvas.height=H*2;ctx.setTransform(2,0,0,2,0,0);
 ctx.imageSmoothingEnabled=false;
 const $=id=>document.getElementById(id);
-// Each building owns its door geometry, labels and room content. Shared systems read this data.
-const buildings=[
- {id:0,x:1,y:1+MAP_OFFSET,w:6,h:3,name:'Old Station Office',roomName:'STATION OFFICE',exteriorLabel:'STATION',mapLabel:'STATION',tone:0,door:{threshold:{x:4,y:4+MAP_OFFSET},outsideSpawn:{x:4,y:5+MAP_OFFSET},insideSpawn:{x:10,y:portraitLayout?rows-4:11},insideExit:{x:10,y:portraitLayout?rows-2:12}},room:{encounter:{enemy:'scout',reward:8,trigger:{x:8,y:Math.max(5,rows-11)},position:{x:13,y:rows-10}},loot:{id:'room0',x:10,y:Math.max(5,rows-7),credits:6,journal:'Recovered supplies from the station office.'}}},
- {id:1,x:13,y:1+MAP_OFFSET,w:6,h:3,name:'Shuttered Clinic',roomName:'CLINIC',exteriorLabel:'CLINIC',mapLabel:'CLINIC',tone:1,door:{threshold:{x:16,y:4+MAP_OFFSET},outsideSpawn:{x:16,y:5+MAP_OFFSET},insideSpawn:{x:10,y:portraitLayout?rows-4:11},insideExit:{x:10,y:portraitLayout?rows-2:12}},room:{encounter:{enemy:'husk',reward:10,trigger:{x:8,y:Math.max(5,rows-11)},position:{x:13,y:rows-10}},loot:{id:'room1',x:10,y:Math.max(5,rows-7),credits:6,journal:'Recovered supplies from the shuttered clinic.'}}},
- {id:2,x:1,y:9+MAP_OFFSET,w:5,h:4,name:'Floodline Flat',roomName:'FLOODLINE FLAT',exteriorLabel:'FLOODLINE',mapLabel:'FLAT',tone:2,door:{threshold:{x:3,y:8+MAP_OFFSET},outsideSpawn:{x:3,y:7+MAP_OFFSET},insideSpawn:{x:10,y:portraitLayout?rows-4:11},insideExit:{x:10,y:portraitLayout?rows-2:12}},room:{encounter:{enemy:'scout',reward:12,trigger:{x:8,y:Math.max(5,rows-11)},position:{x:13,y:rows-10}},loot:{id:'room2',x:10,y:Math.max(5,rows-7),credits:6,journal:'Recovered supplies from the Floodline flat.'}}},
- {id:3,x:14,y:9+MAP_OFFSET,w:5,h:4,name:'Records Annex',roomName:'RECORDS ANNEX',exteriorLabel:'ARCHIVE',mapLabel:'ARCHIVE',tone:3,door:{threshold:{x:16,y:8+MAP_OFFSET},outsideSpawn:{x:16,y:7+MAP_OFFSET},insideSpawn:{x:10,y:portraitLayout?rows-4:11},insideExit:{x:10,y:portraitLayout?rows-2:12}},room:{encounter:{enemy:'husk',reward:14,trigger:{x:8,y:Math.max(5,rows-11)},position:{x:13,y:rows-10}},loot:{id:'room3',x:10,y:Math.max(5,rows-7),credits:6,journal:'Recovered supplies from the Records Annex.'}}}
-];
-const relaySpots=[
- {id:'civic',x:10,y:6+MAP_OFFSET,name:'Civic relay'},
- {id:'floodline',x:9,y:11+MAP_OFFSET,name:'Floodline relay'},
- {id:'archive',x:17,y:7+MAP_OFFSET,name:'Archive relay'}
-];
-const defaults=()=>({x:10,y:7+MAP_OFFSET,hp:24,maxHp:24,mp:8,maxMp:8,inventory:{medkit:2,ether:2,stim:1},credits:12,activeRelays:[],room:null,crew:['Vex','Morrow'],journal:['Kira reached the Floodline.','A Warden signal is repeating beneath the rain.'],looted:[],cleared:[],defeatedHostiles:[],completedQuests:[],questProgress:{},chapter:1});
+// Active district content is swapped by districts.js; gameplay systems keep using these
+// active-content references while the district registry remains the source of truth.
+let buildings=[],relaySpots=[],HOSTILES=[];
+const defaults=()=>({
+ x:10,y:7+MAP_OFFSET,hp:24,maxHp:24,mp:8,maxMp:8,
+ inventory:{medkit:2,ether:2,stim:1},credits:12,
+ activeDistrictId:'floodline-09',districtProgress:{},completedDistricts:[],completedMilestones:[],
+ activeRelays:[],room:null,crew:['Vex','Morrow'],
+ journal:['Kira reached the Floodline.','A Warden signal is repeating beneath the rain.'],
+ looted:[],cleared:[],defeatedHostiles:[],completedQuests:[],questProgress:{},chapter:1,
+ pendingDistrictCompletion:null,lastDistrictCompletion:null
+});
 let state=defaults(),screen='field',battle=null,frame=0,walkFrame=0,facing=2,moveTimer=null,moveDir=null;
