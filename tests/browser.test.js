@@ -173,7 +173,7 @@ test('Floodline hero house keeps its ground entrance below a roof that fades nea
 test('utilitarian saddle roofs use two planes, a horizontal ridge and a recessed low-profile vent', async () => {
   const { context, page } = await openGamePage();
   const result = await page.evaluate(async () => {
-    const [{ drawSaddleRoof }, { ctx }, { PALETTE }] = await Promise.all([
+    const [{ drawSaddleRoof, drawStreetComposition }, { ctx }, { PALETTE }] = await Promise.all([
       import('/js/draw-environment.js'),
       import('/js/config.js'),
       import('/js/render-theme.js')
@@ -189,8 +189,15 @@ test('utilitarian saddle roofs use two planes, a horizontal ridge and a recessed
       vent:sample(107,61),course:sample(90,44)
     };
     const colors=PALETTE.exterior.streetscape.houseRoof;
+    ctx.clearRect(0,0,320,224);
+    drawStreetComposition({streetScene:{facades:[{id:'roof-test',x:1,y:1,w:4,h:4,style:'residential'}]}});
+    const facadePixels={
+      rear:sample(48,25),
+      ridge:sample(48,31),
+      front:sample(48,35)
+    };
     ctx.restore();
-    return {pixels,colors,shape,before,after:{alpha:ctx.globalAlpha,composite:ctx.globalCompositeOperation}};
+    return {pixels,facadePixels,colors,shape,before,after:{alpha:ctx.globalAlpha,composite:ctx.globalCompositeOperation}};
   });
   const rgb=hex=>hex.slice(1).match(/.{2}/g).map(value=>parseInt(value,16)).join(',');
   assert.equal(result.pixels.rear,rgb(result.colors.rear),'rear slope should be the narrow dark plane');
@@ -199,6 +206,9 @@ test('utilitarian saddle roofs use two planes, a horizontal ridge and a recessed
   assert.equal(result.pixels.vent,rgb(result.colors.ventFace),'vent should be recessed into the front slope');
   assert.notEqual(result.pixels.course,result.pixels.front,'front plane should have subtle horizontal courses');
   assert.ok(result.shape.frontDepth>result.shape.rearDepth*3,'front slope should be substantially broader than rear slope');
+  assert.equal(result.facadePixels.rear,rgb(result.colors.rear),'streetscape facade should use the same rear plane');
+  assert.equal(result.facadePixels.ridge,rgb(result.colors.ridge),'streetscape facade should share the horizontal ridge');
+  assert.equal(result.facadePixels.front,rgb(result.colors.front),'streetscape facade should share the broad front plane');
   assert.deepEqual(result.after,result.before,'roof renderer should restore canvas state');
   await context.close();
 });
