@@ -159,7 +159,6 @@ function completeReadyQuests(){
  while(completedOne){
   completedOne=false;
   const quest=QUESTS.find(item=>
-   (!item.districtId||item.districtId===state.activeDistrictId)&&
    !state.completedQuests.includes(item.id)&&questIsReadyToComplete(item)
   );
   if(!quest)continue;
