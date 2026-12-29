@@ -287,6 +287,7 @@ function generatedBuilding(district,lot,archetypeId,door){
   mapLabel:lot.mapLabel||label.slice(0,9),
   style:archetype.style,
   archetype:archetypeId,
+  access:'sealed',
   door
  };
 }
@@ -311,6 +312,7 @@ function makeGeneratedProps(district,zones,random,buildings,protectedRects,roads
    throw new RangeError('propZones['+zoneIndex+'] contains an unknown prop kind.');
   }
   const buildingRects=buildings.map(rectFromBuilding);
+  const signClearance=buildings.map(building=>({x:building.x,y:building.y-1,w:building.w,h:1}));
   const candidates=[];
   for(let y=zone.y;y<zone.y+zone.h;y++){
    for(let x=zone.x;x<zone.x+zone.w;x++)candidates.push({x,y});
@@ -320,6 +322,7 @@ function makeGeneratedProps(district,zones,random,buildings,protectedRects,roads
    if(placed>=zone.count)break;
    if(roads.some(road=>validRect(road)&&contains(road,point.x,point.y)))continue;
    if(buildingRects.some(rect=>contains(rect,point.x,point.y)))continue;
+   if(signClearance.some(rect=>contains(rect,point.x,point.y)))continue;
    if(protectedRects.some(rect=>contains(rect,point.x,point.y)))continue;
    const tooClose=[...fixed,...props].some(other=>
     Math.max(Math.abs(other.x-point.x),Math.abs(other.y-point.y))<=minSpacing

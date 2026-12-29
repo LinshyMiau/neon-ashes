@@ -64,6 +64,25 @@ test('Floodline compiles a seeded city layout without replacing authored gamepla
   }
 });
 
+
+test('generated exterior shells are sealed and explain that they cannot be entered', () => {
+  const game = createGame();
+  const shell = game.json("buildings.find(building => String(building.id).startsWith('generated:floodline-09:'))");
+
+  assert.ok(shell, 'Floodline should contain generated exterior shells');
+  assert.equal(shell.access, 'sealed');
+  assert.equal(shell.room, undefined);
+
+  game.setPosition(shell.door.threshold.x, shell.door.threshold.y);
+  game.run('interact()');
+
+  assert.equal(game.read('state.room'), null, 'a decorative shell must not create an interior');
+  assert.equal(
+    game.read("$('statusText').textContent"),
+    'The entrance to ' + shell.name + ' is sealed.'
+  );
+});
+
 test('legacy viewport-relative saves migrate once into stable world coordinates', () => {
   const cases = [
     { portrait: false, saved: { x: 10, y: 7, mapOffset: 0, rows: 14 } },

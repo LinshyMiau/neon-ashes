@@ -183,10 +183,17 @@ export function drawBuilding(b){
  rect(doorX-8,doorY,16,24,B.doorFrame);
  rect(doorX-6,doorY+2,12,22,B.doorBase);
  rect(doorX-4,doorY+3,8,19,B.doorInset);
- rect(doorX+2,doorY+12,1,2,B.doorLight);
- rect(doorX-10,doorY+22,20,3,B.threshold);
+ if(b.access==='sealed'){
+  // Exterior shells are intentionally non-enterable; show a barred shutter, not a lit door.
+  rect(doorX-6,doorY+7,12,2,B.windowSill);
+  rect(doorX-6,doorY+15,12,2,B.windowSill);
+  rect(doorX-1,doorY+10,2,4,B.doorFrame);
+ }else{
+  rect(doorX+2,doorY+12,1,2,B.doorLight);
+  rect(doorX-10,doorY+22,20,3,B.threshold);
+ }
  const stepY=northEntry?py-2:py+bh-2;
- rect(doorX-10,stepY,20,4,B.step);
+ rect(doorX-10,stepY,20,4,b.access==='sealed'?B.stepShadow:B.step);
  rect(doorX-7,stepY+1,14,2,B.stepShadow);
 
  if(archetype.sign){

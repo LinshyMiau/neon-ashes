@@ -108,6 +108,9 @@ test('generator avoids roads, protected routes, protected POIs and overlapping f
  for(const prop of result.generatedProps){
   assert.ok(prop.x>=0&&prop.y>=0&&prop.x<district.world.cols&&prop.y<district.world.rows);
   assert.ok(!district.map.roads.some(road=>prop.x>=road.x&&prop.x<road.x+road.w&&prop.y>=road.y&&prop.y<road.y+road.h));
+  assert.equal(result.buildings.some(building=>
+   prop.y===building.y-1&&prop.x>=building.x&&prop.x<building.x+building.w
+  ),false,'generated props must not cover building signage');
  }
 });
 
