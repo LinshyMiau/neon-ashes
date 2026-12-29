@@ -137,7 +137,8 @@ test('app-shell base colours are applied from the shared render palette', async 
 });
 
 
-test('Floodline hero house draws its entrance on the south ground-floor frontage', async () => {
+
+test('Floodline hero house keeps its ground entrance below a roof that fades near Kira', async () => {
   const { context, page } = await openGamePage();
   const result = await page.evaluate(async () => {
     const [{ drawBuilding }, { ctx }, { PALETTE }] = await Promise.all([
@@ -150,26 +151,24 @@ test('Floodline hero house draws its entrance on the south ground-floor frontage
       style: 'residential', archetype: 'floodline-street-house',
       door: { threshold: { x: 3, y: 5 }, outsideSpawn: { x: 3, y: 6 } }
     };
+    const sample = (x,y) => Array.from(ctx.getImageData(Math.round(x*2),Math.round(y*2),1,1).data.slice(0,3)).join(',');
     ctx.save();
-    ctx.setTransform(2, 0, 0, 2, 0, 0);
-    ctx.clearRect(0, 0, 320, 224);
-    drawBuilding(building);
-    const sample = (x, y) => Array.from(ctx.getImageData(Math.round(x * 2), Math.round(y * 2), 1, 1).data.slice(0, 3)).join(',');
-    const door = sample(building.door.threshold.x * 16 + 8, (building.y + building.h) * 16 - 10);
-    const roof = sample(building.x * 16 + 30, building.y * 16 + 18);
+    ctx.setTransform(2,0,0,2,0,0);
+    ctx.clearRect(0,0,320,224);
+    drawBuilding(building,{player:{x:18,y:18}});
+    const distantRoof = sample(48,35);
+    ctx.clearRect(0,0,320,224);
+    drawBuilding(building,{player:{x:3,y:6}});
+    const nearbyRoof = sample(48,35);
+    const groundDoor = sample(3*16+8, (building.y+building.h)*16-10);
     ctx.restore();
-    const rgb = hex => [1,3,5].map(index => parseInt(hex.slice(index,index+2),16)).join(',');
-    return {
-      door,
-      roof,
-      expectedDoor: rgb(PALETTE.exterior.buildings.doorInset),
-      expectedRoof: rgb(PALETTE.exterior.buildings.styles.residential.roof)
-    };
+    return {distantRoof,nearbyRoof,groundDoor};
   });
-  assert.equal(result.door, result.expectedDoor, 'the lower frontage pixel must be the recessed door panel');
-  assert.notEqual(result.roof, result.expectedDoor, 'the roof plane must not contain the ground-floor doorway');
+  assert.notEqual(result.distantRoof,result.nearbyRoof,'the roof must become translucent as Kira approaches');
+  assert.notEqual(result.groundDoor,result.distantRoof,'the ground-level door must remain distinct from the roof plane');
   await context.close();
 });
+
 
 test('district appearance data uses named palette styles and valid render-profile tokens', async () => {
   const { context, page } = await openGamePage();

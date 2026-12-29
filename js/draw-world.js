@@ -86,7 +86,7 @@ export function drawWorld(){
   {id:'background',space:'screen',draw:()=>rect(0,0,W,H,PALETTE.exterior.background)},
   {id:'environment',space:sceneSpace,draw:interior?drawRoomEnvironment:drawGround},
   {id:'reflections',space:sceneSpace,draw:()=>drawReflections(profile,district,interior)},
-  {id:'buildings',space:'world',draw:()=>{if(!interior)buildings.forEach(drawBuilding)}},
+  {id:'buildings',space:'world',draw:()=>{if(!interior)buildings.forEach(building=>drawBuilding(building,{player:{x:state.x,y:state.y}}))}},
   {id:'props',space:sceneSpace,draw:interior?drawRoomProps:drawProps},
   {id:'interactables',space:sceneSpace,draw:()=>{
    if(interior)drawRoomInteractables();
