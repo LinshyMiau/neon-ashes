@@ -135,8 +135,8 @@ function drawStreetFacade(facade){
  const signX=x+10,signY=wallTop+1;
  rect(signX-1,signY-1,10,4,S.facadeShadow);
  rect(signX,signY,8,2,S.facadeSign);
- rect(signX+1,signY,6,1,accent);
  glowRect(signX+3,signY,3,1,accent,6,0.22);
+ rect(signX+1,signY,6,1,accent);
  drawStreetFacadeWindow(x+9,wallTop+4,style,accent);
  drawStreetFacadeWindow(x+w-21,wallTop+4,style,accent);
  const doorX=Math.max(x+15,Math.min(x+w-15,centerX));
