@@ -34,7 +34,7 @@ function drawJournal(){
  }else{
   text('No current objective is assigned.',27,108,'#83d4c5',6);
  }
- text('RELAYS  '+relayCount()+'/'+relaySpots.length,226,76,'#83d4c5',6);
+ text(relaySpots.length?'RELAYS  '+relayCount()+'/'+relaySpots.length:'EXITS  '+(district.exits||[]).length,226,76,'#83d4c5',6);
 
  const footer=Math.floor(H*.92);
  const start=Math.max(148,Math.floor(H*.34)),lineHeight=14;
