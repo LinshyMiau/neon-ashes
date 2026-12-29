@@ -14,15 +14,16 @@ function wrapJournalLine(value,maxWidth,fontSize){
 }
 
 function drawJournal(){
+ const district=getCurrentDistrict();
  rect(0,0,W,H,'#10212b');
  text('MISSION LOG',14,22,'#d9e9e9',9);
  rect(10,30,300,H-42,'#1a303b');
- text('CHAPTER '+state.chapter+' // THE FLOODLINE',18,46,'#e4c98f',7);
+ text('CHAPTER '+state.chapter+' // '+district.name.toUpperCase(),18,46,'#e4c98f',7);
 
  const summary=getActiveQuestSummary();
  rect(18,58,284,78,'#203945');
  text('ACTIVE QUEST',27,76,'#e4c98f',7);
- text(summary?summary.quest.title:'All assigned quests are complete.',27,91,'#d3e0df',6);
+ text(summary?summary.quest.title:'No active assignment in this district.',27,91,'#d3e0df',6);
  if(summary){
   summary.objectives.slice(0,2).forEach((objective,index)=>{
    const line=objective.label+'  '+objective.count+'/'+objective.target;
@@ -31,9 +32,9 @@ function drawJournal(){
   });
   if(summary.objectives.length>2)text('+'+(summary.objectives.length-2)+' more objectives',27,130,'#9fc6c7',5);
  }else{
-  text('The Floodline assignment is complete.',27,108,'#83d4c5',6);
+  text('No current objective is assigned.',27,108,'#83d4c5',6);
  }
- text('RELAYS  '+relayCount()+'/'+relaySpots.length,226,76,'#83d4c5',6);
+ text(relaySpots.length?'RELAYS  '+relayCount()+'/'+relaySpots.length:'EXITS  '+(district.exits||[]).length,226,76,'#83d4c5',6);
 
  const footer=Math.floor(H*.92);
  const start=Math.max(148,Math.floor(H*.34)),lineHeight=14;
@@ -50,5 +51,5 @@ function drawJournal(){
   y+=Math.max(1,Math.min(2,lines.length))*lineHeight+3;
  });
  rect(18,footer,284,19,'#203945');
- text('FIELD LOG // FLOODLINE SECTOR 09',27,footer+13,'#9fc6c7',6);
+ text('FIELD LOG // '+district.name.toUpperCase(),27,footer+13,'#9fc6c7',6);
 }

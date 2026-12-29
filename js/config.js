@@ -19,7 +19,7 @@ let buildings=[],relaySpots=[],HOSTILES=[];
 const defaults=()=>({
  x:10,y:7+MAP_OFFSET,hp:24,maxHp:24,mp:8,maxMp:8,
  inventory:{medkit:2,ether:2,stim:1},credits:12,
- activeDistrictId:'floodline-09',districtProgress:{},completedDistricts:[],completedMilestones:[],
+ activeDistrictId:null,districtProgress:{},completedDistricts:[],completedMilestones:[],
  activeRelays:[],room:null,crew:['Vex','Morrow'],
  journal:['Kira reached the Floodline.','A Warden signal is repeating beneath the rain.'],
  looted:[],cleared:[],defeatedHostiles:[],completedQuests:[],questProgress:{},chapter:1,

@@ -90,7 +90,7 @@ class GameHarness {
     this.context = vm.createContext(sandbox, { name: 'neon-ashes-gameplay-tests' });
 
     // Load the real game systems in their production dependency order. Rendering and
-    // browser input are excluded; config/data/state/events/exploration/battle/progression/quest/menu logic is real.
+    // browser input are excluded; config/data/state/events/exploration/battle/progression/district/quest/menu logic is real.
     const root = path.resolve(__dirname, '../..');
     const scripts = [
       'js/config.js',
@@ -133,7 +133,7 @@ class GameHarness {
   }
 
   savedState() {
-    const raw = this.storage.get('neon-ashes-save');
+    const raw = this.storage.get('neon-ashes-save-v2');
     return raw ? JSON.parse(raw) : null;
   }
 

@@ -9,9 +9,9 @@ test('event listeners run synchronously in registration order and can unsubscrib
     const seen = [];
     const offFirst = onGameEvent(GAME_EVENTS.RELAY_ACTIVATED, event => seen.push('first:' + event.relayId));
     onGameEvent(GAME_EVENTS.RELAY_ACTIVATED, event => seen.push('second:' + event.relayId));
-    emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED, { relayId: 'civic' });
+    emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED, { districtId:'floodline-09', relayId: 'civic' });
     offFirst();
-    emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED, { relayId: 'floodline' });
+    emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED, { districtId:'floodline-09', relayId: 'floodline' });
     return seen;
   })()`);
 
@@ -27,21 +27,21 @@ test('event listeners run synchronously in registration order and can unsubscrib
 test('combat reports enemy defeat as an event with a stable payload', () => {
   const game = createGame();
   game.run("globalThis.defeatEvents = []; onGameEvent(GAME_EVENTS.ENEMY_DEFEATED, event => defeatEvents.push(event))");
-  game.run("startBattle({name:'Event Warden', hp:10, reward:17, room:2, hostileId:'test-hostile', boss:true, districtExitId:'warden-gate'})");
+  game.run("startBattle({name:'Event Warden', hp:10, reward:17, room:0, hostileId:'floodline-scout', boss:true, districtExitId:'warden-gate'})");
   game.run('finishBattle(true)');
 
   assert.deepEqual(game.json('defeatEvents[0]'), {
     districtId: 'floodline-09',
     enemyName: 'Event Warden',
     reward: 17,
-    roomId: 2,
-    hostileId: 'test-hostile',
+    roomId: 0,
+    hostileId: 'floodline-scout',
     isBoss: true,
     districtExitId: 'warden-gate'
   });
   assert.equal(game.read('state.credits'), 29);
-  assert.deepEqual(game.array('state.cleared'), [2]);
-  assert.deepEqual(game.array('state.defeatedHostiles'), ['test-hostile']);
+  assert.deepEqual(game.array('state.cleared'), [0]);
+  assert.deepEqual(game.array('state.defeatedHostiles'), ['floodline-scout']);
   assert.equal(game.read('state.chapter'), 3);
   assert.equal(game.read("state.journal.some(entry => entry.includes('Event Warden defeated'))"), true);
 });
@@ -57,8 +57,30 @@ test('world content uses unique IDs and valid enemy references', () => {
     assert.equal(new Set(ids).size, ids.length, 'content IDs must be unique');
   }
 
-  assert.equal(game.read('buildings.every(building => !building.room || ENEMIES[building.room.encounter.enemy])'), true);
+  assert.equal(game.read('buildings.every(building => !building.room?.encounter || ENEMIES[building.room.encounter.enemy])'), true);
   assert.equal(game.read('HOSTILES.every(hostile => ENEMIES[hostile.enemy])'), true);
+  assert.equal(game.read('DISTRICTS.length > 0'), true);
+  assert.equal(game.read("new Set(DISTRICTS.map(district => district.id)).size === DISTRICTS.length"), true);
+  assert.equal(game.read("DISTRICTS.every(district => new Set(district.buildings.map(item => item.id)).size === district.buildings.length)"), true);
+  assert.equal(game.read("DISTRICTS.every(district => new Set(district.relays.map(item => item.id)).size === district.relays.length)"), true);
+  assert.equal(game.read("DISTRICTS.every(district => new Set(district.hostiles.map(item => item.id)).size === district.hostiles.length && district.hostiles.every(item => ENEMIES[item.enemy]))"), true);
+  assert.equal(game.read("DISTRICTS.every(district => new Set(district.buildings.map(item => item.room?.loot?.id).filter(Boolean)).size === district.buildings.map(item => item.room?.loot?.id).filter(Boolean).length)"), true);
+  assert.equal(game.read("DISTRICTS.every(district => new Set(district.milestones.map(item => item.id)).size === district.milestones.length && district.milestones.every(item => Object.values(GAME_EVENTS).includes(item.event)))"), true);
+  assert.equal(game.read("DISTRICTS.every(district => district.buildings.every(building => !building.room?.encounter || !!ENEMIES[building.room.encounter.enemy]))"), true);
+  assert.equal(game.read("DISTRICTS.every(district => (district.exits||[]).every(exit => !!exit.position && !!exit.trigger))"), true);
+  const questIds = game.array('QUESTS.map(quest => quest.id)');
+  assert.equal(new Set(questIds).size, questIds.length, 'quest IDs must be globally unique');
+  assert.equal(game.read('QUESTS.every(quest => quest.requires.every(id => QUESTS.some(other => other.id === id)))'), true,
+    'quest prerequisites must reference existing quests');
+  assert.equal(game.read('QUESTS.every(quest => new Set(quest.objectives.map(objective => objective.id)).size === quest.objectives.length)'), true,
+    'objective IDs must be unique within each quest');
+  assert.equal(game.read('QUESTS.every(quest => quest.objectives.every(objective => Object.values(GAME_EVENTS).includes(objective.event) && Number.isFinite(Number(objective.target)) && Number(objective.target) > 0))'), true,
+    'quest objectives must use declared events and positive numeric targets');
+  assert.equal(game.read("QUESTS.every(quest => quest.rewards.every(reward => ['credits','item'].includes(reward.type) && Number.isFinite(Number(reward.amount))))"), true,
+    'quest rewards must use supported types and finite amounts');
+  assert.equal(game.read("QUESTS.every(quest => quest.rewards.every(reward => reward.type !== 'item' || itemCatalog.some(item => item.id === reward.itemId)))"), true,
+    'quest item rewards must reference known items');
+  assert.equal(game.read("DISTRICTS.every(district => (district.exits||[]).every(exit => !exit.destinationDistrictId || !!getDistrictById(exit.destinationDistrictId)) && (district.exits||[]).every(exit => !exit.completionMilestoneId || district.milestones.some(milestone => milestone.id===exit.completionMilestoneId)))"), true);
 });
 
 test('relay activation is ID-based, idempotent, and opens the gate after the final relay', () => {
@@ -90,7 +112,7 @@ test('relay activation is ID-based, idempotent, and opens the gate after the fin
   assert.deepEqual(game.array('state.activeRelays'), relays.map(relay => relay.id));
   assert.deepEqual(game.array('relayEvents'), relays.map(relay => relay.id));
   assert.equal(game.dialogs.some(dialog => dialog[0] === 'WARDEN RESPONSE'), true);
-  assert.deepEqual(game.savedState().activeRelays, relays.map(relay => relay.id));
+  assert.deepEqual(game.savedState().districtProgress['floodline-09'].activeRelays, relays.map(relay => relay.id));
 });
 
 test('a roaming hostile starts combat and its defeated instance persists by ID', () => {
@@ -155,11 +177,9 @@ test('room entry, encounter clearing, loot collection and exit use configured ID
 
 test('save loading filters stale IDs, deduplicates progress and clamps invalid values', () => {
   const game = createGame();
-  game.storage.set('neon-ashes-save', JSON.stringify({
-    activeRelays: ['civic', 'missing', 'civic'],
-    defeatedHostiles: ['market-husk', 'missing'],
-    cleared: [0, 999, 0],
-    looted: ['room0', 'unknown', 'room0'],
+  game.storage.set('neon-ashes-save-v2', JSON.stringify({
+    activeDistrictId:'floodline-09',
+    districtProgress:{'floodline-09':{activeRelays:['civic','missing','civic'],defeatedHostiles:['market-husk','missing'],cleared:[0,999,0],looted:['room0','unknown','room0']}},
     inventory: [1, 2],
     maxHp: 30,
     maxMp: 6,
@@ -293,7 +313,7 @@ test('quest progress is event-driven, ID-deduplicated, persisted and rewards are
   game.run("globalThis.questCompletions = []; onGameEvent(GAME_EVENTS.QUEST_COMPLETED, event => questCompletions.push(event.questId))");
 
   for (const relay of relays.slice(0, 2)) {
-    game.run(`emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED, { relayId: ${JSON.stringify(relay.id)} })`);
+    game.run(`emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED, { districtId:'floodline-09', relayId: ${JSON.stringify(relay.id)} })`);
   }
   assert.equal(game.read("state.questProgress['relay-network']['synchronise-relays'].count"), 2);
 
@@ -301,11 +321,11 @@ test('quest progress is event-driven, ID-deduplicated, persisted and rewards are
   assert.equal(game.read("state.questProgress['relay-network']['synchronise-relays'].count"), 2,
     'objective progress must survive a save reload');
 
-  game.run(`emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED, { relayId: ${JSON.stringify(relays[0].id)} })`);
+  game.run(`emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED, { districtId:'floodline-09', relayId: ${JSON.stringify(relays[0].id)} })`);
   assert.equal(game.read("state.questProgress['relay-network']['synchronise-relays'].count"), 2,
     'the same relay ID must not count twice');
 
-  game.run(`emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED, { relayId: ${JSON.stringify(relays[2].id)} })`);
+  game.run(`emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED, { districtId:'floodline-09', relayId: ${JSON.stringify(relays[2].id)} })`);
   assert.deepEqual(game.array('state.completedQuests'), ['relay-network']);
   assert.deepEqual(game.array('questCompletions'), ['relay-network']);
   assert.equal(game.read('state.credits'), 22, 'quest reward adds the configured credits');
@@ -321,27 +341,27 @@ test('quest prerequisites, multiple objectives, event filters and completion rew
 
   // These facts can happen before the related quest unlocks; the quest system remembers them.
   for (const hostile of hostiles) {
-    game.run(`emitGameEvent(GAME_EVENTS.ENEMY_DEFEATED, { enemyName: 'Patrol', reward: 1, hostileId: ${JSON.stringify(hostile.id)}, isBoss: false })`);
+    game.run(`emitGameEvent(GAME_EVENTS.ENEMY_DEFEATED, { districtId:'floodline-09', enemyName: 'Patrol', reward: 1, hostileId: ${JSON.stringify(hostile.id)}, isBoss: false })`);
   }
-  game.run("emitGameEvent(GAME_EVENTS.ENEMY_DEFEATED, { enemyName:'Untracked room enemy', roomId:0, isBoss:false })");
+  game.run("emitGameEvent(GAME_EVENTS.ENEMY_DEFEATED, { districtId:'floodline-09', enemyName:'Untracked room enemy', roomId:0, isBoss:false })");
   assert.equal(game.read("state.questProgress['secure-floodline']['defeat-patrols'].count"), hostiles.length,
     'only configured roaming hostile IDs count');
 
   for (const cache of loot) {
-    game.run(`state.room = ${cache.buildingId}; emitGameEvent(GAME_EVENTS.ROOM_LOOT_COLLECTED, { buildingId: ${cache.buildingId}, lootId: ${JSON.stringify(cache.id)} })`);
+    game.run(`state.room = ${cache.buildingId}; emitGameEvent(GAME_EVENTS.ROOM_LOOT_COLLECTED, { districtId:'floodline-09', buildingId: ${cache.buildingId}, lootId: ${JSON.stringify(cache.id)} })`);
   }
   assert.equal(game.read("state.questProgress['secure-floodline']['recover-caches'].count"), loot.length);
   assert.deepEqual(game.array('state.completedQuests'), [],
     'a quest with satisfied objectives still waits for its prerequisites');
 
   for (const relay of relays) {
-    game.run(`emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED, { relayId: ${JSON.stringify(relay.id)} })`);
+    game.run(`emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED, { districtId:'floodline-09', relayId: ${JSON.stringify(relay.id)} })`);
   }
   assert.deepEqual(game.array('state.completedQuests'), ['relay-network', 'secure-floodline']);
   assert.equal(game.read('getActiveQuest().id'), 'warden-sentinel',
     'all configured objectives must be complete before the next quest unlocks');
 
-  game.run("emitGameEvent(GAME_EVENTS.ENEMY_DEFEATED, { enemyName: 'Ordinary enemy', isBoss: false })");
+  game.run("emitGameEvent(GAME_EVENTS.ENEMY_DEFEATED, { districtId:'floodline-09', enemyName: 'Ordinary enemy', isBoss: false })");
   assert.equal(game.read("state.questProgress['warden-sentinel']['defeat-sentinel'].count"), 0,
     'the boss objective must ignore ordinary enemy defeats');
 
@@ -395,6 +415,11 @@ test('district exits, milestones and destination transitions are configured as d
   getCurrentDistrict().exits[0].destinationDistrictId='glass-harbor-test';`);
   assert.equal(game.read("getCurrentDistrict().milestones.find(item=>item.id==='relays-restored').chapter"), 2);
   assert.equal(game.read("isDistrictExitUnlocked(getCurrentDistrict().exits[0])"), false);
+  assert.equal(game.read("isDistrictConditionMet({type:'all',conditions:[{type:'allRelaysActive'},{type:'allHostilesDefeated'}]})"), false);
+  assert.equal(game.read("isDistrictConditionMet({type:'any',conditions:[{type:'allRelaysActive'},{type:'questComplete',id:'relay-network'}]})"), false);
+  game.run("state.completedQuests.push('relay-network')");
+  assert.equal(game.read("isDistrictConditionMet({type:'any',conditions:[{type:'allRelaysActive'},{type:'questComplete',id:'relay-network'}]})"), true);
+  game.run("state.completedQuests=[]");
 
   game.run('state.activeRelays=relaySpots.map(relay=>relay.id);');
   assert.equal(game.read("isDistrictExitUnlocked(getCurrentDistrict().exits[0])"), true);
@@ -417,17 +442,121 @@ test('district exits, milestones and destination transitions are configured as d
   assert.equal(game.read('state.chapter'), 4);
 });
 
-test('legacy single-district saves migrate into the district progress map', () => {
+
+test('save stores district-local progress once and reload restores the active district views', () => {
   const game = createGame();
-  game.storage.set('neon-ashes-save', JSON.stringify({
-    x:6,y:7,activeRelays:['civic'],defeatedHostiles:['market-husk'],
-    cleared:[1],looted:['room1'],chapter:2
-  }));
-  game.run('load()');
-  assert.deepEqual(game.array("state.districtProgress['floodline-09'].activeRelays"), ['civic']);
-  assert.deepEqual(game.array("state.districtProgress['floodline-09'].defeatedHostiles"), ['market-husk']);
-  assert.deepEqual(game.array("state.districtProgress['floodline-09'].cleared"), [1]);
-  assert.deepEqual(game.array("state.districtProgress['floodline-09'].looted"), ['room1']);
-  game.run('save()');
-  assert.deepEqual(game.array("JSON.parse(localStorage.getItem(SAVE_KEY)).districtProgress['floodline-09'].activeRelays"), ['civic']);
+  game.run("state.activeRelays.push('civic'); state.defeatedHostiles.push('market-husk'); state.cleared.push(0); state.looted.push('room0'); state.completedMilestones.push('relays-restored'); save()");
+  const saved = game.savedState();
+
+  assert.deepEqual(saved.districtProgress['floodline-09'], {
+    activeRelays: ['civic'],
+    defeatedHostiles: ['market-husk'],
+    cleared: [0],
+    looted: ['room0'],
+    completedMilestones: ['relays-restored']
+  });
+  for (const key of ['activeRelays','defeatedHostiles','cleared','looted','completedMilestones']) {
+    assert.equal(Object.hasOwn(saved, key), false, key+' must not be duplicated at the save root');
+  }
+
+  game.run('state.activeRelays=[]; state.defeatedHostiles=[]; state.cleared=[]; state.looted=[]; state.completedMilestones=[]; load()');
+  assert.deepEqual(game.array('state.activeRelays'), ['civic']);
+  assert.deepEqual(game.array('state.defeatedHostiles'), ['market-husk']);
+  assert.deepEqual(game.array('state.cleared'), [0]);
+  assert.deepEqual(game.array('state.looted'), ['room0']);
+  assert.deepEqual(game.array('state.completedMilestones'), ['relays-restored']);
+});
+
+test('domain events from another district cannot mutate the active district progression', () => {
+  const game = createGame();
+  game.run("DISTRICTS.push({id:'glass-harbor-test',chapter:4,name:'Glass Harbor',entry:{x:2,y:2},buildings:[],relays:[{id:'civic',x:3,y:3,name:'Harbor relay'}],hostiles:[],exits:[],milestones:[],map:{roads:[]},props:[]})");
+  game.run("emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED,{districtId:'glass-harbor-test',relayId:'civic'})");
+  assert.deepEqual(game.array('state.activeRelays'), []);
+  assert.deepEqual(game.array("state.districtProgress['floodline-09'].activeRelays"), []);
+  assert.deepEqual(game.array("state.questProgress['relay-network']['synchronise-relays'].seen"), []);
+});
+
+test('defeating the same hostile twice cannot award duplicate credits or journal entries', () => {
+  const game = createGame();
+  game.run("startBattle({name:'Warden Scout',kind:'scout',hp:1,attack:1,reward:7,hostileId:'floodline-scout'})");
+  game.run('finishBattle(true)');
+  const credits = game.read('state.credits');
+  const journalLength = game.read('state.journal.length');
+
+  game.run("emitGameEvent(GAME_EVENTS.ENEMY_DEFEATED,{districtId:'floodline-09',enemyName:'Warden Scout',reward:7,hostileId:'floodline-scout',isBoss:false})");
+  assert.equal(game.read('state.credits'), credits);
+  assert.equal(game.read('state.journal.length'), journalLength);
+});
+
+test('quests can react to questCompleted and count matching events without a unique key', () => {
+  const game = createGame();
+  game.run(`QUESTS.push({
+    id:'relay-follow-up',title:'Follow the relay signal',districtId:'floodline-09',requires:[],
+    objectives:[{id:'notice-relay-quest',label:'Notice the relay assignment',event:GAME_EVENTS.QUEST_COMPLETED,match:{questId:'relay-network'},target:1}],
+    rewards:[]
+  }); normalizeQuestState(state);`);
+
+  for (const relay of game.json('relaySpots')) {
+    game.run(`emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED,{districtId:'floodline-09',relayId:${JSON.stringify(relay.id)}})`);
+  }
+
+  assert.deepEqual(game.array('state.completedQuests'), ['relay-network','relay-follow-up']);
+  assert.equal(game.read("state.questProgress['relay-follow-up']['notice-relay-quest'].count"), 1);
+});
+
+test('district quests with early objectives wait for prerequisites in their own district', () => {
+  const game = createGame();
+  game.run(`DISTRICTS.push({
+    id:'glass-harbor-test',chapter:4,name:'Glass Harbor',entry:{x:4,y:5},
+    buildings:[],relays:[{id:'harbor-relay',x:5,y:5,name:'Harbor relay'}],
+    hostiles:[],exits:[],milestones:[],map:{roads:[]},props:[]
+  });
+  QUESTS.push({
+    id:'harbor-relay-quest',title:'Restore the Harbor relay',districtId:'glass-harbor-test',
+    requires:['relay-network'],
+    objectives:[{id:'harbor-relay',label:'Synchronise the Harbor relay',
+      event:GAME_EVENTS.RELAY_ACTIVATED,match:{relayId:'harbor-relay'},target:1,uniqueBy:'relayId'}],
+    rewards:[]
+  });
+  normalizeQuestState(state);`);
+
+  game.run("transitionToDistrict('glass-harbor-test')");
+  game.run("emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED,{districtId:'glass-harbor-test',relayId:'harbor-relay'})");
+  assert.equal(game.array('state.completedQuests').includes('harbor-relay-quest'), false);
+
+  game.run("transitionToDistrict('floodline-09')");
+  for (const relay of game.json('relaySpots')) {
+    game.run(`emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED,{districtId:'floodline-09',relayId:${JSON.stringify(relay.id)}})`);
+  }
+  assert.equal(game.array('state.completedQuests').includes('relay-network'), true);
+  assert.equal(game.array('state.completedQuests').includes('harbor-relay-quest'), false,
+    'a Harbor quest must not complete while another district is active');
+
+  game.run("transitionToDistrict('glass-harbor-test')");
+  assert.equal(game.array('state.completedQuests').includes('harbor-relay-quest'), true,
+    'the already-satisfied Harbor quest completes when its district is entered');
+});
+
+test('world-spanning quests distinguish identical objective IDs across districts', () => {
+  const game = createGame();
+  game.run(`DISTRICTS.push({
+    id:'glass-harbor-test',chapter:4,name:'Glass Harbor',header:'SECTOR 10',
+    entry:{x:4,y:5},buildings:[],relays:[{id:'civic',x:5,y:5,name:'Harbor civic relay'}],
+    hostiles:[],exits:[],milestones:[],map:{title:'GLASS HARBOR // MAP',roads:[]},props:[]
+  });
+  QUESTS.push({
+    id:'world-relay-network',title:'Connect the wider network',requires:[],
+    objectives:[{id:'connect-civic-relays',label:'Connect civic relays in both districts',
+      event:GAME_EVENTS.RELAY_ACTIVATED,target:2,uniqueBy:'relayId'}],
+    rewards:[]
+  });
+  normalizeQuestState(state);`);
+
+  game.run("emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED,{districtId:'floodline-09',relayId:'civic'})");
+  assert.equal(game.read("state.questProgress['world-relay-network']['connect-civic-relays'].count"), 1);
+  game.run("transitionToDistrict('glass-harbor-test')");
+  game.run("emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED,{districtId:'glass-harbor-test',relayId:'civic'})");
+
+  assert.equal(game.read("state.questProgress['world-relay-network']['connect-civic-relays'].count"), 2);
+  assert.equal(game.array('state.completedQuests').includes('world-relay-network'), true);
 });
