@@ -283,3 +283,69 @@ test('portrait layout expands world rows and offsets the configured district', (
   assert.equal(game.read('relaySpots[0].y'), 6 + game.read('MAP_OFFSET'));
   assert.equal(game.read('buildings[0].door.threshold.y'), 4 + game.read('MAP_OFFSET'));
 });
+
+
+test('quest progress is event-driven, ID-deduplicated, persisted and rewards are configurable', () => {
+  const game = createGame();
+  const relays = game.json('relaySpots');
+  game.run("globalThis.questCompletions = []; onGameEvent(GAME_EVENTS.QUEST_COMPLETED, event => questCompletions.push(event.questId))");
+
+  for (const relay of relays.slice(0, 2)) {
+    game.run(`emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED, { relayId: ${JSON.stringify(relay.id)} })`);
+  }
+  assert.equal(game.read("state.questProgress['relay-network']['synchronise-relays'].count"), 2);
+
+  game.run('load()');
+  assert.equal(game.read("state.questProgress['relay-network']['synchronise-relays'].count"), 2,
+    'objective progress must survive a save reload');
+
+  game.run(`emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED, { relayId: ${JSON.stringify(relays[0].id)} })`);
+  assert.equal(game.read("state.questProgress['relay-network']['synchronise-relays'].count"), 2,
+    'the same relay ID must not count twice');
+
+  game.run(`emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED, { relayId: ${JSON.stringify(relays[2].id)} })`);
+  assert.deepEqual(game.array('state.completedQuests'), ['relay-network']);
+  assert.deepEqual(game.array('questCompletions'), ['relay-network']);
+  assert.equal(game.read('state.credits'), 22, 'quest reward adds the configured credits');
+  assert.equal(game.read('state.inventory.medkit'), 3, 'quest reward adds the configured item');
+  assert.equal(game.read('getActiveQuest().id'), 'secure-floodline');
+});
+
+test('quest prerequisites, multiple objectives, event filters and completion rewards work together', () => {
+  const game = createGame();
+  const hostiles = game.json('HOSTILES');
+  const loot = game.json('buildings.filter(building => building.room && building.room.loot).map(building => ({buildingId:building.id,...building.room.loot}))');
+  const relays = game.json('relaySpots');
+
+  // These facts can happen before the related quest unlocks; the quest system remembers them.
+  for (const hostile of hostiles) {
+    game.run(`emitGameEvent(GAME_EVENTS.ENEMY_DEFEATED, { enemyName: 'Patrol', reward: 1, hostileId: ${JSON.stringify(hostile.id)}, isBoss: false })`);
+  }
+  game.run("emitGameEvent(GAME_EVENTS.ENEMY_DEFEATED, { enemyName:'Untracked room enemy', roomId:0, isBoss:false })");
+  assert.equal(game.read("state.questProgress['secure-floodline']['defeat-patrols'].count"), hostiles.length,
+    'only configured roaming hostile IDs count');
+
+  for (const cache of loot) {
+    game.run(`state.room = ${cache.buildingId}; emitGameEvent(GAME_EVENTS.ROOM_LOOT_COLLECTED, { buildingId: ${cache.buildingId}, lootId: ${JSON.stringify(cache.id)} })`);
+  }
+  assert.equal(game.read("state.questProgress['secure-floodline']['recover-caches'].count"), loot.length);
+  assert.deepEqual(game.array('state.completedQuests'), [],
+    'a quest with satisfied objectives still waits for its prerequisites');
+
+  for (const relay of relays) {
+    game.run(`emitGameEvent(GAME_EVENTS.RELAY_ACTIVATED, { relayId: ${JSON.stringify(relay.id)} })`);
+  }
+  assert.deepEqual(game.array('state.completedQuests'), ['relay-network', 'secure-floodline']);
+  assert.equal(game.read('getActiveQuest().id'), 'warden-sentinel',
+    'all configured objectives must be complete before the next quest unlocks');
+
+  game.run("emitGameEvent(GAME_EVENTS.ENEMY_DEFEATED, { enemyName: 'Ordinary enemy', isBoss: false })");
+  assert.equal(game.read("state.questProgress['warden-sentinel']['defeat-sentinel'].count"), 0,
+    'the boss objective must ignore ordinary enemy defeats');
+
+  game.run("startBattle({name:'Warden Sentinel', hp:12, attack:5, reward:35, boss:true})");
+  game.run('finishBattle(true)');
+  assert.deepEqual(game.array('state.completedQuests'), ['relay-network', 'secure-floodline', 'warden-sentinel']);
+  assert.equal(game.read('getActiveQuest()'), null);
+  assert.equal(game.read('state.inventory.stim'), 2, 'the final quest grants its configured stim reward');
+});
