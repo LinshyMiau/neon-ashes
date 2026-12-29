@@ -252,6 +252,41 @@ test('field and interior scene passes preserve the caller canvas state', async (
   await context.close();
 });
 
+test('all data-defined room styles, layouts and furniture render independently', async () => {
+  const { context, page } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{ drawWorld }, { state }, { buildings }, { ROOM_STYLE_IDS, ROOM_FURNITURE_KINDS, validateRoomVisuals }] = await Promise.all([
+      import('/js/draw-world.js'),
+      import('/js/state.js'),
+      import('/js/districts.js'),
+      import('/js/draw-interiors.js')
+    ]);
+    const rooms = buildings.filter(building => building.room);
+    const rendered = [];
+    for (const building of rooms) {
+      if (!ROOM_STYLE_IDS.includes(building.room.style)) throw new Error('Unknown room style: ' + building.room.style);
+      if (!building.room.furniture.every(item => ROOM_FURNITURE_KINDS.includes(item.kind))) throw new Error('Unknown furniture fixture');
+      if (!validateRoomVisuals(building.room)) throw new Error('Room visual validation did not return true');
+      state.room = building.id;
+      drawWorld();
+      rendered.push({ id:building.id, style:building.room.style, layout:building.room.layout, furniture:building.room.furniture.length });
+    }
+    let invalidStyleRejected = false;
+    try { validateRoomVisuals({...rooms[0].room,style:'missing-style'}); }
+    catch { invalidStyleRejected = true; }
+    if (!invalidStyleRejected) throw new Error('Unknown room styles must be rejected');
+    state.room = null;
+    return rendered;
+  });
+  assert.equal(result.length, 4);
+  assert.deepEqual(result.map(room => room.style), ['stationOffice','clinicWard','residentialFlat','recordsArchive']);
+  assert.ok(result.every(room => room.furniture > 0));
+  assert.notDeepEqual(result[0].layout, result[1].layout, 'clinic shell should have its own geometry');
+  assert.notDeepEqual(result[1].layout, result[2].layout, 'residential shell should have its own geometry');
+  assert.notDeepEqual(result[2].layout, result[3].layout, 'archive shell should have its own geometry');
+  await context.close();
+});
+
 test('service-worker precache keeps the app startable after the browser goes offline', async () => {
   const { context, page } = await openGamePage();
 

@@ -45,7 +45,7 @@
 | `js/draw-lighting.js` | Shared ambient tint, point-light and vignette composition pass |
 | `js/draw-environment.js` | Palette-driven terrain, named building styles and semantic prop renderers |
 | `js/draw-actors.js` | Kira/enemy sprites, relay markers and configured exits |
-| `js/draw-interiors.js` | Split room shell, furniture, interactables and character render passes |
+| `js/draw-interiors.js` | Data-driven room palette styles, shell geometry, layout accents and named furniture fixtures; separate interactable/actor passes |
 | `js/draw-world.js` | Field scene composition; dispatches named, coordinate-aware render layers |
 | `js/draw-map.js` | District overview and objective |
 | `js/draw-crew.js` | Party roster |
@@ -82,7 +82,7 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 - `render-camera.js` is a pure camera model in logical canvas pixels, currently covered by Node tests but not imported by browser rendering. It clamps focus when a world is larger than the viewport, centres smaller worlds, and exposes inverse coordinate transforms plus the visible world rectangle. Add it to the service-worker precache when a larger world makes it part of the browser module graph; the current single-viewport map intentionally retains legacy framing.
 - `render-scene.js` owns the canonical layer order: background → environment → reflections → buildings → props → interactables → actors → lighting → atmosphere. It validates layer IDs/spaces and dispatches passes; `draw-world.js` wraps every pass in its own canvas save/restore boundary.
 - Scene layers declare `space: 'world'` or `space: 'screen'`. All world passes use the same legacy camera offset, while lighting and atmosphere render in screen space after the transformed content. This prevents a camera transform or canvas style from leaking between independent layers.
-- Exterior and interior scenes share the same layer contract. Room rendering is split into shell, furniture, interactables and actors so interiors are no longer one indivisible drawing pass.
+- Exterior and interior scenes share the same layer contract. Each room record selects a named palette style, sets shell spacing/insets and optional floor/wall features, and lists semantic furniture fixtures with tile-based positions. The renderer interprets those records in independent shell/furniture/interactable/actor passes; adding a room variant normally requires data and palette tokens, not new room-specific drawing code.
 - District `rendering` data independently configures reflections, lighting (ambient tint, point lights and vignette) and atmosphere. Floodline now provides the first active profile: restrained wet-road streaks, cyan/magenta/amber point lights, subtle ambient tint/vignette and reduced-opacity rain. Rooms use their own optional `room.rendering` profile and remain unaffected unless configured.
 - `render-math.js` provides deterministic seeded hashes and smooth value noise; use these for repeatable surface variation rather than `Math.random()` inside drawing code.
 - `draw-textures.js` draws stable pixel grain and wet reflection streaks. `draw-lighting.js` composites ambient tint, point lights and edge darkening after scene layers. Both preserve the canvas state and are opt-in until a scene chooses its lighting/material pass.
@@ -112,7 +112,7 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 ## Current limitations / traps
 
 - One playable district is currently configured. The reusable registry, per-district save model, exit rules and chapter milestones are in place, but Floodline's destination is `null` because there is no second playable district yet. Add a new `DISTRICTS` record and set the source exit's `destinationDistrictId` to connect it.
-- Room rendering uses one shared interior template. Distinct layouts/furniture/obstacles need renderer changes.
+- Room geometry and furnishing are data-driven. `room.style` selects `PALETTE.interiors.styles`; `room.layout` controls shell seams and optional palette-coloured floor/wall features in tile units; `room.furniture[]` uses exported `ROOM_FURNITURE_KINDS` and supports bottom-anchored or top-anchored placements. Add a new fixture kind only when a genuinely new visual primitive is needed.
 - Screens: `field,map,crew,journal,battle,event`. `setScreen()` is in `state.js`; `render()` dispatch is in `draw-screens.js`.
 - Buildings require INTERACT beside the threshold; walking into a doorway does not enter. Uncleared rooms start their encounter on entry. Loot/exit also require INTERACT near configured positions.
 - Roaming hostiles trigger within Chebyshev distance 2; defeated instances are tracked by ID.
@@ -146,7 +146,7 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 - The suite verifies clean startup/canvas/HUD, tab navigation, real relay interaction and save reload, movement-triggered combat/action selection, and service-worker offline startup.
 - `tests/render-theme.test.js` checks the grouped immutable palette, safe hex-to-RGBA conversion and absence of hard-coded hex values in canvas renderers.
 - `tests/render-scene.test.js` checks canonical layer ordering, invalid/duplicate layer rejection and failure propagation.
-- Browser data-contract checks ensure every building/prop style and district render-profile colour token resolves against the shared palette.
+- Browser data-contract checks ensure every building/prop style and district render-profile colour token resolves against the shared palette. Interior integration checks render every configured room style, layout and furniture list.
 - `tests/render-foundation.test.js` checks edge clamping, small-world centring, coordinate round-trips, pixel snapping and deterministic procedural noise.
 - The asset validator follows the module graph from the entry script in HTML (imports, re-exports, literal dynamic imports). It rejects unresolved/bare/external imports and dynamic import globs. Every runtime module must exist, be precached once, and no stale JavaScript cache entries may remain.
 - Browser tests reach game internals with `await import('/js/<file>.js')` inside `page.evaluate`.

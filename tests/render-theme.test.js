@@ -11,6 +11,10 @@ test('neon-noir theme exposes an immutable, grouped colour palette and material 
   assert.match(PALETTE.exterior.ground.base, /^#[0-9a-f]{6}$/i);
   assert.equal(Object.keys(PALETTE.exterior.buildings.styles).length, 4);
   assert.equal(PALETTE.exterior.buildings.styles.station.wall, '#43545c');
+  assert.deepEqual(Object.keys(PALETTE.interiors.styles), ['stationOffice','clinicWard','residentialFlat','recordsArchive']);
+  for (const style of Object.values(PALETTE.interiors.styles)) {
+    assert.ok(Object.isFrozen(style), 'room palette style records should be immutable');
+  }
   assert.equal(PALETTE.actors.kira.coat, '#4e7d85');
   assert.equal(PALETTE.chrome.bg, '#08121b');
   assert.ok(Object.isFrozen(PALETTE.chrome));
