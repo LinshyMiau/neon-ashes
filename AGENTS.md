@@ -7,7 +7,7 @@
 5. Native ES-module migration is **deferred**. Do not start or partially convert it unless explicitly requested as a dedicated task.
 6. Preserve stable IDs for relays, hostile instances, buildings and loot; save progress depends on them.
 7. Keep content data-driven; do not add duplicated counts/positions/labels or array-index identity.
-8. Keep drawing separate from gameplay/state mutation. Use the event bus for relay/loot/enemy-defeat progression side effects; progression subscribers own journal/rewards/saves. Use the narrowest matching `draw-*.js` file.
+8. Keep drawing separate from gameplay/state mutation. Use domain events for gameplay facts; `progression.js` owns world rewards/saves and `quests.js` owns configured objectives/quest rewards. Use the narrowest matching `draw-*.js` file.
 9. New JS file: update `index.html`, `sw.js` `ASSETS` and `NOTES.md`.
 10. Update `NOTES.md` with relevant architectural/data/save/control/progression/loading/validation changes. Keep it compact and AI-oriented.
 11. Run `node --test tests/*.test.js` and GitHub validation; test the Vercel preview in mobile Brave for affected flows. VM tests are not browser/touch tests.
