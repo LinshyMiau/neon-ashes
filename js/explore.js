@@ -39,7 +39,9 @@ export function solid(x,y){
  if(state.room!==null)return x<1||x>18||y<1||y>rows-2;
  const bounds=getCurrentDistrict().world?.movementBounds||{x:1,y:1,width:18,height:Math.max(1,rows-2)};
  if(x<bounds.x||x>=bounds.x+bounds.width||y<bounds.y||y>=bounds.y+bounds.height)return true;
- return buildings.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
+ const inside=(r,px,py)=>px>=r.x&&px<r.x+r.w&&py>=r.y&&py<r.y+r.h;
+ // A save made inside a decorative facade can still walk out of it.
+ return buildings.some(b=>inside(b,x,y))||(getCurrentDistrict().streetScene?.facades||[]).some(f=>inside(f,x,y)&&!inside(f,state.x,state.y));
 }
 function nearRelay(){return relaySpots.find(r=>Math.abs(r.x-state.x)+Math.abs(r.y-state.y)<=1)||null}
 export function interact(){

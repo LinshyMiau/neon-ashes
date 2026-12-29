@@ -145,6 +145,12 @@ function drawStreetFacade(facade){
  rect(doorX+2,wallTop+7,1,2,B.doorLight);
  rect(doorX-7,wallBottom,14,2,A.highlight);
  rect(x+w-5,wallTop+2,2,wallBottom-wallTop-4,A.pipe);
+ if(facade.neon){
+  const glow=paletteColor(facade.neonColor,accent),nx=x+w-8,ny=wallTop-facade.neon.length*6,nh=facade.neon.length*6+3;
+  glowRect(nx,ny,9,nh,glow,10,0.35);
+  rect(nx+1,ny+1,7,nh-2,S.facadeShadow);
+  [...facade.neon].forEach((letter,i)=>text(letter,nx+4.5,ny+7+i*6,glow,6,'center'));
+ }
 }
 
 function drawStreetCrossing(crossing){
@@ -508,8 +514,8 @@ export function drawBuilding(b,options={}){
   rect(signX-1,signY,signWidth+2,archetype.sign.height+1,B.architecture.signEdge);
   rect(signX,signY+1,signWidth,archetype.sign.height-1,B.sign);
   if(archetype.sign.kind==='lightbox'){
-   rect(signX+2,signY+2,signWidth-4,2,B.architecture.signGlow);
-   glowRect(signX+2,signY+2,signWidth-4,2,B.architecture.signGlow,4,0.22);
+   rect(signX+2,signY,signWidth-4,1,B.architecture.signGlow);
+   glowRect(signX+2,signY,signWidth-4,1,B.architecture.signGlow,4,0.22);
   }
   text(b.exteriorLabel,px+bw/2,signY+archetype.sign.height-1,B.signText,5,'center');
  }

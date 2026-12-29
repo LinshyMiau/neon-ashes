@@ -14,9 +14,10 @@ import {createFollowCamera} from './render-camera.js';
 
 // Each named pass has its own canvas save/restore boundary. Every world-space
 // pass receives the same bounded camera transform; screen-space passes do not.
-function drawLayerIsolated(layer,camera){
+function drawLayerIsolated(layer,camera,zoom){
  ctx.save();
  try{
+  if(layer.space==='world'||layer.id==='lighting')ctx.scale(zoom,zoom);
   if(layer.space==='world')ctx.translate(camera.offsetX,camera.offsetY);
   layer.draw();
  }finally{
@@ -127,7 +128,7 @@ function sceneLightingSurfaces(district,interiorRoom,camera,interior){
  return surfaces;
 }
 
-function drawLighting(profile,camera,surfaces){
+function drawLighting(profile,camera,surfaces,zoom){
  const settings=profile.lighting;
  if(!settings||settings.enabled===false)return;
  const lights=(Array.isArray(settings.lights)?settings.lights:[]).map(light=>({
@@ -137,7 +138,7 @@ function drawLighting(profile,camera,surfaces){
   y:Number(light.y)+(light.space==='screen'?0:camera.offsetY)
  }));
  drawLightingPass({
-  width:W,height:H,ambientColor:paletteColor(settings.ambientColor,PALETTE.void),
+  width:W/zoom,height:H/zoom,ambientColor:paletteColor(settings.ambientColor,PALETTE.void),
   ambientOpacity:settings.ambientOpacity??0,lights,surfaces,
   vignetteOpacity:settings.vignetteOpacity??0
  });
@@ -158,11 +159,13 @@ export function drawWorld(){
   3:{x:-1,y:0}  // west
  }[facing]||{x:0,y:0};
  const lookAhead=Math.max(10,Math.min(22,Math.round(Math.min(W,H)*0.06)));
+ // Street view is magnified so houses and people read clearly on a phone.
+ const zoom=interior?1:1.5;
  const actorX=state.x*T+8,actorY=state.y*T+11;
  const camera=interior
   ?{offsetX:0,offsetY:0}
   :createFollowCamera({
-   viewportWidth:W,viewportHeight:H,
+   viewportWidth:W/zoom,viewportHeight:H/zoom,
    worldWidth:dimensions.cols*T,worldHeight:dimensions.rows*T,
    actorX,actorY,
    lookAheadX:lookDirection.x*lookAhead,
@@ -197,7 +200,7 @@ export function drawWorld(){
     drawKira(state.x*T+8,state.y*T+11,facing,walkFrame);
    }
   }},
-  {id:'lighting',space:'screen',draw:()=>drawLighting(profile,camera,lightingSurfaces)},
+  {id:'lighting',space:'screen',draw:()=>drawLighting(profile,camera,lightingSurfaces,zoom)},
   {id:'atmosphere',space:'screen',draw:()=>{
    if(!interior||profile.atmosphere?.enabled){
     const atmosphere=profile.atmosphere||{};
@@ -222,5 +225,5 @@ export function drawWorld(){
    }
   }}
  ];
- renderSceneLayers(layers,layer=>drawLayerIsolated(layer,camera));
+ renderSceneLayers(layers,layer=>drawLayerIsolated(layer,camera,zoom));
 }
