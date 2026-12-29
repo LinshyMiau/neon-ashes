@@ -60,6 +60,7 @@
 | `js/draw-lighting.js` | Shared ambient tint, pulsing point-light halos, clipped material response, screen-space haze and vignette pass |
 | `js/draw-environment.js` | Palette-driven terrain, data-defined street composition, shared saddle roofs, detailed facade signs/foundations and recipe-rendered props with vending-screen glow |
 | `js/draw-actors.js` | Kira/enemy sprites, relay markers and configured exits |
+| `js/draw-house.js` | The reference terrace house; lit windows mark enterable, curtains mark closed. No roof cutaway |
 | `js/draw-interiors.js` | Data-driven room palette styles, shell geometry, layout accents and named furniture fixtures; separate interactable/actor passes |
 | `js/draw-world.js` | Field scene composition; dispatches named, coordinate-aware render layers |
 | `js/draw-map.js` | District overview and objective |

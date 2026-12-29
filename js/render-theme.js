@@ -71,7 +71,7 @@ export const PALETTE = freeze({
       puddle: '#123542', puddleHighlight: '#4a929d', drain: '#101c24', drainBar: '#64777c',
       lampHousing: '#172a34', lampPole: '#465b63', lampWarm: '#f3bf72', lampCool: '#5de8e4',
       facadeShadow: '#07131b', roofWear: '#59636a',
-      lawn:'#14261f',lawnTuft:'#28463a',fence:'#3a2c26',facadeFoundation: '#1b2b33', facadeGrime: '#14232b',
+      lawn:'#14261f',roof:'#222c3c',roofLine:'#151c29',roofEdge:'#3b475a',siding:'#3a3f49',sidingLine:'#262b35',trim:'#565c66',brick:'#4a2f31',brickLine:'#2b1c22',glassLit:'#f2a94a',glassDark:'#111925',curtainLit:'#b9672f',curtainDark:'#27303f',frame:'#2a2220',door:'#252c3b',doorPanel:'#333c4e',doorMat:'#6a4d2e',brass:'#ffd27a',metal:'#6b7482',step:'#565d69',stepEdge:'#2d323c',unit:'#9aa1a6',unitDark:'#30363f',lawnTuft:'#28463a',fence:'#3a2c26',facadeFoundation: '#1b2b33', facadeGrime: '#14232b',
       facadeWear: '#65747a', facadeSign: '#142733',
       houseRoof: {
         shadow: '#111b25', rear: '#26343e', front: '#34434d',

@@ -109,7 +109,7 @@ const AUTHORED_DISTRICTS=[
     {id:'twin-house',x:1,y:26,w:5,h:4,style:'residential',copyOf:2,accent:'amber'}
    ],
    lawns:[{x:1,y:26,w:12,h:6}],
-   signs:[{x:6,y:29,letters:'ROOM',color:'neonCyan'},{x:12,y:29,letters:'BAR',color:'neonMagenta'}],
+   signs:[{x:12,y:29.25,letters:'BAR',color:'neonMagenta'}],
    sidewalks:[
     {id:'north-pavement',x:1,y:32,w:30,h:2,roadEdge:'south'},
     {id:'south-pavement',x:1,y:36,w:30,h:2,roadEdge:'north'}
@@ -117,7 +117,7 @@ const AUTHORED_DISTRICTS=[
    paths:[{x:3,y:30,w:1,h:2},{x:9,y:30,w:1,h:2}],
    crossings:[{x:14,y:34,w:4,h:2}],
    drains:[{id:'west-drain',x:11,y:34},{id:'east-drain',x:24,y:34}],
-   lights:[{id:'west-streetlamp',x:4,y:32,color:'amber'},{id:'east-streetlamp',x:18,y:32,color:'neonCyan'}]
+   lights:[{id:'west-streetlamp',x:1,y:32,color:'neonCyan'},{id:'east-streetlamp',x:11,y:32,color:'neonCyan'}]
   },
   props:[
    {x:8+WORLD_OFFSET_X,y:3+WORLD_OFFSET_Y,kind:'planter'},{x:11+WORLD_OFFSET_X,y:10+WORLD_OFFSET_Y,kind:'container'},{x:12+WORLD_OFFSET_X,y:5+WORLD_OFFSET_Y,kind:'litSign'},
