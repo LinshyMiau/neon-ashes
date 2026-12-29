@@ -1,7 +1,7 @@
 import {H,T,W,ctx,WORLD_COLS,WORLD_ROWS} from './config.js';
 import {getCurrentDistrict,HOSTILES,buildings,relaySpots} from './districts.js';
 import {drawEnemy,drawGate,drawKira,drawRelay} from './draw-actors.js';
-import {drawBuilding,drawGround,drawProps,drawRain} from './draw-environment.js';
+import {drawBuilding,drawGround,drawProps,drawRain,drawStreetComposition} from './draw-environment.js';
 import {drawRoomActors,drawRoomEnvironment,drawRoomInteractables,drawRoomProps} from './draw-interiors.js';
 import {drawLightingPass} from './draw-lighting.js';
 import {drawWetStreaks} from './draw-textures.js';
@@ -84,7 +84,7 @@ export function drawWorld(){
 
  const layers=[
   {id:'background',space:'screen',draw:()=>rect(0,0,W,H,PALETTE.exterior.background)},
-  {id:'environment',space:sceneSpace,draw:interior?drawRoomEnvironment:drawGround},
+  {id:'environment',space:sceneSpace,draw:interior?drawRoomEnvironment:()=>{drawGround(district);drawStreetComposition(district)}},
   {id:'reflections',space:sceneSpace,draw:()=>drawReflections(profile,district,interior)},
   {id:'buildings',space:'world',draw:()=>{if(!interior)buildings.forEach(building=>drawBuilding(building,{player:{x:state.x,y:state.y}}))}},
   {id:'props',space:sceneSpace,draw:interior?drawRoomProps:drawProps},
