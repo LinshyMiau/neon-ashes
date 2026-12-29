@@ -46,7 +46,34 @@ function drawReflections(profile,district,interior){
  }
 }
 
-function drawLighting(profile,cameraX,cameraY){
+function sceneLightingSurfaces(district,interiorRoom,cameraX,cameraY,interior){
+ if(interior&&interiorRoom){
+  const layout=interiorRoom.room?.layout||{};
+  const inset=Number(layout.wallInset??17);
+  return [{
+   x:inset,y:inset,width:W-inset*2,height:H-inset*2,
+   material:layout.floorMaterial||'polishedConcrete',
+   wetness:layout.floorWetness??0.04,response:0.82
+  }];
+ }
+ const surfaces=[];
+ for(const road of district.map?.roads||[]){
+  surfaces.push({
+   x:road.x*T+cameraX,y:road.y*T+cameraY,width:road.w*T,height:road.h*T,
+   material:road.material||'asphalt',wetness:road.wetness??0.18,response:road.response??1
+  });
+ }
+ for(const building of district.buildings||[]){
+  surfaces.push({
+   x:building.x*T+3+cameraX,y:building.y*T+12+cameraY,
+   width:building.w*T-6,height:building.h*T-16,
+   material:'facade',wetness:0.025,response:0.72
+  });
+ }
+ return surfaces;
+}
+
+function drawLighting(profile,cameraX,cameraY,surfaces){
  const settings=profile.lighting;
  if(!settings||settings.enabled===false)return;
  const lights=(Array.isArray(settings.lights)?settings.lights:[]).map(light=>({
@@ -60,6 +87,7 @@ function drawLighting(profile,cameraX,cameraY){
   ambientColor:paletteColor(settings.ambientColor,PALETTE.void),
   ambientOpacity:settings.ambientOpacity??0,
   lights,
+  surfaces,
   vignetteOpacity:settings.vignetteOpacity??0
  });
 }
@@ -74,6 +102,7 @@ export function drawWorld(){
  const cameraX=Math.round(W/2-(state.x*T+8));
  const cameraY=Math.round(H/2-(state.y*T+11));
  const sceneSpace=interior?'screen':'world';
+ const lightingSurfaces=sceneLightingSurfaces(district,interiorRoom,cameraX,cameraY,interior);
 
  const layers=[
   {id:'background',space:'screen',draw:()=>rect(0,0,W,H,PALETTE.exterior.background)},
@@ -100,7 +129,7 @@ export function drawWorld(){
     drawKira(state.x*T+8,state.y*T+11,facing,walkFrame);
    }
   }},
-  {id:'lighting',space:'screen',draw:()=>drawLighting(profile,cameraX,cameraY)},
+  {id:'lighting',space:'screen',draw:()=>drawLighting(profile,cameraX,cameraY,lightingSurfaces)},
   {id:'atmosphere',space:'screen',draw:()=>{
    if(!interior||profile.atmosphere?.enabled){
     const atmosphere=profile.atmosphere||{};

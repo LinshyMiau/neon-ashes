@@ -41,8 +41,8 @@
 | `js/initialize.js` | Explicit, idempotent composition root: registers systems, loads state and initialises browser UI |
 | `js/main.js` | Owns animation `frame`; application entry point, service-worker registration and animation loop |
 | `js/draw-primitives.js` | Pixel drawing primitives, gradients, local glow and vignette effects |
-| `js/draw-textures.js` | Deterministic pixel grain and wet-surface reflection marks |
-| `js/draw-lighting.js` | Shared ambient tint, point-light and vignette composition pass |
+| `js/draw-textures.js` | Deterministic material grain, moisture sheen and clipped surface texture rendering |
+| `js/draw-lighting.js` | Shared ambient tint, point lights, vignette and material-specific clipped light response |
 | `js/draw-environment.js` | Palette-driven terrain, named building styles and semantic prop renderers |
 | `js/draw-actors.js` | Kira/enemy sprites, relay markers and configured exits |
 | `js/draw-interiors.js` | Data-driven room palette styles, shell geometry, layout accents and named furniture fixtures; separate interactable/actor passes |
@@ -79,6 +79,8 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 - `render-theme.js` is pure shared style data: its grouped `PALETTE` is the single source of truth for exterior, actors, interiors, screen and core app-shell colours; `MATERIALS` and `LIGHTING` provide reusable material and effect tokens. It must not access the DOM or canvas.
 - `render-theme-dom.js` is the explicit DOM adapter. `initializeGame()` calls `applyRenderTheme()` once to publish `PALETTE.chrome` as CSS custom properties; `styles.css` consumes these for its base shell variables. CSS-only shadows, alpha overlays and fine interaction-state details remain local to the stylesheet.
 - `draw-primitives.js` owns reusable canvas operations: pixel-snapped shapes/text plus gradients, radial light, glow and vignette helpers. Effects preserve canvas state with `save()`/`restore()`.
+- `draw-textures.js` applies immutable `MATERIALS` profiles through `drawMaterialSurface()`: seeded grain stays stable across frames, while wetness controls surface sheen. District roads, building faces and room floors select materials in their content records.
+- `draw-lighting.js` retains broad scene illumination and adds a weaker radial response clipped to road, facade or room-floor rectangles. Material reflectivity, roughness and configured wetness control the response; geometry and palette remain data-driven.
 - `render-camera.js` is a pure camera model in logical canvas pixels, currently covered by Node tests but not imported by browser rendering. It clamps focus when a world is larger than the viewport, centres smaller worlds, and exposes inverse coordinate transforms plus the visible world rectangle. Add it to the service-worker precache when a larger world makes it part of the browser module graph; the current single-viewport map intentionally retains legacy framing.
 - `render-scene.js` owns the canonical layer order: background → environment → reflections → buildings → props → interactables → actors → lighting → atmosphere. It validates layer IDs/spaces and dispatches passes; `draw-world.js` wraps every pass in its own canvas save/restore boundary.
 - Scene layers declare `space: 'world'` or `space: 'screen'`. All world passes use the same legacy camera offset, while lighting and atmosphere render in screen space after the transformed content. This prevents a camera transform or canvas style from leaking between independent layers.

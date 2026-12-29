@@ -2,6 +2,7 @@ import {H,MAP_OFFSET,T,W,cols,portraitLayout,rows,ctx} from './config.js';
 import {getCurrentDistrict} from './districts.js';
 import {frame,line,noise,rect,text} from './draw-primitives.js';
 import {PALETTE} from './render-theme.js';
+import {drawMaterialSurface} from './draw-textures.js';
 
 const E = PALETTE.exterior;
 const G = E.ground;
@@ -23,6 +24,7 @@ export function drawRain(options = {}) {
 
 export function drawGround(){
  rect(0,0,W,H,G.base);
+ drawMaterialSurface(0,0,W,H,{material:'concrete',seed:904,opacity:0.34});
  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
   let px=x*T,py=y*T,v=noise(x,y);
   rect(px,py,16,16,G.tileShades[v<3?0:v<6?1:2]);
@@ -31,8 +33,12 @@ export function drawGround(){
   if((x*3+y*5)%17===0)rect(px+6,py+7,4,1,G.textureMarks[2]);
  }
  // Road rectangles are district data, so new districts do not inherit Floodline street positions.
- (getCurrentDistrict().map?.roads||[]).forEach(road=>{
+ (getCurrentDistrict().map?.roads||[]).forEach((road,roadIndex)=>{
   rect(road.x*T,road.y*T,road.w*T,road.h*T,G.road);
+  drawMaterialSurface(road.x*T,road.y*T,road.w*T,road.h*T,{
+   material:road.material||'asphalt',seed:road.seed??roadIndex,
+   wetness:road.wetness??0.18,opacity:road.textureOpacity??0.9
+  });
   if(road.axis==='vertical'){
    for(let y=0;y<road.h;y+=2)rect((road.x*T)+7,(road.y+y)*T+7,18,1,G.roadMark);
   }else if(road.axis==='horizontal'){
@@ -54,6 +60,9 @@ export function drawBuilding(b){
  rect(px-1,py+5,bw+2,bh-2,B.inset);
  rect(px,py+9,bw,bh-11,style.wall);
  rect(px+3,py+12,bw-6,bh-16,B.innerWall);
+ drawMaterialSurface(px+3,py+12,bw-6,bh-16,{
+  material:'facade',seed:100+Number(b.id??0),opacity:0.48,wetness:0.025
+ });
  rect(px-2,py+5,bw+4,5,B.roofEdge);
  rect(px+1,py+3,bw-2,3,style.roof);
  rect(px+5,py+1,bw-10,3,B.roofHighlight);

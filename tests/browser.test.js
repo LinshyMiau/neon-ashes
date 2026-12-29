@@ -81,10 +81,11 @@ test('app-shell base colours are applied from the shared render palette', async 
 test('district appearance data uses named palette styles and valid render-profile tokens', async () => {
   const { context, page } = await openGamePage();
   const result = await page.evaluate(async () => {
-    const [{ DISTRICTS }, { PALETTE, paletteColor }, { PROP_KINDS }] = await Promise.all([
+    const [{ DISTRICTS }, { PALETTE, MATERIALS, paletteColor }, { PROP_KINDS }, { validateRoomVisuals }] = await Promise.all([
       import('/js/district-data.js'),
       import('/js/render-theme.js'),
-      import('/js/draw-environment.js')
+      import('/js/draw-environment.js'),
+      import('/js/draw-interiors.js')
     ]);
     const buildingStyles = Object.keys(PALETTE.exterior.buildings.styles);
     const mapBuildingStyles = Object.keys(PALETTE.screens.map.buildingStyles);
@@ -96,6 +97,17 @@ test('district appearance data uses named palette styles and valid render-profil
       }
       for (const prop of district.props || []) {
         if (!PROP_KINDS.includes(prop.kind)) issues.push('prop:' + prop.kind);
+      }
+      for (const road of district.map?.roads || []) {
+        if (!MATERIALS[road.material]) issues.push('road-material:' + road.material);
+        if (road.wetness !== undefined && (road.wetness < 0 || road.wetness > 1)) issues.push('road-wetness');
+      }
+      for (const building of district.buildings || []) {
+        if (building.room) {
+          try { validateRoomVisuals(building.room); }
+          catch (error) { issues.push('room-visual:' + building.id + ':' + error.message); }
+          if (!building.room.rendering?.lighting?.enabled) issues.push('room-lighting:' + building.id);
+        }
       }
       const profile = district.rendering || {};
       if (profile.reflections?.enabled && !paletteColor(profile.reflections.color)) {
@@ -161,7 +173,7 @@ test('field movement can start combat and a real combat button resolves an actio
 test('render foundation modules load in-browser and restore canvas state after effects', async () => {
   const { context, page } = await openGamePage();
   const result = await page.evaluate(async () => {
-    const [{ drawLightingPass }, { drawSurfaceGrain, drawWetStreaks }, { ctx, W, H }] = await Promise.all([
+    const [{ drawLightingPass }, { drawSurfaceGrain, drawWetStreaks, drawMaterialSurface }, { ctx, W, H }] = await Promise.all([
       import('/js/draw-lighting.js'),
       import('/js/draw-textures.js'),
       import('/js/config.js')
@@ -181,12 +193,16 @@ test('render foundation modules load in-browser and restore canvas state after e
     const streakMarks = drawWetStreaks(8, 18, 120, 48, {
       seed: 31, count: 10, opacity: 0.4
     });
+    const materialMarks = drawMaterialSurface(8, 82, 120, 42, {
+      material: 'asphalt', seed: 41, wetness: 0.72, opacity: 0.82
+    });
     const lightCount = drawLightingPass({
       width: W,
       height: H,
       ambientColor: '#070b14',
       ambientOpacity: 0.12,
       lights: [{ x: 84, y: 72, radius: 24, color: '#5de8e4', intensity: 0.7 }],
+      surfaces: [{ x: 8, y: 82, width: 120, height: 42, material: 'asphalt', wetness: 0.72 }],
       vignetteOpacity: 0.15
     });
 
@@ -195,12 +211,14 @@ test('render foundation modules load in-browser and restore canvas state after e
       composite: ctx.globalCompositeOperation
     };
     ctx.restore();
-    return { before, after, grainMarks, streakMarks, lightCount };
+    return { before, after, grainMarks, streakMarks, materialMarks, lightCount };
   });
 
   assert.deepEqual(result.after, result.before, 'drawing helpers should restore global canvas state');
   assert.ok(result.grainMarks > 0, 'seeded grain should create repeatable surface marks');
   assert.equal(result.streakMarks, 10);
+  assert.ok(result.materialMarks.grainMarks > 0, 'material grain should be drawn');
+  assert.ok(result.materialMarks.sheenMarks > 0, 'wet materials should receive sheen marks');
   assert.equal(result.lightCount, 1);
   await context.close();
 });
@@ -275,6 +293,7 @@ test('all data-defined room styles, layouts and furniture render independently',
     try { validateRoomVisuals({...rooms[0].room,style:'missing-style'}); }
     catch { invalidStyleRejected = true; }
     if (!invalidStyleRejected) throw new Error('Unknown room styles must be rejected');
+    if (rooms.some(building => !building.room.layout.floorMaterial)) throw new Error('Every room must choose a floor material');
     state.room = null;
     return rendered;
   });

@@ -2,7 +2,7 @@
 // Seeded patterns are stable across frames, reloads and devices.
 
 import {ctx} from './config.js';
-import {PALETTE} from './render-theme.js';
+import {MATERIALS,PALETTE} from './render-theme.js';
 import {clamp, hash2D} from './render-math.js';
 
 export function drawSurfaceGrain(x, y, width, height, options = {}) {
@@ -81,4 +81,43 @@ export function drawWetStreaks(x, y, width, height, options = {}) {
   }
   ctx.restore();
   return count;
+}
+
+
+// Apply a material's deterministic grain and moisture-dependent sheen inside a
+// rectangular surface. The caller owns geometry; this helper owns appearance.
+export function drawMaterialSurface(x,y,width,height,options={}){
+ const left=Number(x),top=Number(y),surfaceWidth=Number(width),surfaceHeight=Number(height);
+ if(![left,top,surfaceWidth,surfaceHeight].every(Number.isFinite))throw new TypeError('Material surface bounds must be finite.');
+ if(surfaceWidth<=0||surfaceHeight<=0)return {grainMarks:0,sheenMarks:0};
+ const materialId=options.material||'asphalt';
+ const material=MATERIALS[materialId];
+ if(!material)throw new RangeError('Unknown surface material: '+String(materialId));
+ const seed=Number(options.seed??0);
+ if(!Number.isFinite(seed))throw new TypeError('Material surface seed must be finite.');
+ const opacity=clamp(options.opacity??1,0,1);
+ const wetness=clamp(options.wetness??0,0,1);
+ if(!opacity)return {grainMarks:0,sheenMarks:0};
+
+ ctx.save();
+ ctx.beginPath();
+ ctx.rect(left,top,surfaceWidth,surfaceHeight);
+ ctx.clip();
+ const grainMarks=drawSurfaceGrain(left,top,surfaceWidth,surfaceHeight,{
+  seed,spacing:material.grainSpacing,density:material.grainDensity,
+  opacity:material.grainOpacity*opacity,colors:material.grainColors,
+  maxLength:material.grainMaxLength
+ });
+ const sheenCount=wetness>0
+  ?Math.min(48,Math.max(2,Math.floor(surfaceWidth*surfaceHeight/1800)))
+  :0;
+ const sheenMarks=sheenCount&&material.sheenOpacity
+  ?drawWetStreaks(left,top,surfaceWidth,surfaceHeight,{
+   seed:seed+97,count:sheenCount,
+   opacity:material.sheenOpacity*wetness*opacity,
+   color:material.sheenColor
+  })
+  :0;
+ ctx.restore();
+ return {grainMarks,sheenMarks};
 }

@@ -327,29 +327,75 @@ export const PALETTE = freeze({
 });
 
 export const MATERIALS = freeze({
-  asphalt: freeze({
-    base: PALETTE.asphalt,
-    shadow: PALETTE.asphaltShadow,
-    highlight: PALETTE.asphaltHighlight,
-    grit: PALETTE.asphaltGrit
-  }),
-  pavement: freeze({
-    base: PALETTE.pavement,
-    highlight: PALETTE.pavementHighlight,
-    shadow: PALETTE.shadow
-  }),
-  facade: freeze({
-    base: PALETTE.facade,
-    shadow: PALETTE.facadeShadow,
-    highlight: PALETTE.facadeHighlight,
-    trim: PALETTE.metal
-  }),
-  glass: freeze({
-    base: PALETTE.glass,
-    reflection: PALETTE.glassReflection,
-    coolLight: PALETTE.windowCool,
-    warmLight: PALETTE.windowWarm
-  })
+  asphalt: {
+    base: PALETTE.asphalt, shadow: PALETTE.asphaltShadow,
+    highlight: PALETTE.asphaltHighlight, grit: PALETTE.asphaltGrit,
+    grainColors: [PALETTE.asphaltHighlight, PALETTE.asphaltGrit, PALETTE.asphaltShadow],
+    grainSpacing: 5, grainDensity: 0.34, grainOpacity: 0.24, grainMaxLength: 3,
+    sheenColor: PALETTE.glassReflection, sheenOpacity: 0.2,
+    reflectivity: 0.34, roughness: 0.78
+  },
+  pavement: {
+    base: PALETTE.pavement, highlight: PALETTE.pavementHighlight, shadow: PALETTE.shadow,
+    grainColors: [PALETTE.pavementHighlight, PALETTE.pavement, PALETTE.shadow],
+    grainSpacing: 7, grainDensity: 0.2, grainOpacity: 0.16, grainMaxLength: 2,
+    sheenColor: PALETTE.glassReflection, sheenOpacity: 0.08,
+    reflectivity: 0.14, roughness: 0.9
+  },
+  concrete: {
+    base: PALETTE.exterior.ground.base, shadow: PALETTE.exterior.ground.debris,
+    highlight: PALETTE.exterior.ground.textureMarks[1],
+    grainColors: [PALETTE.exterior.ground.textureMarks[1], PALETTE.exterior.ground.debris],
+    grainSpacing: 8, grainDensity: 0.18, grainOpacity: 0.15, grainMaxLength: 2,
+    sheenColor: PALETTE.glassReflection, sheenOpacity: 0.05,
+    reflectivity: 0.08, roughness: 0.94
+  },
+  facade: {
+    base: PALETTE.facade, shadow: PALETTE.facadeShadow,
+    highlight: PALETTE.facadeHighlight, trim: PALETTE.metal,
+    grainColors: [PALETTE.facadeHighlight, PALETTE.facadeShadow],
+    grainSpacing: 8, grainDensity: 0.14, grainOpacity: 0.16, grainMaxLength: 2,
+    sheenColor: PALETTE.metal, sheenOpacity: 0.05,
+    reflectivity: 0.12, roughness: 0.86
+  },
+  glass: {
+    base: PALETTE.glass, reflection: PALETTE.glassReflection,
+    coolLight: PALETTE.windowCool, warmLight: PALETTE.windowWarm,
+    grainColors: [PALETTE.glassReflection],
+    grainSpacing: 9, grainDensity: 0.06, grainOpacity: 0.12, grainMaxLength: 2,
+    sheenColor: PALETTE.glassReflection, sheenOpacity: 0.28,
+    reflectivity: 0.78, roughness: 0.2
+  },
+  metal: {
+    base: PALETTE.metal, shadow: PALETTE.asphaltShadow, highlight: PALETTE.pavementHighlight,
+    grainColors: [PALETTE.pavementHighlight, PALETTE.asphaltShadow],
+    grainSpacing: 6, grainDensity: 0.16, grainOpacity: 0.18, grainMaxLength: 2,
+    sheenColor: PALETTE.glassReflection, sheenOpacity: 0.16,
+    reflectivity: 0.62, roughness: 0.38
+  },
+  polishedConcrete: {
+    base: PALETTE.pavement, shadow: PALETTE.shadow, highlight: PALETTE.pavementHighlight,
+    grainColors: [PALETTE.pavementHighlight, PALETTE.pavement],
+    grainSpacing: 8, grainDensity: 0.12, grainOpacity: 0.12, grainMaxLength: 2,
+    sheenColor: PALETTE.glassReflection, sheenOpacity: 0.11,
+    reflectivity: 0.25, roughness: 0.48
+  },
+  interiorTile: {
+    base: PALETTE.interiors.floor, shadow: PALETTE.interiors.deskShadow,
+    highlight: PALETTE.interiors.floorLine,
+    grainColors: [PALETTE.interiors.floorLine, PALETTE.interiors.deskShadow],
+    grainSpacing: 9, grainDensity: 0.14, grainOpacity: 0.14, grainMaxLength: 2,
+    sheenColor: PALETTE.windowWarm, sheenOpacity: 0.1,
+    reflectivity: 0.2, roughness: 0.54
+  },
+  timber: {
+    base: PALETTE.interiors.desk, shadow: PALETTE.interiors.deskShadow,
+    highlight: PALETTE.interiors.deskTop,
+    grainColors: [PALETTE.interiors.deskTop, PALETTE.interiors.deskShadow],
+    grainSpacing: 10, grainDensity: 0.2, grainOpacity: 0.19, grainMaxLength: 4,
+    sheenColor: PALETTE.interiors.paperHighlight, sheenOpacity: 0.045,
+    reflectivity: 0.06, roughness: 0.84
+  }
 });
 
 export const LIGHTING = freeze({

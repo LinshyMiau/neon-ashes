@@ -23,11 +23,22 @@ test('neon-noir theme exposes an immutable, grouped colour palette and material 
   assert.ok(Object.isFrozen(PALETTE.exterior.ground.tileShades));
   assert.ok(Object.isFrozen(PALETTE.actors.kira));
   assert.ok(Object.isFrozen(MATERIALS));
-  assert.ok(Object.isFrozen(MATERIALS.asphalt));
+  for (const id of ['asphalt','pavement','concrete','facade','glass','metal','polishedConcrete','interiorTile','timber']) {
+    const material = MATERIALS[id];
+    assert.ok(Object.isFrozen(material), id + ' material profile should be immutable');
+    assert.ok(Object.isFrozen(material.grainColors), id + ' grain colours should be immutable');
+    assert.ok(material.grainColors.length > 0);
+    assert.ok(material.grainSpacing >= 1);
+    assert.ok(material.grainDensity >= 0 && material.grainDensity <= 1);
+    assert.ok(material.reflectivity >= 0 && material.reflectivity <= 1);
+    assert.ok(material.roughness >= 0 && material.roughness <= 1);
+    assert.equal(typeof material.sheenColor, 'string');
+  }
   assert.ok(Object.isFrozen(LIGHTING));
   assert.ok(Object.isFrozen(LIGHTING.glowRadius));
   assert.equal(RENDER_THEME.id, 'neon-noir');
   assert.equal(MATERIALS.asphalt.base, PALETTE.asphalt);
+  assert.equal(MATERIALS.timber.base, PALETTE.interiors.desk);
   assert.equal(MATERIALS.glass.coolLight, PALETTE.windowCool);
 });
 
