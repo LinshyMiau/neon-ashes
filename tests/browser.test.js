@@ -173,11 +173,12 @@ test('Floodline hero house keeps its ground entrance below a roof that fades nea
 test('district appearance data uses named palette styles and valid render-profile tokens', async () => {
   const { context, page } = await openGamePage();
   const result = await page.evaluate(async () => {
-    const [{ DISTRICTS }, { PALETTE, paletteColor }, { PROP_KINDS }, { BUILDING_ARCHETYPES, resolveBuildingArchetype }] = await Promise.all([
+    const [{ DISTRICTS }, { PALETTE, MATERIALS, paletteColor }, { PROP_KINDS }, { BUILDING_ARCHETYPES, resolveBuildingArchetype }, { validateRoomVisuals }] = await Promise.all([
       import('/js/district-data.js'),
       import('/js/render-theme.js'),
       import('/js/draw-environment.js'),
-      import('/js/environment-archetypes.js')
+      import('/js/environment-archetypes.js'),
+      import('/js/draw-interiors.js')
     ]);
     const buildingStyles = Object.keys(PALETTE.exterior.buildings.styles);
     const mapBuildingStyles = Object.keys(PALETTE.screens.map.buildingStyles);
@@ -195,6 +196,22 @@ test('district appearance data uses named palette styles and valid render-profil
       }
       for (const prop of district.props || []) {
         if (!PROP_KINDS.includes(prop.kind)) issues.push('prop:' + prop.kind);
+      }
+      for (const road of district.map?.roads || []) {
+        if (!MATERIALS[road.material]) issues.push('road-material:' + road.material);
+        if (![road.wetness,road.textureOpacity,road.lightResponse,road.seed].every(Number.isFinite)) issues.push('road-texture-values');
+        if (road.wetness < 0 || road.wetness > 1) issues.push('road-wetness');
+      }
+      for (const building of district.buildings || []) {
+        if (!building.room) continue;
+        try { validateRoomVisuals(building.room); }
+        catch (error) { issues.push('room-visual:' + building.id + ':' + error.message); }
+        if (!MATERIALS[building.room.layout?.floorMaterial]) issues.push('room-floor-material:' + building.id);
+        if (!building.room.rendering?.lighting?.enabled) issues.push('room-lighting:' + building.id);
+        for (const light of building.room.rendering?.lighting?.lights || []) {
+          if (!paletteColor(light.color)) issues.push('room-light-colour:' + building.id);
+          if (![light.x,light.y,light.radius,light.intensity].every(Number.isFinite)) issues.push('room-light-values:' + building.id);
+        }
       }
       const profile = district.rendering || {};
       if (profile.reflections?.enabled && !paletteColor(profile.reflections.color)) {
@@ -464,7 +481,7 @@ test('enemy wind-up damages Kira and returns control to the player', async () =>
 test('render foundation modules load in-browser and restore canvas state after effects', async () => {
   const { context, page } = await openGamePage();
   const result = await page.evaluate(async () => {
-    const [{ drawLightingPass }, { drawSurfaceGrain, drawWetStreaks }, { ctx, W, H }] = await Promise.all([
+    const [{ drawLightingPass }, { drawSurfaceGrain, drawWetStreaks, drawMaterialSurface }, { ctx, W, H }] = await Promise.all([
       import('/js/draw-lighting.js'),
       import('/js/draw-textures.js'),
       import('/js/config.js')
@@ -484,6 +501,38 @@ test('render foundation modules load in-browser and restore canvas state after e
     const streakMarks = drawWetStreaks(8, 18, 120, 48, {
       seed: 31, count: 10, opacity: 0.4
     });
+    ctx.clearRect(0,0,W,H);
+    const dryMarks = drawMaterialSurface(8,18,120,48,{
+      material:'asphalt',seed:41,wetness:0,opacity:0.82
+    });
+    const dryPixels = Array.from(ctx.getImageData(16,36,240,96).data);
+    ctx.clearRect(0,0,W,H);
+    const dryRepeat = drawMaterialSurface(8,18,120,48,{
+      material:'asphalt',seed:41,wetness:0,opacity:0.82
+    });
+    const repeatPixels = Array.from(ctx.getImageData(16,36,240,96).data);
+    const wetMarks = drawMaterialSurface(8,82,120,42,{
+      material:'asphalt',seed:42,wetness:0.72,opacity:0.82
+    });
+    const pixel=(x,y)=>Array.from(ctx.getImageData(Math.round(x*2),Math.round(y*2),1,1).data.slice(0,3));
+    ctx.clearRect(0,0,W,H);
+    drawLightingPass({
+      width:W,height:H,ambientOpacity:0,
+      lights:[{x:90,y:80,radius:40,color:'#5de8e4',intensity:0.7}]
+    });
+    const beforeSurface={inside:pixel(90,80),outside:pixel(116,80)};
+    ctx.clearRect(0,0,W,H);
+    const materialLightCount=drawLightingPass({
+      width:W,height:H,ambientOpacity:0,
+      lights:[{x:90,y:80,radius:40,color:'#5de8e4',intensity:0.7}],
+      surfaces:[{x:80,y:65,width:28,height:30,material:'metal',wetness:0,response:1}]
+    });
+    const afterSurface={inside:pixel(90,80),outside:pixel(116,80)};
+    const surfaceLighting={
+      insideBoost:afterSurface.inside.some((value,index)=>value>beforeSurface.inside[index]),
+      outsideUnchanged:afterSurface.outside.join(',')===beforeSurface.outside.join(',')
+    };
+    ctx.clearRect(0,0,W,H);
     const lightCount = drawLightingPass({
       width: W,
       height: H,
@@ -498,13 +547,25 @@ test('render foundation modules load in-browser and restore canvas state after e
       composite: ctx.globalCompositeOperation
     };
     ctx.restore();
-    return { before, after, grainMarks, streakMarks, lightCount };
+    return {
+      before,after,grainMarks,streakMarks,lightCount,
+      dryMarks,dryRepeat,wetMarks,materialLightCount,surfaceLighting,
+      deterministic:dryPixels.join(',')===repeatPixels.join(','),
+      dryHasNoSheen:dryMarks.sheenMarks===0&&dryRepeat.sheenMarks===0
+    };
   });
 
   assert.deepEqual(result.after, result.before, 'drawing helpers should restore global canvas state');
   assert.ok(result.grainMarks > 0, 'seeded grain should create repeatable surface marks');
   assert.equal(result.streakMarks, 10);
-  assert.equal(result.lightCount, 1);
+  assert.ok(result.dryMarks.grainMarks>0&&result.dryRepeat.grainMarks>0);
+  assert.equal(result.dryHasNoSheen,true,'dry asphalt must remain matte');
+  assert.ok(result.wetMarks.sheenMarks>0,'wetness may add material sheen');
+  assert.equal(result.deterministic,true,'material grain must repeat for the same seed');
+  assert.deepEqual(result.surfaceLighting,{insideBoost:true,outsideUnchanged:true},
+    'material-specific lighting should remain clipped to its surface');
+  assert.equal(result.materialLightCount,1);
+  assert.equal(result.lightCount,1);
   await context.close();
 });
 
