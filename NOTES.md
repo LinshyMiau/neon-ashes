@@ -8,10 +8,10 @@
 - Current JS uses **classic scripts in one shared global scope**, not ES modules. `index.html` order is significant; top-level declarations must not collide.
 - Do not mix `import/export` into this runtime or reorder scripts casually.
 - **ES-module migration is deferred, not a current recommendation.** Native browser modules would provide private scopes/explicit dependencies without requiring a bundler, but would not materially reduce AI token use. Conversion touches most files because shared mutable bindings are reassigned across systems. Reassess only after state ownership/dependencies are clearer and gameplay tests exist, or when explicitly requested. Never partially convert one file.
-- Stable IDs identify relays, hostile instances, buildings and loot. Never use array position as identity.
+- Stable IDs identify districts, relays, hostile instances, buildings, exits, milestones and loot. Never use array position as identity.
 - Keep state/gameplay mutation out of drawing modules. Drawers render current shared state.
-- A small synchronous event bus carries `relayActivated`, `roomLootCollected`, `enemyDefeated` and `questCompleted`. `progression.js` owns world progression; `quests.js` owns event-driven objectives, quest rewards and completion.
-- No old-save migration. Current localStorage key: `neon-ashes-save`.
+- A small synchronous event bus carries `relayActivated`, `roomLootCollected`, `enemyDefeated`, `questCompleted` and `districtCompleted`. `progression.js` owns local rewards; `districts.js` owns area/chapter transitions; `quests.js` owns configurable objectives and rewards.
+- Saves use `neon-ashes-save-v2`. There is intentionally no migration from older save formats. Active-district progress is persisted once in `districtProgress[districtId]`; root arrays on `state` are runtime views only.
 
 ## Source map
 
@@ -53,7 +53,7 @@
 
 ### Shared-state caveat
 
-The bindings listed under `config.js` are declared there for classic-script visibility, **not centrally owned through an API**. `state` is mutated by state/explore/battle/menus/progression/districts; active-district root progress arrays are aliases for the selected entry in `districtProgress`; `battle` is assigned in battle; `screen` is assigned by `setScreen`; movement/frame bindings are advanced by explore/input/main. This cross-file mutation is the main reason an ESM migration is deferred. Do not assume a variable is immutable just because it is declared in another file.
+The shared bindings in `config.js` are global declarations, not API-owned state. `state` is mutated by state/explore/battle/menus/progression/districts; active-district progress arrays are runtime views of `districtProgress` and are omitted from the save root; `battle` is assigned in battle; `screen` is assigned by `setScreen`; movement/frame bindings are advanced by explore/input/main. This cross-file mutation is the main reason an ESM migration is deferred.
 
 ## World/data contracts
 
@@ -67,9 +67,9 @@ The bindings listed under `config.js` are declared there for classic-script visi
 ## Domain events
 
 - `events.js` exposes only declared `GAME_EVENTS`; use `onGameEvent(name, listener)` (returns an unsubscribe function) and synchronous `emitGameEvent(name, payload)`. Listeners run in registration order; listener errors propagate. No wildcard topics, async queue, retries or event persistence.
-- Payloads: `relayActivated={districtId,relayId}`; `roomLootCollected={districtId,buildingId,lootId}`; `enemyDefeated={districtId,enemyName,reward,roomId?,hostileId?,isBoss,districtExitId?}`; `questCompleted={questId,rewards}`; `districtCompleted={districtId,chapter}`.
+- Payloads: `relayActivated={districtId,relayId}`; `roomLootCollected={districtId,buildingId,lootId}`; `enemyDefeated={districtId,enemyName,reward,roomId?,hostileId?,isBoss,districtExitId?}`; `questCompleted={districtId,questId,rewards}`; `districtCompleted={districtId,chapter}`. Internal gameplay publishers must supply `districtId`.
 - `explore.js` emits relay/loot events. `battle.js` emits enemy-defeated. `progression.js` owns local journal/reward/progress writes. `districts.js` consumes events after progression and applies configured chapter milestones/completion. `quests.js` can scope a quest to a `districtId` or omit it for a world-spanning quest.
-- `QUESTS` in `quests.js` is the content source of truth. Each quest defines stable `id`, optional `districtId`, `requires`, event-based `objectives` (`event`, optional payload `match`, `target`, `uniqueBy`) and `rewards` (`credits` or inventory `item`). Omit `districtId` for a world-spanning quest. All objectives must reach their targets; prerequisites gate completion, not event recording, so earlier actions are not lost.
+- `QUESTS` in `quests.js` is the content source of truth. Each quest defines stable `id`, optional `districtId`, `requires`, event-based `objectives` (`event`, optional payload `match`, `target`, optional `uniqueBy`) and `rewards` (`credits` or inventory `item`). Omit `districtId` for a world-spanning quest. Objectives can listen to any `GAME_EVENTS` topic; with `uniqueBy`, repeated IDs are deduplicated, otherwise each matching event counts once. Prerequisites gate completion, not event recording.
 - `questProgress` stores counts and seen event IDs; `completedQuests` stores completed quest IDs. Both are validated and saved. `QUEST_COMPLETED` is emitted after rewards are granted. The journal and map show the active quest/objective progress.
 - Add new domain events by defining the name in `GAME_EVENTS`, emitting it at the point the gameplay fact occurs, subscribing in the appropriate consumer, and adding a regression test. Do not move event-specific progression writes back into exploration/battle.
 - Event listeners are installed once at script startup. Do not register them inside per-frame loops or repeated gameplay actions.
@@ -99,7 +99,7 @@ The bindings listed under `config.js` are declared there for classic-script visi
 - Run locally: `node --test tests/*.test.js` (Node 22; no npm install/dependencies).
 - The harness executes the real `config.js`, `data.js`, `state.js`, `events.js`, `explore.js`, `battle.js`, `progression.js`, `districts.js`, `quests.js` and `menus.js` in production dependency order inside Node's VM.
 - Canvas drawing, DOM layout, dialogs, touch listeners and render dispatch are stubbed. These are **game-logic regression tests**, not browser/E2E, visual or real-device tests.
-- Current coverage: content ID/reference integrity; event order/unsubscribe/unknown names; district progress isolation, switching and save migration; data-configured chapter milestones and destination transitions; event-driven quest progress, deduplication, save reload, prerequisite chains, multiple objectives and rewards; relay activation/gate progression; hostile trigger/reward/persistence; room encounter/clear/loot/exit; save filtering/clamping; spell effects/guard; enemy-defeat event payload; battle victory/defeat; field items/rest; collision/world bounds; portrait world geometry.
+- Current coverage: content ID/reference integrity; event order/unsubscribe/unknown names; district progress isolation, switching and single-source save persistence; data-configured chapter milestones and destination transitions; event-driven quest progress, deduplication, save reload, prerequisite chains, multiple objectives and rewards; relay activation/gate progression; hostile trigger/reward/persistence; room encounter/clear/loot/exit; save filtering/clamping; spell effects/guard; enemy-defeat event payload; battle victory/defeat; field items/rest; collision/world bounds; portrait world geometry.
 - When fixing a bug, add a focused failing regression test first where practical, then the fix. Keep tests deterministic; control randomness/time explicitly when a rule depends on them.
 
 ## Run/deploy
