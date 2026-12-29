@@ -56,6 +56,49 @@ export function drawSurfaceGrain(x, y, width, height, options = {}) {
   return marks;
 }
 
+export function drawWetLightReflection(x, y, orientation, color, options = {}) {
+  const centerX = Number(x), centerY = Number(y);
+  if (![centerX, centerY].every(Number.isFinite)) throw new TypeError('Wet light reflection coordinates must be finite.');
+  if (orientation !== 'horizontal' && orientation !== 'vertical') throw new RangeError('Wet light reflection orientation must be horizontal or vertical.');
+
+  const count = Math.max(0, Math.min(12, Math.floor(Number(options.count ?? 4))));
+  const length = Math.max(2, Math.min(96, Math.floor(Number(options.length ?? 28))));
+  const spread = Math.max(1, Math.min(24, Math.floor(Number(options.spread ?? 6))));
+  const opacity = clamp(options.opacity ?? 0.12, 0, 0.45);
+  const seed = Number(options.seed ?? 0);
+  if (!Number.isFinite(seed)) throw new TypeError('Wet light reflection seed must be finite.');
+  if (!count || !opacity) return 0;
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  ctx.globalAlpha *= opacity;
+  for (let index = 0; index < count; index++) {
+    const offset = Math.round((hash2D(index, 0, seed) - 0.5) * spread);
+    const size = Math.max(1, Math.floor(length * (0.32 + hash2D(index, 1, seed) * 0.68)));
+    const thickness = index === 0 ? 2 : 1;
+    let gradient;
+    if (orientation === 'vertical') {
+      const top = centerY - size / 2;
+      gradient = ctx.createLinearGradient(0, top, 0, top + size);
+      gradient.addColorStop(0, 'rgba(0,0,0,0)');
+      gradient.addColorStop(0.5, rgba(color, index === 0 ? 0.78 : 0.44));
+      gradient.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(Math.round(centerX + offset), Math.round(top), thickness, size);
+    } else {
+      const left = centerX - size / 2;
+      gradient = ctx.createLinearGradient(left, 0, left + size, 0);
+      gradient.addColorStop(0, 'rgba(0,0,0,0)');
+      gradient.addColorStop(0.5, rgba(color, index === 0 ? 0.78 : 0.44));
+      gradient.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(Math.round(left), Math.round(centerY + offset), size, thickness);
+    }
+  }
+  ctx.restore();
+  return count;
+}
+
 export function drawWetStreaks(x, y, width, height, options = {}) {
   const left = Number(x), top = Number(y), areaWidth = Number(width), areaHeight = Number(height);
   if (![left, top, areaWidth, areaHeight].every(Number.isFinite)) {
