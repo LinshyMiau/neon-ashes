@@ -32,8 +32,8 @@ export const DISTRICT_GENERATION_PLANS=Object.freeze({
   propZones:[
    {id:'north-block-verges',x:1,y:1,w:30,h:6,count:12,kinds:['planter','crate','litSign'],minSpacing:1},
    {id:'middle-block-verges',x:1,y:10,w:30,h:5,count:18,kinds:['planter','container','crate','litSign'],minSpacing:1},
-   {id:'civic-quarter-verges',x:1,y:18,w:30,h:14,count:18,kinds:['container','crate','relaySign','litSign'],minSpacing:1},
-   {id:'south-block-verges',x:1,y:36,w:30,h:6,count:18,kinds:['planter','container','crate','relaySign'],minSpacing:1},
+   {id:'civic-quarter-verges',x:1,y:18,w:30,h:13,count:18,kinds:['container','crate','relaySign','litSign'],minSpacing:1},
+   {id:'south-block-verges',x:1,y:38,w:30,h:4,count:18,kinds:['planter','container','crate','relaySign'],minSpacing:1},
    {id:'south-edge-verges',x:1,y:44,w:30,h:3,count:8,kinds:['container','crate','litSign'],minSpacing:1}
   ],
   protectedRoutes:[
@@ -45,7 +45,6 @@ export const DISTRICT_GENERATION_PLANS=Object.freeze({
   clearance:{entry:2,relay:2,hostile:2,exit:2,door:1,route:0},
   protectedAreas:[
    {x:1,y:26,w:4,h:4},{x:12,y:26,w:3,h:4},
-   {x:1,y:32,w:30,h:2},{x:1,y:36,w:30,h:2},
    {x:9,y:31,w:1,h:1},{x:13,y:31,w:1,h:1},
    {x:4,y:32,w:1,h:1},{x:18,y:32,w:1,h:1}
   ]
