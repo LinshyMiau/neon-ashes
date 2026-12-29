@@ -2,6 +2,15 @@
 
 **Use:** compact project context for AI coders. Start at `AGENTS.md`, then read this file and inspect only task-relevant source. Source code wins if docs drift. Keep this file concise; update it with changes to architecture/contracts.
 
+## Current status and next review gate (29 December 2026)
+
+- The approved Floodline street-reference implementation pass is complete and merged: [6.1 roofs / PR #32](https://github.com/LinshyMiau/neon-ashes/pull/32), [6.2 dry matte ground / PR #33](https://github.com/LinshyMiau/neon-ashes/pull/33), [6.3 airborne rain / PR #34](https://github.com/LinshyMiau/neon-ashes/pull/34), and [6.4 street details and lighting / PR #35](https://github.com/LinshyMiau/neon-ashes/pull/35).
+- The current authored street includes the two-plane utilitarian saddle roofs, dry matte asphalt with no Floodline puddles or road reflections, two restrained diagonal airborne-rain layers, subtle haze, two house-front neon signs, weathered lower facades, two decorative cyan/magenta vending machines, and local low-intensity machine lighting.
+- The visual target remains a vertical 9:16 top-down neon-noir street: simple pitched roofs (one horizontal ridge, narrow rear slope and modest broad front slope), dark matte ground, crisp pixel shapes, restrained neon, and subtle diagonal rain in the air. Do not reintroduce wet-road sheen, puddles or road-aligned reflections. Keep changes palette-driven and deterministic.
+- **Next gate: manual visual review on a real phone**, in portrait and landscape, using the Vercel preview in mobile Brave. Compare framing, house silhouettes, prop placement, sprite readability, rain density and touch usability with the approved reference. Automated Chromium does not establish that this visual review has happened.
+- Do not begin the next city-expansion phase until the user has reviewed and approved the mobile result. The project still has one playable district; the reusable registry and fixed-seed generation foundations do not themselves make a second district playable.
+- The merged 6.4 revision passed GitHub Actions: 98/98 tests, JavaScript syntax validation, and the asset/import-graph check (1 module entry point, 36 imported module files, 36 runtime assets checked against 40 offline precache entries). Treat this as the recorded result for that merge; rerun checks after later edits.
+
 ## Constraints and decisions
 
 - Static mobile-first game: HTML/CSS/vanilla browser JS. No runtime framework, bundler or build step. `package.json` contains development-only verification tools; nothing from it is shipped to the browser.
@@ -31,7 +40,7 @@
 | `js/events.js` | `GAME_EVENTS`, synchronous `onGameEvent()` / `emitGameEvent()`; in-memory listeners |
 | `js/progression.js` | `initializeProgressionEvents()`; owns relay/loot/enemy rewards, local progress IDs, journal and saves |
 | `js/district-schema.js` | Pure district descriptor defaults and structural/coordinate/ID validation |
-| `js/environment-archetypes.js` | Immutable building/prop visual recipes, legacy style mapping, specialised building blueprints and stable per-building presentation variants |
+| `js/environment-archetypes.js` | Immutable building/prop visual recipes (including the decorative `vendingMachine`), legacy style mapping, specialised building blueprints and stable per-building presentation variants |
 | `js/district-generation.js` | Pure seeded building/prop placement, protected gameplay clearances and walkability/connectivity validation |
 | `js/scene-inspector-data.js` | Sandbox district template, candidate lots, protected routes and reproducible inspector layout configuration |
 | `js/scene-inspector.js` | Development-only visual workbench, shared world rendering, atmosphere overlays and JSON export |
@@ -48,7 +57,7 @@
 | `js/draw-primitives.js` | Pixel drawing primitives, gradients, local glow and vignette effects |
 | `js/draw-textures.js` | Deterministic material grain, optional moisture sheen, road-aligned neon light reflections and wet-surface marks |
 | `js/draw-lighting.js` | Shared ambient tint, pulsing point-light halos, clipped material response, screen-space haze and vignette pass |
-| `js/draw-environment.js` | Palette-driven terrain, data-defined street composition, archetype-driven building facades/roofs and recipe-rendered props |
+| `js/draw-environment.js` | Palette-driven terrain, data-defined street composition, shared saddle roofs, detailed facade signs/foundations and recipe-rendered props with vending-screen glow |
 | `js/draw-actors.js` | Kira/enemy sprites, relay markers and configured exits |
 | `js/draw-interiors.js` | Data-driven room palette styles, shell geometry, layout accents and named furniture fixtures; separate interactable/actor passes |
 | `js/draw-world.js` | Field scene composition; dispatches named, coordinate-aware render layers |
@@ -60,16 +69,16 @@
 | `js/draw-screens.js` | `render()` dispatcher |
 | `sw.js` | Network-first fetch; cache is offline fallback; `ASSETS` |
 | `manifest.webmanifest` | Installable-app metadata |
-| `tests/gameplay.test.js` | 26 persistent gameplay/state regression tests (`node:test`) |
+| `tests/gameplay.test.js` | 28 gameplay/state regression tests (`node:test`) |
 | `tests/district-schema.test.js` | District descriptor defaults, bounds, coordinates and stable-ID validation |
 | `tests/initialization.test.js` | Explicit system registration order/idempotency regression |
 | `tests/assets.test.js` | Import-graph/offline-manifest validator unit tests |
 | `tests/render-theme.test.js` | Shared palette, material-token, colour-helper and no-renderer-hex contract tests |
-| `tests/environment-archetypes.test.js` | Building archetype compatibility, deterministic windows and prop-recipe validation |
+| `tests/environment-archetypes.test.js` | Building archetype compatibility, deterministic windows and tile-local palette validation for props including vending machines |
 | `tests/district-generation.test.js` | Seed repeatability, safe placement, protected route and reachability checks |
 | `tests/render-scene.test.js` | Scene-layer ordering, validation and dispatch contract tests |
 | `tests/render-foundation.test.js` | Camera bounds, coordinate transforms and deterministic procedural-math tests |
-| `tests/browser.test.js` | Playwright browser tests for startup, tabs, interaction, combat, save/reload and offline startup |
+| `tests/browser.test.js` | Playwright browser tests for startup, tabs, interaction, combat, save/reload, offline startup, and street-scene roof/rain/prop pixel contracts |
 | `tests/helpers/game-harness.js` | VM harness loading real gameplay scripts with browser/render boundaries stubbed |
 | `tests/helpers/static-server.js` | Minimal HTTP server used only by browser tests |
 | `scripts/validate-assets.js` | Follows module imports/re-exports/literal dynamic imports and checks the service-worker precache |
@@ -92,7 +101,7 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 - Scene layers declare `space: 'world'` or `space: 'screen'`. Every world pass uses the same active camera offset; lighting and atmosphere render in screen space after the transformed content. This prevents a camera transform or canvas style from leaking between independent layers.
 - Exterior and interior scenes share the same layer contract. Each room record selects a named palette style, sets shell spacing/insets and optional floor/wall features, and lists semantic furniture fixtures with tile-based positions. The renderer interprets those records in independent shell/furniture/interactable/actor passes; adding a room variant normally requires data and palette tokens, not new room-specific drawing code.
 - District `rendering` data independently configures reflections, lighting (ambient tint, point lights and vignette) and atmosphere. Floodline keeps slow low-amplitude neon pulses/halos and a subtle lower-screen haze, with two restrained, steady diagonal rain layers. Its road reflections stay disabled for dry matte asphalt; generic district and room profiles can still opt into wet surfaces and reflections. Rooms use their own optional `room.rendering` profile and remain unaffected unless configured.
-- Floodline's optional `streetScene` descriptor defines non-gameplay frontage facades, sidewalks, house approach paths, crossings, drains and lamps. Floodline deliberately authors no puddles; its road reflection pass is disabled and asphalt surface light response is zero, keeping the road dry and matte even while rain remains in the air. `drawStreetComposition()` renders streetscape details beneath interactive buildings/props; the district schema validates every world-space rectangle and fixture, and generation protects decorative facade/light footprints from placement collisions.
+- Floodline's optional `streetScene` descriptor defines non-gameplay frontage facades, sidewalks, house approach paths, crossings, drains and lamps. The two facade records render small accent-coloured neon signs and weathered foundation bands. Two decorative `vendingMachine` entries live in the district's ordinary `props[]` collection and are rendered in the later props pass; they have no interaction, inventory or save behaviour. Two additional low-intensity district point lights softly support their cyan/magenta screens. Floodline deliberately authors no puddles; its road-reflection pass is disabled and asphalt surface light response is zero, keeping the road dry and matte even while rain remains in the air. `drawStreetComposition()` renders the street foundations/signs beneath the building/prop passes; the district schema validates world-space street fixtures and generation protects decorative facade/light footprints from placement collisions.
 - `render-math.js` provides deterministic seeded hashes and smooth value noise; use these for repeatable surface variation rather than `Math.random()` inside drawing code.
 - `render-theme.js` owns immutable `MATERIALS` profiles for asphalt, pavement, concrete, facades, glass, metal, polished concrete, interior tile and timber. Profiles hold grain density/spacing, optional sheen, reflectivity and roughness.
 - `draw-textures.js` applies deterministic, clipped grain through `drawMaterialSurface()`. Moisture sheen is opt-in via `wetness`; omitted wetness defaults to dry, matte surfaces. Floodline roads use asphalt with `wetness: 0` and `lightResponse: 0`; its district reflections pass is disabled, so no wet streaks or road-aligned neon reflections are drawn.
@@ -163,7 +172,7 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 2. Follow this source map; avoid duplicate sources of truth and unrelated refactors.
 3. New JS file: import it where used, add `/js/...` to `sw.js` `ASSETS`, update this map.
 4. Update `NOTES.md` in the same PR when module ownership, data/IDs, saves, controls, progression, loading, cache or validation changes.
-5. Run `npm install`, `npx playwright install chromium`, `npm test` and `npm run validate:assets` (Node 22). `npm test` includes the 24 gameplay tests, the initialisation test, asset-validator tests and Playwright browser tests.
+5. Run `npm install`, `npx playwright install chromium`, `npm test` and `npm run validate:assets` (Node 22). `npm test` currently runs 98 Node test cases across gameplay, schema, generation, rendering, asset validation, initialisation and Playwright browser coverage; CI is the authoritative count for a given commit.
 6. The browser suite covers startup/errors, navigation, relay interaction, combat, persistence/reload and service-worker offline startup. The asset validator follows static imports, re-exports and literal dynamic imports recursively when module entry points are introduced.
 7. Test the Vercel preview in mobile Brave for affected flows; check portrait/landscape if layout/coordinates change. Automated Chromium does not replace real-device touch verification.
 
@@ -171,8 +180,8 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 
 - Run locally: `npm install`, `npx playwright install chromium`, `npm test`, `npm run validate:assets` (Node 22). The browser test tooling is development-only.
 - The harness runs the real `config`, `data`, `state`, `events`, `explore`, `battle`, `progression`, `district-data`, `districts`, `quests`, `initialize` and `menus` files in one Node VM scope with `import`/`export` removed, so it does not catch missing imports. It calls the explicit initialiser and `load()`.
-- Canvas drawing, DOM layout, dialogs, touch listeners and render dispatch are stubbed in the VM harness. Those 24 tests are **game-logic regression tests**; the separate Playwright suite runs the browser app but is not a real-device touch test.
-- Gameplay coverage (24 tests): content/quest registry integrity; event order/unsubscribe/unknown names; strict district-event isolation and duplicate enemy-reward prevention; district progress isolation, switching and single-source save persistence; chapter milestones/transitions; district/world quest progress, prerequisite timing, deduplication and rewards; relay/gate progression; hostile trigger/reward/persistence; room encounter/clear/loot/exit; save filtering/clamping; spell effects/guard; battle victory/defeat; field items/rest; collision/world bounds; portrait world geometry.
+- Canvas drawing, DOM layout, dialogs, touch listeners and render dispatch are stubbed in the VM harness. The 28 tests in `tests/gameplay.test.js` are **game-logic regression tests**; the separate Playwright suite runs the browser app but is not a real-device touch test.
+- Gameplay coverage (28 tests): content/quest registry integrity; event order/unsubscribe/unknown names; strict district-event isolation and duplicate enemy-reward prevention; district progress isolation, switching and single-source save persistence; chapter milestones/transitions; district/world quest progress, prerequisite timing, deduplication and rewards; relay/gate progression; hostile trigger/reward/persistence; room encounter/clear/loot/exit; save filtering/clamping; spell effects/guard; battle victory/defeat; field items/rest; collision/world bounds; portrait world geometry.
 - Separate initialisation test verifies that script evaluation registers no domain listeners and that subscriber ordering/idempotency is preserved. Asset tests exercise transitive module imports, re-exports, literal dynamic imports and missing-precache detection.
 - When fixing a bug, add a focused failing regression test first where practical, then the fix. Keep tests deterministic; control randomness/time explicitly when a rule depends on them.
 
