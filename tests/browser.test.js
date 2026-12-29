@@ -626,10 +626,18 @@ test('Floodline residential street composes connected facades, pavement and junc
       facadeIds: district.streetScene.facades.map(item => item.id),
       sidewalkIds: district.streetScene.sidewalks.map(item => item.id),
       crosswalk: district.streetScene.crossings[0],
-      housePath: district.streetScene.paths[0]
+      housePath: district.streetScene.paths[0],
+      puddleRecords: district.streetScene.puddles || [],
+      reflectionsEnabled: district.rendering?.reflections?.enabled === true,
+      roadsAreDryAndMatte: district.map.roads.every(road =>
+        road.material === 'asphalt' && road.wetness === 0 && road.lightResponse === 0
+      )
     };
   });
-  assert.deepEqual(result.composition, {facades:2,sidewalks:2,paths:2,crossings:1,puddles:2,drains:2,lights:2});
+  assert.deepEqual(result.composition, {facades:2,sidewalks:2,paths:2,crossings:1,puddles:0,drains:2,lights:2});
+  assert.deepEqual(result.puddleRecords, [], 'Floodline must not author any puddles');
+  assert.equal(result.reflectionsEnabled,false,'Floodline road reflection pass must be disabled');
+  assert.equal(result.roadsAreDryAndMatte,true,'all Floodline asphalt must remain dry and non-reflective');
   assert.deepEqual(result.facadeIds, ['west-terrace', 'east-meter-house']);
   assert.deepEqual(result.sidewalkIds, ['north-pavement', 'south-pavement']);
   assert.deepEqual(result.crosswalk, {x:14,y:34,w:4,h:2});
