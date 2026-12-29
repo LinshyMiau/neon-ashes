@@ -63,7 +63,7 @@ function interact(){
  const building=nearestDoor();if(building){openRoom(building.id);return}
  const exit=findDistrictExitAt();
  if(exit){activateDistrictExit(exit);return}
- say('Move next to a relay, door or district exit and press INTERACT.');
+ say('Move beside an available objective, doorway or district exit and press INTERACT.');
 }
 function move(dx,dy){
  if(screen!=='field')return;
