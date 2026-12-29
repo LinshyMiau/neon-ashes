@@ -51,6 +51,12 @@ export const PALETTE = freeze({
   exterior: {
     background: '#0b1821',
     rain: '#355366',
+    weather: {
+      haze: '#42606b',
+      rainFar: '#294454',
+      rainMid: '#52798b',
+      rainNear: '#83aab8'
+    },
     ground: {
       base: '#172a32',
       tileShades: ['#1a3038', '#1d333b', '#20353c'],
