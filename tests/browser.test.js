@@ -319,6 +319,41 @@ test('field movement can start combat and a real combat button resolves an actio
 });
 
 
+test('enemy wind-up damages Kira and returns control to the player', async () => {
+  const { context, page, errors } = await openGamePage();
+  const consoleErrors = [];
+  page.on('console', message => {
+    if (message.type() === 'error') consoleErrors.push(message.text());
+  });
+
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('#battleDock')).display !== 'none');
+
+  const initialHp = await page.evaluate(() => Number(document.querySelector('#hpPill').textContent.match(/HP\\s+(\\d+)/)?.[1]));
+  await page.locator('#battleOptions button[data-choice="strike"]').click();
+  await page.waitForFunction(() => document.querySelector('#battleText').textContent.startsWith('Kira uses Strike'));
+
+  await page.waitForFunction(
+    () => document.querySelector('#battleText').textContent.includes('preparing to strike'),
+    { timeout: 5000 }
+  );
+  await page.waitForFunction(
+    () => document.querySelector('#battleText').textContent.includes('hits Kira for'),
+    { timeout: 7000 }
+  );
+  const damagedHp = await page.evaluate(() => Number(document.querySelector('#hpPill').textContent.match(/HP\\s+(\\d+)/)?.[1]));
+  assert.ok(damagedHp < initialHp, 'the enemy turn must reduce Kira HP');
+
+  await page.waitForFunction(
+    () => document.querySelector('#battleText').textContent === 'Kira is ready. Choose an action.',
+    { timeout: 5000 }
+  );
+  assert.equal(await page.locator('#whereText').textContent(), 'BATTLE');
+  assert.deepEqual(errors, [], 'combat loop must not throw browser exceptions');
+  assert.deepEqual(consoleErrors, [], 'combat loop must not log browser errors');
+  await context.close();
+});
+
 test('render foundation modules load in-browser and restore canvas state after effects', async () => {
   const { context, page } = await openGamePage();
   const result = await page.evaluate(async () => {
