@@ -56,7 +56,7 @@ function extractPrecacheAssets(serviceWorkerSource) {
 
   const block = match[1];
   const entries = [...block.matchAll(/(['"])([^'"\\]*)\1/g)].map(item => item[2]);
-  const residue = block.replace(/(['"])([^'"\\]*)\1/g, '').replace(/[\s,]/g, '');
+  const residue = block.replace(/(['"])([^'"\\]*)\1/g, '').replace(/[\s,\[\]]/g, '');
   if (residue) throw new Error('The service worker ASSETS array must contain only quoted string paths.');
   return entries;
 }
