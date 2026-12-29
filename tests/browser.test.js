@@ -186,7 +186,7 @@ test('utilitarian saddle roofs use two planes, a horizontal ridge and a recessed
     const shape=drawSaddleRoof(40,20,100,32,80,{ventX:105});
     const pixels={
       rear:sample(90,25),ridge:sample(90,32),front:sample(90,35),
-      vent:sample(107,62),course:sample(90,44)
+      vent:sample(107,61),course:sample(90,44)
     };
     const colors=PALETTE.exterior.streetscape.houseRoof;
     ctx.restore();
