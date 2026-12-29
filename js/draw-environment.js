@@ -127,7 +127,16 @@ function drawStreetFacade(facade){
   wetness:facade.wetness??0,opacity:facade.textureOpacity??0.44
  });
  rect(x+7,wallTop,w-14,1,A.highlight);
+ rect(x+8,wallBottom-5,w-16,3,S.facadeFoundation);
+ const wearOffset=10+((facade.x*5+facade.y*3)%Math.max(1,Math.floor(w-30)));
+ rect(x+wearOffset,wallBottom-4,4,1,S.facadeGrime);
+ rect(x+w-16,wallBottom-5,3,2,S.facadeWear);
  rect(x+7,wallBottom-2,w-14,2,B.darkTrim);
+ const signX=x+10,signY=wallTop+1;
+ rect(signX-1,signY-1,10,4,S.facadeShadow);
+ rect(signX,signY,8,2,S.facadeSign);
+ rect(signX+1,signY,6,1,accent);
+ glowRect(signX+3,signY,3,1,accent,6,0.22);
  drawStreetFacadeWindow(x+9,wallTop+4,style,accent);
  drawStreetFacadeWindow(x+w-21,wallTop+4,style,accent);
  const doorX=Math.max(x+15,Math.min(x+w-15,centerX));
@@ -518,6 +527,13 @@ function drawProp(prop){
   const color=paletteColor(element.color,P.detail);
   rect(x+element.x,y+element.y,element.w,element.h,color);
  });
+ if(prop.kind==='vendingMachine'){
+  const accent=paletteColor(prop.accent,P.vendingShelf);
+  glowRect(x+6,y+4,4,3,accent,7,0.18);
+  rect(x+6,y+4,4,1,accent);
+  rect(x+6,y+6,2,1,P.vendingShelf);
+  rect(x+9,y+6,1,1,P.vendingButton);
+ }
 }
 
 export function drawProps(district=getCurrentDistrict()){
