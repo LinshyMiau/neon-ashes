@@ -717,15 +717,72 @@ test('Floodline residential street composes connected facades, pavement and junc
   assert.deepEqual(result.facadeIds, ['twin-house']);
   assert.deepEqual(result.sidewalkIds, ['north-pavement', 'south-pavement']);
   assert.deepEqual(result.crosswalk, {x:14,y:34,w:4,h:2});
-  assert.deepEqual(result.housePath, {x:3,y:30,w:1,h:2});
+  assert.deepEqual(result.housePath, {x:3,y:30,w:1,h:2,lightResponse:0.8});
   assert.deepEqual(result.composition.paths, 2);
   assert.deepEqual(result.vendingMachines, [
     {x:8,y:32,accent:'neonCyan'},
     {x:22,y:36,accent:'neonMagenta'}
   ]);
-  assert.equal(result.streetLightCount,11,'two subtle vending glows should supplement the existing street lighting');
+  assert.equal(result.streetLightCount,13,'two vending glows and two cyan streetlamp pools should supplement the scene lighting');
   await page.evaluate(async () => (await import('/js/draw-world.js')).drawWorld());
   assert.deepEqual(errors, [], 'the full street scene must render without browser exceptions');
+  await context.close();
+});
+
+test('Floodline night lighting keeps warm windows, cyan ground pools and dry roads', async () => {
+  const { context, page, errors } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{ getCurrentDistrict }, { sceneLightingSurfaces, drawWorld }, { PALETTE }] = await Promise.all([
+      import('/js/districts.js'),
+      import('/js/draw-world.js'),
+      import('/js/render-theme.js')
+    ]);
+    const district = getCurrentDistrict();
+    const lighting = district.rendering.lighting;
+    const surfaces = sceneLightingSurfaces(district, null, { offsetX:-60, offsetY:-260 }, false);
+    drawWorld();
+    return {
+      background: PALETTE.exterior.background,
+      ground: PALETTE.exterior.ground.base,
+      warmWindow: PALETTE.exterior.streetscape.glassLit,
+      warmLantern: PALETTE.exterior.streetscape.brass,
+      kiraCoat: PALETTE.actors.kira.coat,
+      kiraHairAccent: PALETTE.actors.kira.hairAccent,
+      huskBody: PALETTE.actors.enemies.huskBody,
+      hazeColor: PALETTE.exterior.weather.haze,
+      hazeOpacity: district.rendering.atmosphere.haze.opacity,
+      ambientOpacity: lighting.ambientOpacity,
+      lampLights: lighting.lights.filter(light => light.source === 'streetlamp'),
+      lawnPools: surfaces.filter(surface => surface.material === 'concrete'),
+      pavingPools: surfaces.filter(surface => surface.material === 'pavement' && surface.response >= 0.8),
+      roadSurfaces: surfaces.filter(surface => surface.material === 'asphalt'),
+      reflectionsEnabled: district.rendering.reflections.enabled,
+      roads: district.map.roads
+    };
+  });
+
+  assert.equal(result.background, '#081323');
+  assert.equal(result.ground, '#101d30');
+  assert.equal(result.warmWindow, '#f2a94a', 'lit house windows must stay warm');
+  assert.equal(result.warmLantern, '#ffd27a', 'the porch lantern must stay warm');
+  assert.equal(result.kiraCoat, '#293a4b');
+  assert.equal(result.kiraHairAccent, '#63ded7');
+  assert.equal(result.huskBody, '#34444c', 'enemy sprites must retain a distinct palette');
+  assert.equal(result.hazeColor, '#30465e');
+  assert.equal(result.hazeOpacity, 0.05, 'haze should not wash out the night palette');
+  assert.equal(result.ambientOpacity, 0.04);
+  assert.equal(result.lampLights.length, 2, 'each streetlamp should contribute a local light');
+  assert.ok(result.lampLights.every(light =>
+    light.color === 'neonCyan' && light.radius === 48 && light.intensity === 0.22 && light.haloOpacity === 0
+  ));
+  assert.ok(result.lawnPools.length > 0, 'cyan light should be clipped to grass');
+  assert.ok(result.pavingPools.length >= 4, 'cyan light should be clipped to paths and sidewalks');
+  assert.ok(result.roadSurfaces.length > 0);
+  assert.ok(result.roadSurfaces.every(surface => surface.response === 0 && surface.wetness === 0),
+    'asphalt must not receive material light response or moisture');
+  assert.ok(result.roads.every(road => road.lightResponse === 0 && road.wetness === 0));
+  assert.equal(result.reflectionsEnabled, false);
+  assert.deepEqual(errors, [], 'the night-lit field should render without browser exceptions');
   await context.close();
 });
 
