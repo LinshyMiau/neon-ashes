@@ -163,3 +163,19 @@
 - npm run validate:assets passed: 37 imported module files and 37 runtime assets validated against 41 offline precache entries. JavaScript syntax checks and git diff --check passed.
 - Captured and inspected the portrait street at tile 7,33 using the repository Playwright helper: 412×892 viewport, device scale 2. Compared the full capture side by side with docs/reference.png in the Vercel desktop. The deep navy ground/house palette, warm windows and porch lantern, restrained cyan streetlamp pools, readable Kira, and matte road meet the step 2.3 visual criteria.
 - The owner's physical-device Brave/touch review remains outstanding; the PR preview has not yet been reviewed. Fullscreen stretching and landscape support remain out of scope.
+
+
+## 30 December 2026 — Step 2.4: Rain
+
+### Changed
+
+- Tuned only Floodline's existing two `rainLayers` in `district-data.js`. The far layer uses 32 short, low-contrast streaks; the mid layer uses 22 slightly longer/brighter streaks. Both remain thin and diagonal, with slow horizontal/vertical drift so they move calmly between the renderer's five-frame updates.
+- Kept the existing palette rain colours, haze, render order, actors, screen text, street geometry and dry matte roads unchanged. No reflections, puddles, new effects or weather systems were added.
+- Extended the rain browser regression to measure still-frame pixel coverage and movement after 60 animation frames, in addition to asserting the two layer profiles. Bumped the offline cache from v29 to v30.
+
+### Validation
+
+- Full `npm test` passed under Node 22: 101 tests, 0 failures. The rain browser regression confirmed measurable still-frame rain pixels and movement after 60 animation frames.
+- `npm run validate:assets` passed: 37 imported module files and 37 runtime assets validated against 41 offline precache entries. JavaScript syntax checks and `git diff --check` passed.
+- Captured and inspected Kira at tile 7,33 using `tools/screenshot.mjs`: 412×892 viewport at 2× device scale. Compared the full portrait capture side by side with `docs/reference.png`. The thin diagonal streaks are visible across the field while Kira, house details, signs and HUD text remain readable.
+- The owner's physical-device Brave/touch review remains outstanding. Landscape compatibility and the deferred fullscreen stretching issue remain out of scope.

@@ -374,30 +374,53 @@ test('atmosphere effects add subtle haze, directional rain and road-aligned neon
   await context.close();
 });
 
-test('Floodline uses restrained, steady diagonal airborne rain', async () => {
+test('Floodline rain is visible in portrait and moves calmly in two diagonal layers', async () => {
   const { context, page, errors } = await openGamePage();
   const result = await page.evaluate(async () => {
-    const [{ getCurrentDistrict }, { drawWorld }] = await Promise.all([
-      import('/js/districts.js'),
-      import('/js/draw-world.js')
+    const [{getCurrentDistrict},{drawWorld},{drawRain},{ctx},primitives,{PALETTE}] = await Promise.all([
+      import('/js/districts.js'),import('/js/draw-world.js'),import('/js/draw-environment.js'),
+      import('/js/config.js'),import('/js/draw-primitives.js'),import('/js/render-theme.js')
     ]);
-    const district = getCurrentDistrict();
-    const layers = district.rendering.atmosphere.rainLayers;
+    const layers=getCurrentDistrict().rendering.atmosphere.rainLayers;
+    const renderRain=()=>layers.reduce((total,layer)=>total+drawRain({
+      ...layer,color:layer.color.endsWith('rainFar')?PALETTE.exterior.weather.rainFar:PALETTE.exterior.weather.rainMid
+    }),0);
+    const snapshot=()=>{
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+      ctx.setTransform(2,0,0,2,0,0);
+      renderRain();
+      return new Uint8ClampedArray(ctx.getImageData(0,0,ctx.canvas.width,ctx.canvas.height).data);
+    };
+    drawWorld();
+    ctx.save();
+    const startFrame=primitives.frame,first=snapshot();
+    for(let i=0;i<60;i++)primitives.advanceFrame();
+    const second=snapshot();
+    let visiblePixels=0,movedPixels=0;
+    for(let i=0;i<first.length;i+=4){
+      if(first[i+3]>12)visiblePixels++;
+      if(first[i]!==second[i]||first[i+1]!==second[i+1]||first[i+2]!==second[i+2]||first[i+3]!==second[i+3])movedPixels++;
+    }
+    const frameDelta=primitives.frame-startFrame;
+    ctx.restore();
     drawWorld();
     return {
-      layers: layers.map(({ count, speedX, speedY, opacity, length, slant, color }) =>
-        ({ count, speedX, speedY, opacity, length, slant, color })
-      ),
-      totalCount: layers.reduce((total, layer) => total + layer.count, 0)
+      layers:layers.map(({count,speedX,speedY,opacity,length,slant,color})=>({count,speedX,speedY,opacity,length,slant,color})),
+      totalCount:layers.reduce((total,layer)=>total+layer.count,0),visiblePixels,movedPixels,frameDelta
     };
   });
-
-  assert.deepEqual(result.layers, [
-    { count:22, speedX:0.8, speedY:2.4, opacity:0.19, length:4, slant:2, color:'exterior.weather.rainFar' },
-    { count:16, speedX:1.2, speedY:3.6, opacity:0.28, length:6, slant:3, color:'exterior.weather.rainMid' }
+  assert.deepEqual(result.layers,[
+    {count:32,speedX:0.10,speedY:0.30,opacity:0.25,length:5,slant:2,color:'exterior.weather.rainFar'},
+    {count:22,speedX:0.16,speedY:0.48,opacity:0.36,length:7,slant:3,color:'exterior.weather.rainMid'}
   ]);
-  assert.equal(result.totalCount, 38, 'Floodline rain should remain a light, readable field texture');
-  assert.deepEqual(errors, [], 'the tuned rain layers and full field scene should render without browser errors');
+  assert.equal(result.totalCount,54,'rain should remain a light texture, not a dense curtain');
+  assert.ok(result.visiblePixels>850,'thin streaks should remain visible in a still portrait frame');
+  assert.ok(result.movedPixels>700,'the rain should visibly advance over 60 animation frames');
+  assert.equal(result.frameDelta,60);
+  assert.ok(result.layers.every(layer=>layer.speedX<=0.16&&layer.speedY<=0.48),
+    'rain should move calmly between five-frame renders');
+  assert.deepEqual(errors,[],'the rain layers and full field scene should render without browser errors');
   await context.close();
 });
 
