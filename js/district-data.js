@@ -119,6 +119,8 @@ const AUTHORED_DISTRICTS=[
    paths:[{x:3,y:30,w:1,h:2,lightResponse:0.8},{x:9,y:30,w:1,h:2,lightResponse:0.8}],
    crossings:[{x:14,y:34,w:4,h:2}],
    drains:[{id:'west-drain',x:11,y:34},{id:'east-drain',x:24,y:34}],
+   manholes:[{id:'west-manhole',x:6,y:34},{id:'east-manhole',x:21,y:34}],
+   hydrants:[{id:'east-hydrant',x:27,y:36}],
    lights:[{id:'west-streetlamp',x:1,y:32,color:'neonCyan'},{id:'east-streetlamp',x:11,y:32,color:'neonCyan'}]
   },
   props:[

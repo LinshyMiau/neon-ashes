@@ -87,7 +87,7 @@ function validateStreetScene(scene,bounds){
    if(key==='puddles'&&item.tint!==undefined)label(item.tint,path+'.tint');
   });
  }
- for(const key of ['drains','lights']){
+ for(const key of ['drains','lights','manholes','hydrants']){
   const items=scene[key]??[];
   if(!Array.isArray(items))throw new TypeError('district.streetScene.'+key+' must be an array.');
   const seen=new Set();
