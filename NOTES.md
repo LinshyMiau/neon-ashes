@@ -4,6 +4,8 @@
 
 ## Current status and next review gate (30 December 2026)
 
+- Chapter 3 now follows the 30 December roadmap. The owner’s current direction is that all building entrances face south; no north-facing doors are wanted. PR #57 was closed unmerged and its branch retained as a code reference only.
+
 
 ## Current presentation and repository identity
 
@@ -36,6 +38,7 @@
 - `initialize.js` is the composition root. `main.js` calls `initializeGame()`, which registers domain consumers in order, loads/normalises state, attaches dialog/input listeners, and presents the initial screen. Event subscriptions and browser listener attachment must use explicit, idempotent initialisers rather than script-load side effects.
 - Modules import each other in cycles. That is safe only while evaluation-time code uses the leaf modules `config.js`, `events.js`, `district-data.js` and pure-data `render-theme.js`. Keep `render-theme.js` free of DOM/canvas access. Never import `main.js`. Vite and TypeScript are not used.
 - Stable IDs identify districts, relays, hostile instances, buildings, exits, milestones and loot. Never use array position as identity.
+- **Owner door-orientation decision (30 December 2026):** all building entrances must face south; no north-facing doors for now. Legacy north-facing data remains on Archive and six closed buildings and must be converted in Chapter 3. Keep building IDs/footprints stable and verify paths, collision, interaction and save compatibility when changing door coordinates; do not change the save format without approval.
 - Keep state/gameplay mutation out of drawing modules. Drawers render current shared state.
 - A small synchronous event bus carries `relayActivated`, `roomLootCollected`, `enemyDefeated`, `questCompleted` and `districtCompleted`. `progression.js` owns local rewards; `districts.js` owns area/chapter transitions; `quests.js` owns configurable objectives and rewards.
 - Saves use `neon-ashes-save-v2`. Active-district progress is persisted once in `districtProgress[districtId]`; root arrays on `state` are runtime views only. `worldSpaceVersion` marks the fixed world-coordinate format. On first startup after this migration, `reconcileViewport()` converts legacy field coordinates using the saved `mapOffset`; it never reapplies that conversion. `rows` remains viewport geometry for room interiors, not district placement.
