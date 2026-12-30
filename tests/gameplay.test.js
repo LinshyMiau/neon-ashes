@@ -400,13 +400,40 @@ test('field consumables and rest update resources without allowing invalid use',
   game.run("useFieldItem('stim')");
   assert.equal(game.read('state.inventory.stim'), 1, 'combat-only item must not be consumed in the field');
 
-  game.run('state.hp = 10; state.credits = 8; rest()');
+  game.run('state.hp = 10; state.mp = 2; state.credits = 8; rest()');
   assert.equal(game.read('state.hp'), 20);
+  assert.equal(game.read('state.mp'), 6, 'rest restores up to 4 MP');
   assert.equal(game.read('state.credits'), 3);
 
   game.run('rest()');
   assert.equal(game.read('state.hp'), 20, 'rest must not be available without 5 credits');
+  assert.equal(game.read('state.mp'), 6);
   assert.equal(game.read('state.credits'), 3);
+});
+
+test('Rest is available for MP alone, restores up to 4 MP and stays disabled at full resources', () => {
+  const game = createGame();
+  game.run('state.hp = state.maxHp; state.mp = 2; state.credits = 5; openFieldMenu()');
+
+  let choices = game.dialogs.at(-1)[3];
+  const mpOnlyRest = choices.find(choice => choice.label === 'REST // 5 CREDITS');
+  assert.equal(mpOnlyRest.disabled, false, 'MP below maximum should make Rest available');
+  assert.equal(mpOnlyRest.description, 'Restore up to 10 HP and 4 MP for 5 credits.');
+
+  mpOnlyRest.action();
+  assert.equal(game.read('state.hp'), 24, 'full HP should remain unchanged');
+  assert.equal(game.read('state.mp'), 6);
+  assert.equal(game.read('state.credits'), 0);
+
+  game.run('state.mp = state.maxMp; state.credits = 5; openFieldMenu()');
+  choices = game.dialogs.at(-1)[3];
+  const fullRest = choices.find(choice => choice.label === 'REST // 5 CREDITS');
+  assert.equal(fullRest.disabled, true, 'Rest should be disabled when both resources are full');
+
+  game.run('rest()');
+  assert.equal(game.read('state.credits'), 5, 'direct calls must not charge for a no-op Rest');
+  assert.equal(game.read('state.hp'), 24);
+  assert.equal(game.read('state.mp'), 8);
 });
 
 test('battle items and Mend are unavailable at full resources and never spend them', () => {

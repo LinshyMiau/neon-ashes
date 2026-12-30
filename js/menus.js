@@ -33,11 +33,11 @@ function openBag(){
 }
 
 export function openFieldMenu(){
- const restDescription=state.hp>=state.maxHp?'Kira is already fully recovered.':
-  state.credits<5?'Requires 5 credits; you have '+state.credits+'.':'Restore 10 HP for 5 credits.';
+ const restDescription=state.hp>=state.maxHp&&state.mp>=state.maxMp?'Kira is already fully recovered.':
+  state.credits<5?'Requires 5 credits; you have '+state.credits+'.':'Restore up to 10 HP and 4 MP for 5 credits.';
  showChoiceDialog('FIELD MENU','FIELD OPTIONS','Choose what to do.',[
   {label:'BAG // INVENTORY',description:'Use a medkit, ether cell or other supplies.',action:()=>openBag()},
-  {label:'REST // 5 CREDITS',description:restDescription,disabled:state.hp>=state.maxHp||state.credits<5,action:()=>rest()},
+  {label:'REST // 5 CREDITS',description:restDescription,disabled:(state.hp>=state.maxHp&&state.mp>=state.maxMp)||state.credits<5,action:()=>rest()},
   {label:'NEW GAME',description:'Start over and erase the saved progress on this device.',action:()=>confirmNewGame()},
   {label:'HOW TO PLAY',description:'Controls, interactions and combat basics.',action:()=>help()},
   {label:'CLOSE',description:'Return to the district.',action:()=>{}}
@@ -53,12 +53,17 @@ function confirmNewGame(){
 }
 function help(){
  showDialog('HOW TO PLAY',
- 'MOVEMENT\nPress and hold an arrow on the D-pad to move. Drag across the arrows to change direction; release or return to the centre to stop.\n\nINTERACTION\nMove beside a doorway, relay, crate or gate and press INTERACT. You never enter a building just by walking into its door.\n\nMENU\nBAG contains consumables. REST spends 5 credits to recover 10 HP.\n\nMAP\nThe map is a district overview: it marks your position, buildings, relay status, hostiles and the next objective. It is not another playable area.\n\nCOMBAT\nChoose ATTACK, SPELL or ITEM, then select an action before the turn timer expires.',
+ 'MOVEMENT\nPress and hold an arrow on the D-pad to move. Drag across the arrows to change direction; release or return to the centre to stop.\n\nINTERACTION\nMove beside a doorway, relay, crate or gate and press INTERACT. You never enter a building just by walking into its door.\n\nMENU\nBAG contains consumables. REST spends 5 credits to recover up to 10 HP and 4 MP.\n\nMAP\nThe map is a district overview: it marks your position, buildings, relay status, hostiles and the next objective. It is not another playable area.\n\nCOMBAT\nChoose ATTACK, SPELL or ITEM, then select an action before the turn timer expires.',
  'GOT IT',()=>{});
 }
 function rest(){
  if(screen!=='field')return;
- if(state.hp===state.maxHp){say('Kira is already at full health.');return}
+ const hpGain=Math.min(10,state.maxHp-state.hp);
+ const mpGain=Math.min(4,state.maxMp-state.mp);
+ if(hpGain===0&&mpGain===0){say('Kira is already fully recovered.');return}
  if(state.credits<5){say('Rest costs 5 credits. Not enough credits.');return}
- state.credits-=5;state.hp=Math.min(state.maxHp,state.hp+10);save();hpUI();say('Kira rests: +10 HP, −5 credits.');
+ state.credits-=5;
+ state.hp+=hpGain;
+ state.mp+=mpGain;
+ save();hpUI();say('Kira rests: +'+hpGain+' HP, +'+mpGain+' MP, −5 credits.');
 }
