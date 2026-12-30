@@ -13,7 +13,7 @@
 - **Step 2.2 (house details) is implemented.** The shared Floodline renderer now uses staggered shingle courses, recessed framed windows with projecting sills, a six-panel centred door and porch, and compact wall fittings (AC grille/pipe, meter, mailbox, address plaque and two bins). The copyOf twin keeps the same geometry and exterior fittings but uses opaque dark curtains without warm window glow. The entrance/stairs remain aligned to px + 40; footprint and district data are unchanged.
 - **Step 2.3 (night colour and light) is implemented.** Floodline's exterior palette now leans deep navy/slate; existing lit windows and the porch lantern remain warm. Two restrained cyan streetlamp lights create clipped pools on the lawn, paths and sidewalks. Haze is reduced, actor colours are unchanged, and asphalt remains dry, matte and at zero light response. Visual review: the 412×892 portrait capture at 2× scale was inspected side by side with docs/reference.png.
 - **Step 2.4 (rain) is implemented.** Floodline's two airborne layers now show 54 thin diagonal streaks in a still portrait view: a dimmer, shorter far layer and a brighter mid layer. Both move slowly at the five-frame render interval; haze, actors, UI text, road dryness and the no-reflection rule are unchanged.
-- **Step 2.5 (street furniture, PR 1)** adds two decorative manhole covers and one fire hydrant to Floodline. The existing two drains remain in place; fixture IDs/coordinates are validated, the rendering is palette-driven, and none of these objects changes collision or gameplay. Utility poles, wires and hazard stripes remain for PR 2.
+- **Step 2.5 (street furniture, PRs 1 and 2)** adds two decorative manhole covers, one fire hydrant, two utility poles with two drooping overhead wires, and two yellow/black hazard-marked panels at the lower corners of the southern road. The existing two drains remain in place; stable IDs, world coordinates and pole-to-wire references are validated. All fixtures are palette-driven and cosmetic only; they do not change collision or gameplay.
 - GitHub Actions `validate` runs Node 22 JavaScript syntax checks, `npm test`, and `npm run validate:assets`. Use the check result for the exact commit rather than carrying historical test or asset totals into these notes; rerun the checks after later edits.
 - **Known visual issue (owner report, 29 December 2026):** entering browser fullscreen vertically stretches the rendered objects, making their proportions look wrong. This is not fixed or investigated. Keep it separate from the accepted portrait-only/landscape-out-of-scope decision; do not change canvas sizing, CSS, camera or rendering until the owner explicitly asks for this issue to be addressed.
 
@@ -63,7 +63,7 @@
 | `js/draw-primitives.js` | Pixel drawing primitives, gradients, local glow and vignette effects |
 | `js/draw-textures.js` | Deterministic material grain, optional moisture sheen, road-aligned neon light reflections and wet-surface marks |
 | `js/draw-lighting.js` | Shared ambient tint, pulsing point-light halos, clipped material response, screen-space haze and vignette pass |
-| `js/draw-environment.js` | Palette-driven terrain, street composition, generic building/prop drawing, standalone facade and saddle-roof treatment, street lamps, manholes, hydrants and rain |
+| `js/draw-environment.js` | Palette-driven terrain, street composition, generic building/prop drawing, standalone facade and saddle-roof treatment, street lamps, manholes, hydrants, utility poles/wires, hazard stripes and rain |
 | `js/draw-actors.js` | Kira/enemy sprites, relay markers and configured exits |
 | `js/draw-house.js` | Shared 5×4 Floodline terrace-house renderer; staggered shingle courses, recessed windows, centred six-panel door/porch, AC pipe, meter, mailbox, address plaque and side bins; lit and closed states share geometry |
 | `js/draw-interiors.js` | Data-driven room palette styles, shell geometry, layout accents and named furniture fixtures; separate interactable/actor passes |
@@ -85,7 +85,7 @@
 | `tests/district-generation.test.js` | Seed repeatability, safe placement, protected route and reachability checks |
 | `tests/render-scene.test.js` | Scene-layer ordering, validation and dispatch contract tests |
 | `tests/render-foundation.test.js` | Camera bounds, coordinate transforms and deterministic procedural-math tests |
-| `tests/browser.test.js` | Playwright browser tests for startup, tabs, interaction, combat, save/reload, offline startup, and street-scene roof/rain/prop pixel contracts |
+| `tests/browser.test.js` | Playwright browser tests for startup, tabs, interaction, combat, save/reload, offline startup, and street-scene roof/rain/prop/street-furniture pixel contracts |
 | `tests/helpers/game-harness.js` | VM harness loading real gameplay scripts with browser/render boundaries stubbed |
 | `tests/helpers/static-server.js` | Minimal HTTP server used only by browser tests |
 | `scripts/validate-assets.js` | Follows module imports/re-exports/literal dynamic imports and checks the service-worker precache |

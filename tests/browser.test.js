@@ -726,6 +726,9 @@ test('Floodline residential street composes connected facades, pavement and junc
       puddleRecords: district.streetScene.puddles || [],
       manholes: district.streetScene.manholes || [],
       hydrants: district.streetScene.hydrants || [],
+      utilityPoles: district.streetScene.utilityPoles || [],
+      utilityWires: district.streetScene.utilityWires || [],
+      hazardStripes: district.streetScene.hazardStripes || [],
       vendingMachines: district.props.filter(prop => prop.kind === 'vendingMachine')
         .map(({x,y,accent}) => ({x,y,accent})),
       streetLightCount: district.rendering?.lighting?.lights?.length || 0,
@@ -735,7 +738,7 @@ test('Floodline residential street composes connected facades, pavement and junc
       )
     };
   });
-  assert.deepEqual(result.composition, {facades:1,sidewalks:2,paths:2,crossings:1,puddles:0,drains:2,manholes:2,hydrants:1,lights:2});
+  assert.deepEqual(result.composition, {facades:1,sidewalks:2,paths:2,crossings:1,puddles:0,drains:2,manholes:2,hydrants:1,utilityPoles:2,utilityWires:2,hazardStripes:2,lights:2});
   assert.deepEqual(result.puddleRecords, [], 'Floodline must not author any puddles');
   assert.equal(result.reflectionsEnabled,false,'Floodline road reflection pass must be disabled');
   assert.equal(result.roadsAreDryAndMatte,true,'all Floodline asphalt must remain dry and non-reflective');
@@ -748,6 +751,18 @@ test('Floodline residential street composes connected facades, pavement and junc
     {id:'east-manhole',x:21,y:34}
   ]);
   assert.deepEqual(result.hydrants, [{id:'east-hydrant',x:27,y:36}]);
+  assert.deepEqual(result.utilityPoles, [
+    {id:'west-utility-pole',x:2,y:43},
+    {id:'east-utility-pole',x:29,y:43}
+  ]);
+  assert.deepEqual(result.utilityWires, [
+    {id:'upper-utility-wire',from:'west-utility-pole',to:'east-utility-pole',slot:0,sag:12},
+    {id:'lower-utility-wire',from:'west-utility-pole',to:'east-utility-pole',slot:1,sag:18}
+  ]);
+  assert.deepEqual(result.hazardStripes, [
+    {id:'west-lower-hazard',x:4,y:43,w:2,h:1},
+    {id:'east-lower-hazard',x:26,y:43,w:2,h:1}
+  ]);
   assert.deepEqual(result.composition.paths, 2);
   assert.deepEqual(result.vendingMachines, [
     {x:8,y:32,accent:'neonCyan'},
@@ -794,10 +809,59 @@ test('streetscape manholes and hydrants render with their semantic palette ramps
     };
   });
   assert.deepEqual(result.composition,{
-    facades:0,sidewalks:0,paths:0,crossings:0,puddles:0,drains:0,manholes:1,hydrants:1,lights:0
+    facades:0,sidewalks:0,paths:0,crossings:0,puddles:0,drains:0,manholes:1,hydrants:1,utilityPoles:0,utilityWires:0,hazardStripes:0,lights:0
   });
   assert.deepEqual(result.pixels,result.expected,'fixture pixels should use the dedicated palette ramps');
   assert.deepEqual(errors,[],'street furniture should render without browser errors');
+  await context.close();
+});
+
+test('utility poles, drooping wires and hazard stripes use the streetscape palette', async () => {
+  const { context, page, errors } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{drawStreetComposition},{ctx},{PALETTE}] = await Promise.all([
+      import('/js/draw-environment.js'),
+      import('/js/config.js'),
+      import('/js/render-theme.js')
+    ]);
+    const sample=(x,y)=>Array.from(ctx.getImageData(Math.round(x*2),Math.round(y*2),1,1).data.slice(0,3)).join(',');
+    ctx.save();
+    ctx.setTransform(2,0,0,2,0,0);
+    ctx.clearRect(0,0,320,224);
+    const composition=drawStreetComposition({streetScene:{
+      utilityPoles:[{id:'west-pole',x:1,y:6},{id:'east-pole',x:5,y:6}],
+      utilityWires:[
+        {id:'upper-wire',from:'west-pole',to:'east-pole',slot:0,sag:10},
+        {id:'lower-wire',from:'west-pole',to:'east-pole',slot:1,sag:14}
+      ],
+      hazardStripes:[{id:'test-hazard',x:1,y:9,w:2,h:1}]
+    }});
+    const pixels={
+      poleBody:sample(25,80),
+      upperWire:sample(50,44),
+      lowerWire:sample(62,61),
+      hazardYellow:sample(19,150),
+      hazardDark:sample(26,152)
+    };
+    ctx.restore();
+    const rgb=hex=>hex.slice(1).match(/.{2}/g).map(value=>parseInt(value,16)).join(',');
+    return {
+      composition,pixels,
+      expected:{
+        poleBody:rgb(PALETTE.exterior.streetscape.utilityPole.body),
+        upperWire:rgb(PALETTE.exterior.streetscape.utilityWire),
+        lowerWire:rgb(PALETTE.exterior.streetscape.utilityWire),
+        hazardYellow:rgb(PALETTE.exterior.streetscape.hazardStripe.yellow),
+        hazardDark:rgb(PALETTE.exterior.streetscape.hazardStripe.dark)
+      }
+    };
+  });
+  assert.deepEqual(result.composition,{
+    facades:0,sidewalks:0,paths:0,crossings:0,puddles:0,drains:0,manholes:0,hydrants:0,
+    utilityPoles:2,utilityWires:2,hazardStripes:1,lights:0
+  });
+  assert.deepEqual(result.pixels,result.expected,'poles, cable spans and hazard markings should use their dedicated palette tokens');
+  assert.deepEqual(errors,[],'the utility street furniture should render without browser errors');
   await context.close();
 });
 

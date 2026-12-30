@@ -199,7 +199,10 @@ test('road material metadata accepts valid profiles and rejects invalid response
 test('street furniture has stable IDs and must stay inside the world', () => {
   const streetScene = {
     manholes: [{ id: 'west-manhole', x: 4, y: 5 }, { id: 'east-manhole', x: 7, y: 5 }],
-    hydrants: [{ id: 'east-hydrant', x: 9, y: 5 }]
+    hydrants: [{ id: 'east-hydrant', x: 9, y: 5 }],
+    utilityPoles: [{ id: 'west-pole', x: 2, y: 8 }, { id: 'east-pole', x: 9, y: 8 }],
+    utilityWires: [{ id: 'upper-wire', from: 'west-pole', to: 'east-pole', slot: 0, sag: 12 }],
+    hazardStripes: [{ id: 'west-hazard', x: 2, y: 9, w: 2, h: 1 }]
   };
   const defined = defineDistrictDescriptor(descriptor({ streetScene }));
   assert.deepEqual(defined.streetScene, streetScene);
@@ -218,4 +221,29 @@ test('street furniture has stable IDs and must stay inside the world', () => {
   assert.throws(() => defineDistrictDescriptor(descriptor({
     streetScene: { manholes: [{ id: 'fractional-manhole', x: 4.5, y: 5 }] }
   })), /streetScene.manholes\[0\]\.x must be an integer/);
+
+  assert.throws(() => defineDistrictDescriptor(descriptor({
+    streetScene: { utilityWires: [{ id: 'dangling-wire', from: 'missing-pole', to: 'other-pole', slot: 0, sag: 8 }] }
+  })), /utilityWires\[0\]\.from must reference a declared utility pole/);
+  assert.throws(() => defineDistrictDescriptor(descriptor({
+    streetScene: {
+      utilityPoles: [{ id: 'same-pole', x: 2, y: 8 }],
+      utilityWires: [{ id: 'self-wire', from: 'same-pole', to: 'same-pole', slot: 0, sag: 8 }]
+    }
+  })), /must connect two different utility poles/);
+  assert.throws(() => defineDistrictDescriptor(descriptor({
+    streetScene: { utilityPoles: [{ id: 'fractional-pole', x: 2.5, y: 8 }] }
+  })), /utilityPoles\[0\]\.x must be an integer/);
+  assert.throws(() => defineDistrictDescriptor(descriptor({
+    streetScene: {
+      utilityPoles: [{ id: 'west-pole', x: 2, y: 8 }, { id: 'east-pole', x: 9, y: 8 }],
+      utilityWires: [{ id: 'too-deep', from: 'west-pole', to: 'east-pole', slot: 2, sag: 8 }]
+    }
+  })), /slot must be 0 or 1/);
+  assert.throws(() => defineDistrictDescriptor(descriptor({
+    streetScene: { hazardStripes: [
+      { id: 'duplicate-hazard', x: 2, y: 9, w: 2, h: 1 },
+      { id: 'duplicate-hazard', x: 6, y: 9, w: 2, h: 1 }
+    ] }
+  })), /hazardStripes contains duplicate ID/);
 });
