@@ -1,29 +1,40 @@
 # Neon Ashes: development pathway for ChatGPT
 
-Prepared by Claude · 29 December 2026 · based on `main` after PR #39
+Prepared by Claude · updated 30 December 2026 · based on `main` after PR #55; amended with the owner’s south-facing-door decision
 
 ## How to use this (for you)
 
-Download this as Markdown and upload it to the repo as `docs/ROADMAP.md`. Give ChatGPT **one step per chat**, in order. Start each chat with:
+One step per chat, in order. **Attach these images to each new visual chat**, because ChatGPT may not be able to open images from the repo:
+
+1. `docs/reference.png` (the target street)
+2. `docs/visual_ref_lit.png` and `docs/visual_ref_unlit.jpg` (lit and dark house)
+3. A fresh phone screenshot from the preview of the building you want changed
+
+Then send:
 
 ```
-Repo: github.com/LinshyMiau/neon-ashes (branch main).
-Read AGENTS.md, NOTES.md, docs/ROADMAP.md and docs/HANDOVER.md (if it exists).
-Do ONLY step [number]. Follow the Ground rules and Session routine.
-Before editing, tell me your plan and which files you will touch.
-If you cannot read the repo or run code, say so now. Do not guess file contents.
+Repo: github.com/LinshyMiau/neon-ashes (branch main). Do ONLY roadmap step [number].
+
+Read first: AGENTS.md, docs/ROADMAP.md, the last two entries of docs/HANDOVER.md,
+and the parts of NOTES.md relevant to the step.
+
+Images: docs/reference.png, docs/visual_ref_lit.png, docs/visual_ref_unlit.jpg,
+plus my attached screenshot. If you cannot actually see one, say so and ask me
+to attach it. Never work from a written description of an image.
+
+For building work also read: js/draw-house.js, js/draw-environment.js,
+js/environment-archetypes.js, js/district-data.js, js/district-schema.js,
+js/district-generation.js, js/render-theme.js, tools/screenshot.mjs and the
+related tests in tests/.
+
+Screenshot command: node tools/screenshot.mjs <tile-x> <tile-y> out.png
+(positions are in the roadmap's building table; 7 33 shows the twin houses).
+
+First check open pull requests. If one already covers this step, do not make a
+second. Then tell me your plan and file list. If you cannot run code, say so.
 ```
 
-If ChatGPT cannot push, ask it for a patch file made with `git format-patch`, or complete replacement files (never fragments or “rest unchanged”). If it cannot run tests, run them yourself in a Codespace before merging:
-
-```
-npm ci
-npx playwright install --with-deps chromium
-npm test
-npm run validate:assets
-```
-
-Merge only when tests pass **and** the Vercel preview looks right on your phone. If a step goes wrong, close the pull request and start a fresh chat. Do not let it patch on top of patches.
+If ChatGPT cannot run tests, open the pull request anyway and check that the `validate` check is green. Merge only when it is **and** the preview looks right on your phone. If a step goes wrong, close the pull request and start a fresh chat.
 
 ## Ground rules
 
@@ -61,7 +72,19 @@ Merge only when tests pass **and** the Vercel preview looks right on your phone.
 - Deleting or weakening a test. Updating a test for a change the owner asked for is fine; say which and why.
 - Doing work outside the current step.
 
+### Safe uploads
+
+A previous pull request cut nine files off at 1,506 bytes each.
+
+- Never write a file from a partial or truncated read.
+- After pushing, check the pull request's changed-line counts. A large unexpected deletion means a broken upload: stop and say so.
+- Put new tests in a new file such as `tests/buildings.test.js` rather than rewriting the large `browser.test.js`.
+- Keep `HANDOVER.md` entries under ten lines.
+
 ## Session routine
+
+Check open pull requests before branching.
+
 
 1. Read the latest `main`. Code wins when notes disagree.
 2. State the plan and file list in a few lines.
@@ -97,88 +120,72 @@ Traps:
 - The gameplay test harness strips `import` and `export`, so only browser tests catch module errors.
 - Some browser tests check exact pixel colours at exact positions. Moving art means updating the sample point, not removing the check.
 
-## Chapter 1: Safety net
+## Chapters 1 and 2: complete
 
-Do this first so later work can be checked.
-
-### 1.1 Screenshot tool
-
-- **Do:** add `tools/screenshot.mjs` using the installed Playwright. It serves the repo locally, blocks service workers, uses a 412×892 viewport at scale 2, accepts Kira’s tile position, and saves a PNG. Set the position with `await import('/js/state.js')` inside the page.
-- **Done when:** position 7,33 shows both houses, and page errors make the script fail. Do not add it to the game’s offline cache.
-
-### 1.2 Reference images
-
-- **Do:** check whether root `visual_ref.png` is identical to `docs/reference.png`; if so, remove the root copy. Ask the owner for the two close-up house crops (lit and dark) and save them in `docs/`.
-- **Done when:** one clearly named copy of each reference is in `docs/`.
-
-### 1.3 Honest project documentation
-
-- **Do:** correct `NOTES.md` and `README.md` against the current code and latest reviewed screenshot. Remove obsolete claims about the fading roof, old house renderer, facade neon signs, a finished visual pass, saddle-roof houses and landscape review. Put a current portrait gameplay screenshot near the top of the README, keep the play URL aligned with the Vercel project, and describe only implemented features. Record any remaining visual work and owner decisions accurately.
-- **Done when:** both documents describe the same current project state, the README opens with a real in-game screenshot and a working play link, and every visual claim can be checked against the code or screenshot. No game code changes.
-
-## Chapter 2: Finish the reference street
-
-The two houses are the first pass. Everything around them is still far from the reference.
-
-### 2.1 Roads and ground
-
-- **Do:** draw lane dashes along each road’s direction, clear kerbs with rounded corners, and cracked paving slabs. Replace the litter loop in `drawProps()` with hashed scatter. Check where the lawn covers the old side road, both in the street and on the Map tab.
-- **Done when:** no diagonal or converging line patterns remain, and roads read clearly above and below the houses.
-
-### 2.2 House details
-
-- **Do:** compare each house with its crop. Improve shingles, window depth, door, AC pipe, meter box, bins, mailbox and small sign. Keep the door, stairs and path on one centre line.
-- **Done when:** a side-by-side screenshot shows the same parts in the same places. Lit and dark are obvious at a glance.
-
-### 2.3 Night colour and light
-
-- **Do:** move the grey-teal base toward the reference’s deep navy. Make window light and porch lanterns warm, lamp light cyan, with soft pools on grass and paving. Check that haze is not washing out contrast.
-- **Done when:** lit windows and neon are the brightest things on screen, and Kira and enemies are still easy to see. No road reflections.
-
-### 2.4 Rain
-
-- **Do:** tune the two `rainLayers` in `district-data.js` so thin diagonal streaks are visible on a phone without hiding text or characters.
-- **Done when:** you can see rain in a still screenshot and it looks calm in motion.
-
-### 2.5 Street furniture
-
-- **Do:** add manholes, drains, a hydrant, utility poles with drooping wires and the yellow hazard stripes near the lower corners. One or two kinds per pull request.
-- **Done when:** nothing overlaps a door, path, relay or enemy, and wires do not hide Kira.
-
-### 2.6 Neon shopfronts across the upper road
-
-- **Do:** restyle the existing North Power Kiosk as a compact neon shopfront and the North Market Hall as a motel; retain the East Transit Depot as a dark sealed building. Add readable vertical neon, the motel's horizontal MOTEL panel and exterior AC unit, and relocate only the two existing decorative vending machines into the gap east of the motel. Do not move gameplay buildings or change the generation seed.
-- **Done when:** enterable buildings are lit, sealed buildings are dark, the vertical/horizontal signs are readable, and the two vending machines occupy the upper frontage. Implementation is complete; proceed to the separate portrait owner review in step 2.7.
-
-### 2.7 Owner review
-
-- **Implemented portrait polish requested by the owner:** simplify both terrace-house roofs and shorten their chimneys to match the lit/unlit crop references; move utility wires into the clear lower street band and lift the corner hazard panels so they are visible without crossing house paths or Kira. Implementation is complete; the owner's final portrait review remains the acceptance gate.
-- **Do:** ask the owner to check the preview in mobile Brave in portrait. Landscape compatibility is explicitly out of scope under the current owner decision; do not add landscape fixes or require a landscape review unless the owner changes this scope.
-- **Done when:** the owner says the portrait street looks right. Do not start Chapter 3 before this.
+The screenshot tool, reference images, documentation, street, twin houses and upper shopfronts are done. Do not redo them.
 
 ## Chapter 3: The other buildings
 
-Most buildings are still flat grey boxes. Do **one building type per pull request**.
+The grey flat buildings now clash with the new street. Do **one step per pull request**.
+
+### Facts to know first
+
+- `drawBuilding()` sends `street-house` forms to `drawTerraceHouse(px,py,lit)`. `lit` defaults to `access!=='sealed'`.
+- `drawTerraceHouse` assumes 5×4 tiles, an 80-pixel width and a south door in the third column.
+- Station and Clinic are only 3 tiles deep. They need their own compact design.
+- Several existing buildings have north-facing door data (Archive and six closed buildings). This is legacy map data, not a desired design direction.
+- **Owner decision (30 December 2026): every building entrance must face south. There are to be no north-facing doors for now.**
+- Generated buildings get automatic labels such as RESIDENTS or GRID (`district-generation.js`). The owner wants no custom signs on ordinary closed houses.
+
+### Old-style buildings
+
+The “Current door data” column records the existing map before Chapter 3 conversion. North-facing entries are legacy data; the target is south-facing for every entrance.
+
+| Building | Size | Current door data | Open | Screenshot at |
+| --- | --- | --- | --- | --- |
+| Station (id 0) | 6×3 | south | yes | 10 22 |
+| Clinic (id 1) | 6×3 | south | yes | 22 22 |
+| Archive (id 3) | 5×4 | north | yes | 22 31 |
+| lower-east-housing | 5×4 | south | no | 20 42 |
+| north-east-depot | 3×4 | south | no | 29 7 |
+| mid-west-workshop | 5×4 | north | no | 10 16 |
+| lower-west-housing | 5×4 | north | no | 10 42 |
+| mid-west-housing | 3×4 | north | no | 2 16 |
+| lower-west-substation | 3×4 | north | no | 2 42 |
+| lower-east-market | 3×4 | north | no | 29 42 |
+| south-east-storage | 3×3 | north | no | 29 34 |
+
+### 3.0 South-facing doors: owner decision recorded
+
+- **Decision (30 December 2026):** the owner wants every building entrance to face south. North-facing doors are not wanted for now.
+- **Do:** documentation only. Record this fixed direction; do not create a north-door mock-up or ask the owner to reconsider it. Later building steps must convert the existing north-facing records safely.
+- **Done when:** this decision is recorded in `HANDOVER.md` and `NOTES.md`. This documentation update completes Step 3.0.
 
 ### 3.1 Flexible house drawing
 
-- **Do:** let the house renderer take other widths and heights while the 5×4 house looks exactly as before.
-- **Done when:** before and after screenshots of the twin houses match.
+- **Do:** let the house renderer take width, height and door column. Do not change door or footprint data in this step; the rendered entrance remains on the south side.
+- **Done when:** a pixel comparison shows the 5×4 twin houses are identical before and after.
 
-### 3.2 Closed homes
+### 3.2 South-door closed buildings
 
-- **Do:** convert sealed generated buildings in their sizes (for example 3×3, 3×4, 5×4): dark, curtained, no custom signs, some variation in roof and siding. Some have north doors, so handle those or leave them until designed.
-- **Done when:** footprints and collision are unchanged and the houses are not all clones.
+- **Do:** convert lower-east-housing, then north-east-depot: dark, curtained, no custom label, small variations so they are not clones.
+- **Done when:** collision is unchanged and both look like the same street as the houses.
 
-### 3.3 Enterable landmarks
+### 3.3 Former north-door closed buildings — convert to south
 
-- **Do:** redesign Station, Clinic and Archive one at a time, each recognisable by shape and details, lit because they can be entered. Keep their functional labels unless the owner says otherwise.
-- **Done when:** INTERACT, entering and leaving work for each.
+- **Do:** convert the six currently north-door closed buildings (`mid-west-workshop`, `lower-west-housing`, `mid-west-housing`, `lower-west-substation`, `lower-east-market` and `south-east-storage`) to south-facing entrances, one size per pull request. Update door coordinates and any associated approach/path, collision and interaction handling needed; remove their labels.
+- Convert the door data directly to the south-facing layout. Old local saves and offline caches are disposable at this development stage: do not add migrations, compatibility shims or cache-preservation work for them. Reset or version the current save/cache cleanly when necessary.
+- **Done when:** all six entrances face south, every building is dark and clearly has no usable lit entrance, and collision/INTERACT/save behaviour is verified.
 
-### 3.4 Cleanup
+### 3.4 Landmarks
 
-- **Do:** remove old building drawing code only after a search shows nothing uses it.
-- **Done when:** tests pass and no screen changed.
+- **Do:** Station, Clinic, then Archive, one each. All entrances face south; convert Archive’s existing north-facing entrance to the south side while preserving its functional interaction. Keep landmarks lit, recognisable by shape and detail, and retain their functional labels. Art may overhang the footprint slightly but must not cover paths, relays or enemies.
+- **Done when:** INTERACT, entering and leaving work.
+
+### 3.5 Cleanup and owner review
+
+- **Do:** remove drawing code only when a search shows it is unused, then ask the owner to review every building in portrait.
+- **Done when:** the owner approves. Do not start Chapter 4 before this.
 
 ## Chapter 4: Characters and objects
 
@@ -209,7 +216,7 @@ Most buildings are still flat grey boxes. Do **one building type per pull reques
 - **6.2** Enlarge and detail fighters and reduce dead space, keeping health panels readable.
 - **6.3** Add short hit and wind-up effects without changing damage, timing or speed.
 
-**Done when:** every attack, spell and item works, and the buttons fit in portrait and landscape.
+**Done when:** every attack, spell and item works, and the buttons fit in portrait. Landscape is out of scope.
 
 ## Chapter 7: HUD, map and menus
 
@@ -238,4 +245,5 @@ Do not start until the owner has approved the graphics.
 
 - **Owner report (29 December 2026):** when the game is put into browser fullscreen, rendered objects stretch vertically and lose their intended proportions.
 - This is recorded for a future, separately authorised investigation. It has not been diagnosed or fixed. Do not bundle a fix into another roadmap step.
+- Likely cause, not yet tested: `config.js` sets the canvas height once at load, while CSS stretches the canvas to 100% of a stage that grows in fullscreen. Fix only if the owner asks.
 - This is distinct from landscape compatibility, which remains explicitly out of scope. The owner has approved the current portrait presentation, not the distorted fullscreen presentation.

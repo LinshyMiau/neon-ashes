@@ -298,3 +298,19 @@
 ### Not checked
 
 - Owner's physical-device mobile Brave/touch review remains outstanding; automated portrait screenshots do not replace it. Landscape compatibility remains out of scope, and the separate fullscreen-stretch issue remains deferred.
+
+
+## 30 December 2026 — Roadmap refresh and south-facing-door decision
+
+- Replaced `docs/ROADMAP.md` with the 30 December roadmap, amended to match the owner’s explicit door direction.
+- Owner decision: every building entrance faces south for now; no north-facing doors or north-door mock-ups.
+- Archive and six closed buildings have legacy north-facing door data; Chapter 3 now schedules their conversion.
+- Convert the door data directly to face south; no backward-compatibility work for old saves or offline caches. Reset/version them cleanly when needed, then verify current paths, collision and INTERACT.
+- PR #57 was closed unmerged because it followed the superseded roadmap; branch `art/3-1-flexible-house` is retained as code inspiration only.
+- No game/runtime code changed in this documentation update. Step 3.0 is now recorded as complete.
+
+## 30 December 2026 — Development-stage compatibility policy
+
+- Owner instruction: old local saves and offline caches are disposable at this stage.
+- Do not add save migrations, compatibility shims or cache-preservation work solely for old development data.
+- Prefer direct clean data changes and a clean reset/version bump when needed; verify the current game still works.
