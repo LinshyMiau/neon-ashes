@@ -8,7 +8,7 @@ A mobile-first, rain-soaked sci-fi pixel RPG. Explore Floodline Sector 09 as Kir
 
 The current build has one playable district. It uses a reusable district registry, per-district save data, configured exits and chapter milestones; the Floodline route currently ends at the demo boundary because a second district has not been added yet.
 
-Floodline is a portrait-first, code-drawn neon-noir street scene. The current visual work includes shingled terrace houses, dry matte roads, diagonal rain in the air, local lighting, and street furniture. The visual roadmap is still in progress: the next planned art step is the upper-road motel/shopfront frontage (step 2.6). Landscape compatibility is explicitly out of scope.
+Floodline is a portrait-first, code-drawn neon-noir street scene. Its upper road now has a neon shopfront, a motel with horizontal and vertical MOTEL signs and an exterior AC unit, and the existing cyan/magenta vending machines beside the motel. The three existing building shells keep their original positions; sealed buildings stay dark and enterable buildings are lit. The next gate is portrait owner review (step 2.7). Landscape compatibility is explicitly out of scope.
 
 ## Features
 

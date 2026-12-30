@@ -29,7 +29,7 @@ test('legacy building styles resolve to compatible archetypes',async()=>{
  assert.throws(()=>resolveBuildingArchetype({archetype:'civic-office',style:'clinic'}),/does not match/);
 });
 
-test('building window variants are deterministic and tied to stable building data',async()=>{
+test('building window lighting is stable for identical access and structure records',async()=>{
  const {createBuildingPresentation}=await import('../js/environment-archetypes.js');
  const building={id:'annex-east',x:14,y:9,w:5,h:4,archetype:'records-annex',style:'archive'};
  const first=createBuildingPresentation(building);
@@ -37,6 +37,35 @@ test('building window variants are deterministic and tied to stable building dat
  assert.deepEqual(second.windowLights,first.windowLights);
  assert.equal(first.windowLights.length,4);
  assert.ok(first.windowLights.every(value=>typeof value==='boolean'));
+});
+
+test('building window lighting follows access state instead of random facade variants',async()=>{
+ const {createBuildingPresentation}=await import('../js/environment-archetypes.js');
+ const sealed=createBuildingPresentation({
+  id:'sealed-shell',x:8,y:2,w:5,h:4,archetype:'neon-motel',style:'clinic',access:'sealed'
+ });
+ const enterable=createBuildingPresentation({
+  id:'enterable-room',x:1,y:18,w:6,h:3,archetype:'civic-office',style:'station',room:{}
+ });
+ assert.deepEqual(sealed.windowLights,[false,false]);
+ assert.ok(enterable.windowLights.every(Boolean),'enterable buildings must have lit windows');
+});
+
+test('upper frontage recipes stay specialized and define readable sign treatments',async()=>{
+ const {BUILDING_ARCHETYPES,BUILDING_ARCHETYPE_IDS}=await import('../js/environment-archetypes.js');
+ const shop=BUILDING_ARCHETYPES['neon-shopfront'];
+ const motel=BUILDING_ARCHETYPES['neon-motel'];
+ assert.equal(shop.specialized,true);
+ assert.equal(motel.specialized,true);
+ assert.equal(BUILDING_ARCHETYPE_IDS.includes('neon-shopfront'),false);
+ assert.equal(BUILDING_ARCHETYPE_IDS.includes('neon-motel'),false);
+ assert.deepEqual(shop.frontage.neonSigns.map(sign=>[sign.orientation,sign.color]),[
+  ['vertical','neonCyan'],['vertical','neonMagenta']
+ ]);
+ assert.deepEqual(motel.frontage.neonSigns.map(sign=>[sign.orientation,sign.letters,sign.color]),[
+  ['horizontal','MOTEL','neonMagenta'],['vertical','MOTEL','neonCyan']
+ ]);
+ assert.deepEqual(motel.frontage.acUnit,{x:4,y:40,w:16,h:10});
 });
 
 test('environment prop recipes use valid palette paths and tile-local geometry',async()=>{

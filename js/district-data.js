@@ -12,8 +12,8 @@ export const DISTRICT_GENERATION_PLANS=Object.freeze({
   seed:'FLOODLINE-EXPANSION-01',
   maxBuildings:14,
   buildingLots:[
-   {id:'north-west-kiosk',x:1,y:2,w:3,h:4,chance:0.86,archetypes:['civic-office','records-annex'],doorSides:['north','south'],name:'North Power Kiosk',label:'POWER',mapLabel:'POWER'},
-   {id:'north-west-market',x:8,y:2,w:5,h:4,chance:0.88,archetypes:['residential-block','medical-clinic'],doorSides:['north','south'],name:'North Market Hall',label:'MARKET',mapLabel:'MKT'},
+   {id:'north-west-kiosk',x:1,y:2,w:3,h:4,chance:0.86,archetypes:['neon-shopfront'],doorSides:['north','south'],name:'North Power Kiosk',label:'POWER',mapLabel:'POWER'},
+   {id:'north-west-market',x:8,y:2,w:5,h:4,chance:0.88,archetypes:['neon-motel'],doorSides:['north','south'],name:'North Market Hall',label:'MARKET',mapLabel:'MKT'},
    {id:'north-east-annex',x:18,y:2,w:5,h:4,chance:0.84,archetypes:['records-annex','civic-office'],doorSides:['north','south'],name:'North Records Annex',label:'RECORDS',mapLabel:'REC'},
    {id:'north-east-depot',x:28,y:2,w:3,h:4,chance:0.86,archetypes:['civic-office','medical-clinic'],doorSides:['north','south'],name:'East Transit Depot',label:'TRANSIT',mapLabel:'TRN'},
    {id:'mid-west-housing',x:1,y:11,w:3,h:4,chance:0.82,archetypes:['residential-block','records-annex'],doorSides:['north','south'],name:'West Floodline Housing',label:'HOMES',mapLabel:'HOME'},
@@ -75,8 +75,8 @@ const AUTHORED_DISTRICTS=[
      {x:29*T+8,y:39*T+8,radius:48,color:'amber',intensity:0.12,pulse:0.035,phase:2.5,haloOpacity:0.12},
      {x:4*T+8,y:32*T+8,radius:34,color:'amber',intensity:0.13,pulse:0.025,phase:0.7},
      {x:18*T+8,y:32*T+8,radius:44,color:'neonCyan',intensity:0.16,pulse:0.04,phase:2.4},
-     {x:8*T+8,y:32*T+8,radius:36,color:'neonCyan',intensity:0.085,pulse:0.018,phase:0.6,haloOpacity:0.1},
-     {x:22*T+8,y:36*T+8,radius:38,color:'neonMagenta',intensity:0.085,pulse:0.018,phase:2.1,haloOpacity:0.1},
+     {x:20*T+8,y:6*T+8,radius:36,color:'neonCyan',intensity:0.085,pulse:0.018,phase:0.6,haloOpacity:0.1},
+     {x:23*T+8,y:6*T+8,radius:38,color:'neonMagenta',intensity:0.085,pulse:0.018,phase:2.1,haloOpacity:0.1},
      {x:1*T+11,y:32*T-20,radius:48,color:'neonCyan',intensity:0.22,pulse:0.018,phase:0.35,haloOpacity:0,source:'streetlamp'},
      {x:11*T+11,y:32*T-20,radius:48,color:'neonCyan',intensity:0.22,pulse:0.018,phase:1.85,haloOpacity:0,source:'streetlamp'}
     ]
@@ -186,7 +186,24 @@ export const DISTRICTS=AUTHORED_DISTRICTS.map(district=>{
  const plan=DISTRICT_GENERATION_PLANS[district.id];
  if(!plan)return district;
  const layout=generateDistrictLayout(district,plan);
- return defineDistrictDescriptor({...district,buildings:layout.buildings,props:layout.props});
+ // Keep the seeded placement pass intact, then clear the motel-side display gap and
+ // move the two existing cosmetic vending machines into that frontage.
+ const props=layout.props.filter(prop=>
+  prop.kind!=='vendingMachine'&&!(prop.x>=14&&prop.x<=26&&prop.y<=5)
+ );
+ const vendingDestinations={
+  neonCyan:{x:20,y:6},
+  neonMagenta:{x:23,y:6}
+ };
+ for(const prop of layout.props.filter(item=>item.kind==='vendingMachine')){
+  const destination=vendingDestinations[prop.accent];
+  if(!destination)throw new RangeError('Unknown Floodline vending-machine accent: '+String(prop.accent));
+  props.push({...prop,...destination});
+ }
+ if(props.filter(prop=>prop.kind==='vendingMachine').length!==2){
+  throw new RangeError('Floodline upper frontage requires its two existing vending machines.');
+ }
+ return defineDistrictDescriptor({...district,buildings:layout.buildings,props});
 });
 
 // A descriptor must be structurally valid and leave every gameplay anchor reachable.

@@ -147,8 +147,8 @@ The two houses are the first pass. Everything around them is still far from the 
 
 ### 2.6 Neon shopfronts across the upper road
 
-- **Do:** first propose how the reference’s motel and vending-machine frontage fits the existing buildings there, and wait for approval. Restyle; do not move gameplay buildings.
-- **Done when:** enterable ones are lit, closed ones are dark, and vertical neon signs are readable.
+- **Do:** restyle the existing North Power Kiosk as a compact neon shopfront and the North Market Hall as a motel; retain the East Transit Depot as a dark sealed building. Add readable vertical neon, the motel's horizontal MOTEL panel and exterior AC unit, and relocate only the two existing decorative vending machines into the gap east of the motel. Do not move gameplay buildings or change the generation seed.
+- **Done when:** enterable buildings are lit, sealed buildings are dark, the vertical/horizontal signs are readable, and the two vending machines occupy the upper frontage. Implementation is complete; proceed to the separate portrait owner review in step 2.7.
 
 ### 2.7 Owner review
 

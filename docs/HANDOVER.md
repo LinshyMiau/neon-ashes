@@ -243,13 +243,37 @@
 
 - Updated the GitHub repository homepage metadata to `https://neon-ashes-game.vercel.app`. The Vercel project is named `neon-ashes`, and the verified alias is attached to it.
 - Audited 48 remote branch refs while PR #54 was the only open pull request. Deleted 46 obsolete refs: branches for merged PRs, closed-unmerged PR #18 (superseded by merged PR #31), closed-unmerged PR #52 (the destructive duplicate of merged PR #50), the duplicate dry-road ref, and the stale documentation scratch branch. The final remote branch list contains only `main` and `docs/readme-screenshot` (the active PR #54 head).
-- PR #54 remains open for the README screenshot; retain its head until that PR is merged or closed. GitHub metadata and remote branch cleanup are complete.
+- PR #54 merged into main at d799bb7. The README screenshot update is part of the default branch. GitHub metadata and remote branch cleanup are complete.
 
 ### Not checked
 
 - No physical-device Brave/touch review was performed.
-- No game/runtime files were changed. The screenshot PR has not been merged yet.
+- No game/runtime files were changed in that repository-presentation pass. PR #54 has since merged.
 
 ### Open questions
 
 - None for the screenshot/documentation update.
+
+## 30 December 2026 — Step 2.6: Upper-road neon shopfronts
+
+### Changed
+
+- Applied the specialized neon-shopfront recipe to the existing North Power Kiosk shell and neon-motel to the existing North Market Hall shell. The East Transit Depot keeps its existing sealed civic-office recipe and remains dark.
+- Added palette-driven vertical cyan OPEN and magenta 24H signs at the kiosk; the motel has a horizontal magenta MOTEL panel, vertical cyan MOTEL sign, and an exterior AC unit.
+- Moved the two existing decorative vending machines to world tiles (20,6) and (23,6) in the open frontage between the motel and depot. Their local light sources moved with them; generated decorative clutter was cleared from that gap.
+- Kept new facade recipes specialized so seeded generation does not select them for unrelated lots. The fixed district generation seed, generated building IDs, positions, footprints, door thresholds, access states, gameplay buildings and gameplay systems are unchanged.
+- Changed generic generated-building window choices to follow access: enterable buildings receive lit windows; sealed shells receive dark windows.
+- Bumped the service-worker offline cache from neon-ashes-v32 to neon-ashes-v33.
+- Updated README screenshot/text, NOTES.md, and this handover. The README screenshot is now a tile 5,7 portrait capture that includes Kira, the kiosk/motel frontage and HUD.
+
+### Validation
+
+- npm test passed under Node 22.24.0 (matching the GitHub Actions runtime): 106 tests, 0 failures, including browser rendering and new frontage/access regressions.
+- npm run validate:assets passed: 1 module entry point, 37 imported module files and 37 runtime assets validated against 41 offline precache entries.
+- node --check passed on the touched runtime and test modules; git diff --check passed.
+- Captured portrait screenshots at tiles (5,7), (12,7), and (22,7) using tools/screenshot.mjs at 412×892 viewport, 2× device scale. Visually inspected all three: the kiosk OPEN/24H signs, motel horizontal/vertical MOTEL signs and AC unit, and both vending machines between the motel and depot are visible. Compared the portrait frontage view with docs/reference.png.
+- GitHub Actions validation and the exact-commit Vercel preview remain to be checked after pushing the branch.
+
+### Not checked
+
+- The owner's mobile Brave/touch review in portrait remains step 2.7. Landscape compatibility remains explicitly out of scope, and the separate fullscreen-stretch issue remains deferred.

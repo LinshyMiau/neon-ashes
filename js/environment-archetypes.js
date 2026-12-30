@@ -1,5 +1,3 @@
-import {hash2D} from './render-math.js';
-
 // Reusable, immutable visual recipes. Geometry in building features is normalized
 // to the roof/facade bounds; prop elements use logical pixels within one 16px tile.
 function freeze(value){
@@ -62,6 +60,48 @@ export const BUILDING_ARCHETYPES=freeze({
    {kind:'pilaster',x:0.9,y:0.08,w:0.045,h:0.84},
    {kind:'lamp',x:0.12,y:0.27,w:0.06,h:0.18}
   ]
+ },
+ 'neon-shopfront':{
+  style:'station',
+  specialized:true,
+  windows:{columns:2,width:8,height:8,litChance:0},
+  sign:null,
+  roof:[
+   {kind:'vent',x:0.12,y:0.08,w:0.2,h:0.78}
+  ],
+  facade:[
+   {kind:'awning',x:0.16,y:0.44,w:0.68,h:0.12},
+   {kind:'pipe',x:0.91,y:0.12,w:0.035,h:0.76}
+  ],
+  frontage:{
+   displayWindow:{x:7,y:16,w:34,h:18},
+   neonSigns:[
+    {orientation:'vertical',x:4,y:35,letters:'OPEN',color:'neonCyan'},
+    {orientation:'vertical',x:35,y:35,letters:'24H',color:'neonMagenta'}
+   ]
+  }
+ },
+ 'neon-motel':{
+  style:'clinic',
+  specialized:true,
+  windows:{columns:2,width:9,height:8,litChance:0},
+  sign:null,
+  roof:[
+   {kind:'vent',x:0.1,y:0.08,w:0.2,h:0.78},
+   {kind:'duct',x:0.67,y:0.22,w:0.2,h:0.52}
+  ],
+  facade:[
+   {kind:'awning',x:0.2,y:0.42,w:0.58,h:0.12},
+   {kind:'pipe',x:0.91,y:0.12,w:0.035,h:0.76}
+  ],
+  frontage:{
+   windowY:26,
+   acUnit:{x:4,y:40,w:16,h:10},
+   neonSigns:[
+    {orientation:'horizontal',x:18,y:10,width:44,letters:'MOTEL',color:'neonMagenta'},
+    {orientation:'vertical',x:67,y:23,letters:'MOTEL',color:'neonCyan'}
+   ]
+  }
  },
  'floodline-street-house':{
   style:'residential',
@@ -180,24 +220,12 @@ export function validateBuildingArchitecture(building){
  return true;
 }
 
-function hashIdentifier(value){
- const source=String(value??'building');
- let hash=2166136261;
- for(let i=0;i<source.length;i++){
-  hash^=source.charCodeAt(i);
-  hash=Math.imul(hash,16777619);
- }
- return hash>>>0;
-}
-
-// Lit-window choices are stable per building ID and coordinates, never frame-random.
+// Window state reflects access: enterable buildings are lit; sealed buildings stay dark.
 export function createBuildingPresentation(building){
  const archetype=resolveBuildingArchetype(building);
  const x=Number(building.x),y=Number(building.y);
  if(!Number.isFinite(x)||!Number.isFinite(y))throw new TypeError('Building coordinates must be finite.');
- const seed=hash2D(x,y,hashIdentifier(building.id));
- const windowLights=Array.from({length:archetype.windows.columns},(_,index)=>
-  hash2D(index,y,seed)<archetype.windows.litChance
- );
+ const windowLit=building.access!=='sealed';
+ const windowLights=Array.from({length:archetype.windows.columns},()=>windowLit);
  return {archetype,windowLights};
 }
