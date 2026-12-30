@@ -227,3 +227,24 @@
 - Road/path/building coordinates, the generation seed, protected routes, gameplay positions, collisions and saves are unchanged.
 - Landscape compatibility remains out of scope. Browser fullscreen stretching remains separately deferred.
 - The owner's physical-device Brave/touch review remains outstanding.
+
+
+## 30 December 2026 — Repository presentation and project identity
+
+### Changed
+
+- Corrected the README's visible status: removed the obsolete saddle-roof/finished-first-pass wording and the incorrect landscape-review gate. It now describes the current shingled-house, dry-road, airborne-rain and street-furniture scene, notes that step 2.6 is next, and links to `https://neon-ashes-game.vercel.app`.
+- Updated step 1.3 in `docs/ROADMAP.md` so future documentation passes maintain both `NOTES.md` and `README.md`, including a real current screenshot and play URL.
+- Updated `NOTES.md` with the current public play address, Vercel project identity and pending step 2.6 status.
+- Renamed the Vercel project to `neon-ashes` and attached the verified `neon-ashes-game.vercel.app` alias. The existing `prompt-game-test.vercel.app` alias remains attached for compatibility. The shorter `neon-ashes.vercel.app` name was unavailable because another Vercel project already owns it.
+
+### Not changed / not checked
+
+- A 412×892 current-game screenshot at tile 7,33 was captured and visually inspected, but could not be transferred into the repository because the Vercel screenshot sandbox became inaccessible during file retrieval. The README therefore still has no embedded screenshot; do not claim this item is complete until the image is committed.
+- GitHub repository homepage metadata still points at the old `prompt-game-test` address; the available GitHub connector can read repository metadata but cannot update it. The README play link and Vercel project name are corrected.
+- The remote branch audit found 45 refs: 41 correspond to merged PRs, one is an untracked duplicate of the merged dry-road branch, and two are closed unmerged PR branches (#18 and #52). PR #52 is the destructive duplicate of merged PR #50; PR #18 is older work superseded by the fresh implementation in merged PR #31. No remote branches were deleted because neither the GitHub connector nor the available shell session exposes an authorized branch-delete operation. Keep `main` and retain PR #18 unless the owner chooses to delete it; the other merged/duplicate/abandoned branches are cleanup candidates.
+- No gameplay/runtime files were changed. No Vercel preview or on-device review was performed for this documentation-only change.
+
+### Open questions
+
+- None for the documentation and project-identity changes that were completed.

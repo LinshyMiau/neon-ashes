@@ -111,10 +111,10 @@ Do this first so later work can be checked.
 - **Do:** check whether root `visual_ref.png` is identical to `docs/reference.png`; if so, remove the root copy. Ask the owner for the two close-up house crops (lit and dark) and save them in `docs/`.
 - **Done when:** one clearly named copy of each reference is in `docs/`.
 
-### 1.3 Honest notes
+### 1.3 Honest project documentation
 
-- **Do:** correct `NOTES.md` against the code. Remove old statements about the fading roof, the old house renderer, facade neon signs, the finished visual pass and the fixed test count.
-- **Done when:** every visual claim can be seen in a screenshot. No game code changes.
+- **Do:** correct `NOTES.md` and `README.md` against the current code and latest reviewed screenshot. Remove obsolete claims about the fading roof, old house renderer, facade neon signs, a finished visual pass, saddle-roof houses and landscape review. Put a current portrait gameplay screenshot near the top of the README, keep the play URL aligned with the Vercel project, and describe only implemented features. Record any remaining visual work and owner decisions accurately.
+- **Done when:** both documents describe the same current project state, the README opens with a real in-game screenshot and a working play link, and every visual claim can be checked against the code or screenshot. No game code changes.
 
 ## Chapter 2: Finish the reference street
 

@@ -4,6 +4,14 @@
 
 ## Current status and next review gate (30 December 2026)
 
+
+## Current presentation and repository identity
+
+- The README's public play link is `https://neon-ashes-game.vercel.app`. The Vercel project is named `neon-ashes`; the older `prompt-game-test.vercel.app` alias remains attached for compatibility.
+- The current demo still has one playable district. Floodline's implemented visual work runs through step 2.5; the upper-road motel/shopfront treatment in step 2.6 remains pending the owner's approval of its proposal.
+- A current 412×892 portrait gameplay capture was taken and inspected for the README, but could not be committed because access to the Vercel screenshot sandbox was denied during file transfer. Do not add a broken image reference; add the capture when the screenshot file can be transferred.
+
+
 - The Floodline implementation slices have merged: [6.1 roofs / PR #32](https://github.com/LinshyMiau/neon-ashes/pull/32), [6.2 dry matte ground / PR #33](https://github.com/LinshyMiau/neon-ashes/pull/33), [6.3 airborne rain / PR #34](https://github.com/LinshyMiau/neon-ashes/pull/34), and [6.4 street details and lighting / PR #35](https://github.com/LinshyMiau/neon-ashes/pull/35). The owner has reviewed the two house exteriors in portrait and says they look good; this records approval of their current exterior presentation.
 - The current Floodline scene draws the specialised hero house with a broad shingled roof, siding, brick base and lit windows; its `copyOf` twin reuses the same house drawing with dark windows/curtains. The street uses dry matte asphalt (no authored puddles or road reflections), two restrained diagonal airborne-rain layers, subtle haze, one separate magenta `BAR` sign, two decorative cyan/magenta vending machines and low-intensity local lighting. Two streetlamp fixtures are also configured.
 - The visual target remains a vertical 9:16 top-down neon-noir street: broad shingled house roofs, siding and brick bases, dark matte ground, crisp pixel shapes, restrained neon and subtle diagonal rain in the air. Do not reintroduce wet-road sheen, puddles or road-aligned reflections. Keep changes palette-driven and deterministic.
