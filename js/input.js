@@ -9,7 +9,7 @@ let moveTimer=null,moveDir=null,movePointerId=null,moveRepeatTimer=null;
 let joystick=null;
 // The neutral zone is deliberately wide so a thumb can rest near centre and stop movement.
 // The touch field covers the whole D-pad; the held direction is shown pressed.
-const STICK_DEAD_ZONE=24,STICK_RADIUS=43,STICK_FIRST_STEP_MS=190,STICK_REPEAT_MS=235;
+const STICK_DEAD_ZONE=24,STICK_RADIUS=43,STICK_FIRST_STEP_MS=120,STICK_REPEAT_MS=235;
 function clearStickMovement(){
  if(moveTimer){clearTimeout(moveTimer);clearInterval(moveTimer);moveTimer=null}
  if(moveRepeatTimer){clearInterval(moveRepeatTimer);moveRepeatTimer=null}
@@ -17,7 +17,7 @@ function clearStickMovement(){
 function queueStickMovement(){
  clearStickMovement();
  if(screen!=='field'||moveDir===null)return;
- // A short first-step pause prevents a tiny touch correction from immediately moving a tile.
+ // Keep a small first-step pause for touch corrections, without making the controls feel sluggish.
  moveTimer=setTimeout(()=>{
   moveTimer=null;
   if(screen!=='field'||moveDir===null)return;

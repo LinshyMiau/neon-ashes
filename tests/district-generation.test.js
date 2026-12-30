@@ -135,3 +135,38 @@ test('invalid generation instructions fail loudly rather than create unsafe cont
  assert.throws(()=>generateDistrictLayout(district,{seed:1,propZones:[{id:'bad',x:0,y:0,w:3,h:3,count:1,kinds:['not-a-prop']}]}),/unknown prop kind/);
  assert.throws(()=>generateDistrictLayout(district,{seed:1,buildingLots:[{x:3,y:3,w:3,h:3}]}),/stable string ID/);
 });
+
+
+test('every generated building has a south-facing entrance when its lot plan requires south',async()=>{
+ const {generateDistrictLayout}=await import('../js/district-generation.js');
+ const district=fixture(),spec=plan();
+ spec.buildingLots=spec.buildingLots.map(lot=>({...lot,doorSides:['south']}));
+ const result=generateDistrictLayout(district,spec);
+ assert.ok(result.generatedBuildings.length>0);
+ for(const building of result.generatedBuildings){
+  assert.equal(building.door.threshold.y,building.y+building.h,building.id+' threshold must be on south edge');
+  assert.equal(building.door.outsideSpawn.y,building.y+building.h+1,building.id+' approach must be south of threshold');
+  assert.equal(building.door.outsideSpawn.x,building.door.threshold.x);
+ }
+});
+
+
+test('a south-facing entrance may use a protected street tile as its outside approach',async()=>{
+ const {generateDistrictLayout}=await import('../js/district-generation.js');
+ const district=fixture();
+ const spec={
+  seed:'SOUTH-APPROACH-01',
+  protectedRoutes:[{id:'frontage-walkway',points:[{x:6,y:12}]}],
+  buildingLots:[{
+   id:'south-frontage',x:4,y:8,w:4,h:3,
+   archetypes:['civic-office'],doorSides:['south']
+  }],
+  propZones:[]
+ };
+ const result=generateDistrictLayout(district,spec);
+ assert.equal(result.generatedBuildings.length,1);
+ const building=result.generatedBuildings[0];
+ assert.deepEqual(building.door.threshold,{x:6,y:11});
+ assert.deepEqual(building.door.outsideSpawn,{x:6,y:12});
+ assert.equal(result.validation.valid,true,result.validation.issues.join('\\n'));
+});
