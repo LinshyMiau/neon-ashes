@@ -133,7 +133,7 @@ export function sceneLightingSurfaces(district,interiorRoom,camera,interior){
  for(const sidewalk of scene.sidewalks||[]){
   add(sidewalk.x*T+camera.offsetX+1,sidewalk.y*T+camera.offsetY+3,
    sidewalk.w*T-2,sidewalk.h*T-6,{
-    material:sidewalk.material||'pavement',wetness:0,response:sidewalk.lightResponse??0.35
+    material:sidewalk.material||'pavement',wetness:sidewalk.wetness??0,response:sidewalk.lightResponse??0.35
    });
  }
  return surfaces;
