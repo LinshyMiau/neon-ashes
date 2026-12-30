@@ -30,7 +30,7 @@ export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='s
 
  const doorCenterX=column*TILE+TILE/2;
  const sideClearance=Math.min(doorCenterX,widthPx-doorCenterX);
- const frameWidth=Math.min(22,sideClearance*2);
+ const frameWidth=columns===3?12:Math.min(22,sideClearance*2);
  const frame={start:doorCenterX-frameWidth/2,end:doorCenterX+frameWidth/2};
  const legacy=widthPx===80&&heightPx===64&&column===2;
  const windows=[];
@@ -69,13 +69,12 @@ export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='s
  const stairLeft=doorCenterX-stairWidth/2;
  const rails=[];
  if(stairWidth<30){
-  const railX=column===0?stairLeft+stairWidth-4:stairLeft;
-  if(railX>=stairLeft&&railX+4<=stairLeft+stairWidth){
-   rails.push({x:railX,side:column===0?'right':'left'});
-  }
+  const railWidth=2;
+  rails.push({x:stairLeft,width:railWidth,side:'left'});
+  rails.push({x:stairLeft+stairWidth-railWidth,width:railWidth,side:'right'});
  }else{
   for(const x of [doorCenterX-15,doorCenterX+11]){
-   if(x>=0&&x+4<=widthPx)rails.push({x,side:x<doorCenterX?'left':'right'});
+   if(x>=0&&x+4<=widthPx)rails.push({x,width:4,side:x<doorCenterX?'left':'right'});
   }
  }
 
