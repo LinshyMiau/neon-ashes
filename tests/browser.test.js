@@ -200,6 +200,7 @@ test('Floodline terrace houses add readable details while preserving the centred
     drawTerraceHouse(40, 40, true);
     const lit = {
       roofHighlight: sample(44, 34),
+      chimneyTop: sample(53, 30),
       windowGlass: sample(54, 84),
       doorPanel: sample(80, 85),
       sign: sample(80, 74),
@@ -225,7 +226,7 @@ test('Floodline terrace houses add readable details while preserving the centred
     return {
       lit, dark,
       colors: {
-        roofHighlight: H.roofHighlight, glassLit: S.glassLit, curtainDark: S.curtainDark,
+        roofHighlight: H.roofHighlight, roofEdge: S.roofEdge, glassLit: S.glassLit, curtainDark: S.curtainDark,
         doorPanel: S.doorPanel, sign: H.signFace, acGrille: H.acGrille,
         acPipe: S.metal, mailbox: H.mailbox, meterFace: H.meterFace, bin: H.bin, step: S.step
       },
@@ -235,6 +236,7 @@ test('Floodline terrace houses add readable details while preserving the centred
   });
   const rgb = hex => hex.slice(1).match(/.{2}/g).map(value => parseInt(value, 16)).join(',');
   assert.equal(result.lit.roofHighlight, rgb(result.colors.roofHighlight), 'shingle highlights should be visible');
+  assert.equal(result.lit.chimneyTop, rgb(result.colors.roofEdge), 'chimneys should now be short stubs below the roof top edge');
   assert.ok(result.lit.windowGlass.split(',').every((channel, i) => Math.abs(Number(channel) - Number(rgb(result.colors.glassLit).split(',')[i])) <= 2), 'lit windows should retain warm glass after glow blending');
   assert.equal(result.dark.windowGlass, rgb(result.colors.curtainDark), 'closed windows should use opaque dark curtains');
   assert.notEqual(result.lit.windowGlass, result.dark.windowGlass, 'lit and dark homes must remain clearly distinct');
@@ -752,21 +754,21 @@ test('Floodline residential street composes connected facades, pavement and junc
   ]);
   assert.deepEqual(result.hydrants, [{id:'east-hydrant',x:27,y:36}]);
   assert.deepEqual(result.utilityPoles, [
-    {id:'west-utility-pole',x:2,y:43},
-    {id:'east-utility-pole',x:29,y:43}
+    {id:'west-utility-pole',x:2,y:46},
+    {id:'east-utility-pole',x:29,y:46}
   ]);
   assert.deepEqual(result.utilityWires, [
     {id:'upper-utility-wire',from:'west-utility-pole',to:'east-utility-pole',slot:0,sag:12},
     {id:'lower-utility-wire',from:'west-utility-pole',to:'east-utility-pole',slot:1,sag:18}
   ]);
   assert.deepEqual(result.hazardStripes, [
-    {id:'west-lower-hazard',x:4,y:43,w:2,h:1},
-    {id:'east-lower-hazard',x:26,y:43,w:2,h:1}
+    {id:'west-lower-hazard',x:4,y:41,w:2,h:1},
+    {id:'east-lower-hazard',x:26,y:41,w:2,h:1}
   ]);
   assert.deepEqual(result.composition.paths, 2);
   assert.deepEqual(result.vendingMachines, [
-    {x:8,y:32,accent:'neonCyan'},
-    {x:22,y:36,accent:'neonMagenta'}
+    {x:20,y:6,accent:'neonCyan'},
+    {x:23,y:6,accent:'neonMagenta'}
   ]);
   assert.equal(result.streetLightCount,13,'two vending glows and two cyan streetlamp pools should supplement the scene lighting');
   await page.evaluate(async () => (await import('/js/draw-world.js')).drawWorld());
@@ -1048,53 +1050,87 @@ test('Map tab masks the old side road wherever the lawn covers it', async () => 
   await context.close();
 });
 
-test('Floodline facades show neon signage and lit vending machines', async () => {
+test('Floodline upper frontage renders readable neon, dark sealed windows, AC detail and both vending machines', async () => {
   const { context, page, errors } = await openGamePage();
   const result = await page.evaluate(async () => {
-    const [{ drawStreetComposition, drawProps }, { getCurrentDistrict }, { ctx }, { PALETTE }] = await Promise.all([
+    const [{ drawBuilding, drawStreetComposition, drawProps }, { getCurrentDistrict }, { ctx }, { PALETTE }] = await Promise.all([
       import('/js/draw-environment.js'),
       import('/js/districts.js'),
       import('/js/config.js'),
       import('/js/render-theme.js')
     ]);
     const district = getCurrentDistrict();
-    const sample = (x,y) => Array.from(ctx.getImageData(Math.round(x*2),Math.round(y*2),1,1).data.slice(0,3)).join(',');
-    ctx.save();
-    const viewOffsetY = 26*16 - 12;
-    const renderStreetWindow = offsetX => {
+    const upperBuildings = district.buildings.filter(building => building.y === 2);
+    const kiosk = upperBuildings.find(building => building.name === 'North Power Kiosk');
+    const motel = upperBuildings.find(building => building.name === 'North Market Hall');
+    const depot = upperBuildings.find(building => building.name === 'East Transit Depot');
+    if (!kiosk || !motel || !depot) throw new Error('The fixed upper frontage buildings are missing');
+    const sample = (x,y) => Array.from(ctx.getImageData(Math.round(x*2),Math.round(y*2),1,1).data.slice(0,3));
+    const renderWindow = offsetX => {
       ctx.setTransform(2,0,0,2,0,0);
       ctx.clearRect(0,0,320,224);
-      ctx.translate(-offsetX,-viewOffsetY);
+      ctx.translate(-offsetX,0);
       drawStreetComposition(district);
+      upperBuildings.forEach(building => drawBuilding(building));
       drawProps(district);
     };
-    const wallTop = 26*16 + 4*16 - 18;
-    const wallBottom = 26*16 + 4*16 - 4;
-    renderStreetWindow(0);
-    const pixels = {
-      cyanMachine: sample(8*16+7,32*16+4-viewOffsetY)
+    renderWindow(0);
+    const frontage = {
+      shopCyanSign: sample(20,67),
+      shopMagentaSign: sample(51,67),
+      motelHorizontalSign: sample(146,42),
+      motelVerticalSign: sample(195,55),
+      motelUnlitWindow: sample(154,61),
+      kioskDisplayWindow: sample(30,55)
     };
-    renderStreetWindow(64);
-    pixels.eastSign = sample(195.5-64,450-viewOffsetY);
-    pixels.magentaMachine = sample(22*16+7-64,36*16+4-viewOffsetY);
-    const expected = {
-      eastSign: PALETTE.neonMagenta,
-      cyanMachine: PALETTE.neonCyan,
-      magentaMachine: PALETTE.neonMagenta
-    };
+    renderWindow(256);
+    frontage.cyanMachine = sample(20*16+7-256,6*16+4);
+    frontage.magentaMachine = sample(23*16+7-256,6*16+4);
     ctx.restore();
-    return {pixels,expected};
+    return {
+      frontage,
+      expected: {
+        cyan: PALETTE.neonCyan,
+        magenta: PALETTE.neonMagenta,
+        unlitWindow: PALETTE.exterior.buildings.unlitWindow
+      },
+      buildings: upperBuildings.map(({id,x,y,w,h,archetype,access,door,room}) => ({
+        id,x,y,w,h,archetype,access,door:door.threshold,hasRoom:!!room
+      })),
+      vending: district.props.filter(prop => prop.kind === 'vendingMachine')
+        .map(({x,y,accent}) => ({x,y,accent})),
+      vendingLights: district.rendering.lighting.lights
+        .filter(light => (light.x === 20*16+8 && light.y === 6*16+8) ||
+          (light.x === 23*16+8 && light.y === 6*16+8))
+        .map(({x,y,color}) => ({x,y,color})),
+      gapClutter: district.props.filter(prop => prop.x >= 14 && prop.x <= 26 && prop.y <= 5)
+    };
   });
   const rgb = hex => hex.slice(1).match(/.{2}/g).map(value => parseInt(value,16));
-  for (const key of Object.keys(result.expected)) {
-    const actual = result.pixels[key].split(',').map(Number);
-    const expected = rgb(result.expected[key]);
-    assert.equal(actual.length,3,key+' should produce an RGB pixel');
-    assert.ok(actual.every((channel,index) => Math.abs(channel-expected[index])<=1),
-      key+' pixel '+actual.join(',')+' should match palette '+expected.join(','));
+  for (const key of ['shopCyanSign','motelVerticalSign','cyanMachine']) {
+    assert.deepEqual(result.frontage[key],rgb(result.expected.cyan),key+' should use the cyan neon palette');
   }
-  await page.evaluate(async () => (await import('/js/draw-world.js')).drawWorld());
-  assert.deepEqual(errors,[],'the full Floodline scene must render without browser exceptions');
+  for (const key of ['shopMagentaSign','motelHorizontalSign','magentaMachine']) {
+    assert.deepEqual(result.frontage[key],rgb(result.expected.magenta),key+' should use the magenta neon palette');
+  }
+  for (const key of ['motelUnlitWindow','kioskDisplayWindow']) {
+    assert.deepEqual(result.frontage[key],rgb(result.expected.unlitWindow),key+' should remain dark while the building is sealed');
+  }
+  assert.deepEqual(result.buildings,[
+    {id:'generated:floodline-09:north-west-market',x:8,y:2,w:5,h:4,archetype:'neon-motel',access:'sealed',door:{x:10,y:6},hasRoom:false},
+    {id:'generated:floodline-09:north-west-kiosk',x:1,y:2,w:3,h:4,archetype:'neon-shopfront',access:'sealed',door:{x:2,y:6},hasRoom:false},
+    {id:'generated:floodline-09:north-east-depot',x:28,y:2,w:3,h:4,archetype:'civic-office',access:'sealed',door:{x:29,y:6},hasRoom:false}
+  ]);
+  assert.deepEqual(result.vending,[
+    {x:20,y:6,accent:'neonCyan'},
+    {x:23,y:6,accent:'neonMagenta'}
+  ]);
+  assert.deepEqual(result.vendingLights,[
+    {x:328,y:104,color:'neonCyan'},
+    {x:376,y:104,color:'neonMagenta'}
+  ],'the vending-machine light pools should follow their relocated fixtures');
+  assert.deepEqual(result.gapClutter,[],'the motel display gap should stay clear of random clutter');
+  assert.deepEqual(errors,[],'the upper storefronts must render without browser exceptions');
   await context.close();
 });
 

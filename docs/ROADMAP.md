@@ -147,11 +147,12 @@ The two houses are the first pass. Everything around them is still far from the 
 
 ### 2.6 Neon shopfronts across the upper road
 
-- **Do:** first propose how the reference’s motel and vending-machine frontage fits the existing buildings there, and wait for approval. Restyle; do not move gameplay buildings.
-- **Done when:** enterable ones are lit, closed ones are dark, and vertical neon signs are readable.
+- **Do:** restyle the existing North Power Kiosk as a compact neon shopfront and the North Market Hall as a motel; retain the East Transit Depot as a dark sealed building. Add readable vertical neon, the motel's horizontal MOTEL panel and exterior AC unit, and relocate only the two existing decorative vending machines into the gap east of the motel. Do not move gameplay buildings or change the generation seed.
+- **Done when:** enterable buildings are lit, sealed buildings are dark, the vertical/horizontal signs are readable, and the two vending machines occupy the upper frontage. Implementation is complete; proceed to the separate portrait owner review in step 2.7.
 
 ### 2.7 Owner review
 
+- **Implemented portrait polish requested by the owner:** simplify both terrace-house roofs and shorten their chimneys to match the lit/unlit crop references; move utility wires into the clear lower street band and lift the corner hazard panels so they are visible without crossing house paths or Kira. Implementation is complete; the owner's final portrait review remains the acceptance gate.
 - **Do:** ask the owner to check the preview in mobile Brave in portrait. Landscape compatibility is explicitly out of scope under the current owner decision; do not add landscape fixes or require a landscape review unless the owner changes this scope.
 - **Done when:** the owner says the portrait street looks right. Do not start Chapter 3 before this.
 

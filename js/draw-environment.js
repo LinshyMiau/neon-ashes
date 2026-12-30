@@ -157,6 +157,46 @@ function drawNeonSign({x,y,letters,color}){
  [...letters].forEach((letter,i)=>text(letter,nx+4.5,ny+7+i*6,tone,6,'center'));
 }
 
+function drawStorefrontNeonSign(sign,px,py){
+ const tone=paletteColor(sign.color,S.lampWarm),x=px+sign.x,y=py+sign.y;
+ if(sign.orientation==='horizontal'){
+  const width=sign.width||sign.letters.length*6+8,height=10;
+  glowRect(x+1,y+1,width-2,height-2,tone,9,0.32);
+  rect(x,y,width,height,B.facadeShadow);
+  rect(x,y,width,1,tone);rect(x,y+height-1,width,1,tone);
+  rect(x,y,1,height,tone);rect(x+width-1,y,1,height,tone);
+  text(sign.letters,x+width/2,y+height-2,tone,6,'center');
+  return;
+ }
+ const width=9,height=sign.letters.length*6+3;
+ glowRect(x+1,y+1,width-2,height-2,tone,9,0.32);
+ rect(x,y,width,height,B.facadeShadow);
+ rect(x,y,width,1,tone);rect(x,y+height-1,width,1,tone);
+ rect(x,y,1,height,tone);rect(x+width-1,y,1,height,tone);
+ [...sign.letters].forEach((letter,index)=>text(letter,x+width/2,y+7+index*6,tone,6,'center'));
+}
+
+function drawStorefrontDetails(frontage,px,py,buildingLit,style){
+ if(frontage.displayWindow){
+  const {x,y,w,h}=frontage.displayWindow,fill=buildingLit?style.window:B.unlitWindow;
+  rect(px+x-2,py+y-2,w+4,h+4,B.windowFrame);
+  rect(px+x,py+y,w,h,fill);
+  rect(px+x+Math.floor(w/2),py+y,1,h,B.windowMullion);
+  rect(px+x,py+y+Math.floor(h/2),w,1,B.windowCrossbar);
+  rect(px+x-2,py+y+h+1,w+4,2,B.windowSill);
+ }
+ if(frontage.acUnit){
+  const unit=frontage.acUnit,x=px+unit.x,y=py+unit.y,w=unit.w||16,h=unit.h||10;
+  rect(x-1,y-1,w+2,h+2,B.facadeShadow);
+  rect(x,y,w,h,B.metal);
+  rect(x+1,y+1,w-2,h-2,B.windowFrame);
+  for(let vent=0;vent<4;vent++)rect(x+3+vent*3,y+2,1,h-4,B.metal);
+  rect(x+2,y+h-2,w-4,1,B.windowSill);
+  rect(x+w-4,y+h,2,4,B.metal);
+ }
+ (frontage.neonSigns||[]).forEach(sign=>drawStorefrontNeonSign(sign,px,py));
+}
+
 function drawLawn(lawn){
  const x=lawn.x*T,y=lawn.y*T,w=lawn.w*T,h=lawn.h*T;
  rect(x,y,w,h,S.lawn);
@@ -286,8 +326,8 @@ function drawStreetUtilityWire(wire,poles){
  ctx.save();
  ctx.lineCap='round';
  ctx.lineJoin='round';
- drawStroke(S.utilityWireShadow,3);
- drawStroke(S.utilityWire,1);
+ drawStroke(S.utilityWireShadow,4);
+ drawStroke(S.utilityWire,2);
  ctx.restore();
 }
 
@@ -525,7 +565,9 @@ export function drawBuilding(b,options={}){
  const facadeBounds={x:px+4,y:py+11,w:bw-8,h:bh-20};
  archetype.facade.forEach(feature=>drawFacadeFeature(feature,facadeBounds));
 
- const windowY=northEntry?py+bh-15:py+15;
+ const windowY=archetype.frontage?.windowY!==undefined
+  ?py+archetype.frontage.windowY
+  :(northEntry?py+bh-15:py+15);
  const columns=archetype.windows.columns;
  const usableWidth=bw-18;
  for(let index=0;index<columns;index++){
@@ -574,6 +616,7 @@ export function drawBuilding(b,options={}){
  rect(px+bw-20,py+7,11,2,B.facadeMark);
  rect(px+4,py+bh-8,2,2,B.accent);
  rect(px+bw-6,py+bh-8,2,2,B.accent);
+ if(archetype.frontage)drawStorefrontDetails(archetype.frontage,px,py,b.access!=='sealed',style);
 }
 
 function drawProp(prop){
