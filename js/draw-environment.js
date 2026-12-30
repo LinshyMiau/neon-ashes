@@ -307,7 +307,7 @@ function drawStreetUtilityPole(pole){
 
 function drawStreetHazardStripes(feature){
  const x=feature.x*T,y=feature.y*T,w=feature.w*T;
- const plateY=y+4,plateHeight=8;
+ const plateY=y+1,plateHeight=14;
  rect(x+1,plateY,w-2,plateHeight,S.hazardStripe.shadow);
  rect(x+2,plateY+1,w-4,plateHeight-2,S.hazardStripe.yellow);
  for(let offset=5;offset+8<w-3;offset+=9){

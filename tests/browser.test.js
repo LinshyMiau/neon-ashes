@@ -752,16 +752,16 @@ test('Floodline residential street composes connected facades, pavement and junc
   ]);
   assert.deepEqual(result.hydrants, [{id:'east-hydrant',x:27,y:36}]);
   assert.deepEqual(result.utilityPoles, [
-    {id:'west-utility-pole',x:2,y:36},
-    {id:'east-utility-pole',x:29,y:36}
+    {id:'west-utility-pole',x:2,y:43},
+    {id:'east-utility-pole',x:29,y:43}
   ]);
   assert.deepEqual(result.utilityWires, [
     {id:'upper-utility-wire',from:'west-utility-pole',to:'east-utility-pole',slot:0,sag:12},
     {id:'lower-utility-wire',from:'west-utility-pole',to:'east-utility-pole',slot:1,sag:18}
   ]);
   assert.deepEqual(result.hazardStripes, [
-    {id:'west-lower-hazard',x:4,y:37,w:2,h:1},
-    {id:'east-lower-hazard',x:26,y:37,w:2,h:1}
+    {id:'west-lower-hazard',x:4,y:43,w:2,h:1},
+    {id:'east-lower-hazard',x:26,y:43,w:2,h:1}
   ]);
   assert.deepEqual(result.composition.paths, 2);
   assert.deepEqual(result.vendingMachines, [

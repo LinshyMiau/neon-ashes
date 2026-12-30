@@ -210,8 +210,8 @@
 
 ### Changed
 
-- Added two decorative utility poles on the lower pavement, connected by two fixed, visibly sagging overhead wire spans.
-- Added two compact yellow-and-dark diagonal hazard panels at the lower pavement corners.
+- Added two decorative utility poles at the lower edge of Floodline's world (street row 43), connected by two fixed, visibly sagging overhead wire spans.
+- Added two larger yellow-and-dark diagonal hazard panels at the lower road's left and right corners. Their rectangles end before the next tile row, keeping them clear of the generated south-edge props.
 - Kept utility poles, cables and hazard panels in the street-composition drawing pass, before the actor pass, so Kira remains drawn above the cables. The fixtures are cosmetic and do not enter collision, interaction, movement, saves or generated placement.
 - Added dedicated streetscape palette ramps. Extended descriptor validation for unique pole/wire/stripe IDs, in-world positions, declared pole endpoints, wire slots and bounded sag.
 - Added schema regressions and browser pixel checks for the authored fixture configuration and palette-driven drawing. Bumped the offline fallback cache from v31 to v32.
