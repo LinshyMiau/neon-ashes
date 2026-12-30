@@ -76,9 +76,11 @@ function drawReflections(profile,district,interior){
 
 export function sceneLightingSurfaces(district,interiorRoom,camera,interior){
  const surfaces=[];
+ const viewportWidth=camera?.viewport?.width??W;
+ const viewportHeight=camera?.viewport?.height??H;
  const add=(x,y,width,height,options={})=>{
   if(![x,y,width,height].every(Number.isFinite)||width<=0||height<=0)return;
-  if(x+width<=0||y+height<=0||x>=W||y>=H)return;
+  if(x+width<=0||y+height<=0||x>=viewportWidth||y>=viewportHeight)return;
   surfaces.push({
    x,y,width,height,material:options.material||'asphalt',
    wetness:options.wetness??0,response:options.response??1

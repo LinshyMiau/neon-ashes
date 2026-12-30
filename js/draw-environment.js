@@ -1,6 +1,6 @@
 import {H,T,W,WORLD_COLS,WORLD_ROWS,ctx} from './config.js';
 import {getCurrentDistrict} from './districts.js';
-import {frame,noise,poly,rect,text,glowRect} from './draw-primitives.js';
+import {animationTime,noise,poly,rect,text,glowRect} from './draw-primitives.js';
 import {drawTerraceHouse} from './draw-house.js';
 import {PALETTE,paletteColor} from './render-theme.js';
 import {drawMaterialSurface} from './draw-textures.js';
@@ -44,6 +44,8 @@ export function drawRain(options = {}) {
  if(![speedX,speedY,opacity,length,slant,strokeWidth,seed].every(Number.isFinite))throw new TypeError('Rain options must be finite numbers.');
  if(!count||opacity<=0)return 0;
  const spanX=W+Math.abs(slant)+2,spanY=H+length+2;
+ const elapsedFrames=animationTime*60;
+ const seedValue=Math.trunc(seed);
  ctx.save();
  ctx.globalAlpha*=Math.max(0,Math.min(1,opacity));
  ctx.strokeStyle=options.color||E.rain;
@@ -51,8 +53,10 @@ export function drawRain(options = {}) {
  ctx.lineCap='butt';
  ctx.beginPath();
  for(let i=0;i<count;i++){
-  const rawX=i*47+seed*19+frame*speedX;
-  const rawY=i*29+seed*13+frame*speedY;
+  const startX=positionHash(i,seedValue,0x45d9f3b)/4294967296*spanX;
+  const startY=positionHash(i,seedValue,0x27d4eb2d)/4294967296*spanY;
+  const rawX=startX+elapsedFrames*speedX;
+  const rawY=startY+elapsedFrames*speedY;
   const x=((rawX%spanX)+spanX)%spanX-Math.max(0,slant);
   const y=((rawY%spanY)+spanY)%spanY-length;
   ctx.moveTo(Math.round(x),Math.round(y));

@@ -4,7 +4,7 @@
 import {ctx} from './config.js';
 import {MATERIALS,PALETTE, rgba} from './render-theme.js';
 import {clamp} from './render-math.js';
-import {frame, radialGlow, vignette as drawVignette} from './draw-primitives.js';
+import {animationTime, radialGlow, vignette as drawVignette} from './draw-primitives.js';
 
 export function drawLightingPass({
   width,
@@ -32,9 +32,15 @@ export function drawLightingPass({
     }
     const material=MATERIALS[surface.material];
     if(!material)throw new RangeError('Unknown lit surface material: '+String(surface.material));
+    const boundedWetness=clamp(wetness,0,1),boundedResponse=clamp(response,0,1);
+    const strength=material.reflectivity*(0.38+0.62*(1-material.roughness))*
+      (0.55+0.45*boundedWetness)*boundedResponse;
     return {x,y,width:surfaceWidth,height:surfaceHeight,material,
-      wetness:clamp(wetness,0,1),response:clamp(response,0,1)};
-  });
+      wetness:boundedWetness,response:boundedResponse,strength};
+  }).filter(surface=>
+    surface.strength>=0.008&&surface.x+surface.width>0&&surface.y+surface.height>0&&
+    surface.x<w&&surface.y<h
+  );
 
   const ambient = clamp(ambientOpacity, 0, 1);
   const edgeDarkening = clamp(vignetteOpacity, 0, 1);
@@ -56,28 +62,31 @@ export function drawLightingPass({
     const pulse = clamp(light.pulse ?? 0, 0, 0.3);
     const pulseSpeed = clamp(light.pulseSpeed ?? 0.035, 0, 0.2);
     const phase = Number.isFinite(Number(light.phase)) ? Number(light.phase) : index * 1.7;
-    const intensity = clamp(baseIntensity * (1 + Math.sin(frame * pulseSpeed + phase) * pulse), 0, 1);
+    const intensity = clamp(baseIntensity * (1 + Math.sin(animationTime * 60 * pulseSpeed + phase) * pulse), 0, 1);
     const haloScale = clamp(light.haloScale ?? 1.55, 1, 3);
     const haloOpacity = clamp(light.haloOpacity ?? 0.12, 0, 0.35);
     const color = light.color || PALETTE.neonCyan;
+    const outerRadius=radius*(haloOpacity>0&&haloScale>1?haloScale:1);
+    if(x+outerRadius<=0||y+outerRadius<=0||x-outerRadius>=w||y-outerRadius>=h)continue;
 
     if (haloOpacity > 0 && haloScale > 1) {
       radialGlow(x, y, radius * haloScale, color, intensity * haloOpacity);
     }
     radialGlow(x, y, radius, color, intensity);
-    // Retain broad illumination, then add a quieter response clipped to configured
-    // surfaces. Roughness damps the effect; optional wetness can increase it.
+    // Only clip a material response when this light can touch the visible surface.
     for(const surface of normalizedSurfaces){
       const material=surface.material;
-      const strength=material.reflectivity*(0.38+0.62*(1-material.roughness))*
-        (0.55+0.45*surface.wetness)*surface.response;
-      if(strength<0.008)continue;
+      const surfaceRadius=radius*(0.72+material.roughness*0.38);
+      const nearestX=Math.max(surface.x,Math.min(x,surface.x+surface.width));
+      const nearestY=Math.max(surface.y,Math.min(y,surface.y+surface.height));
+      const dx=x-nearestX,dy=y-nearestY;
+      if(dx*dx+dy*dy>surfaceRadius*surfaceRadius)continue;
       ctx.save();
       try{
         ctx.beginPath();
         ctx.rect(surface.x,surface.y,surface.width,surface.height);
         ctx.clip();
-        radialGlow(x,y,radius*(0.72+material.roughness*0.38),color,intensity*strength*0.55);
+        radialGlow(x,y,surfaceRadius,color,intensity*surface.strength*0.55);
       }finally{
         ctx.restore();
       }

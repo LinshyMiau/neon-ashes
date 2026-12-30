@@ -58,6 +58,13 @@ export function vignette(width,height,alpha=0.42){
 
 export function noise(x,y){return ((x*17+y*31+x*y*7)%11)}
 
-// Animation frame counter, advanced by the main loop.
+// Animation time is accumulated in seconds, independent of display refresh rate.
+// Keep a frame counter for non-time-based render bookkeeping and tests.
 export let frame=0;
-export function advanceFrame(){frame++}
+export let animationTime=0;
+export function advanceFrame(deltaSeconds=1/60){
+ const delta=Number(deltaSeconds);
+ if(!Number.isFinite(delta)||delta<0)throw new TypeError('Animation delta must be a non-negative finite number.');
+ frame++;
+ animationTime+=delta;
+}
