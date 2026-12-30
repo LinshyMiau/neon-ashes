@@ -174,7 +174,7 @@ The “Current door data” column records the existing map before Chapter 3 con
 ### 3.3 Former north-door closed buildings — convert to south
 
 - **Do:** convert the six currently north-door closed buildings (`mid-west-workshop`, `lower-west-housing`, `mid-west-housing`, `lower-west-substation`, `lower-east-market` and `south-east-storage`) to south-facing entrances, one size per pull request. Update door coordinates and any associated approach/path, collision and interaction handling needed; remove their labels.
-- Keep building IDs, positions and footprints stable. Inspect how door positions interact with persisted saves before changing coordinates; do not change the save format without asking the owner.
+- Convert the door data directly to the south-facing layout. Old local saves and offline caches are disposable at this development stage: do not add migrations, compatibility shims or cache-preservation work for them. Reset or version the current save/cache cleanly when necessary.
 - **Done when:** all six entrances face south, every building is dark and clearly has no usable lit entrance, and collision/INTERACT/save behaviour is verified.
 
 ### 3.4 Landmarks
