@@ -192,9 +192,12 @@
 
 ### Validation
 
-- Local syntax checks passed; asset validation passed (37 imported modules / 37 runtime assets).
+- Local JavaScript syntax checks, `git diff --check`, and `npm run validate:assets` passed (37 imported module files and 37 runtime assets against 41 offline precache entries).
 - The non-browser Node suite passed: 70 tests, 0 failures.
-- Browser integration tests and visual screenshot review are pending GitHub CI and the Vercel preview. The Vercel sandbox used for local work did not include the shared libraries required to launch Chromium.
+- GitHub Actions PR validation run #148 completed successfully. Its `validate` job passed Chromium installation, JavaScript syntax checks, gameplay and browser integration tests, and offline-cache validation.
+- Captured the portrait street with `tools/screenshot.mjs` at tile 7,33 (412×892 viewport, 2× device scale) and captured a second focused view at tile 24,35. Inspected both captures side by side with `docs/reference.png`; the two manholes and red hydrant are visible, with no apparent overlap with the existing road crossing, houses, paths or Kira.
+- The PR Vercel preview for commit `e05a8342243dc9ecaad990d535103ff81bfdaee7` reached READY.
+
 
 ### Not changed / not reviewed
 
