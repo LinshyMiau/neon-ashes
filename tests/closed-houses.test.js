@@ -19,15 +19,18 @@ test.after(async()=>{
 });
 async function openGame(){
  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
- const page=await context.newPage(),errors=[];
- page.on('pageerror',error=>errors.push(error.message));
+ const page=await context.newPage(),errors=[],consoleErrors=[];
+ page.on('pageerror',error=>errors.push(error.stack||error.message));
+ page.on('console',message=>{
+  if(message.type()==='error')consoleErrors.push(message.text());
+ });
  await page.goto(baseURL+'/',{waitUntil:'domcontentloaded'});
  await page.locator('#whereText').waitFor({state:'visible'});
- return {context,page,errors};
+ return {context,page,errors,consoleErrors};
 }
 
 test('Step 3.2 houses keep their footprints and use sealed south-door house records',async()=>{
- const {context,page,errors}=await openGame();
+ const {context,page,errors,consoleErrors}=await openGame();
  const result=await page.evaluate(async()=>{
   const [{getDistrictById,DISTRICT_GENERATION_PLANS},{validateBuildingArchitecture,resolveBuildingArchetype},{validateDistrictLayout}]=await Promise.all([
    import('/js/district-data.js'),
@@ -58,6 +61,7 @@ test('Step 3.2 houses keep their footprints and use sealed south-door house reco
   return {targets,layoutValid:validation.valid,issues:validation.issues};
  });
  assert.deepEqual(errors,[],'page should not raise module/runtime errors');
+ assert.deepEqual(consoleErrors,[],'page should not log browser console errors');
  assert.deepEqual(result.targets.map(item=>item.footprint),[[18,37,5,4],[28,2,3,4]]);
  assert.deepEqual(result.targets.map(item=>item.access),['sealed','sealed']);
  assert.deepEqual(result.targets.map(item=>item.archetype),['floodline-street-house','floodline-street-house']);
@@ -116,6 +120,7 @@ test('Step 3.2 houses render opaque curtains and distinct small roof-vent offset
    doorPanel:rgb(PALETTE.exterior.streetscape.doorPanel),vent:rgb(PALETTE.exterior.streetscape.metal)};
  });
  assert.deepEqual(errors,[],'page should not raise module/runtime errors');
+ assert.deepEqual(consoleErrors,[],'page should not log browser console errors');
  assert.deepEqual(result.measurements.map(item=>item.size),['5x4','3x4']);
  for(const item of result.measurements){
   assert.equal(item.curtain,result.curtain,item.size+' sealed house windows should be opaque and dark');
@@ -123,5 +128,41 @@ test('Step 3.2 houses render opaque curtains and distinct small roof-vent offset
   assert.equal(item.vent,result.vent,item.size+' roof vent should sit at its configured variant offset');
   assert.notEqual(item.oppositeVent,result.vent,item.size+' should not use the other house vent position');
  }
+ await context.close();
+});
+
+test('the game field canvas paints in a real Chromium browser',async()=>{
+ const {context,page,errors,consoleErrors}=await openGame();
+ await page.waitForFunction(()=>{
+  const canvas=document.getElementById('screen');
+  const context=canvas?.getContext('2d');
+  if(!context||!canvas.width||!canvas.height)return false;
+  const {data}=context.getImageData(0,0,canvas.width,canvas.height);
+  let paintedPixels=0;
+  const colors=new Set();
+  for(let i=0;i<data.length;i+=16){
+   if(data[i+3]===0)continue;
+   paintedPixels++;
+   colors.add(data[i]+','+data[i+1]+','+data[i+2]);
+  }
+  return paintedPixels>500&&colors.size>16;
+ },null,{timeout:10000});
+ const metrics=await page.evaluate(()=>{
+  const canvas=document.getElementById('screen');
+  const context=canvas.getContext('2d');
+  const {data}=context.getImageData(0,0,canvas.width,canvas.height);
+  let paintedPixels=0;
+  const colors=new Set();
+  for(let i=0;i<data.length;i+=16){
+   if(data[i+3]===0)continue;
+   paintedPixels++;
+   colors.add(data[i]+','+data[i+1]+','+data[i+2]);
+  }
+  return {width:canvas.width,height:canvas.height,paintedPixels,sampledColors:colors.size};
+ });
+ assert.deepEqual(errors,[],'game startup should not raise JavaScript exceptions');
+ assert.deepEqual(consoleErrors,[],'game startup should not log browser console errors');
+ assert.ok(metrics.paintedPixels>500,'game canvas should contain rendered pixels');
+ assert.ok(metrics.sampledColors>16,'game canvas should contain varied rendered colours');
  await context.close();
 });
