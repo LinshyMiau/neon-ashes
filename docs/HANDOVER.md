@@ -298,3 +298,31 @@
 ### Not checked
 
 - Owner's physical-device mobile Brave/touch review remains outstanding; automated portrait screenshots do not replace it. Landscape compatibility remains out of scope, and the separate fullscreen-stretch issue remains deferred.
+
+
+## 30 December 2026 — Step 3.1: Flexible house drawing
+
+### Changed
+
+- Generalised `drawTerraceHouse()` to accept width and height in logical pixels. Its original 80×64 reference composition is unchanged at the 5×4 footprint; other footprints scale the same roof, walls, windows, door, fittings and centred stair run. Window and porch glow blur scales with the smaller axis.
+- Updated `drawBuilding()` to pass each street-house building's actual pixel dimensions to the shared renderer.
+- Added a browser regression that sends synthetic 3×3 and 3×4 sealed houses through the real `drawBuilding()` path, checking opaque curtains, door/stair centring, and canvas-transform restoration. Existing 5×4 pixel assertions remain in place.
+- Bumped the service-worker offline cache from neon-ashes-v33 to neon-ashes-v34; the precache asset list is unchanged.
+- The owner accepted the Step 2.7 portrait presentation and authorised Chapter 3 on 30 December 2026. Landscape compatibility remains out of scope.
+
+### Validation
+
+- Node 22.24.0: `npm test` — 107 passed, 0 failed, including browser integration and the new 3×3 / 3×4 house-footprint regression.
+- `npm run validate:assets` passed: 1 module entry point, 37 imported module files and 37 runtime assets validated against 41 offline precache entries. The new renderer uses an existing runtime module, so the precache asset list is unchanged.
+- JavaScript syntax checks and `git diff --check` passed.
+- Captured the portrait street before and after the change at tile (7,33), 412×892 viewport, 2× device scale. Inspected the captures side by side; both existing 5×4 house exteriors retain their composition, entrance alignment, roof and fittings. The browser regression also preserves the existing 5×4 pixel assertions.
+- The exact PR commit's GitHub Actions result and Vercel preview are to be checked after the branch is pushed.
+
+### Not checked
+
+- No physical-device Brave/touch review was performed in this session.
+- The PR preview has not yet been visually reviewed.
+
+### Open questions
+
+- None for Step 3.1.

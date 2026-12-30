@@ -152,9 +152,9 @@ The two houses are the first pass. Everything around them is still far from the 
 
 ### 2.7 Owner review
 
-- **Implemented portrait polish requested by the owner:** simplify both terrace-house roofs and shorten their chimneys to match the lit/unlit crop references; move utility wires into the clear lower street band and lift the corner hazard panels so they are visible without crossing house paths or Kira. Implementation is complete; the owner's final portrait review remains the acceptance gate.
-- **Do:** ask the owner to check the preview in mobile Brave in portrait. Landscape compatibility is explicitly out of scope under the current owner decision; do not add landscape fixes or require a landscape review unless the owner changes this scope.
-- **Done when:** the owner says the portrait street looks right. Do not start Chapter 3 before this.
+- **Implemented portrait polish requested by the owner:** simplify both terrace-house roofs and shorten their chimneys to match the lit/unlit crop references; move utility wires into the clear lower street band and lift the corner hazard panels so they are visible without crossing house paths or Kira. Implementation is complete.
+- **Owner acceptance (30 December 2026):** the owner accepted the portrait presentation and authorised Chapter 3. Landscape compatibility remains explicitly out of scope. A physical-device Brave/touch review has not been reported as completed and is not represented as having been performed.
+- **Done when:** the owner says the portrait street looks right (completed 30 December 2026).
 
 ## Chapter 3: The other buildings
 
@@ -162,8 +162,8 @@ Most buildings are still flat grey boxes. Do **one building type per pull reques
 
 ### 3.1 Flexible house drawing
 
-- **Do:** let the house renderer take other widths and heights while the 5×4 house looks exactly as before.
-- **Done when:** before and after screenshots of the twin houses match.
+- **Do:** let the shared house renderer take the actual width and height of a building. Preserve the 5×4 reference house at its original 80×64 logical-pixel geometry; scale the same composition for other footprints.
+- **Done when:** before and after screenshots of the twin houses match, and 3×3 / 3×4 footprints render with a centred south-facing entrance. **Implemented 30 December 2026.**
 
 ### 3.2 Closed homes
 

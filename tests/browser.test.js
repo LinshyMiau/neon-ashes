@@ -261,6 +261,84 @@ test('Floodline terrace houses add readable details while preserving the centred
   await context.close();
 });
 
+test('terrace-house renderer fits 3x3 and 3x4 building footprints and centres the entrance', async () => {
+  const { context, page } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{ drawBuilding }, { buildings }, { ctx }, { PALETTE }] = await Promise.all([
+      import('/js/draw-environment.js'),
+      import('/js/districts.js'),
+      import('/js/config.js'),
+      import('/js/render-theme.js')
+    ]);
+    const template = buildings.find(building => building.id === 2);
+    if (!template) throw new Error('Floodline hero house is missing');
+    const S = PALETTE.exterior.streetscape;
+    const makeHouse = (id, x, y, w, h) => {
+      const doorX = x + Math.floor(w / 2);
+      return {
+        ...template,
+        id, x, y, w, h,
+        access: 'sealed',
+        door: {
+          ...template.door,
+          threshold: { x: doorX, y: y + h },
+          outsideSpawn: { x: doorX, y: y + h + 1 }
+        }
+      };
+    };
+    const sample = (x, y) => Array.from(
+      ctx.getImageData(Math.round(x * 2), Math.round(y * 2), 1, 1).data.slice(0, 3)
+    ).join(',');
+    ctx.save();
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    const before = ctx.getTransform();
+    ctx.clearRect(0, 0, 320, 224);
+
+    const houses = [
+      makeHouse('test:house-3x3', 2, 3, 3, 3),
+      makeHouse('test:house-3x4', 12, 3, 3, 4)
+    ];
+    houses.forEach(house => drawBuilding(house, { lit: false }));
+    const measurements = houses.map(house => {
+      const scaleX = house.w / 5;
+      const scaleY = house.h / 4;
+      const px = house.x * 16;
+      const py = house.y * 16;
+      const centreX = px + 40 * scaleX;
+      return {
+        size: house.w + 'x' + house.h,
+        doorPanel: sample(centreX, py + 45 * scaleY),
+        step: sample(centreX, py + 71 * scaleY),
+        darkWindow: sample(px + 15 * scaleX, py + 42 * scaleY)
+      };
+    });
+    const after = ctx.getTransform();
+    ctx.restore();
+    return {
+      measurements,
+      expected: {
+        doorPanel: S.doorPanel,
+        step: S.step,
+        darkWindow: S.curtainDark
+      },
+      transformRestored: [
+        before.a === after.a, before.b === after.b, before.c === after.c,
+        before.d === after.d, before.e === after.e, before.f === after.f
+      ].every(Boolean)
+    };
+  });
+
+  const rgb = hex => hex.slice(1).match(/.{2}/g).map(value => parseInt(value, 16)).join(',');
+  assert.deepEqual(result.measurements.map(item => item.size), ['3x3', '3x4']);
+  for (const item of result.measurements) {
+    assert.equal(item.doorPanel, rgb(result.expected.doorPanel), item.size + ' door should remain centred and visible');
+    assert.equal(item.step, rgb(result.expected.step), item.size + ' stair run should remain centred on the entrance');
+    assert.equal(item.darkWindow, rgb(result.expected.darkWindow), item.size + ' closed window should retain opaque curtains');
+  }
+  assert.equal(result.transformRestored, true, 'scaled house drawing must restore the caller canvas transform');
+  await context.close();
+});
+
 test('district appearance data uses named palette styles and valid render-profile tokens', async () => {
   const { context, page } = await openGamePage();
   const result = await page.evaluate(async () => {

@@ -538,7 +538,7 @@ export function drawBuilding(b,options={}){
  if(!style)throw new RangeError('Unknown building palette style: '+String(archetype.style));
  validateBuildingArchitecture(b);
  if(archetype.form==='street-house'){
-  drawTerraceHouse(px,py,options.lit??b.access!=='sealed');
+  drawTerraceHouse(px,py,options.lit??b.access!=='sealed',bw,bh);
   return;
  }
  const threshold=b.door.threshold;

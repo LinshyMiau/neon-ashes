@@ -1,12 +1,13 @@
-// Shared 5×4 Floodline terrace-house renderer. The dark copyOf twin uses the
-// same geometry; only its windows/curtains change. Keep the entrance on px + 40.
+// Shared dimension-aware Floodline terrace-house renderer. The original 5×4
+// hero and dark copyOf twin remain 1:1; other footprints scale this same composition.
+import {ctx} from './config.js';
 import {glowRect,rect} from './draw-primitives.js';
 import {PALETTE} from './render-theme.js';
 
 const S=PALETTE.exterior.streetscape;
 const H=S.houseDetails;
 
-function drawWindow(x,y,lit){
+function drawWindow(x,y,lit,glowScale=1){
  // Recess, stepped frame and projecting sill give the window a little depth.
  rect(x-4,y-4,25,22,H.windowRecess);
  rect(x-2,y-2,21,18,S.trim);
@@ -15,7 +16,7 @@ function drawWindow(x,y,lit){
 
  if(lit){
   rect(x+1,y+1,15,11,S.glassLit);
-  glowRect(x+2,y+2,13,9,S.glassLit,8,0.28);
+  glowRect(x+2,y+2,13,9,S.glassLit,8*glowScale,0.28);
   rect(x+2,y+2,4,1,H.windowGlint);
   rect(x+11,y+3,3,1,H.windowGlint);
   rect(x+1,y+6,15,1,S.frame);
@@ -122,7 +123,7 @@ function drawBin(x,y,height){
  rect(x+4,y+height-1,2,2,H.binShadow);
 }
 
-function drawHouseFittings(px,py,cx){
+function drawHouseFittings(px,py,cx,glowScale=1){
  // A small, centred address plate above the door.
  rect(cx-10,py+33,20,4,H.signEdge);
  rect(cx-9,py+34,18,2,H.signFace);
@@ -132,7 +133,7 @@ function drawHouseFittings(px,py,cx){
  // Porch lantern and intercom remain on opposite sides of the entrance.
  rect(cx-14,py+40,4,7,S.metal);
  rect(cx-13,py+42,2,3,S.brass);
- glowRect(cx-13,py+42,2,3,S.brass,9,0.45);
+ glowRect(cx-13,py+42,2,3,S.brass,9*glowScale,0.45);
  rect(cx+11,py+46,3,5,S.metal);
  rect(cx+12,py+47,1,2,S.brass);
 
@@ -146,50 +147,72 @@ function drawHouseFittings(px,py,cx){
  drawBin(px+72,py+73,10);
 }
 
-export function drawTerraceHouse(px,py,lit){
- const cx=px+40;
- drawRoof(px,py,cx);
-
- // Walls, horizontal siding and the brick foundation.
- rect(px+2,py+30,76,30,S.siding);
- for(let y=py+35;y<py+60;y+=4){
-  rect(px+2,y,76,1,S.sidingLine);
-  if((y-py)%8===3)rect(px+3,y+1,74,1,S.sidingHighlight);
+// The reference house is authored in an 80×64 logical-pixel layout. Scale that
+// layout to the building's actual pixel footprint; 5×4 remains a 1:1 render.
+export function drawTerraceHouse(px,py,lit,width=80,height=64){
+ const houseWidth=Number(width),houseHeight=Number(height);
+ if(!Number.isFinite(houseWidth)||houseWidth<=0||!Number.isFinite(houseHeight)||houseHeight<=0){
+  throw new RangeError('Terrace-house width and height must be positive finite pixel sizes.');
  }
- rect(px+2,py+60,76,9,S.brick);
- for(let row=0;row<3;row++){
-  rect(px+2,py+62+row*3,76,1,S.brickLine);
-  for(let x=px+5+row%2*3;x<px+76;x+=7)rect(x,py+60+row*3,1,2,S.brickLine);
- }
+ const scaleX=houseWidth/80,scaleY=houseHeight/64;
+ const glowScale=Math.min(scaleX,scaleY);
 
- drawWindow(px+10,py+40,lit);
- drawWindow(px+53,py+40,lit);
+ // House drawing is an isolated transform: callers retain their camera and alpha state.
+ ctx.save();
+ try{
+  const transform=ctx.getTransform();
+  ctx.setTransform(
+   transform.a*scaleX,transform.b*scaleX,
+   transform.c*scaleY,transform.d*scaleY,
+   transform.a*px+transform.c*py+transform.e,
+   transform.b*px+transform.d*py+transform.f
+  );
+  const houseX=0,houseY=0,cx=40;
+  drawRoof(houseX,houseY,cx);
 
- // Recessed six-panel door; the address plate and every stair share its centre.
- rect(cx-11,py+36,22,28,H.doorShadow);
- rect(cx-9,py+37,18,26,S.trim);
- rect(cx-7,py+39,14,24,S.door);
- rect(cx-5,py+42,10,7,H.doorShadow);
- rect(cx-4,py+43,8,5,S.doorPanel);
- rect(cx-5,py+52,10,8,H.doorShadow);
- rect(cx-4,py+53,8,6,S.doorPanel);
- rect(cx-4,py+42,1,7,H.doorHighlight);
- rect(cx-4,py+52,1,8,H.doorHighlight);
- rect(cx+3,py+50,2,2,S.brass);
+  // Walls, horizontal siding and the brick foundation.
+  rect(houseX+2,houseY+30,76,30,S.siding);
+  for(let y=houseY+35;y<houseY+60;y+=4){
+   rect(houseX+2,y,76,1,S.sidingLine);
+   if((y-houseY)%8===3)rect(houseX+3,y+1,74,1,S.sidingHighlight);
+  }
+  rect(houseX+2,houseY+60,76,9,S.brick);
+  for(let row=0;row<3;row++){
+   rect(houseX+2,houseY+62+row*3,76,1,S.brickLine);
+   for(let x=houseX+5+row%2*3;x<houseX+76;x+=7)rect(x,houseY+60+row*3,1,2,S.brickLine);
+  }
 
- drawHouseFittings(px,py,cx);
+  drawWindow(houseX+10,houseY+40,lit,glowScale);
+  drawWindow(houseX+53,houseY+40,lit,glowScale);
 
- // Landing, mat, four steps and balanced hand rails.
- rect(cx-15,py+63,30,6,S.step);
- rect(cx-6,py+63,12,3,S.doorMat);
- for(let i=0;i<4;i++){
-  const y=py+69+i*4;
-  rect(cx-11,y,22,4,S.step);
-  rect(cx-11,y+3,22,1,S.stepEdge);
- }
- for(const x of [cx-15,cx+11]){
-  rect(x,py+69,4,10,S.step);
-  rect(x,py+79,4,6,S.brick);
-  rect(x+1,py+59,2,20,S.metal);
+  // Recessed six-panel door; the address plate and every stair share its centre.
+  rect(cx-11,houseY+36,22,28,H.doorShadow);
+  rect(cx-9,houseY+37,18,26,S.trim);
+  rect(cx-7,houseY+39,14,24,S.door);
+  rect(cx-5,houseY+42,10,7,H.doorShadow);
+  rect(cx-4,houseY+43,8,5,S.doorPanel);
+  rect(cx-5,houseY+52,10,8,H.doorShadow);
+  rect(cx-4,houseY+53,8,6,S.doorPanel);
+  rect(cx-4,houseY+42,1,7,H.doorHighlight);
+  rect(cx-4,houseY+52,1,8,H.doorHighlight);
+  rect(cx+3,houseY+50,2,2,S.brass);
+
+  drawHouseFittings(houseX,houseY,cx,glowScale);
+
+  // Landing, mat, four steps and balanced hand rails.
+  rect(cx-15,houseY+63,30,6,S.step);
+  rect(cx-6,houseY+63,12,3,S.doorMat);
+  for(let i=0;i<4;i++){
+   const y=houseY+69+i*4;
+   rect(cx-11,y,22,4,S.step);
+   rect(cx-11,y+3,22,1,S.stepEdge);
+  }
+  for(const x of [cx-15,cx+11]){
+   rect(x,houseY+69,4,10,S.step);
+   rect(x,houseY+79,4,6,S.brick);
+   rect(x+1,houseY+59,2,20,S.metal);
+  }
+ }finally{
+  ctx.restore();
  }
 }
