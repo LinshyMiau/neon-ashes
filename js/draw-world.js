@@ -74,7 +74,7 @@ function drawReflections(profile,district,interior){
  }
 }
 
-function sceneLightingSurfaces(district,interiorRoom,camera,interior){
+export function sceneLightingSurfaces(district,interiorRoom,camera,interior){
  const surfaces=[];
  const add=(x,y,width,height,options={})=>{
   if(![x,y,width,height].every(Number.isFinite)||width<=0||height<=0)return;
@@ -112,6 +112,17 @@ function sceneLightingSurfaces(district,interiorRoom,camera,interior){
   }
  }
  const scene=district.streetScene||{};
+ // Streetlamp pools are clipped to authored grass and paving, not the asphalt.
+ for(const lawn of scene.lawns||[]){
+  add(lawn.x*T+camera.offsetX,lawn.y*T+camera.offsetY,lawn.w*T,lawn.h*T,{
+   material:'concrete',wetness:0,response:lawn.lightResponse??0.8
+  });
+ }
+ for(const path of scene.paths||[]){
+  add(path.x*T+camera.offsetX,path.y*T+camera.offsetY,path.w*T,path.h*T,{
+   material:path.material||'pavement',wetness:0,response:path.lightResponse??0.35
+  });
+ }
  for(const facade of scene.facades||[]){
   const x=facade.x*T+camera.offsetX,y=facade.y*T+camera.offsetY;
   const wallTop=y+facade.h*T-18,wallBottom=y+facade.h*T-4;
@@ -122,7 +133,7 @@ function sceneLightingSurfaces(district,interiorRoom,camera,interior){
  for(const sidewalk of scene.sidewalks||[]){
   add(sidewalk.x*T+camera.offsetX+1,sidewalk.y*T+camera.offsetY+3,
    sidewalk.w*T-2,sidewalk.h*T-6,{
-    material:sidewalk.material||'pavement',wetness:sidewalk.wetness??0,response:sidewalk.lightResponse??0.35
+    material:sidewalk.material||'pavement',wetness:0,response:sidewalk.lightResponse??0.35
    });
  }
  return surfaces;

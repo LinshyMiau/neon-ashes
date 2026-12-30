@@ -146,3 +146,20 @@
 
 - The deferred fullscreen vertical-stretch issue and landscape compatibility remain untouched.
 - No physical-device or touch review has been performed.
+
+
+## 30 December 2026 — Step 2.3: Night colour and light
+
+### Changed
+
+- Shifted Floodline's exterior background, ground, paving, kerbs, lawn, roof, siding and trim toward deep navy/slate. Kept lit windows and the porch lantern warm; Kira/enemy palette tokens were left unchanged.
+- Added two restrained cyan point lights at the existing streetlamp heads. Extended the lighting surface masks to the authored lawn and paths, and set Floodline path/sidewalk response so the local pools land on grass and paving. The lamps have no added halo; their 48px radius stops before the road edge.
+- Reduced ambient overlay from 0.045 to 0.04 and haze opacity from 0.075 to 0.05 to retain contrast. Existing rain layers, building/gameplay coordinates, road wetness/light response and disabled road-reflection setting remain unchanged.
+- Bumped the offline cache from v28 to v29 and added browser regressions for warm lights, actor palette, two cyan lamp lights, clipped surfaces and dry-road invariants.
+
+### Validation
+
+- Full npm test passed under Node 22: 101 tests, 0 failures. This includes the new browser regression for the two streetlamp pools, warm window/lantern colours, actor palette, clipped grass/paving masks and dry-road invariants.
+- npm run validate:assets passed: 37 imported module files and 37 runtime assets validated against 41 offline precache entries. JavaScript syntax checks and git diff --check passed.
+- Captured and inspected the portrait street at tile 7,33 using the repository Playwright helper: 412×892 viewport, device scale 2. Compared the full capture side by side with docs/reference.png in the Vercel desktop. The deep navy ground/house palette, warm windows and porch lantern, restrained cyan streetlamp pools, readable Kira, and matte road meet the step 2.3 visual criteria.
+- The owner's physical-device Brave/touch review remains outstanding; the PR preview has not yet been reviewed. Fullscreen stretching and landscape support remain out of scope.

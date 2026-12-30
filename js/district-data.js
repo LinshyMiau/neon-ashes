@@ -64,7 +64,7 @@ const AUTHORED_DISTRICTS=[
   rendering:{
    reflections:{enabled:false,count:8,opacity:0.11,color:'glassReflection',seed:904},
    lighting:{
-    enabled:true,ambientColor:'void',ambientOpacity:0.045,vignetteOpacity:0.11,
+    enabled:true,ambientColor:'void',ambientOpacity:0.04,vignetteOpacity:0.11,
     lights:[
      {x:(10+WORLD_OFFSET_X)*T+8,y:(6+WORLD_OFFSET_Y)*T+8,radius:54,color:'neonCyan',intensity:0.2,pulse:0.055,phase:0.2,haloOpacity:0.14},
      {x:(17+WORLD_OFFSET_X)*T+8,y:(7+WORLD_OFFSET_Y)*T+8,radius:44,color:'neonMagenta',intensity:0.14,pulse:0.045,phase:1.7,haloOpacity:0.13},
@@ -76,13 +76,15 @@ const AUTHORED_DISTRICTS=[
      {x:4*T+8,y:32*T+8,radius:34,color:'amber',intensity:0.13,pulse:0.025,phase:0.7},
      {x:18*T+8,y:32*T+8,radius:44,color:'neonCyan',intensity:0.16,pulse:0.04,phase:2.4},
      {x:8*T+8,y:32*T+8,radius:36,color:'neonCyan',intensity:0.085,pulse:0.018,phase:0.6,haloOpacity:0.1},
-     {x:22*T+8,y:36*T+8,radius:38,color:'neonMagenta',intensity:0.085,pulse:0.018,phase:2.1,haloOpacity:0.1}
+     {x:22*T+8,y:36*T+8,radius:38,color:'neonMagenta',intensity:0.085,pulse:0.018,phase:2.1,haloOpacity:0.1},
+     {x:1*T+11,y:32*T-20,radius:48,color:'neonCyan',intensity:0.22,pulse:0.018,phase:0.35,haloOpacity:0,source:'streetlamp'},
+     {x:11*T+11,y:32*T-20,radius:48,color:'neonCyan',intensity:0.22,pulse:0.018,phase:1.85,haloOpacity:0,source:'streetlamp'}
     ]
    },
    atmosphere:{
     enabled:true,
     color:'exterior.rain',
-    haze:{enabled:true,color:'exterior.weather.haze',opacity:0.075,horizon:0.4},
+    haze:{enabled:true,color:'exterior.weather.haze',opacity:0.05,horizon:0.4},
     rainLayers:[
      {count:22,speedX:0.8,speedY:2.4,opacity:0.19,color:'exterior.weather.rainFar',length:4,slant:2,seed:3},
      {count:16,speedX:1.2,speedY:3.6,opacity:0.28,color:'exterior.weather.rainMid',length:6,slant:3,width:1,seed:11}
@@ -108,13 +110,13 @@ const AUTHORED_DISTRICTS=[
    facades:[
     {id:'twin-house',x:1,y:26,w:5,h:4,style:'residential',copyOf:2,accent:'amber'}
    ],
-   lawns:[{x:1,y:26,w:12,h:6}],
+   lawns:[{x:1,y:26,w:12,h:6,lightResponse:0.8}],
    signs:[{x:12,y:29.25,letters:'BAR',color:'neonMagenta'}],
    sidewalks:[
-    {id:'north-pavement',x:1,y:32,w:30,h:2,roadEdge:'south'},
-    {id:'south-pavement',x:1,y:36,w:30,h:2,roadEdge:'north'}
+    {id:'north-pavement',x:1,y:32,w:30,h:2,roadEdge:'south',lightResponse:0.8},
+    {id:'south-pavement',x:1,y:36,w:30,h:2,roadEdge:'north',lightResponse:0.8}
    ],
-   paths:[{x:3,y:30,w:1,h:2},{x:9,y:30,w:1,h:2}],
+   paths:[{x:3,y:30,w:1,h:2,lightResponse:0.8},{x:9,y:30,w:1,h:2,lightResponse:0.8}],
    crossings:[{x:14,y:34,w:4,h:2}],
    drains:[{id:'west-drain',x:11,y:34},{id:'east-drain',x:24,y:34}],
    lights:[{id:'west-streetlamp',x:1,y:32,color:'neonCyan'},{id:'east-streetlamp',x:11,y:32,color:'neonCyan'}]
