@@ -5,9 +5,9 @@
 ## Current status and next review gate (30 December 2026)
 
 - Chapter 3 now follows the 30 December roadmap. The owner’s current direction is that all building entrances face south; no north-facing doors are wanted. PR #57 was closed unmerged and its branch retained as a code reference only.
-- **Step 3.1 (flexible house drawing) is implemented:** the shared renderer scales to integer-tile width/height and places its south-facing entrance at the building’s configured zero-based door column. The 5×4 street composition remains pixel-identical; focused 3×3, 3×4 and off-centre-column browser coverage passes.
+- **Step 3.1 (flexible house drawing) established the configurable footprint and zero-based south-door-column contract.** Its original whole-composition scaling approach is superseded by the non-distorting modular implementation in Step 3.1b.
 - **Step 3.2 (closed buildings) merged in PR #60:** `lower-east-housing` and `north-east-depot` now use the sealed terrace-house renderer with opaque curtains, no exterior sign and distinct roof-vent offsets. IDs, lot positions and footprints are unchanged; both entrances face south. Current-head CI passed 110/110 tests, including Playwright canvas-paint verification.
-- **Step 3.1b implementation in review:** the terrace-house renderer now uses a pure width/door-column layout rather than scaling the whole composition. Fixed-size doors/windows remain undistorted; roof, siding and brickwork extend procedurally; optional fittings are omitted when they do not fit; 3×3 has a compact layout. The owner approved 3-wide outer-tile doors with one full-size window opposite; `north-east-depot` now uses left column 0. Steps and its single handrail are contained within the footprint. Widths 3–6 and every valid door column are covered. The approved 5×4 lit/dark pixel baselines still match exactly. `npm test`: 114 passed; `npm run validate:assets`, syntax checks and `git diff --check` passed. Portrait screenshot at `(29,7)` is awaiting owner review; do not merge before approval. Complete before Step 3.3. Generalise only when another building style needs it.
+- **Step 3.1b implementation in review (PR #62):** `createTerraceHouseLayout()` replaces whole-composition scaling with fixed-size doors/windows and width-dependent roof, siding and brickwork; optional fittings are omitted when they do not fit, and 3×3 has its own compact layout. Three-wide houses use either outer-tile door column and one full-size window opposite; the 12px door surround leaves a visible 2px wall/brick margin. Their stairs now have paired 2px handrails. Shingle highlights and end marks stop inside the roof edge. `north-east-depot` uses left column 0. Layout/browser coverage includes widths 3–6 and mirrored 3×4 left/right-door renders; the 5×4 lit/dark pixel baselines remain exact. GitHub Actions `validate` run #187 passed on code commit `a9f9b2c` (Chromium, gameplay/browser tests, syntax and offline module/cache validation). The owner-provided Android Brave screenshot prompted these three corrections; fresh screenshots of both mirrored façades and owner approval remain outstanding. The existing Vercel preview predates the corrections; its daily deployment limit currently blocks a replacement. Do not merge before a fresh preview and owner approval. Complete before Step 3.3; generalise only when another building style needs it.
 
 
 ## Current presentation and repository identity
@@ -82,7 +82,8 @@
 | `js/draw-lighting.js` | Shared ambient tint, pulsing point-light halos, clipped material response, screen-space haze and vignette pass |
 | `js/draw-environment.js` | Palette-driven terrain, street composition, generic building/prop drawing, standalone facade and saddle-roof treatment, street lamps, manholes, hydrants, utility poles/wires, hazard stripes and rain |
 | `js/draw-actors.js` | Kira/enemy sprites, relay markers and configured exits |
-| `js/draw-house.js` | Dimension-aware terrace-house renderer; accepts logical-pixel width/height and a zero-based south-entry door column; keeps the original 5×4 composition at 80×64 pixels and scales it to other footprints |
+| `js/draw-house.js` | Fixed-detail terrace-house renderer; composes roof, walls, windows, door, fittings and stairs from a pure width/door-column layout |
+| `js/terrace-house-layout.js` | Pure width/height/door-column layout for terrace houses; defines fixed-size windows, door/frame, stair/rail bounds and roof/fitting positions |
 | `js/draw-interiors.js` | Data-driven room palette styles, shell geometry, layout accents and named furniture fixtures; separate interactable/actor passes |
 | `js/draw-world.js` | Field scene composition; dispatches named, coordinate-aware render layers |
 | `js/draw-map.js` | District overview and objective |
@@ -102,7 +103,7 @@
 | `tests/district-generation.test.js` | Seed repeatability, safe placement, protected route and reachability checks |
 | `tests/render-scene.test.js` | Scene-layer ordering, validation and dispatch contract tests |
 | `tests/render-foundation.test.js` | Camera bounds, coordinate transforms and deterministic procedural-math tests |
-| `tests/buildings.test.js` | Focused Playwright regressions for flexible terrace-house footprints, configured south-door columns, closed windows and canvas-state restoration |
+| `tests/buildings.test.js` | Playwright rendering regressions for modular terrace-house footprints, mirrored 3-wide entrances, fixed windows, closed façades and canvas-state restoration |
 | `tests/browser.test.js` | Playwright browser tests for startup, tabs, interaction, combat, save/reload, offline startup, and street-scene roof/rain/prop/street-furniture pixel contracts |
 | `tests/helpers/game-harness.js` | VM harness loading real gameplay scripts with browser/render boundaries stubbed |
 | `tests/helpers/static-server.js` | Minimal HTTP server used only by browser tests |
@@ -233,4 +234,4 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 ## Run/deploy
 
 - Local: repo root → `python3 -m http.server 8000` → `http://localhost:8000`. Do not use `file://`.
-- Vercel production: `https://prompt-game-test.vercel.app`; PR branches get previews; merge to `main` for production.
+- Vercel production: `https://neon-ashes-game.vercel.app`; PR branches get previews; merge to `main` for production.
