@@ -1,132 +1,141 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const { chromium } = require('playwright');
-const { createStaticServer } = require('./helpers/static-server');
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const {createStaticServer}=require('./helpers/static-server');
 
-let server;
-let browser;
-let baseURL;
-
-test.before(async () => {
-  server = createStaticServer();
-  await new Promise((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', resolve);
-  });
-  baseURL = 'http://127.0.0.1:' + server.address().port;
-  browser = await chromium.launch({ headless: true });
+let server,browser,baseURL;
+test.before(async()=>{
+ server=createStaticServer();
+ await new Promise((resolve,reject)=>{
+  server.once('error',reject);
+  server.listen(0,'127.0.0.1',resolve);
+ });
+ baseURL='http://127.0.0.1:'+server.address().port;
+ browser=await chromium.launch({headless:true});
+});
+test.after(async()=>{
+ if(browser)await browser.close();
+ if(server)await new Promise(resolve=>server.close(resolve));
 });
 
-test.after(async () => {
-  if (browser) await browser.close();
-  if (server) await new Promise(resolve => server.close(resolve));
-});
+async function openGame(){
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const page=await context.newPage(),errors=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ await page.goto(baseURL+'/',{waitUntil:'domcontentloaded'});
+ await page.locator('#whereText').waitFor({state:'visible'});
+ return {context,page,errors};
+}
 
-test('flexible terrace houses scale to their footprint and honour the south-door column', async () => {
-  const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    isMobile: true,
-    hasTouch: true
+test('modular terrace houses keep fixed windows, tile-aligned doors and contained steps',async()=>{
+ const {context,page,errors}=await openGame();
+ const result=await page.evaluate(async()=>{
+  const [{drawBuilding},{getCurrentDistrict},{ctx},{PALETTE},{createTerraceHouseLayout}]=await Promise.all([
+   import('/js/draw-environment.js'),import('/js/districts.js'),import('/js/config.js'),
+   import('/js/render-theme.js'),import('/js/terrace-house-layout.js')
+  ]);
+  const template=getCurrentDistrict().buildings.find(building=>building.id===2);
+  const specs=[
+   {id:'test:house-3x3',x:1,y:3,w:3,h:3,column:0},
+   {id:'test:house-3x4-left',x:6,y:3,w:3,h:4,column:0},
+   {id:'test:house-3x4-right',x:10,y:3,w:3,h:4,column:2},
+   {id:'test:house-offset-door',x:15,y:3,w:5,h:4,column:1}
+  ];
+  const houses=specs.map(item=>({...template,id:item.id,x:item.x,y:item.y,w:item.w,h:item.h,access:'sealed',door:{
+   ...template.door,
+   threshold:{x:item.x+item.column,y:item.y+item.h},
+   outsideSpawn:{x:item.x+item.column,y:item.y+item.h+1}
+  }}));
+  const sample=(x,y)=>Array.from(ctx.getImageData(Math.round(x*2),Math.round(y*2),1,1).data.slice(0,3)).join(',');
+  const rgb=color=>{
+   const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
+   c.fillStyle=color;c.fillRect(0,0,1,1);
+   return Array.from(c.getImageData(0,0,1,1).data.slice(0,3)).join(',');
+  };
+  ctx.save();ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,ctx.canvas.width/2,ctx.canvas.height/2);
+  const before=ctx.getTransform(),alphaBefore=ctx.globalAlpha,compositeBefore=ctx.globalCompositeOperation;
+  houses.forEach(house=>drawBuilding(house,{lit:false}));
+  const after=ctx.getTransform();
+  const measurements=houses.map(house=>{
+   const layout=createTerraceHouseLayout(house.w*16,house.h*16,house.door.threshold.x-house.x,house.houseVariant||'standard');
+   const px=house.x*16,py=house.y*16;
+   return {
+    size:house.w+'x'+house.h,
+    doorPanel:sample(px+layout.doorCenterX,py+layout.door.leafY+5),
+    step:sample(px+layout.doorCenterX,py+layout.stair.stepY+1),
+    darkWindow:sample(px+layout.windows[0].originX+4,py+layout.windowY+6),
+    windowCount:layout.windows.length,
+    windowWidth:layout.windows[0].width,
+    doorColumn:layout.doorColumn,
+    doorLeafWidth:layout.door.leafWidth,
+    doorLeafBounds:[layout.door.leaf.start,layout.door.leaf.end],
+    doorOuterWallReveal:layout.door.outerWallReveal,
+    stairBounds:[layout.stair.left,layout.stair.left+layout.stair.width],
+    railBounds:layout.stair.rails.map(rail=>[rail.x,rail.x+(rail.width??4)])
+   };
   });
-  const page = await context.newPage();
-  const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
-  await page.goto(baseURL + '/', { waitUntil: 'domcontentloaded' });
-  await page.locator('#whereText').waitFor({ state: 'visible' });
-
-  const result = await page.evaluate(async () => {
-    const [{ drawBuilding }, { buildings }, { ctx }, { PALETTE }] = await Promise.all([
-      import('/js/draw-environment.js'),
-      import('/js/districts.js'),
-      import('/js/config.js'),
-      import('/js/render-theme.js')
-    ]);
-    const template = buildings.find(building => building.id === 2);
-    if (!template) throw new Error('Floodline hero house is missing');
-    const S = PALETTE.exterior.streetscape;
-    const rgb = color => {
-      const sampleCanvas = document.createElement('canvas');
-      const sampleContext = sampleCanvas.getContext('2d');
-      sampleContext.fillStyle = color;
-      sampleContext.fillRect(0, 0, 1, 1);
-      return Array.from(sampleContext.getImageData(0, 0, 1, 1).data.slice(0, 3)).join(',');
-    };
-    const sample = (x, y) => Array.from(
-      ctx.getImageData(Math.round(x * 2), Math.round(y * 2), 1, 1).data.slice(0, 3)
-    ).join(',');
-    const makeHouse = (id, x, y, w, h, column) => {
-      const doorX = x + column;
-      return {
-        ...template,
-        id, x, y, w, h,
-        access: 'sealed',
-        door: {
-          ...template.door,
-          threshold: { x: doorX, y: y + h },
-          outsideSpawn: { x: doorX, y: y + h + 1 }
-        }
-      };
-    };
-    const houses = [
-      makeHouse('test:house-3x3', 1, 3, 3, 3, 1),
-      makeHouse('test:house-3x4', 6, 3, 3, 4, 1),
-      makeHouse('test:house-offset-door', 12, 3, 5, 4, 1)
-    ];
-
-    ctx.save();
-    ctx.setTransform(2, 0, 0, 2, 0, 0);
-    ctx.clearRect(0, 0, 320, 224);
-    const before = ctx.getTransform();
-    const alphaBefore = ctx.globalAlpha;
-    const compositeBefore = ctx.globalCompositeOperation;
-    houses.forEach(house => drawBuilding(house, { lit: false }));
-    const after = ctx.getTransform();
-
-    const measurements = houses.map(house => {
-      const scaleX = house.w / 5;
-      const scaleY = house.h / 4;
-      const px = house.x * 16;
-      const py = house.y * 16;
-      const doorX = px + (house.door.threshold.x - house.x + 0.5) * 16;
-      return {
-        size: house.w + 'x' + house.h,
-        doorPanel: sample(doorX, py + 45.5 * scaleY),
-        step: sample(doorX, py + 71.5 * scaleY),
-        darkWindow: house.w === 5 ? null : sample(px + 15 * scaleX, py + 42 * scaleY),
-        oldCentreIsNotDoor: house.id === 'test:house-offset-door'
-          ? sample(px + 40, py + 45) !== rgb(S.doorPanel)
-          : null
-      };
-    });
-    ctx.restore();
-    return {
-      measurements,
-      expected: {
-        doorPanel: rgb(S.doorPanel),
-        step: rgb(S.step),
-        curtainDark: rgb(S.curtainDark)
-      },
-      transformBefore: [before.a, before.b, before.c, before.d, before.e, before.f],
-      transformAfter: [after.a, after.b, after.c, after.d, after.e, after.f],
-      alphaBefore,
-      alphaAfter: ctx.globalAlpha,
-      compositeBefore,
-      compositeAfter: ctx.globalCompositeOperation
-    };
-  });
-
-  assert.deepEqual(errors, [], 'page should not raise module/runtime errors');
-  assert.deepEqual(result.measurements.map(item => item.size), ['3x3', '3x4', '5x4']);
-  for (const item of result.measurements) {
-    assert.equal(item.doorPanel, result.expected.doorPanel, `${item.size} door should sit in its configured south-facing column`);
-    assert.equal(item.step, result.expected.step, `${item.size} stairs should share the door centre`);
+  ctx.restore();
+  return {
+   measurements,
+   expected:{doorPanel:rgb(PALETTE.exterior.streetscape.doorPanel),step:rgb(PALETTE.exterior.streetscape.step),curtain:rgb(PALETTE.exterior.streetscape.curtainDark)},
+   transformBefore:[before.a,before.b,before.c,before.d,before.e,before.f],
+   transformAfter:[after.a,after.b,after.c,after.d,after.e,after.f],
+   alphaBefore,alphaAfter:ctx.globalAlpha,compositeBefore,compositeAfter:ctx.globalCompositeOperation
+  };
+ });
+ assert.deepEqual(errors,[],'page should not raise module/runtime errors');
+ assert.deepEqual(result.measurements.map(item=>item.size),['3x3','3x4','3x4','5x4']);
+ for(const item of result.measurements){
+  assert.equal(item.doorPanel,result.expected.doorPanel,`${item.size} door remains centred on its configured entrance tile`);
+  assert.equal(item.step,result.expected.step,`${item.size} steps align with the door`);
+  assert.equal(item.windowWidth,item.size.startsWith('3x')?21:25,`${item.size} window width matches its footprint`);
+  if(item.size.startsWith('3x')){
+   assert.equal(item.doorLeafWidth,10,'3-wide door is visibly wider');
+   const tileStart=item.doorColumn*16;
+   assert.ok(item.doorLeafBounds[0]>=tileStart&&item.doorLeafBounds[1]<=tileStart+16,'wider door leaf stays within its entrance tile');
+   assert.equal(item.doorOuterWallReveal,3,'3-wide frame leaves an outer wall/brick strip');
   }
-  assert.equal(result.measurements[0].darkWindow, result.expected.curtainDark, '3x3 sealed house should have opaque curtains');
-  assert.equal(result.measurements[1].darkWindow, result.expected.curtainDark, '3x4 sealed house should have opaque curtains');
-  assert.equal(result.measurements[2].oldCentreIsNotDoor, true, '5x4 doorway should move to its supplied non-central column');
-  assert.deepEqual(result.transformAfter, result.transformBefore, 'renderer should restore the caller canvas transform');
-  assert.equal(result.alphaAfter, result.alphaBefore, 'renderer should restore global alpha');
-  assert.equal(result.compositeAfter, result.compositeBefore, 'renderer should restore compositing mode');
+  assert.equal(item.darkWindow,result.expected.curtain,`${item.size} sealed windows remain dark and opaque`);
+  assert.ok(item.stairBounds[0]>=0&&item.stairBounds[1]<=item.size.split('x')[0]*16,`${item.size} steps stay inside the footprint`);
+  assert.ok(item.railBounds.every(([left,right])=>left>=0&&right<=item.size.split('x')[0]*16),`${item.size} rails stay inside the footprint`);
+ }
+ assert.equal(result.measurements[0].windowCount,1);
+ assert.equal(result.measurements[0].doorColumn,0);
+ assert.equal(result.measurements[1].windowCount,1);
+ assert.equal(result.measurements[1].doorColumn,0);
+ assert.equal(result.measurements[2].windowCount,1);
+ assert.equal(result.measurements[2].doorColumn,2);
+ assert.equal(result.measurements[1].railBounds.length,2);
+ assert.equal(result.measurements[2].railBounds.length,2);
+ assert.deepEqual(result.transformAfter,result.transformBefore,'renderer restores the caller canvas transform');
+ assert.equal(result.alphaAfter,result.alphaBefore,'renderer restores global alpha');
+ assert.equal(result.compositeAfter,result.compositeBefore,'renderer restores compositing mode');
+ await context.close();
+});
 
-  await context.close();
+test('approved 5×4 terrace house remains pixel-identical in lit and dark states',async()=>{
+ const {context,page,errors}=await openGame();
+ const hashes=await page.evaluate(async()=>{
+  const [{drawBuilding},{getCurrentDistrict},{ctx}]=await Promise.all([
+   import('/js/draw-environment.js'),import('/js/districts.js'),import('/js/config.js')
+  ]);
+  const source=getCurrentDistrict().buildings.find(building=>building.id===2);
+  const house={...source,x:5,y:3,w:5,h:4,door:{...source.door,threshold:{x:7,y:7},outsideSpawn:{x:7,y:8}}};
+  const output={};
+  for(const lit of [true,false]){
+   ctx.save();ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,ctx.canvas.width/2,ctx.canvas.height/2);
+   drawBuilding({...house,access:lit?'open':'sealed'},{lit});
+   const pixels=ctx.getImageData(0,0,ctx.canvas.width,ctx.canvas.height).data;
+   const digest=await crypto.subtle.digest('SHA-256',pixels);
+   output[lit?'lit':'dark']=Array.from(new Uint8Array(digest)).map(value=>value.toString(16).padStart(2,'0')).join('');
+   ctx.restore();
+  }
+  return output;
+ });
+ assert.deepEqual(errors,[],'5×4 baseline render should not raise browser errors');
+ assert.deepEqual(hashes,{
+  lit:'f602c125babc10e4e20ec9fd6b5a6485ca98ba44f905e8aa86987aa2c9a10809',
+  dark:'e91043a5739bcdcfeddfd29daff92ceb265f2952b23ec66315aa1b0942bbc61a'
+ },'the original 5×4 lit and dark house pixels must remain unchanged');
+ await context.close();
 });

@@ -243,7 +243,11 @@ export function validateDistrictLayout(district,options={}){
 }
 
 function buildingDoor(lot,side,bounds){
- const centerX=lot.x+Math.floor(lot.w/2);
+ const doorColumn=lot.doorColumn??Math.floor(lot.w/2);
+ if(!integer(doorColumn)||doorColumn<0||doorColumn>=lot.w){
+  throw new RangeError('Building lot "'+lot.id+'".doorColumn must be a tile column inside its footprint.');
+ }
+ const centerX=lot.x+doorColumn;
  let threshold,outsideSpawn;
  if(side==='north'){
   threshold={x:centerX,y:lot.y-1};

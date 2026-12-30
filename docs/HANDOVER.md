@@ -336,10 +336,44 @@
 - CI passed 110/110 on the current PR head; the owner reviewed the portrait preview and requested the modular-width follow-up recorded in Step 3.1b.
 
 
-## 30 December 2026 — PR #60 merged; Step 3.1b approved for planning
+## 30 December 2026 — PR #60 merged; Step 3.1b scoped for implementation (historical planning snapshot)
 
 - PR #60 (`art/3-2-closed-houses`) merged to main as `b6932cb`. The selected archetype lookup fixes the startup ReferenceError that left the Android Brave preview with a blank field. Current-head `validate` run #52716758584 passed all 110 tests; Playwright Chromium confirms the game canvas receives varied, non-transparent rendered pixels. No merge or runtime issue remains open for Step 3.2.
 - Owner portrait review identified that the 3-tile terrace house is visibly compressed by whole-layout scaling. Claude reviewed and approved a focused modular terrace-house follow-up, recorded as Step 3.1b before Step 3.3.
 - Step 3.1b direction: pure width/door-column layout; fixed-size architectural details; procedural roof/siding/brick extension; omit fittings that do not fit; keep steps/rails within footprint; compact 3×3 composition; one chimney on 3-wide and two on 4-wide+. Keep `drawBuilding()` stable and generalise only when another building style needs the model.
-- Open owner choice before implementation: narrow approximately 9px window or blank wall beside a centred door on a 3-wide house. Four-wide houses need one full window on the roomier side and a narrow window or blank wall on the constrained side.
-- Acceptance: lit/dark 5×4 pixel baselines, exact 5×4 pixel identity, widths 3–6 and every door column, fixed-detail proportions, no fitting collisions/overhang, and owner-approved portrait captures. Step 3.1b is roadmap planning only; no renderer implementation has started.
+- At this planning point the 3-wide window/door arrangement had not yet been chosen; the owner decision and completed implementation are recorded in the following entry. The proposed acceptance checks were subsequently expanded to include mirrored 3×4 façades, paired rails and roof-course bounds.
+
+
+## 30 December 2026 — Step 3.1b modular terrace-house implementation
+
+- Owner chose the 3-wide façade arrangement: door on the left or right tile, one normal full-size window on the opposite side. Entrance movement is approved; `north-east-depot` uses left column 0. Its south threshold/outside spawn now align to x=28; the generator accepts an explicit lot `doorColumn`.
+- Added pure `createTerraceHouseLayout()` and replaced whole-house scaling with fixed-size openings/fittings plus procedurally width-dependent roof, siding and brickwork. The 3×3 height uses a compact layout; one chimney on 3-wide and two on 4-wide+. The initial 3-wide implementation had one inner handrail; the subsequent owner-requested correction below adds paired narrow rails.
+- Added width 3–6 / valid door-column layout coverage, 3×3 compact checks, closed-house geometry checks and lit/dark 5×4 SHA baselines. Bumped service-worker cache to v36 and precached `js/terrace-house-layout.js`.
+- Verification in the Vercel workspace on this branch: `npm test` 114 passed, 0 failed; `npm run validate:assets` passed (38 runtime modules/assets covered by 42 precache entries); all JS syntax checks and `git diff --check` passed. Original 5×4 lit/dark renderer hashes pass. Full portrait captures at tile `(20,42)` and `(7,33)` are pixel-identical to the pre-change captures (0 changed pixels).
+- Fresh portrait captures at `(29,7)`, `(20,42)` and `(7,33)` were taken with `tools/screenshot.mjs` (412×892 viewport, 2× scale). Owner screenshot review at `(29,7)` is the merge gate. No merge has been made; physical Android Brave/touch verification is still outstanding.
+
+
+## 30 December 2026 — PR #62 owner review corrections and preview wait
+
+### Owner feedback and code changes
+
+- The owner supplied an Android Brave portrait screenshot of the 3×4 depot and asked that three issues be fixed before merge: shingle strokes projecting beyond the right roof edge, the door sitting flush against the left edge, and only one handrail being visible.
+- Updated `js/draw-house.js` so adaptive roof shingle highlights/end marks fit completely inside the roof outline. The 5×4 legacy roof path is kept unchanged.
+- Updated `createTerraceHouseLayout()` so 3-wide door surrounds are 12px wide and leave a 2px wall/brick reveal at either outer edge while the door centre remains on its configured entrance tile.
+- Narrow 3-wide stair rails to 2px and draw one on each side. The layout test checks both rails remain within the 48px footprint.
+- Extended the Playwright render fixture in `tests/buildings.test.js` to draw both 3×4 mirror cases: left-tile entrance with the window on the right, and right-tile entrance with the window on the left. The pure layout tests also assert the side margins and paired rails.
+
+### Verification and preview status
+
+- GitHub Actions workflow **Validate game sources**, run [#187](https://github.com/LinshyMiau/neon-ashes/actions/runs/52730165351), completed successfully for code commit `a9f9b2c`. Its `validate` job passed Chromium installation, JavaScript syntax, gameplay/browser regression, and browser-entry/module-graph/offline-cache validation.
+- The Vercel deployment integration is blocked by the team's free daily deployment limit (`api-deployments-free-per-day`; retry reported as one day). The last ready preview is for an earlier commit and does not contain these review corrections; do not use it for owner acceptance.
+- The previous Vercel sandbox session is stopped, and restoring its saved snapshot was rejected because the Hobby snapshot-storage quota is exceeded. No working sandbox was available for a new pair of screenshots in this session.
+- PR #62 remains open and unmerged. The next visual gate is one fresh preview followed by inspected screenshots of both mirrored 3×4 façades; owner approval is required before merge. Avoid repeated deployment attempts and batch any additional code/documentation changes into one push.
+
+## 30 December 2026 — Additional owner refinement: three-wide façade proportions
+
+- The owner reviewed the updated Android Brave preview and requested a distinct strip of outer wall/brick outside the doorframe, a wider door and a narrower opposite window.
+- Keep the door leaf completely within its configured outer entrance tile. Inset its centre toward the building interior; mirror the inset for right-side entrances. Narrow only the three-wide window assembly so wider façades and the 5×4 baseline remain unchanged.
+- Extend pure layout and Playwright rendering coverage for both mirrored 3×4 cases, including the outer reveal, door-leaf bounds, paired rails and narrower window.
+- The owner also requested an agent-first recovery index in `AGENTS.md`. It records proven fixes for missing Git HTTPS credentials (resume the saved workspace or use the connected GitHub integration), stopped Vercel sessions (inspect/resume snapshots), separate sandbox/deployment quotas, exact-SHA validation checks, and single-tree/single-commit batch pushes.
+- Keep PR #62 open and unmerged until fresh screenshots of both façades have been inspected and approved.

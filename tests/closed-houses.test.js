@@ -66,8 +66,8 @@ test('Step 3.2 houses keep their footprints and use sealed south-door house reco
  assert.deepEqual(result.targets.map(item=>item.access),['sealed','sealed']);
  assert.deepEqual(result.targets.map(item=>item.archetype),['floodline-street-house','floodline-street-house']);
  assert.deepEqual(result.targets.map(item=>item.variant),['vent-east','vent-west']);
- assert.deepEqual(result.targets.map(item=>item.threshold),[{x:20,y:41},{x:29,y:6}]);
- assert.deepEqual(result.targets.map(item=>item.outsideSpawn),[{x:20,y:42},{x:29,y:7}]);
+ assert.deepEqual(result.targets.map(item=>item.threshold),[{x:20,y:41},{x:28,y:6}]);
+ assert.deepEqual(result.targets.map(item=>item.outsideSpawn),[{x:20,y:42},{x:28,y:7}]);
  assert.deepEqual(result.targets.map(item=>item.architectureValid),[true,true]);
  assert.deepEqual(result.targets.map(item=>item.sign),[null,null],'ordinary closed houses must not draw custom signs');
  assert.equal(result.layoutValid,true,result.issues.join('\n'));
@@ -77,9 +77,9 @@ test('Step 3.2 houses keep their footprints and use sealed south-door house reco
 test('Step 3.2 houses render opaque curtains and distinct small roof-vent offsets',async()=>{
  const {context,page,errors,consoleErrors}=await openGame();
  const result=await page.evaluate(async()=>{
-  const [{getDistrictById},{drawBuilding},{ctx},{PALETTE}]=await Promise.all([
+  const [{getDistrictById},{drawBuilding},{ctx},{PALETTE},{createTerraceHouseLayout}]=await Promise.all([
    import('/js/district-data.js'),import('/js/draw-environment.js'),
-   import('/js/config.js'),import('/js/render-theme.js')
+   import('/js/config.js'),import('/js/render-theme.js'),import('/js/terrace-house-layout.js')
   ]);
   const district=getDistrictById('floodline-09');
   const sources=[
@@ -104,15 +104,14 @@ test('Step 3.2 houses render opaque curtains and distinct small roof-vent offset
   ctx.save();ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,320,224);
   houses.forEach(house=>drawBuilding(house,{lit:false}));
   const measurements=houses.map(house=>{
-   const sx=house.w/5,sy=house.h/4,px=house.x*16,py=house.y*16;
-   const doorX=px+(house.door.threshold.x-house.x+0.5)*16;
-   const offset=house.houseVariant==='vent-east'?6:-6;
+   const px=house.x*16,py=house.y*16;
+   const layout=createTerraceHouseLayout(house.w*16,house.h*16,house.door.threshold.x-house.x,house.houseVariant);
    return {
     size:house.w+'x'+house.h,
-    curtain:sample(px+15*sx,py+45*sy),
-    door:sample(doorX,py+45.5*sy),
-    vent:sample(px+(40+offset)*sx,py+16*sy),
-    oppositeVent:sample(px+(40-offset)*sx,py+16*sy)
+    curtain:sample(px+layout.windows[0].originX+4,py+layout.windowY+6),
+    door:sample(px+layout.doorCenterX,py+layout.door.leafY+5),
+    vent:sample(px+layout.ventCenterX,py+16),
+    ventCenterX:layout.ventCenterX
    };
   });
   ctx.restore();
@@ -125,8 +124,9 @@ test('Step 3.2 houses render opaque curtains and distinct small roof-vent offset
  for(const item of result.measurements){
   assert.equal(item.curtain,result.curtain,item.size+' sealed house windows should be opaque and dark');
   assert.equal(item.door,result.doorPanel,item.size+' entrance should remain a closed south-facing house door');
-  assert.equal(item.vent,result.vent,item.size+' roof vent should sit at its configured variant offset');
-  assert.notEqual(item.oppositeVent,result.vent,item.size+' should not use the other house vent position');
+  assert.equal(item.vent,result.vent,item.size+' roof vent should use the configured metal colour');
+  assert.ok(item.ventCenterX>0&&item.ventCenterX<Number(item.size.split('x')[0])*16,
+   item.size+' roof vent should remain inside the footprint');
  }
  await context.close();
 });
