@@ -1,6 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {createTerraceHouseLayout}=require('../js/terrace-house-layout.js');
+const TILE=16;
 
 test('terrace-house layouts keep fixed windows and door geometry inside widths 3–6',()=>{
  for(let columns=3;columns<=6;columns++){
