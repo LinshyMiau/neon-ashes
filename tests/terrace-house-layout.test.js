@@ -16,7 +16,7 @@ test('terrace-house layouts keep fixed windows and door geometry inside widths 3
     assert.ok(layout.door.frame.end<=width,'door frame must not overhang the right edge');
     assert.ok(layout.stair.left>=0,'steps must not overhang the left edge');
     assert.ok(layout.stair.left+layout.stair.width<=width,'steps must not overhang the right edge');
-    assert.ok(layout.stair.rails.every(rail=>rail.x>=0&&rail.x+4<=width),
+    assert.ok(layout.stair.rails.every(rail=>rail.x>=0&&rail.x+(rail.width??4)<=width),
      'handrails must stay inside the footprint');
     assert.ok(layout.chimneyCenters.length===(columns===3?1:2));
     assert.ok(layout.windows.length>0,'each supported layout should have at least one full-size window');
@@ -29,6 +29,9 @@ test('terrace-house layouts keep fixed windows and door geometry inside widths 3
      }
     }
     if(columns===3){
+     assert.equal(layout.door.frameWidth,12,'3-wide door frame leaves a visible wall strip at both sides');
+     assert.equal(layout.stair.rails.length,2,'3-wide stairs retain both trimmed handrails');
+     assert.ok(layout.stair.rails.every(rail=>rail.width===2),'3-wide handrails are trimmed to two pixels');
      assert.equal(layout.windows.length,1,'3-wide houses use one normal window opposite the door');
      const window=layout.windows[0];
      if(doorColumn===0)assert.ok(window.left>=16,'left-tile door leaves the window on the right');
