@@ -1,0 +1,129 @@
+const TILE=16;
+const WINDOW_ASSEMBLY_WIDTH=25;
+const WINDOW_GAP=6;
+
+function integer(value){return Number.isSafeInteger(value);}
+function overlaps(a,b){return a.start<b.end&&b.start<a.end;}
+
+/**
+ * Build a pure pixel layout for a terrace house.
+ * Windows, doors and fittings retain their authored pixel dimensions; only
+ * continuous materials such as siding, brickwork and roof courses span width.
+ */
+export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='standard'){
+ const widthPx=Number(width),heightPx=Number(height);
+ if(!integer(widthPx)||widthPx<48||widthPx%TILE!==0||
+    !integer(heightPx)||heightPx<48||heightPx%TILE!==0){
+  throw new RangeError('Terrace-house dimensions must be whole-tile sizes of at least 3 tiles.');
+ }
+ const columns=widthPx/TILE;
+ const column=doorColumn===undefined?Math.floor(columns/2):Number(doorColumn);
+ if(!integer(column)||column<0||column>=columns){
+  throw new RangeError('Terrace-house door column must be a zero-based column inside its width.');
+ }
+ if(columns===3&&column===1){
+  throw new RangeError('A 3-wide terrace house needs its door on an outer tile.');
+ }
+ if(!['standard','vent-east','vent-west'].includes(houseVariant)){
+  throw new RangeError('Terrace-house variant must be standard, vent-east or vent-west.');
+ }
+
+ const doorCenterX=column*TILE+TILE/2;
+ const sideClearance=Math.min(doorCenterX,widthPx-doorCenterX);
+ const frameWidth=Math.min(22,sideClearance*2);
+ const frame={start:doorCenterX-frameWidth/2,end:doorCenterX+frameWidth/2};
+ const legacy=widthPx===80&&heightPx===64&&column===2;
+ const windows=[];
+
+ if(legacy){
+  // Preserve the approved 5×4 façade exactly, including its slight overlap
+  // with the door surround.
+  windows.push({left:6,width:WINDOW_ASSEMBLY_WIDTH,originX:10});
+  windows.push({left:49,width:WINDOW_ASSEMBLY_WIDTH,originX:53});
+ }else if(columns===3){
+  // One normal window occupies the open side opposite the outer-tile door.
+  const freeStart=column===0?TILE:0;
+  const freeEnd=column===0?widthPx:widthPx-TILE;
+  const left=Math.floor(freeStart+(freeEnd-freeStart-WINDOW_ASSEMBLY_WIDTH)/2);
+  windows.push({left,width:WINDOW_ASSEMBLY_WIDTH,originX:left+4});
+ }else{
+  const segments=[
+   {start:2,end:Math.floor(frame.start-2)},
+   {start:Math.ceil(frame.end+2),end:widthPx-2}
+  ];
+  for(const segment of segments){
+   const available=segment.end-segment.start;
+   const count=Math.min(2,Math.floor((available+WINDOW_GAP)/(WINDOW_ASSEMBLY_WIDTH+WINDOW_GAP)));
+   if(count<1)continue;
+   const packedWidth=count*WINDOW_ASSEMBLY_WIDTH+(count-1)*WINDOW_GAP;
+   const first=Math.round(segment.start+(available-packedWidth)/2);
+   for(let index=0;index<count;index++){
+    const left=first+index*(WINDOW_ASSEMBLY_WIDTH+WINDOW_GAP);
+    windows.push({left,width:WINDOW_ASSEMBLY_WIDTH,originX:left+4});
+   }
+  }
+ }
+
+ const compact=heightPx===48;
+ const stairWidth=Math.min(30,sideClearance*2);
+ const stairLeft=doorCenterX-stairWidth/2;
+ const rails=[];
+ if(stairWidth<30){
+  const railX=column===0?stairLeft+stairWidth-4:stairLeft;
+  if(railX>=stairLeft&&railX+4<=stairLeft+stairWidth){
+   rails.push({x:railX,side:column===0?'right':'left'});
+  }
+ }else{
+  for(const x of [doorCenterX-15,doorCenterX+11]){
+   if(x>=0&&x+4<=widthPx)rails.push({x,side:x<doorCenterX?'left':'right'});
+  }
+ }
+
+ const ventOffset=houseVariant==='vent-east'?6:houseVariant==='vent-west'?-6:0;
+ const ventCenterX=Math.max(8,Math.min(widthPx-8,widthPx/2+ventOffset));
+ const chimneyCenters=columns===3
+  ?[Math.round(widthPx*(ventOffset<0?0.8:0.2))]
+  :widthPx===80?[12,62]:[Math.round(widthPx*0.15),Math.round(widthPx*0.775)];
+
+ const downpipes=[];
+ if(legacy){
+  downpipes.push(3,widthPx-5);
+ }else if(!compact){
+  for(const center of [3,widthPx-5]){
+   const pipe={start:center-1,end:center+3};
+   if(pipe.start<0||pipe.end>widthPx)continue;
+   if(overlaps(pipe,frame))continue;
+   if(windows.some(window=>overlaps(pipe,{start:window.left,end:window.left+window.width})))continue;
+   downpipes.push(center);
+  }
+ }
+
+ let porchLampX=null;
+ if(!legacy){
+  const candidates=column===0
+   ?[doorCenterX+5,doorCenterX+2]
+   :column===columns-1
+    ?[doorCenterX-7,doorCenterX-4]
+    :[doorCenterX-15,doorCenterX+12];
+  porchLampX=candidates.find(x=>x>=0&&x+2<=widthPx&&
+   !overlaps({start:x,end:x+2},frame)&&
+   !windows.some(window=>overlaps({start:x,end:x+2},{start:window.left,end:window.left+window.width})))??null;
+ }
+
+ return {
+  width:widthPx,height:heightPx,columns,doorColumn:column,doorCenterX,
+  compact,legacy,windows,
+  wall:{x:2,width:widthPx-4,top:compact?22:30,height:compact?22:30,
+   brickTop:compact?44:60,brickHeight:compact?7:9},
+  door:{frame,frameY:compact?24:36,frameWidth,frameHeight:compact?24:28,
+   trimWidth:Math.min(18,frameWidth-2),leafWidth:Math.min(14,frameWidth-4),
+   leafY:compact?27:39,leafHeight:compact?20:24},
+  plaque:{width:Math.min(20,frameWidth-2),y:compact?19:33},
+  windowY:compact?26:40,
+  stair:{left:stairLeft,width:stairWidth,landingY:compact?48:63,
+   stepY:compact?54:69,count:compact?3:4,depth:compact?3:4,
+   rails,railY:compact?54:69,railHeight:compact?8:10},
+  chimneyCenters,ventCenterX,downpipes,porchLampX,
+  roof:{top:compact?-8:-10,height:compact?29:41}
+ };
+}

@@ -176,14 +176,14 @@ The “Current door data” column records the existing map before Chapter 3 con
 
 ### 3.1b Modular terrace-house layout — remove width distortion
 
-- **Do:** replace whole-house horizontal/vertical scaling with a pure, width-aware terrace-house layout function. Keep `drawBuilding()`'s interface unchanged. Reserve the configured door column first, then place fixed-size doors, windows and fittings in the remaining space. Omit optional fittings when they do not fit.
-- Draw roof, siding and brickwork procedurally to the assembled width; do not introduce literal copy/paste middle-section tiles. Keep all steps and rails inside the footprint. Use one chimney on 3-wide houses and two on 4-wide and wider houses.
-- Handle 3×3 with its own compact layout rather than vertically squeezing the 5×4 design. On 4-wide houses, keep the door tile-aligned, place one full window on the roomier side, and use a narrow window or blank wall on the constrained side. Edge-column doors must not cause fittings, steps or rails to overhang.
-- **Owner decision required before implementation:** on a 3-wide house with a centred door, the remaining side space is too narrow for the existing 25px window assembly. Choose either a narrow window (approximately 9px) or a blank wall on the constrained sides.
-- **Scope:** build this for the terrace-house style only. Generalise the component system when a second building style needs it.
-- **Tests:** capture current 5×4 lit and dark baselines; cover widths 3–6 and every valid door column; verify fixed component proportions, 3×3 compact layout, no fitting collisions/overhang, and pixel-identical 5×4 output. Obtain owner portrait screenshot approval.
-- **Sequencing:** complete before Step 3.3, which converts several 3-wide buildings. Keep this separate from merged PR #60; reconcile the existing vent variants and renderer tests when implementation begins.
-- **Estimated scope:** one focused implementation PR, approximately 150–250 changed lines plus tests. Do not begin until the 3-wide window choice is settled.
+- **Owner decision (30 December 2026):** 3-wide terrace houses use an outer-tile entrance (left or right) and one normal, full-size window on the opposite side. The owner approves moving the entrance. The current `north-east-depot` uses the left tile (`doorColumn: 0`). Keep the door aligned to its threshold tile; trim the frame, steps and handrail to stay inside the footprint.
+- **Implementation:** replace whole-house horizontal/vertical scaling with a pure, width-aware terrace-house layout function. Keep `drawBuilding()`'s interface unchanged. Reserve the configured door column first, then place fixed-size doors, windows and fittings in remaining space. Omit optional fittings when they do not fit.
+- Draw roof, siding and brickwork procedurally to the assembled width; do not introduce literal copy/paste middle-section tiles. Keep steps and rails within the footprint. Use one chimney on 3-wide houses and two on 4-wide and wider houses.
+- Handle 3×3 with its own compact layout rather than vertically squeezing the 5×4 design. For 4-wide houses, keep the door tile-aligned, place a full window on the roomier side, and leave the constrained side blank when a normal window cannot fit. Edge-column doors must not cause fittings, steps or rails to overhang.
+- **Scope:** terrace-house style only. Generalise the component system when a second building style needs it.
+- **Tests:** capture current 5×4 lit and dark baselines; cover widths 3–6 and every valid door column; verify fixed component proportions, compact 3×3 layout, no fitting collisions/overhang, and pixel-identical 5×4 output. Obtain owner portrait screenshot approval.
+- **Sequencing:** complete before Step 3.3, which converts several 3-wide buildings. Keep this separate from merged PR #60; reconcile the vent variants and renderer tests as part of this work.
+- **Current review gate:** implementation and automated checks are complete; the owner must inspect the fresh portrait screenshot before this PR is merged. Physical-device Brave/touch review remains outstanding.
 
 ### 3.3 Former north-door closed buildings — convert to south
 

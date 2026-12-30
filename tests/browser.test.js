@@ -1119,7 +1119,7 @@ test('Floodline upper frontage renders readable neon, dark sealed windows, AC de
   assert.deepEqual(result.buildings,[
     {id:'generated:floodline-09:north-west-market',x:8,y:2,w:5,h:4,archetype:'neon-motel',access:'sealed',door:{x:10,y:6},hasRoom:false},
     {id:'generated:floodline-09:north-west-kiosk',x:1,y:2,w:3,h:4,archetype:'neon-shopfront',access:'sealed',door:{x:2,y:6},hasRoom:false},
-    {id:'generated:floodline-09:north-east-depot',x:28,y:2,w:3,h:4,archetype:'floodline-street-house',access:'sealed',door:{x:29,y:6},hasRoom:false}
+    {id:'generated:floodline-09:north-east-depot',x:28,y:2,w:3,h:4,archetype:'floodline-street-house',access:'sealed',door:{x:28,y:6},hasRoom:false}
   ]);
   assert.deepEqual(result.vending,[
     {x:20,y:6,accent:'neonCyan'},

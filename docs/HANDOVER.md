@@ -343,3 +343,12 @@
 - Step 3.1b direction: pure width/door-column layout; fixed-size architectural details; procedural roof/siding/brick extension; omit fittings that do not fit; keep steps/rails within footprint; compact 3×3 composition; one chimney on 3-wide and two on 4-wide+. Keep `drawBuilding()` stable and generalise only when another building style needs the model.
 - Open owner choice before implementation: narrow approximately 9px window or blank wall beside a centred door on a 3-wide house. Four-wide houses need one full window on the roomier side and a narrow window or blank wall on the constrained side.
 - Acceptance: lit/dark 5×4 pixel baselines, exact 5×4 pixel identity, widths 3–6 and every door column, fixed-detail proportions, no fitting collisions/overhang, and owner-approved portrait captures. Step 3.1b is roadmap planning only; no renderer implementation has started.
+
+
+## 30 December 2026 — Step 3.1b modular terrace-house implementation
+
+- Owner chose the 3-wide façade arrangement: door on the left or right tile, one normal full-size window on the opposite side. Entrance movement is approved; `north-east-depot` uses left column 0. Its south threshold/outside spawn now align to x=28; the generator accepts an explicit lot `doorColumn`.
+- Added pure `createTerraceHouseLayout()` and replaced whole-house scaling with fixed-size openings/fittings plus procedurally width-dependent roof, siding and brickwork. The 3×3 height uses a compact layout; one chimney on 3-wide and two on 4-wide+; steps/rails are bounded by the footprint and the 3-wide house has one inner handrail.
+- Added width 3–6 / valid door-column layout coverage, 3×3 compact checks, closed-house geometry checks and lit/dark 5×4 SHA baselines. Bumped service-worker cache to v36 and precached `js/terrace-house-layout.js`.
+- Verification in the Vercel workspace on this branch: `npm test` 114 passed, 0 failed; `npm run validate:assets` passed (38 runtime modules/assets covered by 42 precache entries); all JS syntax checks and `git diff --check` passed. Original 5×4 lit/dark renderer hashes pass. Full portrait captures at tile `(20,42)` and `(7,33)` are pixel-identical to the pre-change captures (0 changed pixels).
+- Fresh portrait captures at `(29,7)`, `(20,42)` and `(7,33)` were taken with `tools/screenshot.mjs` (412×892 viewport, 2× scale). Owner screenshot review at `(29,7)` is the merge gate. No merge has been made; physical Android Brave/touch verification is still outstanding.
