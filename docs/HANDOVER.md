@@ -239,11 +239,16 @@
 - Updated `NOTES.md` with the image and current presentation details.
 - Renamed the Vercel project to `neon-ashes` and attached the verified `neon-ashes-game.vercel.app` alias. The existing `prompt-game-test.vercel.app` alias remains attached for compatibility. The shorter `neon-ashes.vercel.app` name was unavailable because another Vercel project already owns it.
 
-### Not changed / not checked
+### Repository identity and branch cleanup
 
-- GitHub repository homepage metadata still needs updating to `https://neon-ashes-game.vercel.app`; GitHub CLI device authorization is pending.
-- The latest branch audit found 47 refs: 42 branches associated with merged PRs (including PR #53), two closed unmerged PR branches (#18 and #52), two stale no-PR refs (`art/floodline-dry-matte-road-mainline`, a duplicate SHA of the merged dry-road branch, and `docs/readme-and-project-cleanup`, which points at the old main commit), and `main`. The closed unmerged branches are stale: #18 was superseded by the fresh implementation in merged PR #31; #52 is the destructive duplicate of merged PR #50. The safe cleanup plan is to delete all stale/merged refs after the screenshot PR is merged, keeping `main` and any genuinely open PR branch.
-- No gameplay/runtime files were changed. No physical-device Brave/touch review was performed.
+- Updated the GitHub repository homepage metadata to `https://neon-ashes-game.vercel.app`. The Vercel project is named `neon-ashes`, and the verified alias is attached to it.
+- Audited 48 remote branch refs while PR #54 was the only open pull request. Deleted 46 obsolete refs: branches for merged PRs, closed-unmerged PR #18 (superseded by merged PR #31), closed-unmerged PR #52 (the destructive duplicate of merged PR #50), the duplicate dry-road ref, and the stale documentation scratch branch. The final remote branch list contains only `main` and `docs/readme-screenshot` (the active PR #54 head).
+- PR #54 remains open for the README screenshot; retain its head until that PR is merged or closed. GitHub metadata and remote branch cleanup are complete.
+
+### Not checked
+
+- No physical-device Brave/touch review was performed.
+- No game/runtime files were changed. The screenshot PR has not been merged yet.
 
 ### Open questions
 
