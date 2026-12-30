@@ -205,7 +205,7 @@ test('Floodline terrace houses add readable details while preserving the centred
       sign: sample(80, 74),
       acGrille: sample(51, 98),
       acPipe: sample(65, 98),
-      mailbox: sample(93, 102),
+      mailbox: sample(96, 102),
       meterFace: sample(105, 103),
       bin: sample(106, 116),
       stairLeft: sample(72, 111),
