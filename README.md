@@ -1,5 +1,7 @@
 # Neon Ashes
 
+![Neon Ashes gameplay — Floodline Sector 09](docs/readme-screenshot.jpg)
+
 A mobile-first, rain-soaked sci-fi pixel RPG. Explore Floodline Sector 09 as Kira, follow a repeating signal, synchronise relays, search abandoned buildings and fight the Wardens.
 
 **Play:** [neon-ashes-game.vercel.app](https://neon-ashes-game.vercel.app)
