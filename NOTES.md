@@ -9,7 +9,7 @@
 
 - The README's public play link is `https://neon-ashes-game.vercel.app`. The Vercel project is named `neon-ashes`; the older `prompt-game-test.vercel.app` alias remains attached for compatibility.
 - The current demo still has one playable district. Floodline's implemented visual work runs through step 2.5; the upper-road motel/shopfront treatment in step 2.6 remains pending the owner's approval of its proposal.
-- A current 412×892 portrait gameplay capture was taken and inspected for the README, but could not be committed because access to the Vercel screenshot sandbox was denied during file transfer. Do not add a broken image reference; add the capture when the screenshot file can be transferred.
+- The README embeds a current portrait gameplay capture at `docs/readme-screenshot.jpg`. It was captured at tile 7,33 using the repository screenshot tool with a 412×892 viewport at 2× device scale, visually inspected, and downsampled for the README.
 
 
 - The Floodline implementation slices have merged: [6.1 roofs / PR #32](https://github.com/LinshyMiau/neon-ashes/pull/32), [6.2 dry matte ground / PR #33](https://github.com/LinshyMiau/neon-ashes/pull/33), [6.3 airborne rain / PR #34](https://github.com/LinshyMiau/neon-ashes/pull/34), and [6.4 street details and lighting / PR #35](https://github.com/LinshyMiau/neon-ashes/pull/35). The owner has reviewed the two house exteriors in portrait and says they look good; this records approval of their current exterior presentation.
