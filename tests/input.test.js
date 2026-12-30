@@ -54,3 +54,36 @@ test('D-pad starts movement promptly and stops when released',async()=>{
  assert.deepEqual(released,moved,'movement must stop on release');
  await context.close();
 });
+
+test('a press near the inner tip of a visible D-pad arrow registers',async()=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ const page=await context.newPage();
+ await page.goto(baseURL+'/',{waitUntil:'domcontentloaded'});
+ await page.locator('#whereText').waitFor({state:'visible'});
+ const before=await page.evaluate(async()=>{
+  const {state}=await import('/js/state.js');
+  return {x:state.x,y:state.y};
+ });
+ const pad=await page.locator('#joystick').boundingBox();
+ assert.ok(pad,'the movement pad must be present');
+ await page.clock.install({time:new Date('2026-12-30T12:00:00Z')});
+ const x=pad.x+pad.width/2;
+ const y=pad.y+pad.height/2-14;
+ await page.mouse.move(x,y);
+ await page.mouse.down();
+ await page.clock.runFor(150);
+ const moved=await page.evaluate(async()=>{
+  const {state}=await import('/js/state.js');
+  return {x:state.x,y:state.y};
+ });
+ assert.equal(moved.x,before.x);
+ assert.equal(moved.y,before.y-1,'a press near the visible inner tip must move north');
+ await page.mouse.up();
+ await page.clock.runFor(300);
+ const released=await page.evaluate(async()=>{
+  const {state}=await import('/js/state.js');
+  return {x:state.x,y:state.y};
+ });
+ assert.deepEqual(released,moved,'movement must stop on release');
+ await context.close();
+});
