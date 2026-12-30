@@ -232,3 +232,9 @@ Do not start until the owner has approved the graphics.
 - Old graphics after deploy: check the cache number and `ASSETS` in `sw.js`, then fully close and reopen the app.
 - A test fails: find out why. Do not edit the expected value just to pass.
 - Unsure: stop, say what is uncertain and ask.
+
+## Deferred visual issue — fullscreen scaling
+
+- **Owner report (29 December 2026):** when the game is put into browser fullscreen, rendered objects stretch vertically and lose their intended proportions.
+- This is recorded for a future, separately authorised investigation. It has not been diagnosed or fixed. Do not bundle a fix into another roadmap step.
+- This is distinct from landscape compatibility, which remains explicitly out of scope. The owner has approved the current portrait presentation, not the distorted fullscreen presentation.

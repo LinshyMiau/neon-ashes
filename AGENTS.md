@@ -1,5 +1,26 @@
 # AI coding-agent entry point
 
+## Tool access: GitHub, Vercel and screenshots
+
+Use the connected GitHub and Vercel tools directly when they are available. Do not assume repository, preview or screenshot access is unavailable just because it is not exposed as a normal shell command.
+
+### GitHub
+
+- Read current repository files with `mcp__GitHub__fetch_file` (specify `ref: "main"` when starting a task); inspect PRs and diffs with `mcp__GitHub__fetch_pr` / `mcp__GitHub__fetch_pr_patch`, and verify CI for the exact commit with `mcp__GitHub__fetch_commit_workflow_runs` plus `mcp__GitHub__fetch_workflow_run_jobs`.
+- For a scoped change, create a branch from the latest main SHA with `mcp__GitHub__create_branch`. Stage complete file contents with `create_blob`, create one tree with `create_tree`, create one commit with `create_commit`, then advance the branch using `update_ref` with an expected SHA. Open one PR with `create_pull_request`. Do not silently merge; wait for owner approval.
+- Confirm the latest main SHA before branching. Do not assume a previous chat's branch or SHA is still current.
+
+### Vercel and preview checks
+
+- Use `mcp__Vercel__open_deployments` to inspect or open the preview for the exact PR branch/commit. The Neon Ashes Vercel project ID currently used is `prj_8QgvQBOeSslncADMLFqMLwyuRYLd`; if that ID is not accepted, discover the connected project from the Vercel tools rather than guessing.
+- Use `mcp__Vercel__run_session_command` to run shell commands in an existing Vercel sandbox session and `mcp__Vercel__get_session_command_logs` to retrieve output. Keep the returned session and command IDs; do not invent or reuse IDs from another session.
+
+### Screenshots: capture AND inspect
+
+- The repository includes the Playwright screenshot utility `tools/screenshot.mjs`. From the repository root, run `node tools/screenshot.mjs 7 33 /tmp/neon-ashes.png`. Arguments are Kira's tile X, tile Y and output PNG path. Default capture is 412×892 at 2× device scale; use a fresh, explicit output path.
+- A successful screenshot command only proves capture. It does **not** count as visual review. Open/inspect the actual PNG with an available image-viewing tool. Compare it side by side with `docs/reference.png` when reviewing street art. If the image is inside a Vercel sandbox, transfer/encode the actual image and render it into the conversation for inspection; do not infer its appearance from logs, filenames, dimensions or a tiny uninspected thumbnail.
+- For multiple screens, capture each separately and label the comparison. Record viewport, device scale, inspected images and limitations in the handover. Automated Chromium is not a substitute for the owner's mobile Brave/touch check.
+
 1. Read `NOTES.md` for the compact source map, data contracts, shared-state caveats, test rules and current project/visual-review status.
 2. Inspect only task-relevant implementation files. Code is authoritative if docs drift.
 3. Start from latest `main`; use a scoped task branch/PR. Do not edit the separate `mobile-3d-game` project.
