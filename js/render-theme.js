@@ -71,12 +71,23 @@ export const PALETTE = freeze({
       puddle: '#123542', puddleHighlight: '#4a929d', drain: '#101c24', drainBar: '#64777c',
       lampHousing: '#172a34', lampPole: '#465b63', lampWarm: '#f3bf72', lampCool: '#5de8e4',
       facadeShadow: '#07131b', roofWear: '#59636a',
-      lawn:'#14261f',roof:'#222c3c',roofLine:'#151c29',roofEdge:'#3b475a',siding:'#3a3f49',sidingLine:'#262b35',trim:'#565c66',brick:'#4a2f31',brickLine:'#2b1c22',glassLit:'#f2a94a',glassDark:'#111925',curtainLit:'#b9672f',curtainDark:'#27303f',frame:'#2a2220',door:'#252c3b',doorPanel:'#333c4e',doorMat:'#6a4d2e',brass:'#ffd27a',metal:'#6b7482',step:'#565d69',stepEdge:'#2d323c',unit:'#9aa1a6',unitDark:'#30363f',lawnTuft:'#28463a',fence:'#3a2c26',facadeFoundation: '#1b2b33', facadeGrime: '#14232b',
+      lawn:'#14261f',roof:'#222c3c',roofLine:'#151c29',roofEdge:'#3b475a',siding:'#3a3f49',sidingLine:'#262b35',sidingHighlight:'#535660',trim:'#565c66',brick:'#4a2f31',brickLine:'#2b1c22',glassLit:'#f2a94a',glassDark:'#111925',curtainLit:'#b9672f',curtainDark:'#27303f',frame:'#2a2220',door:'#252c3b',doorPanel:'#333c4e',doorMat:'#6a4d2e',brass:'#ffd27a',metal:'#6b7482',step:'#565d69',stepEdge:'#2d323c',unit:'#9aa1a6',unitDark:'#30363f',lawnTuft:'#28463a',fence:'#3a2c26',facadeFoundation: '#1b2b33', facadeGrime: '#14232b',
       facadeWear: '#65747a', facadeSign: '#142733',
       houseRoof: {
         shadow: '#111b25', rear: '#26343e', front: '#34434d',
         ridge: '#75828a', course: '#202d36', courseWear: '#46535b',
         ventShadow: '#101a23', ventFace: '#53616a', ventLip: '#829096', ventSlat: '#24323c'
+      },
+      houseDetails: {
+        roofShadow: '#111a25', roofSeam: '#17212d', roofHighlight: '#46515d',
+        windowRecess: '#0e1722', windowGlint: '#ffe0a2',
+        windowSillShadow: '#1a2631', windowSill: '#77838a', curtainFold: '#8f5a3e',
+        metalHighlight: '#aab5b8', fittingShadow: '#17232d', pipeHighlight: '#a0adb1',
+        acGrille: '#aeb8b8', meterFace: '#c5c6b9', meterNeedle: '#8c493d',
+        mailbox: '#334955', mailboxHighlight: '#718793', mailboxSlot: '#192733',
+        binShadow: '#172429', bin: '#354d49', binLid: '#60776d', binHighlight: '#81948a',
+        signEdge: '#b68c57', signFace: '#1a2836',
+        doorShadow: '#151d29', doorHighlight: '#859097'
       }
     },
     buildings: {
