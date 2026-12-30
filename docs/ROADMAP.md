@@ -111,10 +111,10 @@ Do this first so later work can be checked.
 - **Do:** check whether root `visual_ref.png` is identical to `docs/reference.png`; if so, remove the root copy. Ask the owner for the two close-up house crops (lit and dark) and save them in `docs/`.
 - **Done when:** one clearly named copy of each reference is in `docs/`.
 
-### 1.3 Honest notes
+### 1.3 Honest project documentation
 
-- **Do:** correct `NOTES.md` against the code. Remove old statements about the fading roof, the old house renderer, facade neon signs, the finished visual pass and the fixed test count.
-- **Done when:** every visual claim can be seen in a screenshot. No game code changes.
+- **Do:** correct `NOTES.md` and `README.md` against the current code and latest reviewed screenshot. Remove obsolete claims about the fading roof, old house renderer, facade neon signs, a finished visual pass, saddle-roof houses and landscape review. Put a current portrait gameplay screenshot near the top of the README, keep the play URL aligned with the Vercel project, and describe only implemented features. Record any remaining visual work and owner decisions accurately.
+- **Done when:** both documents describe the same current project state, the README opens with a real in-game screenshot and a working play link, and every visual claim can be checked against the code or screenshot. No game code changes.
 
 ## Chapter 2: Finish the reference street
 
@@ -147,13 +147,14 @@ The two houses are the first pass. Everything around them is still far from the 
 
 ### 2.6 Neon shopfronts across the upper road
 
-- **Do:** first propose how the reference’s motel and vending-machine frontage fits the existing buildings there, and wait for approval. Restyle; do not move gameplay buildings.
-- **Done when:** enterable ones are lit, closed ones are dark, and vertical neon signs are readable.
+- **Do:** restyle the existing North Power Kiosk as a compact neon shopfront and the North Market Hall as a motel; retain the East Transit Depot as a dark sealed building. Add readable vertical neon, the motel's horizontal MOTEL panel and exterior AC unit, and relocate only the two existing decorative vending machines into the gap east of the motel. Do not move gameplay buildings or change the generation seed.
+- **Done when:** enterable buildings are lit, sealed buildings are dark, the vertical/horizontal signs are readable, and the two vending machines occupy the upper frontage. Implementation is complete; proceed to the separate portrait owner review in step 2.7.
 
 ### 2.7 Owner review
 
-- **Do:** ask the owner to check the preview in mobile Brave, portrait and landscape. List problems; fix in a new chat.
-- **Done when:** the owner says the street looks right. Do not start Chapter 3 before this.
+- **Implemented portrait polish requested by the owner:** simplify both terrace-house roofs and shorten their chimneys to match the lit/unlit crop references; move utility wires into the clear lower street band and lift the corner hazard panels so they are visible without crossing house paths or Kira. Implementation is complete; the owner's final portrait review remains the acceptance gate.
+- **Do:** ask the owner to check the preview in mobile Brave in portrait. Landscape compatibility is explicitly out of scope under the current owner decision; do not add landscape fixes or require a landscape review unless the owner changes this scope.
+- **Done when:** the owner says the portrait street looks right. Do not start Chapter 3 before this.
 
 ## Chapter 3: The other buildings
 
@@ -232,3 +233,9 @@ Do not start until the owner has approved the graphics.
 - Old graphics after deploy: check the cache number and `ASSETS` in `sw.js`, then fully close and reopen the app.
 - A test fails: find out why. Do not edit the expected value just to pass.
 - Unsure: stop, say what is uncertain and ask.
+
+## Deferred visual issue — fullscreen scaling
+
+- **Owner report (29 December 2026):** when the game is put into browser fullscreen, rendered objects stretch vertically and lose their intended proportions.
+- This is recorded for a future, separately authorised investigation. It has not been diagnosed or fixed. Do not bundle a fix into another roadmap step.
+- This is distinct from landscape compatibility, which remains explicitly out of scope. The owner has approved the current portrait presentation, not the distorted fullscreen presentation.
