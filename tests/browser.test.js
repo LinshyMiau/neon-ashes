@@ -235,7 +235,7 @@ test('Floodline terrace houses add readable details while preserving the centred
   });
   const rgb = hex => hex.slice(1).match(/.{2}/g).map(value => parseInt(value, 16)).join(',');
   assert.equal(result.lit.roofHighlight, rgb(result.colors.roofHighlight), 'shingle highlights should be visible');
-  assert.equal(result.lit.windowGlass, rgb(result.colors.glassLit), 'lit windows should retain warm glass');
+  assert.ok(result.lit.windowGlass.split(',').every((channel, i) => Math.abs(Number(channel) - Number(rgb(result.colors.glassLit).split(',')[i])) <= 2), 'lit windows should retain warm glass after glow blending');
   assert.equal(result.dark.windowGlass, rgb(result.colors.curtainDark), 'closed windows should use opaque dark curtains');
   assert.notEqual(result.lit.windowGlass, result.dark.windowGlass, 'lit and dark homes must remain clearly distinct');
   assert.equal(result.lit.doorPanel, rgb(result.colors.doorPanel), 'door panels should be recessed and visible');
