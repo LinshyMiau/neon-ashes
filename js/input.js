@@ -6,9 +6,9 @@ import {openCharacterSheet,openFieldMenu} from './menus.js';
 import {screen,setScreen} from './state.js';
 
 let moveTimer=null,moveDir=null,movePointerId=null,moveRepeatTimer=null;
-let joystick=null,stickKnob=null;
+let joystick=null;
 // The neutral zone is deliberately wide so a thumb can rest near centre and stop movement.
-// The invisible touch field is larger than the small visible thumb dot.
+// The touch field covers the whole D-pad; the held direction is shown pressed.
 const STICK_DEAD_ZONE=24,STICK_RADIUS=43,STICK_FIRST_STEP_MS=190,STICK_REPEAT_MS=235;
 function clearStickMovement(){
  if(moveTimer){clearTimeout(moveTimer);clearInterval(moveTimer);moveTimer=null}
@@ -27,16 +27,17 @@ function queueStickMovement(){
 }
 // Translate thumb offset into one cardinal direction. A small hysteresis margin prevents
 // diagonal hand wobble from rapidly switching between horizontal and vertical movement.
+function showPressed(){
+ for(const key of joystick.querySelectorAll('[data-dir]'))key.classList.toggle('pressed',Number(key.dataset.dir)===moveDir);
+}
 function updateStick(e){
  const r=joystick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
  let dx=e.clientX-cx,dy=e.clientY-cy;
  const distance=Math.hypot(dx,dy),limit=Math.min(STICK_RADIUS,r.width*.34);
  if(distance>limit){dx=dx/distance*limit;dy=dy/distance*limit}
- stickKnob.style.left='calc(50% + '+dx+'px)';
- stickKnob.style.top='calc(50% + '+dy+'px)';
  const magnitude=Math.hypot(dx,dy);
  if(magnitude<STICK_DEAD_ZONE){
-  if(moveDir!==null){moveDir=null;clearStickMovement()}
+  if(moveDir!==null){moveDir=null;clearStickMovement();showPressed()}
   return;
  }
  let next;
@@ -48,7 +49,7 @@ function updateStick(e){
  }else{
   next=ax>=ay?(dx>0?1:3):(dy>0?2:0);
  }
- if(next!==moveDir){moveDir=next;queueStickMovement()}
+ if(next!==moveDir){moveDir=next;queueStickMovement();showPressed()}
 }
 function stepHeldDirection(){
  if(screen!=='field'||moveDir===null)return;
@@ -57,13 +58,12 @@ function stepHeldDirection(){
 }
 export function stopHold(){
  clearStickMovement();moveDir=null;movePointerId=null;
- if(stickKnob){stickKnob.style.left='50%';stickKnob.style.top='50%'}
+ if(joystick)showPressed();
 }
 let inputInitialized=false;
 export function initializeInput(){
  if(inputInitialized)return false;
  joystick=$('joystick');
- stickKnob=$('stickKnob');
  joystick.addEventListener('pointerdown',e=>{
   if(screen!=='field'||movePointerId!==null)return;
   e.preventDefault();movePointerId=e.pointerId;
