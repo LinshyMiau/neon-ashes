@@ -332,8 +332,8 @@
 - Both retain their generated IDs, positions and footprints; opaque curtains replace lit windows, the exterior sign recipe is disabled, and roof vents are offset in opposite directions.
 - Specialised generated forms now honour their required entrance side while retaining the seeded side-order draw; both target doors face south.
 - Added focused descriptor, doorway, curtain, vent-variation and layout-validation regressions; bumped the offline cache to v35.
-- Not checked in this session: local `npm test`, `npm run validate:assets`, screenshot capture or visual inspection. Vercel sandbox creation was blocked by the team's Hobby snapshot-storage limit.
-- CI and owner portrait review remain pending.
+- The Vercel sandbox quota prevented repository-local screenshot capture in that session. Current-head GitHub Actions CI later supplied full validation (110/110), including actual Chromium canvas-paint coverage. Owner preview review identified the 3-wide width distortion, now tracked in Step 3.1b.
+- CI passed 110/110 on the current PR head; the owner reviewed the portrait preview and requested the modular-width follow-up recorded in Step 3.1b.
 
 
 ## 30 December 2026 — PR #60 merged; Step 3.1b approved for planning
