@@ -264,6 +264,62 @@ function drawStreetHydrant(hydrant){
  rect(x+5,y+11,6,1,S.hydrant.metal);
 }
 
+function streetPoleAnchor(pole,slot){
+ const x=pole.x*T+8;
+ const baseY=pole.y*T+8;
+ return {x:x+(slot===0?-6:6),y:baseY-(slot===0?70:57)};
+}
+
+function drawStreetUtilityWire(wire,poles){
+ const from=poles.get(String(wire.from)),to=poles.get(String(wire.to));
+ if(!from||!to)return;
+ const start=streetPoleAnchor(from,wire.slot),end=streetPoleAnchor(to,wire.slot);
+ const midX=(start.x+end.x)/2,midY=(start.y+end.y)/2;
+ const drawStroke=(color,width)=>{
+  ctx.beginPath();
+  ctx.moveTo(start.x,start.y);
+  ctx.quadraticCurveTo(midX,midY+wire.sag*2,end.x,end.y);
+  ctx.strokeStyle=color;
+  ctx.lineWidth=width;
+  ctx.stroke();
+ };
+ ctx.save();
+ ctx.lineCap='round';
+ ctx.lineJoin='round';
+ drawStroke(S.utilityWireShadow,3);
+ drawStroke(S.utilityWire,1);
+ ctx.restore();
+}
+
+function drawStreetUtilityPole(pole){
+ const x=pole.x*T+8,y=pole.y*T+8;
+ rect(x-3,y-75,6,77,S.utilityPole.shadow);
+ rect(x-1,y-74,3,75,S.utilityPole.body);
+ rect(x-1,y-72,1,68,S.utilityPole.highlight);
+ rect(x-11,y-71,22,3,S.utilityPole.crossarm);
+ rect(x-9,y-74,3,4,S.utilityPole.insulator);
+ rect(x+6,y-74,3,4,S.utilityPole.insulator);
+ rect(x-9,y-59,18,2,S.utilityPole.crossarm);
+ rect(x-7,y-62,3,4,S.utilityPole.insulator);
+ rect(x+4,y-62,3,4,S.utilityPole.insulator);
+ rect(x-5,y-8,10,3,S.utilityPole.shadow);
+}
+
+function drawStreetHazardStripes(feature){
+ const x=feature.x*T,y=feature.y*T,w=feature.w*T;
+ const plateY=y+4,plateHeight=8;
+ rect(x+1,plateY,w-2,plateHeight,S.hazardStripe.shadow);
+ rect(x+2,plateY+1,w-4,plateHeight-2,S.hazardStripe.yellow);
+ for(let offset=5;offset+8<w-3;offset+=9){
+  const stripeX=x+offset;
+  poly([
+   [stripeX,plateY+1],[stripeX+3,plateY+1],
+   [stripeX+8,plateY+plateHeight-1],[stripeX+5,plateY+plateHeight-1]
+  ],S.hazardStripe.dark);
+ }
+ rect(x+3,plateY+1,w-6,1,S.hazardStripe.highlight);
+}
+
 function drawStreetLamp(light){
  const x=light.x*T,y=light.y*T;
  const color=paletteColor(light.color,S.lampWarm);
@@ -276,7 +332,7 @@ function drawStreetLamp(light){
 
 export function drawStreetComposition(district=getCurrentDistrict()){
  const scene=district.streetScene;
- if(!scene)return {facades:0,sidewalks:0,paths:0,crossings:0,puddles:0,drains:0,manholes:0,hydrants:0,lights:0};
+ if(!scene)return {facades:0,sidewalks:0,paths:0,crossings:0,puddles:0,drains:0,manholes:0,hydrants:0,utilityPoles:0,utilityWires:0,hazardStripes:0,lights:0};
  (scene.sidewalks||[]).forEach(drawStreetSidewalk);
  (scene.lawns||[]).forEach(drawLawn);
  (scene.paths||[]).forEach(path=>{
@@ -286,12 +342,23 @@ export function drawStreetComposition(district=getCurrentDistrict()){
  });
  (scene.facades||[]).forEach(facade=>drawStreetFacade(facade,district));
  (scene.signs||[]).forEach(drawNeonSign);
+ const poles=new Map((scene.utilityPoles||[]).map(pole=>[String(pole.id),pole]));
+ (scene.utilityWires||[]).forEach(wire=>drawStreetUtilityWire(wire,poles));
  (scene.crossings||[]).forEach(drawStreetCrossing);
  (scene.drains||[]).forEach(drawStreetDrain);
  (scene.manholes||[]).forEach(drawStreetManhole);
  (scene.hydrants||[]).forEach(drawStreetHydrant);
+ (scene.hazardStripes||[]).forEach(drawStreetHazardStripes);
  (scene.lights||[]).forEach(drawStreetLamp);
- return {facades:(scene.facades||[]).length,sidewalks:(scene.sidewalks||[]).length,paths:(scene.paths||[]).length,crossings:(scene.crossings||[]).length,puddles:(scene.puddles||[]).length,drains:(scene.drains||[]).length,manholes:(scene.manholes||[]).length,hydrants:(scene.hydrants||[]).length,lights:(scene.lights||[]).length};
+ (scene.utilityPoles||[]).forEach(drawStreetUtilityPole);
+ return {
+  facades:(scene.facades||[]).length,sidewalks:(scene.sidewalks||[]).length,
+  paths:(scene.paths||[]).length,crossings:(scene.crossings||[]).length,
+  puddles:(scene.puddles||[]).length,drains:(scene.drains||[]).length,
+  manholes:(scene.manholes||[]).length,hydrants:(scene.hydrants||[]).length,
+  utilityPoles:(scene.utilityPoles||[]).length,utilityWires:(scene.utilityWires||[]).length,
+  hazardStripes:(scene.hazardStripes||[]).length,lights:(scene.lights||[]).length
+ };
 }
 
 function featureBounds(feature,bounds){

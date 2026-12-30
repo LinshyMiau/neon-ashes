@@ -65,7 +65,7 @@ function uniqueIds(items,path){
 function validateStreetScene(scene,bounds){
  if(scene===undefined||scene===null)return;
  record(scene,'district.streetScene');
- const rectangles=['facades','sidewalks','paths','crossings','puddles'];
+ const rectangles=['facades','sidewalks','paths','crossings','puddles','hazardStripes'];
  for(const key of rectangles){
   const items=scene[key]??[];
   if(!Array.isArray(items))throw new TypeError('district.streetScene.'+key+' must be an array.');
@@ -85,9 +85,14 @@ function validateStreetScene(scene,bounds){
    }
    if(key==='sidewalks'&&item.roadEdge!==undefined&&!['north','south'].includes(item.roadEdge))throw new RangeError(path+'.roadEdge must be north or south.');
    if(key==='puddles'&&item.tint!==undefined)label(item.tint,path+'.tint');
+   if(key==='hazardStripes'){
+    const id=identifier(item.id,path+'.id');
+    if(seen.has(id))throw new RangeError('district.streetScene.hazardStripes contains duplicate ID "'+id+'".');
+    seen.add(id);
+   }
   });
  }
- for(const key of ['drains','lights','manholes','hydrants']){
+ for(const key of ['drains','lights','manholes','hydrants','utilityPoles']){
   const items=scene[key]??[];
   if(!Array.isArray(items))throw new TypeError('district.streetScene.'+key+' must be an array.');
   const seen=new Set();
@@ -100,6 +105,27 @@ function validateStreetScene(scene,bounds){
    if(key==='lights'&&item.color!==undefined)label(item.color,path+'.color');
   });
  }
+ const poles=scene.utilityPoles??[];
+ const poleIds=new Set(poles.map(pole=>identifier(pole.id,'district.streetScene.utilityPoles.id')));
+ const wires=scene.utilityWires??[];
+ if(!Array.isArray(wires))throw new TypeError('district.streetScene.utilityWires must be an array.');
+ const wireIds=new Set();
+ wires.forEach((wire,index)=>{
+  const path='district.streetScene.utilityWires['+index+']';
+  record(wire,path);
+  const id=identifier(wire.id,path+'.id');
+  if(wireIds.has(id))throw new RangeError('district.streetScene.utilityWires contains duplicate ID "'+id+'".');
+  wireIds.add(id);
+  const from=identifier(wire.from,path+'.from');
+  const to=identifier(wire.to,path+'.to');
+  if(!poleIds.has(from))throw new RangeError(path+'.from must reference a declared utility pole.');
+  if(!poleIds.has(to))throw new RangeError(path+'.to must reference a declared utility pole.');
+  if(from===to)throw new RangeError(path+' must connect two different utility poles.');
+  const slot=integer(wire.slot,path+'.slot');
+  if(slot>1)throw new RangeError(path+'.slot must be 0 or 1.');
+  const sag=integer(wire.sag,path+'.sag');
+  if(sag>24)throw new RangeError(path+'.sag must not exceed 24 pixels.');
+ });
 }
 
 function normalizeDescriptor(source){

@@ -204,3 +204,26 @@
 - Utility poles, drooping wires and yellow lower-corner hazard stripes are reserved for Step 2.5 PR 2.
 - Existing drains, roads, paths, protected routes, generated seed, gameplay coordinates, collisions and saves are unchanged.
 - Physical-device Brave/touch review remains the owner's check. Landscape compatibility and fullscreen stretching remain out of scope/deferred.
+
+
+## 30 December 2026 — Step 2.5: Street furniture (PR 2: utility poles, wires and hazard stripes)
+
+### Changed
+
+- Added two decorative utility poles on the lower pavement, connected by two fixed, visibly sagging overhead wire spans.
+- Added two compact yellow-and-dark diagonal hazard panels at the lower pavement corners.
+- Kept utility poles, cables and hazard panels in the street-composition drawing pass, before the actor pass, so Kira remains drawn above the cables. The fixtures are cosmetic and do not enter collision, interaction, movement, saves or generated placement.
+- Added dedicated streetscape palette ramps. Extended descriptor validation for unique pole/wire/stripe IDs, in-world positions, declared pole endpoints, wire slots and bounded sag.
+- Added schema regressions and browser pixel checks for the authored fixture configuration and palette-driven drawing. Bumped the offline fallback cache from v31 to v32.
+- Updated NOTES.md to record the completed two-part step 2.5 scope.
+
+### Validation
+
+- CI validation and browser-pixel results will be recorded from the exact PR commit.
+- The 412×892 portrait screenshot and side-by-side visual inspection are still to be recorded if the preview can be captured in an inspectable environment.
+
+### Not changed / not reviewed
+
+- Road/path/building coordinates, the generation seed, protected routes, gameplay positions, collisions and saves are unchanged.
+- Landscape compatibility remains out of scope. Browser fullscreen stretching remains separately deferred.
+- The owner's physical-device Brave/touch review remains outstanding.

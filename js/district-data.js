@@ -121,6 +121,15 @@ const AUTHORED_DISTRICTS=[
    drains:[{id:'west-drain',x:11,y:34},{id:'east-drain',x:24,y:34}],
    manholes:[{id:'west-manhole',x:6,y:34},{id:'east-manhole',x:21,y:34}],
    hydrants:[{id:'east-hydrant',x:27,y:36}],
+   utilityPoles:[{id:'west-utility-pole',x:2,y:36},{id:'east-utility-pole',x:29,y:36}],
+   utilityWires:[
+    {id:'upper-utility-wire',from:'west-utility-pole',to:'east-utility-pole',slot:0,sag:12},
+    {id:'lower-utility-wire',from:'west-utility-pole',to:'east-utility-pole',slot:1,sag:18}
+   ],
+   hazardStripes:[
+    {id:'west-lower-hazard',x:4,y:37,w:2,h:1},
+    {id:'east-lower-hazard',x:26,y:37,w:2,h:1}
+   ],
    lights:[{id:'west-streetlamp',x:1,y:32,color:'neonCyan'},{id:'east-streetlamp',x:11,y:32,color:'neonCyan'}]
   },
   props:[
