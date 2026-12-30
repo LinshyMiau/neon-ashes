@@ -6,7 +6,8 @@
 
 - Chapter 3 now follows the 30 December roadmap. The owner’s current direction is that all building entrances face south; no north-facing doors are wanted. PR #57 was closed unmerged and its branch retained as a code reference only.
 - **Step 3.1 (flexible house drawing) is implemented:** the shared renderer scales to integer-tile width/height and places its south-facing entrance at the building’s configured zero-based door column. The 5×4 street composition remains pixel-identical; focused 3×3, 3×4 and off-centre-column browser coverage passes.
-- **Step 3.2 implementation:** `lower-east-housing` and `north-east-depot` now use the sealed terrace-house renderer, with opaque dark curtains, no exterior sign and distinct small roof-vent offsets. The generated lot sizes/positions and building IDs are unchanged; the specialised house form enforces a south entrance while preserving the seeded side-order draw. Focused regression coverage is added; local execution and visual screenshot review remain pending.
+- **Step 3.2 (closed buildings) merged in PR #60:** `lower-east-housing` and `north-east-depot` now use the sealed terrace-house renderer with opaque curtains, no exterior sign and distinct roof-vent offsets. IDs, lot positions and footprints are unchanged; both entrances face south. Current-head CI passed 110/110 tests, including Playwright canvas-paint verification.
+- **Next architectural follow-up: Step 3.1b, modular terrace-house layout.** Avoid whole-house scaling: reserve the door first, arrange fixed-size details in remaining space, and procedurally extend roof/walls/foundation. Cover widths 3–6 and every door column; retain pixel-identical 5×4 output and give 3×3 a compact layout. Owner must choose narrow (~9px) side windows or blank walls where a centred 3-wide door leaves insufficient room. Implement terrace-house only; generalise when another style needs it. Complete before Step 3.3.
 
 
 ## Current presentation and repository identity

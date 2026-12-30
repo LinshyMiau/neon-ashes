@@ -332,5 +332,14 @@
 - Both retain their generated IDs, positions and footprints; opaque curtains replace lit windows, the exterior sign recipe is disabled, and roof vents are offset in opposite directions.
 - Specialised generated forms now honour their required entrance side while retaining the seeded side-order draw; both target doors face south.
 - Added focused descriptor, doorway, curtain, vent-variation and layout-validation regressions; bumped the offline cache to v35.
-- Not checked in this session: local `npm test`, `npm run validate:assets`, screenshot capture or visual inspection. Vercel sandbox creation was blocked by the team's Hobby snapshot-storage limit.
-- CI and owner portrait review remain pending.
+- The Vercel sandbox quota prevented repository-local screenshot capture in that session. Current-head GitHub Actions CI later supplied full validation (110/110), including actual Chromium canvas-paint coverage. Owner preview review identified the 3-wide width distortion, now tracked in Step 3.1b.
+- CI passed 110/110 on the current PR head; the owner reviewed the portrait preview and requested the modular-width follow-up recorded in Step 3.1b.
+
+
+## 30 December 2026 — PR #60 merged; Step 3.1b approved for planning
+
+- PR #60 (`art/3-2-closed-houses`) merged to main as `b6932cb`. The selected archetype lookup fixes the startup ReferenceError that left the Android Brave preview with a blank field. Current-head `validate` run #52716758584 passed all 110 tests; Playwright Chromium confirms the game canvas receives varied, non-transparent rendered pixels. No merge or runtime issue remains open for Step 3.2.
+- Owner portrait review identified that the 3-tile terrace house is visibly compressed by whole-layout scaling. Claude reviewed and approved a focused modular terrace-house follow-up, recorded as Step 3.1b before Step 3.3.
+- Step 3.1b direction: pure width/door-column layout; fixed-size architectural details; procedural roof/siding/brick extension; omit fittings that do not fit; keep steps/rails within footprint; compact 3×3 composition; one chimney on 3-wide and two on 4-wide+. Keep `drawBuilding()` stable and generalise only when another building style needs the model.
+- Open owner choice before implementation: narrow approximately 9px window or blank wall beside a centred door on a 3-wide house. Four-wide houses need one full window on the roomier side and a narrow window or blank wall on the constrained side.
+- Acceptance: lit/dark 5×4 pixel baselines, exact 5×4 pixel identity, widths 3–6 and every door column, fixed-detail proportions, no fitting collisions/overhang, and owner-approved portrait captures. Step 3.1b is roadmap planning only; no renderer implementation has started.
