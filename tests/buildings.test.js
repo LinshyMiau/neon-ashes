@@ -139,3 +139,32 @@ test('approved 5×4 terrace house remains pixel-identical in lit and dark states
  },'the original 5×4 lit and dark house pixels must remain unchanged');
  await context.close();
 });
+
+
+test('all generated Floodline buildings have south doors and the six closed shells have no labels',async()=>{
+ const {context,page,errors}=await openGame();
+ const result=await page.evaluate(async()=>{
+  const {getCurrentDistrict}=await import('/js/districts.js');
+  return getCurrentDistrict().buildings.filter(building=>String(building.id).startsWith('generated:')).map(building=>({
+   id:building.id,x:building.x,y:building.y,w:building.w,h:building.h,
+   threshold:building.door.threshold,outsideSpawn:building.door.outsideSpawn,
+   showLabel:building.showLabel,hasExteriorLabel:Object.hasOwn(building,'exteriorLabel'),
+   hasMapLabel:Object.hasOwn(building,'mapLabel')
+  }));
+ });
+ assert.deepEqual(errors,[]);
+ assert.ok(result.length>0);
+ for(const building of result){
+  assert.equal(building.threshold.y,building.y+building.h,building.id+' threshold must be south');
+  assert.equal(building.outsideSpawn.y,building.y+building.h+1,building.id+' approach must be south');
+ }
+ const closed=['mid-west-workshop','lower-west-housing','mid-west-housing','lower-west-substation','lower-east-market','south-east-storage'];
+ for(const id of closed){
+  const building=result.find(item=>item.id.endsWith(':'+id));
+  assert.ok(building,'missing '+id);
+  assert.equal(building.showLabel,false);
+  assert.equal(building.hasExteriorLabel,false);
+  assert.equal(building.hasMapLabel,false);
+ }
+ await context.close();
+});

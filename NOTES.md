@@ -7,8 +7,9 @@
 - Chapter 3 now follows the 30 December roadmap. The owner’s current direction is that all building entrances face south; no north-facing doors are wanted. PR #57 was closed unmerged and its branch retained as a code reference only.
 - **Step 3.1 (flexible house drawing) established the configurable footprint and zero-based south-door-column contract.** Its original whole-composition scaling approach is superseded by the non-distorting modular implementation in Step 3.1b.
 - **Step 3.2 (closed buildings) merged in PR #60:** `lower-east-housing` and `north-east-depot` now use the sealed terrace-house renderer with opaque curtains, no exterior sign and distinct roof-vent offsets. IDs, lot positions and footprints are unchanged; both entrances face south. Current-head CI passed 110/110 tests, including Playwright canvas-paint verification.
-- Step 3.1b is complete and merged in PR #62. The modular terrace-house renderer supports widths 3–6, valid door columns and mirrored 3×4 layouts while preserving the original 5×4 lit/dark baseline. The next roadmap step is 3.3; do not begin it without an explicit owner task.
+- Step 3.1b is complete and merged in PR #62. The modular terrace-house renderer supports widths 3–6, valid door columns and mirrored 3×4 layouts while preserving the original 5×4 lit/dark baseline. Step 3.3 is under review in PR #65: every generated lot requires a south-facing door, while preserving the original seeded side-order draw; the six named closed shells suppress exterior and map labels. A south-door outside spawn may share an exact protected street-route tile, but the footprint and threshold remain clear.
 - Rendering contract: `draw-primitives.js` exposes elapsed `animationTime` in seconds. `main.js` keeps redraws at a fixed 12 Hz on all displays; rain drift, light pulses, and idle character poses on battle/event/crew screens use elapsed time rather than request-frame counts. Lighting rejects offscreen lights and lit surfaces before glow/clip work. Keep the existing palette unchanged.
+- D-pad timing: the first held movement step waits 120 ms (reduced from 190 ms); continuous repeat remains 235 ms. Keep the touch dead zone, direction hysteresis, pointer capture, and movement calls unchanged unless the owner asks.
 
 
 ## Current presentation and repository identity
@@ -43,6 +44,7 @@
 - Modules import each other in cycles. That is safe only while evaluation-time code uses the leaf modules `config.js`, `events.js`, `district-data.js` and pure-data `render-theme.js`. Keep `render-theme.js` free of DOM/canvas access. Never import `main.js`. Vite and TypeScript are not used.
 - Stable IDs identify districts, relays, hostile instances, buildings, exits, milestones and loot. Never use array position as identity.
 - **Owner door-orientation decision (30 December 2026):** all building entrances must face south; no north-facing doors for now. The existing north-facing records on Archive and six closed buildings are temporary data to replace in Chapter 3. Do not preserve old local saves or offline caches for backward compatibility; do not add migrations or compatibility shims for them. A clean reset/version change is acceptable when needed. Verify the current game's paths, collision and interaction after changing door coordinates.
+- Generated Floodline building lots use `doorSides:['south']`; previous generated records are discarded and rebuilt from the updated fixed-seed plan. Do not preserve old generated layouts or cached saves. Closed lots can set `showLabel:false` to omit exterior and map labels while retaining internal names.
 - Keep state/gameplay mutation out of drawing modules. Drawers render current shared state.
 - A small synchronous event bus carries `relayActivated`, `roomLootCollected`, `enemyDefeated`, `questCompleted` and `districtCompleted`. `progression.js` owns local rewards; `districts.js` owns area/chapter transitions; `quests.js` owns configurable objectives and rewards.
 - Saves use `neon-ashes-save-v2`. Active-district progress is persisted once in `districtProgress[districtId]`; root arrays on `state` are runtime views only. `worldSpaceVersion` marks the fixed world-coordinate format. On first startup after this migration, `reconcileViewport()` converts legacy field coordinates using the saved `mapOffset`; it never reapplies that conversion. `rows` remains viewport geometry for room interiors, not district placement.
@@ -197,7 +199,7 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 - Buildings require INTERACT beside the threshold; walking into a doorway does not enter. Uncleared rooms start their encounter on entry. Loot/exit also require INTERACT near configured positions.
 - Roaming hostiles trigger within Chebyshev distance 2; defeated instances are tracked by ID.
 - Map is an overview, not a playable area. Field MENU contains BAG, REST and HELP. SCAN is not a separate action; INTERACT handles world objects.
-- D-pad (pressed arrow dips) tuning in `input.js`: dead zone 24px, radius 43px, first-step delay 190ms, repeat 235ms, direction hysteresis 8px. Test touch changes on a real phone.
+- Joystick tuning in `input.js`: dead zone 24px, radius 43px, first-step delay 190ms, repeat 235ms, direction hysteresis 8px. Test touch changes on a real phone.
 - Save loading filters IDs against current definitions. Renaming/removing IDs drops related progress. Clearing browser cache alone may not clear localStorage; clear site data for a fresh run.
 
 ## Change and validation rules

@@ -262,7 +262,7 @@ function buildingDoor(lot,side,bounds){
  return {threshold,outsideSpawn};
 }
 
-function safeBuildingCandidate(building,district,currentBuildings,roads,protectedRects){
+function safeBuildingCandidate(building,district,currentBuildings,roads,protectedRects,nonRouteProtectedRects,protectedRouteRects,protectedRouteTiles){
  const rect=rectFromBuilding(building);
  if(!worldRect(rect,district.world))return false;
  if(currentBuildings.some(existing=>intersects(rect,rectFromBuilding(existing))))return false;
@@ -271,9 +271,15 @@ function safeBuildingCandidate(building,district,currentBuildings,roads,protecte
  const fixedProps=district.props||[];
  if(fixedProps.some(prop=>contains(rect,prop.x,prop.y)))return false;
  const movement=district.world.movementBounds;
- for(const point of [building.door.threshold,building.door.outsideSpawn]){
+ const doorPoints=[
+  {point:building.door.threshold,allowRoute:false},
+  {point:building.door.outsideSpawn,allowRoute:true}
+ ];
+ for(const {point,allowRoute} of doorPoints){
   if(!insideMovement(point,movement)||contains(rect,point.x,point.y))return false;
-  if(protectedRects.some(area=>contains(area,point.x,point.y)))return false;
+  if(nonRouteProtectedRects.some(area=>contains(area,point.x,point.y)))return false;
+  const onProtectedRoute=protectedRouteRects.some(area=>contains(area,point.x,point.y));
+  if(onProtectedRoute&&!(allowRoute&&protectedRouteTiles.has(key(point.x,point.y))))return false;
   if(currentBuildings.some(existing=>contains(rectFromBuilding(existing),point.x,point.y)))return false;
   if(fixedProps.some(prop=>Math.max(Math.abs(prop.x-point.x),Math.abs(prop.y-point.y))<=1))return false;
  }
@@ -283,12 +289,12 @@ function safeBuildingCandidate(building,district,currentBuildings,roads,protecte
 function generatedBuilding(district,lot,archetypeId,door){
  const archetype=BUILDING_ARCHETYPES[archetypeId];
  const label=String(lot.label||archetypeId.replace(/-/g,' ').toUpperCase()).slice(0,14);
+ const showLabel=lot.showLabel!==false;
  return {
   id:'generated:'+district.id+':'+lot.id,
   x:lot.x,y:lot.y,w:lot.w,h:lot.h,
   name:lot.name||label,
-  exteriorLabel:lot.exteriorLabel||label,
-  mapLabel:lot.mapLabel||label.slice(0,9),
+  ...(showLabel?{exteriorLabel:lot.exteriorLabel||label,mapLabel:lot.mapLabel||label.slice(0,9)}:{showLabel:false}),
   style:archetype.style,
   archetype:archetypeId,
   access:'sealed',
@@ -365,6 +371,16 @@ export function generateDistrictLayout(district,options={}){
   throw new TypeError('buildingLots and propZones must be arrays.');
  }
  const protectedRects=clearanceRectangles(district,options);
+ const nonRouteProtectedRects=clearanceRectangles(district,{...options,protectedRoutes:[]});
+ const routeClearance=options.clearance?.route??0;
+ const protectedRouteTiles=new Set();
+ const protectedRouteRects=[];
+ for(const route of protectedRoutes){
+  for(const point of route.points){
+   protectedRouteTiles.add(key(point.x,point.y));
+   protectedRouteRects.push(pointRect(point,routeClearance));
+  }
+ }
  const roads=district.map?.roads||[];
  const allBuildings=[...(district.buildings||[])];
  const generatedBuildings=[];
@@ -395,22 +411,30 @@ export function generateDistrictLayout(district,options={}){
   if(!Array.isArray(sides)||!sides.length||sides.some(side=>side!=='north'&&side!=='south')){
    throw new RangeError('Building lot "'+lot.id+'" has invalid doorSides.');
   }
+  const requiredDoorSide=lot.requiredDoorSide??null;
+  if(requiredDoorSide!==null&&
+     ((requiredDoorSide!=='north'&&requiredDoorSide!=='south')||!sides.includes(requiredDoorSide))){
+   throw new RangeError('Building lot "'+lot.id+'" has an invalid requiredDoorSide.');
+  }
   const buildingId='generated:'+district.id+':'+lot.id;
   if(existingIds.has(buildingId))throw new RangeError('Generated building ID already exists: '+buildingId);
   const sideOrder=shuffled(sides,random);
   for(const side of sideOrder){
-   // Keep the seeded side-order draw stable, but specialised forms may require one edge.
+   // Keep the original seeded side-order draw stable, then apply lot- and archetype-level constraints.
+   if(requiredDoorSide&&side!==requiredDoorSide)continue;
    if(archetype.entranceSide&&side!==archetype.entranceSide)continue;
    const door=buildingDoor(lot,side,district.world.movementBounds);
    if(!door)continue;
    const candidate=generatedBuilding(district,lot,archetypeId,door);
-   if(!safeBuildingCandidate(candidate,district,allBuildings,roads,protectedRects))continue;
+   if(!safeBuildingCandidate(candidate,district,allBuildings,roads,protectedRects,nonRouteProtectedRects,protectedRouteRects,protectedRouteTiles))continue;
    const trial=[...allBuildings,candidate];
    const validation=validateDistrictLayout({...district,buildings:trial},{protectedRoutes});
    if(!validation.valid)continue;
    allBuildings.push(candidate);
    generatedBuildings.push(candidate);
-   protectedRects.push(pointRect(candidate.door.threshold,0),pointRect(candidate.door.outsideSpawn,0));
+   const doorClearances=[pointRect(candidate.door.threshold,0),pointRect(candidate.door.outsideSpawn,0)];
+   protectedRects.push(...doorClearances);
+   nonRouteProtectedRects.push(...doorClearances);
    existingIds.add(buildingId);
    break;
   }

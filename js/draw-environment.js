@@ -606,7 +606,7 @@ export function drawBuilding(b,options={}){
  rect(doorX-10,stepY,20,4,b.access==='sealed'?B.stepShadow:B.step);
  rect(doorX-7,stepY+1,14,2,B.stepShadow);
 
- if(archetype.sign){
+ if(b.showLabel!==false&&b.exteriorLabel&&archetype.sign){
   const signWidth=Math.min(archetype.sign.width,bw-18);
   const signX=px+bw/2-signWidth/2,signY=py-9;
   rect(signX-1,signY,signWidth+2,archetype.sign.height+1,B.architecture.signEdge);

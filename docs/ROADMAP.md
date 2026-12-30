@@ -187,8 +187,8 @@ The “Current door data” column records the existing map before Chapter 3 con
 
 ### 3.3 Former north-door closed buildings — convert to south
 
-- **Do:** convert the six currently north-door closed buildings (`mid-west-workshop`, `lower-west-housing`, `mid-west-housing`, `lower-west-substation`, `lower-east-market` and `south-east-storage`) to south-facing entrances, one size per pull request. Update door coordinates and any associated approach/path, collision and interaction handling needed; remove their labels.
-- Convert the door data directly to the south-facing layout. Old local saves and offline caches are disposable at this development stage: do not add migrations, compatibility shims or cache-preservation work for them. Reset or version the current save/cache cleanly when necessary.
+- **Do:** eliminate north-facing entrances from the generated Floodline building plan, not merely from the six named closed shells. Every generated lot must require a south-facing entrance. Preserve the original `doorSides` seed draw and apply `requiredDoorSide:'south'` after that draw so the fixed-seed roster and archetype choices do not change unnecessarily. Rebuild generated shells from the updated lot definitions; do not preserve old generated placements, saved layouts or caches. Remove exterior and map labels from the six named closed shells.
+- A door's outside spawn may share an exact protected street-route tile when that tile is the usable south-side approach. The building footprint and door threshold must remain clear of protected routes, and the outside spawn must remain walkable and clear of every non-route protected area. Old local saves and offline caches are disposable at this development stage: do not add migrations, compatibility shims or cache-preservation work for them. Reset or version the current save/cache cleanly when necessary.
 - **Done when:** all six entrances face south, every building is dark and clearly has no usable lit entrance, and collision/INTERACT/save behaviour is verified.
 
 ### 3.4 Landmarks

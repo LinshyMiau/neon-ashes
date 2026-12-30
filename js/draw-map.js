@@ -48,8 +48,10 @@ export function drawMap(){
   rect(x+2,y+3,w,h,PALETTE.screens.map.buildingShadow);rect(x,y,w,h,style.fill);rect(x+2,y+2,w-4,h-4,PALETTE.screens.map.buildingInner);rect(x+3,y+3,w-6,2,style.edge);rect(x+5,y+7,w-10,h-14,PALETTE.screens.map.buildingHighlight);
   const d=b.door.threshold,dx=mx(d.x)+sx/2,doorY=d.y<b.y?y+1:y+h-5;
   rect(dx-3,doorY,6,6,PALETTE.screens.map.door);rect(dx-2,doorY+1,4,4,PALETTE.screens.map.doorLight);
-  rect(x+w/2-6,y+h/2-2,12,4,PALETTE.screens.map.buildingLabelPlate);
-  text(b.mapLabel,x+w/2,y+h/2+2,PALETTE.screens.map.buildingLabel,5,'center');
+  if(b.showLabel!==false&&b.mapLabel){
+   rect(x+w/2-6,y+h/2-2,12,4,PALETTE.screens.map.buildingLabelPlate);
+   text(b.mapLabel,x+w/2,y+h/2+2,PALETTE.screens.map.buildingLabel,5,'center');
+  }
  });
  relaySpots.forEach(r=>{
   const x=mx(r.x)+sx/2,y=my(r.y)+sy/2,active=isRelayActive(r),c=active?PALETTE.screens.map.relayActive:PALETTE.screens.map.relayInactive;

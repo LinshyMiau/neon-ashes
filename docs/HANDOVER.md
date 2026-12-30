@@ -387,3 +387,29 @@
 - GitHub main push validation run [#192](https://github.com/LinshyMiau/neon-ashes/actions/runs/52733747930) completed successfully on merge commit e0ff33d: 114/114 tests passed, all JavaScript syntax checks passed, and asset validation covered 38 imported modules and 38 runtime assets against 42 offline precache entries.
 - The owner explicitly authorized merge without fresh screenshots of the final door/window proportions, accepting the passing automated coverage in lieu of the original screenshot gate. The previous ready Vercel preview was ef28e11, before the final geometry, and is not evidence of the final appearance. Inspect a current main preview before any further visual adjustment; this is a follow-up, not a blocker to Step 3.1b being marked merged.
 - Step 3.1b is complete. The next roadmap item is Step 3.3: convert the six listed north-door closed buildings to south-facing entrances, one size per PR. Do not start it until the owner gives that task.
+
+## 30 December 2026 — Step 3.3: south-only generated doors
+
+- Corrected the scope: the owner requires no north-facing entrances anywhere in the randomly generated Floodline buildings, not only the six named closed shells.
+- Changed every generated building lot to `doorSides:['south']`. The previous generated shells are rebuilt from the fixed-seed plan; no legacy generated layout or save compatibility is retained.
+- Suppressed exterior and map labels on the six named closed shells while preserving their internal names and IDs.
+- Added generator and browser regressions asserting every generated threshold and outside approach is south-facing and the six closed shells have no labels.
+- Bumped the offline fallback cache to `neon-ashes-v38`.
+- Visual review, collision/interaction checks and CI on the exact PR head remain required before merge.
+
+
+## 30 December 2026 — D-pad visual refresh
+
+- Replaced the visible thumbstick with one continuous four-way cross matching the owner's supplied silhouette: broad, even arms and chamfered outer corners. Its face, muted border and extruded edge use the same dark slate/teal treatment as the INTERACT and MENU controls, not the bright cyan accent.
+- The held arm is shaded and shifted down within the connected silhouette. The existing pointer capture, dead-zone, direction selection, repeat timing and movement calls are unchanged; only the active-direction visual state is updated.
+- The change is included in the same Step 3.3 PR batch as requested. Mobile Brave touch review remains required.
+
+## 30 December 2026 — Step 3.3 salvage and D-pad response
+
+- Rebased the Step 3.3 work on current `main` after PR #66; removed the duplicate D-pad artwork from the old PR branch.
+- Every generated lot requires `requiredDoorSide:'south'` while retaining the original two-side shuffle draw; a south outside-spawn tile may coincide with its exact protected street-route tile.
+- Six closed generated shells suppress both exterior and map labels; IDs, lot footprints and internal names remain stable.
+- Reduced the D-pad first-step wait from 190 ms to 120 ms; repeat remains 235 ms, with pointer/dead-zone/direction logic unchanged.
+- Added generator, closed-label and touch-start/release regressions; cache is `neon-ashes-v39`.
+- Local checks: `npm test` 121/121, `npm run validate:assets` passed (38 runtime modules/assets; 42 precache entries), and `git diff --check` passed.
+- Captured a 412×892 portrait house screenshot; image transfer for visual inspection was unavailable in this workspace. CI, preview and mobile Brave review remain outstanding.
