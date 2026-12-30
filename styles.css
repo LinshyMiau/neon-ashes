@@ -29,11 +29,6 @@ canvas{display:block;width:100%;height:100%;max-width:100%;max-height:100%;aspec
 #touchHint{font-size:10px;letter-spacing:.8px;color:#a9c9cc;text-align:center;line-height:13px}
 #pad{display:none}
 #joystick{position:absolute;right:clamp(12px,4vw,22px);bottom:clamp(12px,3vh,22px);width:clamp(108px,30vw,126px);height:clamp(108px,30vw,126px);z-index:5;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
-#stickBase{position:absolute;inset:0;border-radius:50%;border:1px solid #a8c9c96b;background:radial-gradient(circle at 50% 48%,#243f4b66 0%,#13293652 68%,#0b1a244d 100%);box-shadow:0 3px 12px #0003,inset 0 0 0 7px #b7d6d30b,inset 0 0 18px #7fc6c312}
-#stickBase:before{content:"";position:absolute;inset:14px;border-radius:50%;border:1px dashed #c4dddd26}
-#stickKnob{position:absolute;left:50%;top:50%;width:48%;height:48%;border-radius:50%;transform:translate(-50%,-50%);border:1px solid #c0dfdf80;background:radial-gradient(circle at 35% 28%,#557d837d,#25465070 60%,#142b376b);box-shadow:0 2px 7px #0004,inset 0 1px 3px #d5f1e82b;pointer-events:none}
-#stickLabel{position:absolute;left:0;right:0;bottom:-17px;text-align:center;color:#bfd8d9;font-size:9px;letter-spacing:1px;text-shadow:0 1px 3px #000;pointer-events:none}
-#joystick:active #stickKnob{border-color:#d1e9d7}
 #actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(28px,1fr));gap:5px;width:100%;flex:1;max-width:none}
 #actions button,.battleActions button{min-height:34px;padding:6px 5px;border:1px solid #466272;background:#192e3b;border-radius:4px;font-size:11px;letter-spacing:.45px;color:#e3eff0}
 #actions button.primary,.battleActions button.primary{border-color:#77b9b7;background:#244650;color:#f3ffff}
@@ -69,7 +64,6 @@ canvas{display:block;width:100%;height:100%;max-width:100%;max-height:100%;aspec
 .leftUtility{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 #leftControls #help{font-size:8px;min-height:25px;background:#132832a8;color:#a9c1c2}
 #joystick{right:clamp(12px,4vw,22px);left:auto;bottom:clamp(12px,3vh,22px);z-index:5}
-#stickLabel{bottom:-16px}
 #hpPill,#mpPill{padding:4px 5px;font-size:9px}
 #battleDock{grid-template-rows:30px 6px 12px 104px;gap:4px}
 #battleMenu{display:grid;grid-template-columns:clamp(76px,22vw,94px) minmax(0,1fr);gap:6px;min-height:0}
@@ -103,11 +97,7 @@ canvas{display:block;width:100%;height:100%;max-width:100%;max-height:100%;aspec
 }
 
 
-/* Minimal single-dot thumbstick: the full hit area stays invisible. */
-#joystick{width:132px;height:132px;right:clamp(9px,3vw,18px);bottom:clamp(10px,2.5vh,18px);background:transparent;border:0;box-shadow:none;outline:0}
-#stickBase,#stickLabel{display:none!important}
-#stickKnob{width:32px;height:32px;max-width:32px;max-height:32px;border-radius:50%;border:1px solid #b5d3cf63;background:#78a6a32b;box-shadow:none;opacity:.68;transform:translate(-50%,-50%);transition:opacity .12s ease,background .12s ease;pointer-events:none}
-#joystick:active #stickKnob{opacity:.9;background:#8dbab23d;border-color:#c4ded58c}
+
 
 
 /* Unified shell: readable title, compact HUD and no clipped subtitle. */
@@ -153,4 +143,8 @@ header{min-height:50px;padding:0 2px 4px;gap:4px}
 #leftControls .leftUtility{display:none}
 #leftControls #help{display:none}
 #statusline #statusText{max-width:none}
+
+#dpad{width:100%;height:100%;overflow:visible;pointer-events:none}
+#dpad path{fill:#182833d9;stroke:#5d7d88;stroke-width:1.5;stroke-linejoin:round;filter:drop-shadow(0 3px 0 #050b10);transition:transform .06s,filter .06s}
+#dpad path.pressed{fill:#29424e;stroke:#8fc9c4;transform:translateY(2.5px);filter:drop-shadow(0 .5px 0 #050b10)}
 
