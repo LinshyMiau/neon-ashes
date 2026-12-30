@@ -1,6 +1,6 @@
 # Neon Ashes: development pathway for ChatGPT
 
-Prepared by Claude · updated 30 December 2026 · based on `main` after PR #55; amended with the owner’s south-facing-door decision
+Prepared by Claude · updated 30 December 2026 · based on `main` after PR #55; amended with the Gamemaker’s south-facing-door decision
 
 ## How to use this (for you)
 
@@ -41,10 +41,10 @@ If ChatGPT cannot run tests, open the pull request anyway and check that the `va
 ### What the game is
 
 - A static, mobile-first RPG in vanilla JavaScript with native ES modules. No framework, bundler, TypeScript or build step.
-- The look is code-drawn pixel art on a canvas: a top-down neon-noir street at night. Do not switch to sprite images unless the owner decides to.
+- The look is code-drawn pixel art on a canvas: a top-down neon-noir street at night. Do not switch to sprite images unless the Gamemaker decides to.
 - The picture to match is `docs/reference.png`. Compare with the image itself, not a written summary of it.
 
-### The owner’s design rules
+### The Gamemaker’s design rules
 
 - Lights on indoors means a building can be entered. Darkness and drawn curtains mean it is closed.
 - No see-through or fading roofs.
@@ -60,16 +60,16 @@ If ChatGPT cannot run tests, open the pull request anyway and check that the `va
 - Drawing code never changes game state.
 - Colours go in `render-theme.js`. No hex colours in drawing files.
 - Use fixed or hashed values for scatter, never `Math.random()` while drawing. Simple multiples such as `i*37, i*23` make visible lines; copy the hashed scatter in `drawLawn()`.
-- Saves (`neon-ashes-save-v2`) depend on stable IDs and tile positions. Do not rename IDs or move buildings, doors, relays, enemies, exits or loot without the owner’s approval.
+- Saves (`neon-ashes-save-v2`) depend on stable IDs and tile positions. Do not rename IDs or move buildings, doors, relays, enemies, exits or loot without the Gamemaker’s approval.
 - Do not change the district generation seed. Editing `protectedAreas` also reshuffles generated props, so check the screen afterwards.
 - A new runtime JS file must be added to `ASSETS` in `sw.js`. Raise the `neon-ashes-vN` cache number whenever shipped files change.
 - Do not touch the separate `mobile-3d-game` repo.
 
-### Stop and ask the owner before
+### Stop and ask the Gamemaker before
 
 - Changing gameplay numbers, controls, story text, map layout or save format.
 - Adding a dependency or image asset.
-- Deleting or weakening a test. Updating a test for a change the owner asked for is fine; say which and why.
+- Deleting or weakening a test. Updating a test for a change the Gamemaker asked for is fine; say which and why.
 - Doing work outside the current step.
 
 ### Safe uploads
@@ -115,7 +115,7 @@ One tile is 16 logical pixels and the canvas is 320 wide. At street zoom about 2
 
 Traps:
 
-- `draw-house.js` only fits a 5×4 building with a south door in its third column.
+- `draw-house.js` builds the terrace-house façade from fixed-size components via `terrace-house-layout.js`; it supports footprints 3–6 tiles wide and the configured door column. The 5×4 composition remains the pixel-checked baseline.
 - The left twin is scenery: a `facades` entry with `copyOf`, drawn dark. Collision blocks it in `solid()`.
 - The gameplay test harness strips `import` and `export`, so only browser tests catch module errors.
 - Some browser tests check exact pixel colours at exact positions. Moving art means updating the sample point, not removing the check.
@@ -131,11 +131,11 @@ The grey flat buildings now clash with the new street. Do **one step per pull re
 ### Facts to know first
 
 - `drawBuilding()` sends `street-house` forms to `drawTerraceHouse(px,py,lit)`. `lit` defaults to `access!=='sealed'`.
-- `drawTerraceHouse` assumes 5×4 tiles, an 80-pixel width and a south door in the third column.
+- `drawTerraceHouse` receives the actual building footprint and zero-based south-entry door column, then uses `createTerraceHouseLayout()` to place fixed-size components. It does not assume a 5×4 footprint or a centre-column door.
 - Station and Clinic are only 3 tiles deep. They need their own compact design.
 - Several existing buildings have north-facing door data (Archive and six closed buildings). This is legacy map data, not a desired design direction.
-- **Owner decision (30 December 2026): every building entrance must face south. There are to be no north-facing doors for now.**
-- Generated buildings get automatic labels such as RESIDENTS or GRID (`district-generation.js`). The owner wants no custom signs on ordinary closed houses.
+- **Gamemaker decision (30 December 2026): every building entrance must face south. There are to be no north-facing doors for now.**
+- Generated buildings get automatic labels such as RESIDENTS or GRID (`district-generation.js`). The Gamemaker wants no custom signs on ordinary closed houses.
 
 ### Old-style buildings
 
@@ -155,10 +155,10 @@ The “Current door data” column records the existing map before Chapter 3 con
 | lower-east-market | 3×4 | north | no | 29 42 |
 | south-east-storage | 3×3 | north | no | 29 34 |
 
-### 3.0 South-facing doors: owner decision recorded
+### 3.0 South-facing doors: Gamemaker decision recorded
 
-- **Decision (30 December 2026):** the owner wants every building entrance to face south. North-facing doors are not wanted for now.
-- **Do:** documentation only. Record this fixed direction; do not create a north-door mock-up or ask the owner to reconsider it. Later building steps must convert the existing north-facing records safely.
+- **Decision (30 December 2026):** the Gamemaker wants every building entrance to face south. North-facing doors are not wanted for now.
+- **Do:** documentation only. Record this fixed direction; do not create a north-door mock-up or ask the Gamemaker to reconsider it. Later building steps must convert the existing north-facing records safely.
 - **Done when:** this decision is recorded in `HANDOVER.md` and `NOTES.md`. This documentation update completes Step 3.0.
 
 ### 3.1 Flexible house drawing
@@ -171,19 +171,19 @@ The “Current door data” column records the existing map before Chapter 3 con
 
 - **Merged in PR #60:** `lower-east-housing` and `north-east-depot` use the dimension-aware terrace-house renderer as sealed shells, with opaque dark curtains, no exterior sign and small roof-vent offsets to distinguish them.
 - Their generated IDs, footprints and lot positions are unchanged. The specialised house form enforces south-facing entrances without changing the seeded side-order draw; collision and layout validation remain unchanged.
-- **Verification:** the current-head GitHub Actions validation passed 110/110 tests, including Playwright Chromium checks for house descriptors, rendering, and a painted game canvas. The owner reviewed the portrait preview and identified visible horizontal compression on the 3-tile house; the reusable renderer improvement is tracked separately in Step 3.1b.
+- **Verification:** the current-head GitHub Actions validation passed 110/110 tests, including Playwright Chromium checks for house descriptors, rendering, and a painted game canvas. The Gamemaker reviewed the portrait preview and identified visible horizontal compression on the 3-tile house; the reusable renderer improvement is tracked separately in Step 3.1b.
 - **Complete 30 December 2026.**
 
 ### 3.1b Modular terrace-house layout — remove width distortion
 
-- **Owner decisions (30 December 2026):** 3-wide terrace houses use an outer-tile entrance (left or right) and a window on the opposite side. The current `north-east-depot` uses the left tile (`doorColumn: 0`). Keep the wider door leaf entirely inside its entrance tile, inset it toward the building interior to leave a visible outer-wall/brick reveal, and make the opposite window narrower than the first 25px assembly. Both handrails must remain visible and contained.
+- **Gamemaker decisions (30 December 2026):** 3-wide terrace houses use an outer-tile entrance (left or right) and a window on the opposite side. The current `north-east-depot` uses the left tile (`doorColumn: 0`). Keep the wider door leaf entirely inside its entrance tile, inset it toward the building interior to leave a visible outer-wall/brick reveal, and make the opposite window narrower than the first 25px assembly. Both handrails must remain visible and contained.
 - **Implementation:** replace whole-house horizontal/vertical scaling with a pure, width-aware terrace-house layout function. Keep `drawBuilding()`'s interface unchanged. Reserve the configured door column first, then place fixed-size doors, windows and fittings in remaining space. Omit optional fittings when they do not fit.
 - Draw roof, siding and brickwork procedurally to the assembled width; do not introduce literal copy/paste middle-section tiles. Keep every shingle highlight/seam inside the roof outline. Keep steps and both rails within the footprint; on 3-wide houses the two rails may be narrowed to fit. Use one chimney on 3-wide houses and two on 4-wide and wider houses.
 - Handle 3×3 with its own compact layout rather than vertically squeezing the 5×4 design. For 4-wide houses, keep the door tile-aligned, place a full window on the roomier side, and leave the constrained side blank when a normal window cannot fit. Edge-column doors must not cause fittings, steps or rails to overhang.
 - **Scope:** terrace-house style only. Generalise the component system when a second building style needs it.
-- **Tests completed:** captured and asserted the 5×4 lit/dark pixel baselines; covered widths 3–6 and every valid door column; explicitly rendered the mirrored 3×4 left/right entrances; verified the outer door-wall reveal, two visible handrails, roof-course bounds, fixed component proportions, compact 3×3 layout, no fitting collisions/overhang and pixel-identical 5×4 output. The owner initially requested final screenshots but later explicitly waived that gate and authorized merge based on passing CI.
+- **Tests completed:** captured and asserted the 5×4 lit/dark pixel baselines; covered widths 3–6 and every valid door column; explicitly rendered the mirrored 3×4 left/right entrances; verified the outer door-wall reveal, two visible handrails, roof-course bounds, fixed component proportions, compact 3×3 layout, no fitting collisions/overhang and pixel-identical 5×4 output. The Gamemaker initially requested final screenshots but later explicitly waived that gate and authorized merge based on passing CI.
 - **Sequencing:** completed before Step 3.3. Kept separate from merged PR #60 and reconciled its vent variants and renderer tests.
-- **Complete 30 December 2026 — PR #62:** merged to `main` as `e0ff33d`. The final code head `f79ebe7` passed GitHub Actions `validate` run [#191](https://github.com/LinshyMiau/neon-ashes/actions/runs/52732981921): 114 tests passed, 0 failed; Chromium installation, JavaScript syntax, gameplay/browser regression, and module-graph/offline-cache validation all passed. The owner explicitly chose to waive fresh screenshots of the final proportions and authorized merge. Do not describe the old `ef28e11` preview as validating the final proportions; visual inspection of the final façade is an optional follow-up when a current preview is available.
+- **Complete 30 December 2026 — PR #62:** merged to `main` as `e0ff33d`. The final code head `f79ebe7` passed GitHub Actions `validate` run [#191](https://github.com/LinshyMiau/neon-ashes/actions/runs/52732981921): 114 tests passed, 0 failed; Chromium installation, JavaScript syntax, gameplay/browser regression, and module-graph/offline-cache validation all passed. The Gamemaker explicitly chose to waive fresh screenshots of the final proportions and authorized merge. Do not describe the old `ef28e11` preview as validating the final proportions; visual inspection of the final façade is an optional follow-up when a current preview is available.
 
 ### 3.3 Former north-door closed buildings — convert to south
 
@@ -196,10 +196,10 @@ The “Current door data” column records the existing map before Chapter 3 con
 - **Do:** Station, Clinic, then Archive, one each. All entrances face south; convert Archive’s existing north-facing entrance to the south side while preserving its functional interaction. Keep landmarks lit, recognisable by shape and detail, and retain their functional labels. Art may overhang the footprint slightly but must not cover paths, relays or enemies.
 - **Done when:** INTERACT, entering and leaving work.
 
-### 3.5 Cleanup and owner review
+### 3.5 Cleanup and Gamemaker review
 
-- **Do:** remove drawing code only when a search shows it is unused, then ask the owner to review every building in portrait.
-- **Done when:** the owner approves. Do not start Chapter 4 before this.
+- **Do:** remove drawing code only when a search shows it is unused, then ask the Gamemaker to review every building in portrait.
+- **Done when:** the Gamemaker approves. Do not start Chapter 4 before this.
 
 ## Chapter 4: Characters and objects
 
@@ -242,9 +242,9 @@ The “Current door data” column records the existing map before Chapter 3 con
 
 ## Chapter 8: New content, only with approval
 
-Do not start until the owner has approved the graphics.
+Do not start until the Gamemaker has approved the graphics.
 
-- **8.1** Ask what the owner wants next: a second district, more enemies, equipment, quests or story. Do not invent a direction.
+- **8.1** Ask what the Gamemaker wants next: a second district, more enemies, equipment, quests or story. Do not invent a direction.
 - **8.2** For a second district, write a one-page plan first. Then add a new record in `district-data.js`, connect the exit with `destinationDistrictId`, keep IDs unique and stable, and add tests. First a walkable district, then enemies and relays, then rooms and quests.
 - **Done when:** travel, saving and reloading work in both districts.
 
@@ -257,7 +257,7 @@ Do not start until the owner has approved the graphics.
 
 ## Deferred visual issue — fullscreen scaling
 
-- **Owner report (29 December 2026):** when the game is put into browser fullscreen, rendered objects stretch vertically and lose their intended proportions.
+- **Gamemaker report (29 December 2026):** when the game is put into browser fullscreen, rendered objects stretch vertically and lose their intended proportions.
 - This is recorded for a future, separately authorised investigation. It has not been diagnosed or fixed. Do not bundle a fix into another roadmap step.
-- Likely cause, not yet tested: `config.js` sets the canvas height once at load, while CSS stretches the canvas to 100% of a stage that grows in fullscreen. Fix only if the owner asks.
-- This is distinct from landscape compatibility, which remains explicitly out of scope. The owner has approved the current portrait presentation, not the distorted fullscreen presentation.
+- Likely cause, not yet tested: `config.js` sets the canvas height once at load, while CSS stretches the canvas to 100% of a stage that grows in fullscreen. Fix only if the Gamemaker asks.
+- This is distinct from landscape compatibility, which remains explicitly out of scope. The Gamemaker has approved the current portrait presentation, not the distorted fullscreen presentation.

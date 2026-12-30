@@ -1,5 +1,7 @@
 # AI coding-agent entry point
 
+**Title:** the person in charge of this project is **the Gamemaker**. Where other docs say “owner” about a person, it means the Gamemaker. Use “the Gamemaker” in new entries. Code terms such as “owner files” are unrelated.
+
 ## Known-good recovery playbook — check before retrying
 
 Use these proven paths before spending time on speculative workarounds. Local sandbox access, GitHub write access and Vercel deployment capacity are separate capabilities.
@@ -19,7 +21,7 @@ Use the connected GitHub and Vercel tools directly when they are available. Do n
 ### GitHub
 
 - Read current repository files with `mcp__GitHub__fetch_file` (specify `ref: "main"` when starting a task); inspect PRs and diffs with `mcp__GitHub__fetch_pr` / `mcp__GitHub__fetch_pr_patch`, and verify CI for the exact commit with `mcp__GitHub__fetch_commit_workflow_runs` plus `mcp__GitHub__fetch_workflow_run_jobs`.
-- For a scoped change, create a branch from the latest main SHA with `mcp__GitHub__create_branch`. Stage complete file contents with `create_blob`, create one tree with `create_tree`, create one commit with `create_commit`, then advance the branch using `update_ref` with an expected SHA. Open one PR with `create_pull_request`. Do not silently merge; wait for owner approval.
+- For a scoped change, create a branch from the latest main SHA with `mcp__GitHub__create_branch`. Stage complete file contents with `create_blob`, create one tree with `create_tree`, create one commit with `create_commit`, then advance the branch using `update_ref` with an expected SHA. Open one PR with `create_pull_request`. Do not silently merge; wait for the Gamemaker's approval.
 - Confirm the latest main SHA before branching. Do not assume a previous chat's branch or SHA is still current.
 
 ### Vercel and preview checks
@@ -31,7 +33,7 @@ Use the connected GitHub and Vercel tools directly when they are available. Do n
 
 - The repository includes the Playwright screenshot utility `tools/screenshot.mjs`. From the repository root, run `node tools/screenshot.mjs 7 33 /tmp/neon-ashes.png`. Arguments are Kira's tile X, tile Y and output PNG path. Default capture is 412×892 at 2× device scale; use a fresh, explicit output path.
 - A successful screenshot command only proves capture. It does **not** count as visual review. Open/inspect the actual PNG with an available image-viewing tool. Compare it side by side with `docs/reference.png` when reviewing street art. If the image is inside a Vercel sandbox, transfer/encode the actual image and render it into the conversation for inspection; do not infer its appearance from logs, filenames, dimensions or a tiny uninspected thumbnail.
-- For multiple screens, capture each separately and label the comparison. Record viewport, device scale, inspected images and limitations in the handover. Automated Chromium is not a substitute for the owner's mobile Brave/touch check.
+- For multiple screens, capture each separately and label the comparison. Record viewport, device scale, inspected images and limitations in the handover. Automated Chromium is not a substitute for the Gamemaker's mobile Brave/touch check.
 
 1. Read `NOTES.md` for the compact source map, data contracts, shared-state caveats, test rules and current project/visual-review status.
 2. Inspect only task-relevant implementation files. Code is authoritative if docs drift.
@@ -45,4 +47,4 @@ Use the connected GitHub and Vercel tools directly when they are available. Do n
 10. New gameplay/runtime JS file: import it, then update `sw.js` `ASSETS` and `NOTES.md`. Development-only pages under `/tools` use a separate browser entry point and stay out of the game service-worker precache.
 11. Update `NOTES.md` with relevant architectural/data/save/control/progression/loading/validation changes. Keep it compact and AI-oriented.
 12. Run `npm test` and `npm run validate:assets`; CI also installs Chromium and runs the browser integration suite. Test the Vercel preview in mobile Brave for affected flows because automated Chromium cannot replace real-device touch validation.
-13. For visual work, follow the approved reference constraints and milestone status in `NOTES.md`. The 6.1–6.4 street-alignment pass is complete. The owner has approved the two-house exterior in portrait; portrait is the only required review orientation. Landscape compatibility is explicitly out of scope. Do not begin further roadmap work without an explicit task from the owner.
+13. For visual work, follow the current reference constraints and review requirements in `NOTES.md`. Capture and inspect screenshots; a successful capture alone is not visual review. Portrait is the required review orientation; landscape compatibility is out of scope unless the Gamemaker changes that decision. Do not begin additional roadmap work without an explicit task from the Gamemaker.
