@@ -426,6 +426,95 @@ test('Floodline rain is visible in portrait and moves calmly in two diagonal lay
   await context.close();
 });
 
+test('lighting skips offscreen lights and lit surfaces before clipping', async () => {
+  const { context, page } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{ drawLightingPass }, { ctx }] = await Promise.all([
+      import('/js/draw-lighting.js'), import('/js/config.js')
+    ]);
+    const originalClip = ctx.clip;
+    let clipCalls = 0;
+    ctx.clip = function (...args) {
+      clipCalls++;
+      return originalClip.apply(ctx, args);
+    };
+    let visibleLights;
+    try {
+      visibleLights = drawLightingPass({
+        width:320,height:180,
+        lights:[
+          {x:50,y:50,radius:30,color:'#5de8e4',intensity:0.7,haloOpacity:0},
+          {x:500,y:500,radius:30,color:'#5de8e4',intensity:0.7,haloOpacity:0},
+          {x:-35,y:100,radius:20,color:'#5de8e4',intensity:0.7,haloScale:2,haloOpacity:0.2}
+        ],
+        surfaces:[
+          {x:38,y:38,width:20,height:20,material:'metal',wetness:0,response:1},
+          {x:400,y:400,width:20,height:20,material:'metal',wetness:0,response:1},
+          {x:150,y:100,width:20,height:20,material:'metal',wetness:0,response:1}
+        ]
+      });
+    } finally {
+      ctx.clip = originalClip;
+    }
+    return {visibleLights,clipCalls};
+  });
+  assert.equal(result.visibleLights,2,'only viewport-intersecting lights, including an overlapping halo, should render');
+  assert.equal(result.clipCalls,1,'only the visible surface touched by a visible light should be clipped');
+  await context.close();
+});
+
+test('animation clock uses elapsed seconds rather than request-frame counts', async () => {
+  const { context, page } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const primitives = await import('/js/draw-primitives.js');
+    const startFrame=primitives.frame;
+    const startTime=primitives.animationTime;
+    for(let i=0;i<60;i++)primitives.advanceFrame(1/60);
+    const sixtyHz=primitives.animationTime-startTime;
+    const secondStart=primitives.animationTime;
+    for(let i=0;i<120;i++)primitives.advanceFrame(1/120);
+    const oneTwentyHz=primitives.animationTime-secondStart;
+    return {sixtyHz,oneTwentyHz,frameDelta:primitives.frame-startFrame};
+  });
+  assert.ok(Math.abs(result.sixtyHz-1)<1e-9,'60Hz updates should advance one second');
+  assert.ok(Math.abs(result.oneTwentyHz-1)<1e-9,'120Hz updates should advance the same one second');
+  assert.ok(Math.abs(result.sixtyHz-result.oneTwentyHz)<1e-9,'visual time should be independent of update frequency');
+  assert.equal(result.frameDelta,180,'frame bookkeeping remains available independently');
+  await context.close();
+});
+
+test('rain placement uses repeatable seeded hash scatter', async () => {
+  const { context, page } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{drawRain},{ctx,W,H}] = await Promise.all([
+      import('/js/draw-environment.js'),import('/js/config.js')
+    ]);
+    const snapshot = seed => {
+      ctx.clearRect(0,0,W,H);
+      const count=drawRain({
+        count:80,seed,speedX:0,speedY:0,opacity:0.8,length:6,slant:2,color:'#5de8e4'
+      });
+      return {count,pixels:new Uint8ClampedArray(ctx.getImageData(0,0,ctx.canvas.width,ctx.canvas.height).data)};
+    };
+    const first=snapshot(123);
+    const repeated=snapshot(123);
+    const different=snapshot(124);
+    const sameSeedStable=first.pixels.every((value,index)=>value===repeated.pixels[index]);
+    let differentSeedPixels=0;
+    for(let i=0;i<first.pixels.length;i+=4){
+      if(first.pixels[i]!==different.pixels[i]||
+         first.pixels[i+1]!==different.pixels[i+1]||
+         first.pixels[i+2]!==different.pixels[i+2]||
+         first.pixels[i+3]!==different.pixels[i+3])differentSeedPixels++;
+    }
+    return {count:first.count,sameSeedStable,differentSeedPixels};
+  });
+  assert.equal(result.count,80);
+  assert.equal(result.sameSeedStable,true,'a seed should reproduce the same streak layout');
+  assert.ok(result.differentSeedPixels>100,'a different seed should produce a distinct scattered layout');
+  await context.close();
+});
+
 test('Kira sprite has distinct facing views, signature colours and walk poses', async () => {
   const { context, page, errors } = await openGamePage();
   const result = await page.evaluate(async () => {

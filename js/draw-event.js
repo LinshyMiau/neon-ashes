@@ -3,7 +3,7 @@ import {H,W} from './config.js';
 import {getCurrentDistrict} from './districts.js';
 import {drawKira} from './draw-actors.js';
 import {drawRain} from './draw-environment.js';
-import {frame,poly,rect,text} from './draw-primitives.js';
+import {animationTime,poly,rect,text} from './draw-primitives.js';
 import {state} from './state.js';
 
 // The event scene is shared by every configured district completion.
@@ -19,5 +19,5 @@ export function drawEvent(){
  for(let i=0;i<8;i++)rect(118+i*12,gateY-36,2,10,PALETTE.screens.event.gateAccent);
  text(title,160,gateY-48,PALETTE.screens.event.title,9,'center');
  text(exit?.name?.toUpperCase()||district.name.toUpperCase(),160,gateY-34,PALETTE.screens.event.subtitle,5,'center');
- drawKira(90,Math.floor(H*.78),1,frame%2,2);drawRain();
+ drawKira(90,Math.floor(H*.78),1,Math.floor(animationTime*12)%2,2);drawRain();
 }

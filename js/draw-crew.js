@@ -2,7 +2,7 @@ import {PALETTE} from './render-theme.js';
 import {H,W} from './config.js';
 import {characterSheets} from './data.js';
 import {drawEnemy,drawKira} from './draw-actors.js';
-import {frame,rect,text} from './draw-primitives.js';
+import {animationTime,rect,text} from './draw-primitives.js';
 import {state} from './state.js';
 
 // Party roster screen.
@@ -22,7 +22,7 @@ export function drawCrew(){
   rect(12,y,W-24,cardH,PALETTE.screens.crew.cardBorder);
   rect(16,y+4,W-32,cardH-8,PALETTE.screens.crew.cardBody);
   rect(18,y+6,W-36,cardH-12,PALETTE.screens.crew.cardInner);
-  if(p.kind==='kira')drawKira(43,y+Math.floor(cardH*.52),2,frame%2,1.45);
+  if(p.kind==='kira')drawKira(43,y+Math.floor(cardH*.52),2,Math.floor(animationTime*12)%2,1.45);
   else drawEnemy(43,y+Math.floor(cardH*.52),p.kind,1.05);
 
   text(c.name.toUpperCase()+'  //  '+c.className.toUpperCase(),72,y+18,PALETTE.screens.crew.name,7);
