@@ -169,7 +169,9 @@ The “Current door data” column records the existing map before Chapter 3 con
 
 ### 3.2 South-door closed buildings
 
-- **Do:** convert lower-east-housing, then north-east-depot: dark, curtained, no custom label, small variations so they are not clones.
+- **Implemented in the Step 3.2 PR:** `lower-east-housing` and `north-east-depot` use the dimension-aware terrace-house renderer as sealed shells, with opaque dark curtains, no exterior sign and small roof-vent offsets to distinguish them.
+- Their generated IDs, footprints and lot positions are unchanged. The specialised house form selects a south-facing entrance without changing the seeded side-order draw; layout validation continues to cover building footprints, doors and reachability.
+- **Verification pending:** run the CI suite and inspect fresh portrait captures at tiles `(20,42)` and `(29,7)` against the street and house references. Vercel sandbox creation was blocked by the team's Hobby snapshot-storage limit in this session, so local screenshot capture has not been performed.
 - **Done when:** collision is unchanged and both look like the same street as the houses.
 
 ### 3.3 Former north-door closed buildings — convert to south

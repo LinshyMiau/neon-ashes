@@ -288,6 +288,7 @@ function generatedBuilding(district,lot,archetypeId,door){
   style:archetype.style,
   archetype:archetypeId,
   access:'sealed',
+  ...(archetype.form==='street-house'&&lot.houseVariant?{houseVariant:lot.houseVariant}:{}),
   door
  };
 }
@@ -393,6 +394,8 @@ export function generateDistrictLayout(district,options={}){
   if(existingIds.has(buildingId))throw new RangeError('Generated building ID already exists: '+buildingId);
   const sideOrder=shuffled(sides,random);
   for(const side of sideOrder){
+   // Keep the seeded side-order draw stable, but specialised forms may require one edge.
+   if(archetype.entranceSide&&side!==archetype.entranceSide)continue;
    const door=buildingDoor(lot,side,district.world.movementBounds);
    if(!door)continue;
    const candidate=generatedBuilding(district,lot,archetypeId,door);

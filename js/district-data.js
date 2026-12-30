@@ -15,7 +15,7 @@ export const DISTRICT_GENERATION_PLANS=Object.freeze({
    {id:'north-west-kiosk',x:1,y:2,w:3,h:4,chance:0.86,archetypes:['neon-shopfront'],doorSides:['north','south'],name:'North Power Kiosk',label:'POWER',mapLabel:'POWER'},
    {id:'north-west-market',x:8,y:2,w:5,h:4,chance:0.88,archetypes:['neon-motel'],doorSides:['north','south'],name:'North Market Hall',label:'MARKET',mapLabel:'MKT'},
    {id:'north-east-annex',x:18,y:2,w:5,h:4,chance:0.84,archetypes:['records-annex','civic-office'],doorSides:['north','south'],name:'North Records Annex',label:'RECORDS',mapLabel:'REC'},
-   {id:'north-east-depot',x:28,y:2,w:3,h:4,chance:0.86,archetypes:['civic-office','medical-clinic'],doorSides:['north','south'],name:'East Transit Depot',label:'TRANSIT',mapLabel:'TRN'},
+   {id:'north-east-depot',x:28,y:2,w:3,h:4,chance:0.86,archetypes:['floodline-street-house'],houseVariant:'vent-west',doorSides:['north','south'],name:'East Transit Depot',label:'TRANSIT',mapLabel:'TRN'},
    {id:'mid-west-housing',x:1,y:11,w:3,h:4,chance:0.82,archetypes:['residential-block','records-annex'],doorSides:['north','south'],name:'West Floodline Housing',label:'HOMES',mapLabel:'HOME'},
    {id:'mid-west-workshop',x:8,y:11,w:5,h:4,chance:0.86,archetypes:['civic-office','records-annex'],doorSides:['north','south'],name:'Civic Service Workshop',label:'SERVICE',mapLabel:'SVC'},
    {id:'mid-east-clinic',x:18,y:11,w:5,h:4,chance:0.86,archetypes:['medical-clinic','residential-block'],doorSides:['north','south'],name:'East Ward Clinic',label:'WARD',mapLabel:'WARD'},
@@ -26,7 +26,7 @@ export const DISTRICT_GENERATION_PLANS=Object.freeze({
    {id:'south-east-storage',x:28,y:30,w:3,h:3,chance:0.82,archetypes:['civic-office','residential-block'],doorSides:['north','south'],name:'East Storage Block',label:'STORAGE',mapLabel:'STOR'},
    {id:'lower-west-substation',x:1,y:37,w:3,h:4,chance:0.86,archetypes:['civic-office','records-annex'],doorSides:['north','south'],name:'Lower West Substation',label:'GRID',mapLabel:'GRID'},
    {id:'lower-west-housing',x:8,y:37,w:5,h:4,chance:0.84,archetypes:['residential-block','medical-clinic'],doorSides:['north','south'],name:'Lower West Residences',label:'RESIDENTS',mapLabel:'HOME'},
-   {id:'lower-east-housing',x:18,y:37,w:5,h:4,chance:0.84,archetypes:['residential-block','records-annex'],doorSides:['north','south'],name:'Lower East Residences',label:'RESIDENTS',mapLabel:'HOME'},
+   {id:'lower-east-housing',x:18,y:37,w:5,h:4,chance:0.84,archetypes:['floodline-street-house'],houseVariant:'vent-east',doorSides:['north','south'],name:'Lower East Residences',label:'RESIDENTS',mapLabel:'HOME'},
    {id:'lower-east-market',x:28,y:37,w:3,h:4,chance:0.86,archetypes:['medical-clinic','civic-office'],doorSides:['north','south'],name:'Lower East Market',label:'MARKET',mapLabel:'MKT'}
   ],
   propZones:[

@@ -5,7 +5,8 @@
 ## Current status and next review gate (30 December 2026)
 
 - Chapter 3 now follows the 30 December roadmap. The owner’s current direction is that all building entrances face south; no north-facing doors are wanted. PR #57 was closed unmerged and its branch retained as a code reference only.
-- **Step 3.1 (flexible house drawing) is implemented:** the shared renderer scales to integer-tile width/height and places its south-facing entrance at the building’s configured zero-based door column. The 5×4 street composition remains pixel-identical; focused 3×3, 3×4 and off-centre-column browser coverage passes. The next step is 3.2.
+- **Step 3.1 (flexible house drawing) is implemented:** the shared renderer scales to integer-tile width/height and places its south-facing entrance at the building’s configured zero-based door column. The 5×4 street composition remains pixel-identical; focused 3×3, 3×4 and off-centre-column browser coverage passes.
+- **Step 3.2 implementation:** `lower-east-housing` and `north-east-depot` now use the sealed terrace-house renderer, with opaque dark curtains, no exterior sign and distinct small roof-vent offsets. The generated lot sizes/positions and building IDs are unchanged; the specialised house form enforces a south entrance while preserving the seeded side-order draw. Focused regression coverage is added; local execution and visual screenshot review remain pending.
 
 
 ## Current presentation and repository identity
