@@ -353,7 +353,7 @@
 - Fresh portrait captures at `(29,7)`, `(20,42)` and `(7,33)` were taken with `tools/screenshot.mjs` (412×892 viewport, 2× scale). Owner screenshot review at `(29,7)` is the merge gate. No merge has been made; physical Android Brave/touch verification is still outstanding.
 
 
-## 30 December 2026 — PR #62 owner review corrections and preview wait
+## 30 December 2026 — PR #62 owner review corrections and preview wait (historical status, superseded by merge entry below)
 
 ### Owner feedback and code changes
 
@@ -368,7 +368,7 @@
 - GitHub Actions workflow **Validate game sources**, run [#187](https://github.com/LinshyMiau/neon-ashes/actions/runs/52730165351), completed successfully for code commit `a9f9b2c`. Its `validate` job passed Chromium installation, JavaScript syntax, gameplay/browser regression, and browser-entry/module-graph/offline-cache validation.
 - The Vercel deployment integration is blocked by the team's free daily deployment limit (`api-deployments-free-per-day`; retry reported as one day). The last ready preview is for an earlier commit and does not contain these review corrections; do not use it for owner acceptance.
 - The previous Vercel sandbox session is stopped, and restoring its saved snapshot was rejected because the Hobby snapshot-storage quota is exceeded. No working sandbox was available for a new pair of screenshots in this session.
-- PR #62 remains open and unmerged. The next visual gate is one fresh preview followed by inspected screenshots of both mirrored 3×4 façades; owner approval is required before merge. Avoid repeated deployment attempts and batch any additional code/documentation changes into one push.
+- At this point in the session PR #62 remained open and unmerged pending a current preview; this status was superseded when the owner later authorized merge without fresh screenshots. Avoid repeated deployment attempts and batch any additional code/documentation changes into one push.
 
 ## 30 December 2026 — Additional owner refinement: three-wide façade proportions
 
@@ -376,4 +376,14 @@
 - Keep the door leaf completely within its configured outer entrance tile. Inset its centre toward the building interior; mirror the inset for right-side entrances. Narrow only the three-wide window assembly so wider façades and the 5×4 baseline remain unchanged.
 - Extend pure layout and Playwright rendering coverage for both mirrored 3×4 cases, including the outer reveal, door-leaf bounds, paired rails and narrower window.
 - The owner also requested an agent-first recovery index in `AGENTS.md`. It records proven fixes for missing Git HTTPS credentials (resume the saved workspace or use the connected GitHub integration), stopped Vercel sessions (inspect/resume snapshots), separate sandbox/deployment quotas, exact-SHA validation checks, and single-tree/single-commit batch pushes.
-- Keep PR #62 open and unmerged until fresh screenshots of both façades have been inspected and approved.
+- This was the requested merge gate at the time. The owner subsequently explicitly waived fresh final-proportion screenshots and authorized merge; see the completion entry below.
+
+
+## 30 December 2026 — Step 3.1b merged and Step 3.3 unblocked
+
+- Verified that PR #62 is closed and merged. GitHub main now points to squash commit e0ff33d; its parent is the previous main SHA 77e2432.
+- The merge contains the width-aware createTerraceHouseLayout(), fixed-detail draw-house.js renderer, generated-depot left-tile entrance, mirrored 3×4 browser fixtures, and pure layout coverage. The owner-approved proportions are: 10px door leaf inset toward the building centre, 3px outer wall/brick reveal, 21px opposite window assembly, and two 2px handrails. Roof-course shingle marks are bounded by the roof edge.
+- GitHub Actions Validate game sources, run #191, passed on code head f79ebe7: 114/114 tests, Chromium, JavaScript syntax, gameplay/browser regressions, and module-graph/offline-cache validation.
+- GitHub main push validation run #192 was observed in progress during this handover update; record its final result from the run before claiming it passed.
+- The owner explicitly authorized merge without fresh screenshots of the final door/window proportions, accepting the passing automated coverage in lieu of the original screenshot gate. The previous ready Vercel preview was ef28e11, before the final geometry, and is not evidence of the final appearance. Inspect a current main preview before any further visual adjustment; this is a follow-up, not a blocker to Step 3.1b being marked merged.
+- Step 3.1b is complete. The next roadmap item is Step 3.3: convert the six listed north-door closed buildings to south-facing entrances, one size per PR. Do not start it until the owner gives that task.
