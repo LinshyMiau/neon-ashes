@@ -37,8 +37,9 @@ test('modular terrace houses keep fixed windows, tile-aligned doors and containe
   const template=getCurrentDistrict().buildings.find(building=>building.id===2);
   const specs=[
    {id:'test:house-3x3',x:1,y:3,w:3,h:3,column:0},
-   {id:'test:house-3x4',x:6,y:3,w:3,h:4,column:2},
-   {id:'test:house-offset-door',x:12,y:3,w:5,h:4,column:1}
+   {id:'test:house-3x4-left',x:6,y:3,w:3,h:4,column:0},
+   {id:'test:house-3x4-right',x:10,y:3,w:3,h:4,column:2},
+   {id:'test:house-offset-door',x:15,y:3,w:5,h:4,column:1}
   ];
   const houses=specs.map(item=>({...template,id:item.id,x:item.x,y:item.y,w:item.w,h:item.h,access:'sealed',door:{
    ...template.door,
@@ -67,7 +68,7 @@ test('modular terrace houses keep fixed windows, tile-aligned doors and containe
     windowWidth:layout.windows[0].width,
     doorColumn:layout.doorColumn,
     stairBounds:[layout.stair.left,layout.stair.left+layout.stair.width],
-    railBounds:layout.stair.rails.map(rail=>[rail.x,rail.x+4])
+    railBounds:layout.stair.rails.map(rail=>[rail.x,rail.x+(rail.width??4)])
    };
   });
   ctx.restore();
@@ -80,7 +81,7 @@ test('modular terrace houses keep fixed windows, tile-aligned doors and containe
   };
  });
  assert.deepEqual(errors,[],'page should not raise module/runtime errors');
- assert.deepEqual(result.measurements.map(item=>item.size),['3x3','3x4','5x4']);
+ assert.deepEqual(result.measurements.map(item=>item.size),['3x3','3x4','3x4','5x4']);
  for(const item of result.measurements){
   assert.equal(item.doorPanel,result.expected.doorPanel,`${item.size} door remains centred on its configured entrance tile`);
   assert.equal(item.step,result.expected.step,`${item.size} steps align with the door`);
@@ -92,7 +93,11 @@ test('modular terrace houses keep fixed windows, tile-aligned doors and containe
  assert.equal(result.measurements[0].windowCount,1);
  assert.equal(result.measurements[0].doorColumn,0);
  assert.equal(result.measurements[1].windowCount,1);
- assert.equal(result.measurements[1].doorColumn,2);
+ assert.equal(result.measurements[1].doorColumn,0);
+ assert.equal(result.measurements[2].windowCount,1);
+ assert.equal(result.measurements[2].doorColumn,2);
+ assert.equal(result.measurements[1].railBounds.length,2);
+ assert.equal(result.measurements[2].railBounds.length,2);
  assert.deepEqual(result.transformAfter,result.transformBefore,'renderer restores the caller canvas transform');
  assert.equal(result.alphaAfter,result.alphaBefore,'renderer restores global alpha');
  assert.equal(result.compositeAfter,result.compositeBefore,'renderer restores compositing mode');
