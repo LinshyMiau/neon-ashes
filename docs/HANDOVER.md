@@ -105,3 +105,20 @@
 ### Open questions
 
 - None for step 2.1.
+
+## 29 December 2026 — Documentation follow-up: fullscreen issue and tool access
+
+### Changed
+
+- Recorded the owner's report that browser fullscreen vertically stretches rendered objects and makes them look bad. The issue remains unresolved and untouched; no CSS, canvas, camera or drawing code was changed.
+- Added a prominent tool-access section at the top of `AGENTS.md` documenting the GitHub connector workflow, Vercel preview/sandbox commands, and the actual screenshot capture-and-inspection workflow.
+- Added the fullscreen issue to `NOTES.md` and `docs/ROADMAP.md` as a separately deferred issue, explicitly distinct from the existing landscape decision.
+
+### Not checked
+
+- Fullscreen scaling was not reproduced, diagnosed or fixed.
+- No game code, styling, screenshots or runtime behaviour were changed in this documentation-only follow-up.
+
+### Open questions
+
+- None for this documentation update.
