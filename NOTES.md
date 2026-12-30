@@ -197,7 +197,7 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 - Buildings require INTERACT beside the threshold; walking into a doorway does not enter. Uncleared rooms start their encounter on entry. Loot/exit also require INTERACT near configured positions.
 - Roaming hostiles trigger within Chebyshev distance 2; defeated instances are tracked by ID.
 - Map is an overview, not a playable area. Field MENU contains BAG, REST and HELP. SCAN is not a separate action; INTERACT handles world objects.
-- Joystick tuning in `input.js`: dead zone 24px, radius 43px, first-step delay 190ms, repeat 235ms, direction hysteresis 8px. Test touch changes on a real phone.
+- D-pad (pressed arrow dips) tuning in `input.js`: dead zone 24px, radius 43px, first-step delay 190ms, repeat 235ms, direction hysteresis 8px. Test touch changes on a real phone.
 - Save loading filters IDs against current definitions. Renaming/removing IDs drops related progress. Clearing browser cache alone may not clear localStorage; clear site data for a fresh run.
 
 ## Change and validation rules
