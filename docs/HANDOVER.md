@@ -138,7 +138,7 @@
 - npm run test:gameplay passed in the Node 22 sandbox.
 - npm run validate:assets passed.
 - node --check passed for js/draw-house.js, js/render-theme.js, and tests/browser.test.js; git diff --check passed.
-- Full npm test passed: 100 tests, 0 failures, including the new house-detail browser regression (Chromium desktop run).
+- Full npm test passed under Node 22: 100 tests, 0 failures, including the new house-detail browser regression (Chromium desktop run).
 - npm run validate:assets passed: 37 imported module files and 37 runtime assets validated against 41 offline pre-cache entries.
 - The screenshot helper captured the required 412×892 portrait view at 2× scale (area 7, view 33). Visual inspection confirmed the two 5×4 house footprints, centred entrances/stairs, clear lit/dark distinction, and legible roof/fittings without an obvious layout collision.
 
