@@ -200,6 +200,7 @@ test('Floodline terrace houses add readable details while preserving the centred
     drawTerraceHouse(40, 40, true);
     const lit = {
       roofHighlight: sample(44, 34),
+      chimneyTop: sample(53, 30),
       windowGlass: sample(54, 84),
       doorPanel: sample(80, 85),
       sign: sample(80, 74),
@@ -225,7 +226,7 @@ test('Floodline terrace houses add readable details while preserving the centred
     return {
       lit, dark,
       colors: {
-        roofHighlight: H.roofHighlight, glassLit: S.glassLit, curtainDark: S.curtainDark,
+        roofHighlight: H.roofHighlight, roofEdge: S.roofEdge, glassLit: S.glassLit, curtainDark: S.curtainDark,
         doorPanel: S.doorPanel, sign: H.signFace, acGrille: H.acGrille,
         acPipe: S.metal, mailbox: H.mailbox, meterFace: H.meterFace, bin: H.bin, step: S.step
       },
@@ -235,6 +236,7 @@ test('Floodline terrace houses add readable details while preserving the centred
   });
   const rgb = hex => hex.slice(1).match(/.{2}/g).map(value => parseInt(value, 16)).join(',');
   assert.equal(result.lit.roofHighlight, rgb(result.colors.roofHighlight), 'shingle highlights should be visible');
+  assert.equal(result.lit.chimneyTop, rgb(result.colors.roofEdge), 'chimneys should now be short stubs below the roof top edge');
   assert.ok(result.lit.windowGlass.split(',').every((channel, i) => Math.abs(Number(channel) - Number(rgb(result.colors.glassLit).split(',')[i])) <= 2), 'lit windows should retain warm glass after glow blending');
   assert.equal(result.dark.windowGlass, rgb(result.colors.curtainDark), 'closed windows should use opaque dark curtains');
   assert.notEqual(result.lit.windowGlass, result.dark.windowGlass, 'lit and dark homes must remain clearly distinct');
@@ -752,16 +754,16 @@ test('Floodline residential street composes connected facades, pavement and junc
   ]);
   assert.deepEqual(result.hydrants, [{id:'east-hydrant',x:27,y:36}]);
   assert.deepEqual(result.utilityPoles, [
-    {id:'west-utility-pole',x:2,y:43},
-    {id:'east-utility-pole',x:29,y:43}
+    {id:'west-utility-pole',x:2,y:46},
+    {id:'east-utility-pole',x:29,y:46}
   ]);
   assert.deepEqual(result.utilityWires, [
     {id:'upper-utility-wire',from:'west-utility-pole',to:'east-utility-pole',slot:0,sag:12},
     {id:'lower-utility-wire',from:'west-utility-pole',to:'east-utility-pole',slot:1,sag:18}
   ]);
   assert.deepEqual(result.hazardStripes, [
-    {id:'west-lower-hazard',x:4,y:43,w:2,h:1},
-    {id:'east-lower-hazard',x:26,y:43,w:2,h:1}
+    {id:'west-lower-hazard',x:4,y:41,w:2,h:1},
+    {id:'east-lower-hazard',x:26,y:41,w:2,h:1}
   ]);
   assert.deepEqual(result.composition.paths, 2);
   assert.deepEqual(result.vendingMachines, [

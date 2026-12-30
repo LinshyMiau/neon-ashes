@@ -277,3 +277,24 @@
 ### Not checked
 
 - The owner's mobile Brave/touch review in portrait remains step 2.7. Landscape compatibility remains explicitly out of scope, and the separate fullscreen-stretch issue remains deferred.
+
+## 30 December 2026 — Step 2.7: House roofs and lower-street visibility
+
+### Changed
+
+- Simplified the shared terrace-house roof renderer used by both the lit Floodline Flat and its unlit twin: six broader shingle courses, fewer and dimmer highlights, and no scattered roof-wear flecks. The recessed centre vent remains.
+- Reduced both chimney stacks from tall 16-pixel pipes to small 7-pixel capped stubs close to the roofline. Kept the houses' footprint, roof silhouette, window/door geometry, paths, porch and wall fittings unchanged.
+- Moved the two utility-pole bases from world row 43 to row 46. Their two connected wire spans now sit below the lower generated building footprints; increased wire-core contrast and stroke width so they read clearly against the road.
+- Moved the two yellow/black hazard panels from row 43 to row 41, into the open strip immediately below the lower building row. They remain at the outer corners, separated from the house paths and Kira's route.
+- Kept all poles, wires and hazard panels decorative; no collision, pathfinding, interaction, generation, save or gameplay data changed. IDs and pole-to-wire references remain stable.
+
+### Validation
+
+- Node 22.24.0: `npm test` — 106 passed, 0 failed.
+- `npm run validate:assets` passed: 1 module entry point, 37 imported module files and 37 runtime assets validated against 41 offline precache entries.
+- `git diff --check` passed. Browser regression now checks the shortened chimney silhouette and the relocated pole/panel coordinates; existing house lit/unlit and street-composition checks still pass.
+- Captured and inspected portrait screenshots with `tools/screenshot.mjs` at tiles (7,35) and (23,35), 412×892 viewport at 2× device scale. The (7,35) view shows both house roofs, their paths, Kira, the left corner hazard panel and the cable span; (23,35) shows the other hazard panel, second pole and continuation of both spans. Compared the houses with `docs/visual_ref_lit.png` and `docs/visual_ref_unlit.jpg`, and the wider layout with `docs/reference.png`.
+
+### Not checked
+
+- Owner's physical-device mobile Brave/touch review remains outstanding; automated portrait screenshots do not replace it. Landscape compatibility remains out of scope, and the separate fullscreen-stretch issue remains deferred.

@@ -326,8 +326,8 @@ function drawStreetUtilityWire(wire,poles){
  ctx.save();
  ctx.lineCap='round';
  ctx.lineJoin='round';
- drawStroke(S.utilityWireShadow,3);
- drawStroke(S.utilityWire,1);
+ drawStroke(S.utilityWireShadow,4);
+ drawStroke(S.utilityWire,2);
  ctx.restore();
 }
 

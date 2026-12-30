@@ -152,6 +152,7 @@ The two houses are the first pass. Everything around them is still far from the 
 
 ### 2.7 Owner review
 
+- **Implemented portrait polish requested by the owner:** simplify both terrace-house roofs and shorten their chimneys to match the lit/unlit crop references; move utility wires into the clear lower street band and lift the corner hazard panels so they are visible without crossing house paths or Kira. Implementation is complete; the owner's final portrait review remains the acceptance gate.
 - **Do:** ask the owner to check the preview in mobile Brave in portrait. Landscape compatibility is explicitly out of scope under the current owner decision; do not add landscape fixes or require a landscape review unless the owner changes this scope.
 - **Done when:** the owner says the portrait street looks right. Do not start Chapter 3 before this.
 

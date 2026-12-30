@@ -41,18 +41,14 @@ function drawRoof(px,py,cx){
  rect(left-2,top-2,92,45,H.roofShadow);
  rect(left,top,88,41,S.roof);
 
- // Seven staggered shingle courses with short, irregular-looking seams.
- for(let row=0;row<7;row++){
-  const courseY=py-7+row*5;
-  const stagger=row%2?6:0;
-  rect(left+1,courseY+4,86,1,H.roofSeam);
-  for(let x=left+2+stagger;x<left+87;x+=14){
-   rect(x,courseY+1,10,1,H.roofHighlight);
-   rect(x,courseY+2,10,2,S.roof);
-   rect(x+9,courseY+2,1,2,H.roofSeam);
-   if((row+Math.floor((x-left)/14))%4===0){
-    rect(x+3,courseY+3,4,1,S.roofWear);
-   }
+ // Six broad, quiet shingle courses with long seams and fewer highlights.
+ for(let row=0;row<6;row++){
+  const courseY=py-8+row*6;
+  const stagger=row%2?9:0;
+  rect(left+1,courseY+5,86,1,H.roofSeam);
+  for(let x=left+3+stagger;x<left+84;x+=20){
+   rect(x,courseY+2,13,1,H.roofHighlight);
+   rect(x+12,courseY+3,1,2,S.roofLine);
   }
  }
  rect(left,top,88,2,S.roofEdge);
@@ -61,13 +57,14 @@ function drawRoof(px,py,cx){
  rect(left,py+30,88,2,S.trim);
  rect(px,py+32,80,3,S.roofLine);
 
- // Two capped roof pipes and a recessed, slatted roof vent.
+ // Small capped chimney stubs sit low against the roofline, as in the crop refs.
  for(const x of [px+12,px+62]){
-  rect(x-2,py-16,7,18,H.roofShadow);
-  rect(x,py-15,4,16,S.metal);
-  rect(x-1,py-15,6,2,H.metalHighlight);
-  rect(x+1,py-12,1,11,S.unitDark);
+  rect(x-1,py-8,5,9,H.roofShadow);
+  rect(x,py-7,3,7,S.metal);
+  rect(x-1,py-8,5,1,H.metalHighlight);
+  rect(x+1,py-5,1,4,S.unitDark);
  }
+ // One restrained, recessed slatted roof vent.
  rect(cx-8,py+11,16,12,H.roofShadow);
  rect(cx-7,py+12,14,10,S.metal);
  rect(cx-6,py+13,12,2,H.metalHighlight);

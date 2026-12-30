@@ -72,7 +72,7 @@ export const PALETTE = freeze({
       manhole: { shadow: '#0b1722', rim: '#687987', face: '#263a49', slot: '#142533', highlight: '#84939d', bolt: '#b0bbc0' },
       hydrant: { shadow: '#17202a', body: '#943f4b', highlight: '#c96b6d', cap: '#e4b66f', metal: '#8b9ba2' },
       utilityPole: { shadow: '#0b1722', body: '#354b61', highlight: '#71869b', crossarm: '#26394d', insulator: '#9aabb6' },
-      utilityWireShadow: '#091522', utilityWire: '#5a7187',
+      utilityWireShadow: '#091522', utilityWire: '#829bad',
       hazardStripe: { shadow: '#111b27', yellow: '#d5aa45', dark: '#202c3a', highlight: '#f0ca67' },
       lampHousing: '#14263a', lampPole: '#394e68', lampWarm: '#f3bf72', lampCool: '#5de8e4',
       facadeShadow: '#07131b', roofWear: '#4b5e75',
@@ -84,7 +84,7 @@ export const PALETTE = freeze({
         ventShadow: '#101a23', ventFace: '#4a6179', ventLip: '#91a2b6', ventSlat: '#1d3148'
       },
       houseDetails: {
-        roofShadow: '#111a25', roofSeam: '#17212d', roofHighlight: '#3d5066',
+        roofShadow: '#111a25', roofSeam: '#192738', roofHighlight: '#304258',
         windowRecess: '#0e1722', windowGlint: '#ffe0a2',
         windowSillShadow: '#1a2631', windowSill: '#77838a', curtainFold: '#8f5a3e',
         metalHighlight: '#aab5b8', fittingShadow: '#17232d', pipeHighlight: '#a0adb1',
