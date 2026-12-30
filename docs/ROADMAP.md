@@ -163,8 +163,9 @@ The “Current door data” column records the existing map before Chapter 3 con
 
 ### 3.1 Flexible house drawing
 
-- **Do:** let the house renderer take width, height and door column. Do not change door or footprint data in this step; the rendered entrance remains on the south side.
-- **Done when:** a pixel comparison shows the 5×4 twin houses are identical before and after.
+- **Do:** let the shared renderer take each building's logical-pixel width, height and zero-based south-entry door column. Do not change building records, door data or footprints in this step.
+- **Implemented 30 December 2026:** `drawTerraceHouse()` retains its original 80×64 composition at 5×4 and scales the same composition to other integer-tile footprints, anchoring the doorway and steps to the supplied column. `drawBuilding()` passes the actual footprint and door column.
+- **Done when:** a before/after pixel comparison shows the 5×4 twin houses unchanged, and focused browser coverage confirms 3×3 and 3×4 rendering plus an off-centre door column. Complete 30 December 2026.
 
 ### 3.2 South-door closed buildings
 

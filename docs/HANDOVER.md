@@ -314,3 +314,13 @@
 - Owner instruction: old local saves and offline caches are disposable at this stage.
 - Do not add save migrations, compatibility shims or cache-preservation work solely for old development data.
 - Prefer direct clean data changes and a clean reset/version bump when needed; verify the current game still works.
+
+## 30 December 2026 — Step 3.1: Flexible house drawing
+
+- `drawTerraceHouse()` now accepts width, height and a zero-based south-door column; the original 5×4 geometry remains 1:1.
+- `drawBuilding()` passes each street-house footprint and its configured door column; building and door records are unchanged.
+- Added `tests/buildings.test.js` for 3×3, 3×4 and off-centre-door rendering, opaque curtains and canvas-state restoration.
+- Bumped the offline fallback cache from `neon-ashes-v33` to `neon-ashes-v34`; no new runtime asset was added.
+- `npm test`: 107 passed, 0 failed. `npm run validate:assets`, syntax checks and `git diff --check` passed.
+- Before/after 412×892 portrait captures at tile (7,33), 2× device scale, were pixel-identical (0 of 1,470,016 pixels changed).
+- Not checked: physical-device Brave/touch review and the Vercel PR preview.
