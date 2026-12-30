@@ -8,31 +8,34 @@ import {createTerraceHouseLayout} from './terrace-house-layout.js';
 const S=PALETTE.exterior.streetscape;
 const H=S.houseDetails;
 
-function drawWindow(x,y,lit){
- // Recess, stepped frame and projecting sill give the window a little depth.
- rect(x-4,y-4,25,22,H.windowRecess);
- rect(x-2,y-2,21,18,S.trim);
- rect(x-1,y-1,19,16,S.frame);
- rect(x,y,17,13,S.glassDark);
+function drawWindow(x,y,lit,assemblyWidth=25){
+ // Keep the window's height and stepped depth fixed; narrow only its width when needed.
+ const glassWidth=assemblyWidth-8;
+ const innerWidth=glassWidth-2;
+ const centreX=x+Math.floor(glassWidth/2);
+ rect(x-4,y-4,assemblyWidth,22,H.windowRecess);
+ rect(x-2,y-2,assemblyWidth-4,18,S.trim);
+ rect(x-1,y-1,assemblyWidth-6,16,S.frame);
+ rect(x,y,glassWidth,13,S.glassDark);
  if(lit){
-  rect(x+1,y+1,15,11,S.glassLit);
-  glowRect(x+2,y+2,13,9,S.glassLit,8,0.28);
+  rect(x+1,y+1,innerWidth,11,S.glassLit);
+  glowRect(x+2,y+2,Math.max(1,glassWidth-4),9,S.glassLit,8,0.28);
   rect(x+2,y+2,4,1,H.windowGlint);
-  rect(x+11,y+3,3,1,H.windowGlint);
-  rect(x+1,y+6,15,1,S.frame);
-  rect(x+8,y+1,1,11,S.frame);
+  rect(x+glassWidth-6,y+3,3,1,H.windowGlint);
+  rect(x+1,y+6,innerWidth,1,S.frame);
+  rect(centreX,y+1,1,11,S.frame);
   rect(x,y,3,13,S.curtainLit);
-  rect(x+14,y,3,13,S.curtainLit);
+  rect(x+glassWidth-3,y,3,13,S.curtainLit);
  }else{
-  rect(x,y,17,13,S.curtainDark);
+  rect(x,y,glassWidth,13,S.curtainDark);
   rect(x+3,y+2,1,9,H.curtainFold);
-  rect(x+12,y+2,1,9,H.curtainFold);
-  rect(x+8,y,1,13,H.windowRecess);
+  rect(x+glassWidth-5,y+2,1,9,H.curtainFold);
+  rect(centreX,y,1,13,H.windowRecess);
  }
- rect(x+8,y,1,13,S.frame);
- rect(x-3,y+14,23,2,H.windowSillShadow);
- rect(x-4,y+16,25,2,H.windowSill);
- rect(x-2,y+18,21,1,S.trim);
+ rect(centreX,y,1,13,S.frame);
+ rect(x-3,y+14,assemblyWidth-2,2,H.windowSillShadow);
+ rect(x-4,y+16,assemblyWidth,2,H.windowSill);
+ rect(x-2,y+18,assemblyWidth-4,1,S.trim);
 }
 
 function drawRoof(px,py,layout){
@@ -211,12 +214,12 @@ function drawDoor(px,py,layout,cx){
   rect(px+cx+3,py+50,2,2,S.brass);
   return;
  }
- const {door}=layout,frameLeft=px+doorCenterX(layout)-door.frameWidth/2;
+ const {door}=layout,frameLeft=px+door.frame.start;
  rect(frameLeft,py+door.frameY,door.frameWidth,door.frameHeight,H.doorShadow);
  rect(px+cx-door.trimWidth/2,py+door.frameY+1,door.trimWidth,door.frameHeight-2,S.trim);
  const leafLeft=px+cx-door.leafWidth/2;
  rect(leafLeft,py+door.leafY,door.leafWidth,door.leafHeight,S.door);
- const panelWidth=Math.max(6,door.leafWidth-4),panelLeft=px+cx-panelWidth/2;
+ const panelWidth=Math.max(6,door.leafWidth-door.panelInset),panelLeft=px+cx-panelWidth/2;
  rect(panelLeft-1,py+door.leafY+3,panelWidth+2,6,H.doorShadow);
  rect(panelLeft,py+door.leafY+4,panelWidth,4,S.doorPanel);
  rect(panelLeft-1,py+door.leafY+12,panelWidth+2,door.leafHeight-14,H.doorShadow);
@@ -273,7 +276,7 @@ export function drawTerraceHouse(px,py,lit,width=80,height=64,doorColumn,houseVa
  try{
   drawRoof(px,py,layout);
   drawWall(px,py,layout);
-  for(const window of layout.windows)drawWindow(px+window.originX,py+layout.windowY,lit);
+  for(const window of layout.windows)drawWindow(px+window.originX,py+layout.windowY,lit,window.width);
   drawDoor(px,py,layout,cx);
   if(layout.legacy)drawLegacyFittings(px,py,cx);
   else drawAdaptiveFittings(px,py,layout,cx);

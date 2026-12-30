@@ -11,7 +11,7 @@ test('terrace-house layouts keep fixed windows and door geometry inside widths 3
     const width=columns*16;
     assert.equal(layout.width,width);
     assert.equal(layout.height,height*16);
-    assert.equal(layout.doorCenterX,doorColumn*16+8);
+    assert.equal(layout.doorCenterX,columns===3?(doorColumn===0?11:37):doorColumn*16+8);
     assert.ok(layout.door.frame.start>=0,'door frame must not overhang the left edge');
     assert.ok(layout.door.frame.end<=width,'door frame must not overhang the right edge');
     assert.ok(layout.stair.left>=0,'steps must not overhang the left edge');
@@ -21,7 +21,7 @@ test('terrace-house layouts keep fixed windows and door geometry inside widths 3
     assert.ok(layout.chimneyCenters.length===(columns===3?1:2));
     assert.ok(layout.windows.length>0,'each supported layout should have at least one full-size window');
     for(const window of layout.windows){
-     assert.equal(window.width,25,'window assembly retains its authored 25px width');
+     assert.equal(window.width,columns===3?21:25,'3-wide window narrows while other widths retain the authored assembly');
      assert.ok(window.left>=0&&window.left+window.width<=width,'window assembly stays inside the footprint');
      if(!layout.legacy){
       assert.ok(window.left>=layout.door.frame.end||window.left+window.width<=layout.door.frame.start,
@@ -29,7 +29,12 @@ test('terrace-house layouts keep fixed windows and door geometry inside widths 3
      }
     }
     if(columns===3){
-     assert.equal(layout.door.frameWidth,12,'3-wide door frame leaves a visible wall strip at both sides');
+     assert.equal(layout.door.frameWidth,12,'3-wide door frame keeps its surround width');
+     assert.equal(layout.door.outerWallReveal,3,'3-wide door leaves a visible three-pixel outer wall/brick strip');
+     assert.equal(layout.door.leafWidth,10,'3-wide door leaf is wider than the first implementation');
+     const tileStart=doorColumn*TILE,tileEnd=tileStart+TILE;
+     assert.ok(layout.door.leaf.start>=tileStart&&layout.door.leaf.end<=tileEnd,'wider door leaf remains inside its entrance tile');
+     assert.equal(layout.windows[0].width,21,'the opposite window is narrowed by four pixels');
      assert.equal(layout.stair.rails.length,2,'3-wide stairs retain both trimmed handrails');
      assert.ok(layout.stair.rails.every(rail=>rail.width===2),'3-wide handrails are trimmed to two pixels');
      assert.equal(layout.windows.length,1,'3-wide houses use one normal window opposite the door');

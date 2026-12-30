@@ -67,6 +67,9 @@ test('modular terrace houses keep fixed windows, tile-aligned doors and containe
     windowCount:layout.windows.length,
     windowWidth:layout.windows[0].width,
     doorColumn:layout.doorColumn,
+    doorLeafWidth:layout.door.leafWidth,
+    doorLeafBounds:[layout.door.leaf.start,layout.door.leaf.end],
+    doorOuterWallReveal:layout.door.outerWallReveal,
     stairBounds:[layout.stair.left,layout.stair.left+layout.stair.width],
     railBounds:layout.stair.rails.map(rail=>[rail.x,rail.x+(rail.width??4)])
    };
@@ -85,7 +88,13 @@ test('modular terrace houses keep fixed windows, tile-aligned doors and containe
  for(const item of result.measurements){
   assert.equal(item.doorPanel,result.expected.doorPanel,`${item.size} door remains centred on its configured entrance tile`);
   assert.equal(item.step,result.expected.step,`${item.size} steps align with the door`);
-  assert.equal(item.windowWidth,25,`${item.size} windows retain their full width`);
+  assert.equal(item.windowWidth,item.size.startsWith('3x')?21:25,`${item.size} window width matches its footprint`);
+  if(item.size.startsWith('3x')){
+   assert.equal(item.doorLeafWidth,10,'3-wide door is visibly wider');
+   const tileStart=item.doorColumn*16;
+   assert.ok(item.doorLeafBounds[0]>=tileStart&&item.doorLeafBounds[1]<=tileStart+16,'wider door leaf stays within its entrance tile');
+   assert.equal(item.doorOuterWallReveal,3,'3-wide frame leaves an outer wall/brick strip');
+  }
   assert.equal(item.darkWindow,result.expected.curtain,`${item.size} sealed windows remain dark and opaque`);
   assert.ok(item.stairBounds[0]>=0&&item.stairBounds[1]<=item.size.split('x')[0]*16,`${item.size} steps stay inside the footprint`);
   assert.ok(item.railBounds.every(([left,right])=>left>=0&&right<=item.size.split('x')[0]*16),`${item.size} rails stay inside the footprint`);

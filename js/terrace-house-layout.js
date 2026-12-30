@@ -28,11 +28,15 @@ export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='s
   throw new RangeError('Terrace-house variant must be standard, vent-east or vent-west.');
  }
 
- const doorCenterX=column*TILE+TILE/2;
+ const doorInset=columns===3?3:0;
+ const doorCenterX=column*TILE+TILE/2+(column===0?doorInset:column===columns-1?-doorInset:0);
  const sideClearance=Math.min(doorCenterX,widthPx-doorCenterX);
  const frameWidth=columns===3?12:Math.min(22,sideClearance*2);
+ const leafWidth=columns===3?10:Math.min(14,frameWidth-4);
  const frame={start:doorCenterX-frameWidth/2,end:doorCenterX+frameWidth/2};
+ const outerWallReveal=column===0?frame.start-2:column===columns-1?widthPx-2-frame.end:0;
  const legacy=widthPx===80&&heightPx===64&&column===2;
+ const windowAssemblyWidth=columns===3?21:WINDOW_ASSEMBLY_WIDTH;
  const windows=[];
 
  if(legacy){
@@ -44,8 +48,8 @@ export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='s
   // One normal window occupies the open side opposite the outer-tile door.
   const freeStart=column===0?TILE:0;
   const freeEnd=column===0?widthPx:widthPx-TILE;
-  const left=Math.floor(freeStart+(freeEnd-freeStart-WINDOW_ASSEMBLY_WIDTH)/2);
-  windows.push({left,width:WINDOW_ASSEMBLY_WIDTH,originX:left+4});
+  const left=Math.floor(freeStart+(freeEnd-freeStart-windowAssemblyWidth)/2);
+  windows.push({left,width:windowAssemblyWidth,originX:left+4});
  }else{
   const segments=[
    {start:2,end:Math.floor(frame.start-2)},
@@ -65,7 +69,7 @@ export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='s
  }
 
  const compact=heightPx===48;
- const stairWidth=Math.min(30,sideClearance*2);
+ const stairWidth=columns===3?16:Math.min(30,sideClearance*2);
  const stairLeft=doorCenterX-stairWidth/2;
  const rails=[];
  if(stairWidth<30){
@@ -115,7 +119,8 @@ export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='s
   wall:{x:2,width:widthPx-4,top:compact?22:30,height:compact?22:30,
    brickTop:compact?44:60,brickHeight:compact?7:9},
   door:{frame,frameY:compact?24:36,frameWidth,frameHeight:compact?24:28,
-   trimWidth:Math.min(18,frameWidth-2),leafWidth:Math.min(14,frameWidth-4),
+   outerWallReveal,trimWidth:Math.min(18,frameWidth-2),leafWidth,
+   leaf:{start:doorCenterX-leafWidth/2,end:doorCenterX+leafWidth/2},panelInset:columns===3?2:4,
    leafY:compact?27:39,leafHeight:compact?20:24},
   plaque:{width:Math.min(20,frameWidth-2),y:compact?19:33},
   windowY:compact?26:40,

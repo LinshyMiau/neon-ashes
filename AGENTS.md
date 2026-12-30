@@ -1,5 +1,17 @@
 # AI coding-agent entry point
 
+## Known-good recovery playbook — check before retrying
+
+Use these proven paths before spending time on speculative workarounds. Local sandbox access, GitHub write access and Vercel deployment capacity are separate capabilities.
+
+| Symptom | First recovery to try | Fallback / stop condition |
+|---|---|---|
+| `git push` fails with “could not read Username” or missing HTTPS credentials | Preserve local work; check/resume the existing Vercel workspace or its latest saved snapshot. | Use the connected GitHub integration: create blobs from complete file contents, one tree and one commit, then update the existing branch ref with `expected_sha`. Passwordless `sudo` only elevates local commands; it does not supply remote Git credentials. |
+| Vercel session returns `410 sandbox_stopped` | List saved session snapshots for the known project/team; inspect and resume the latest valid snapshot instead of recloning or rebuilding. | If restoration returns `402` for snapshot-storage quota, stop retrying sandbox/desktop creation. Continue source changes and CI through GitHub. A sandbox quota error does not itself prove preview deployments are blocked. |
+| A Vercel deployment API call hits `api-deployments-free-per-day` | Stop repeated direct deployment attempts; finish the full change set first. | Push one complete PR batch and check the Git-linked preview with `open_deployments` for the exact branch/head SHA. A GitHub-triggered preview has reached READY after a direct deployment API limit; verify rather than assuming success or failure. |
+| GitHub Actions `validate` is needed while Vercel is unavailable | Query `fetch_commit_workflow_runs` for the exact SHA with event `pull_request`, then inspect with `fetch_workflow_run_jobs`. | Treat the `validate` job independently from failing/pending Vercel status contexts. Record the exact SHA and run URL; never reuse an older head's pass. |
+| Many files need changing on an active PR | Create complete blobs in parallel, one tree based on the current head tree, one commit with current head as parent, then update the branch once using an expected-SHA guard. | Avoid sequential per-file `update_file` calls when deployments matter: each produces another commit and may trigger another preview. Recheck PR head; if it moved, refetch and rebuild. |
+
 ## Tool access: GitHub, Vercel and screenshots
 
 Use the connected GitHub and Vercel tools directly when they are available. Do not assume repository, preview or screenshot access is unavailable just because it is not exposed as a normal shell command.

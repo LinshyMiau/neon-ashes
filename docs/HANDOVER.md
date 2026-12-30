@@ -369,3 +369,11 @@
 - The Vercel deployment integration is blocked by the team's free daily deployment limit (`api-deployments-free-per-day`; retry reported as one day). The last ready preview is for an earlier commit and does not contain these review corrections; do not use it for owner acceptance.
 - The previous Vercel sandbox session is stopped, and restoring its saved snapshot was rejected because the Hobby snapshot-storage quota is exceeded. No working sandbox was available for a new pair of screenshots in this session.
 - PR #62 remains open and unmerged. The next visual gate is one fresh preview followed by inspected screenshots of both mirrored 3×4 façades; owner approval is required before merge. Avoid repeated deployment attempts and batch any additional code/documentation changes into one push.
+
+## 30 December 2026 — Additional owner refinement: three-wide façade proportions
+
+- The owner reviewed the updated Android Brave preview and requested a distinct strip of outer wall/brick outside the doorframe, a wider door and a narrower opposite window.
+- Keep the door leaf completely within its configured outer entrance tile. Inset its centre toward the building interior; mirror the inset for right-side entrances. Narrow only the three-wide window assembly so wider façades and the 5×4 baseline remain unchanged.
+- Extend pure layout and Playwright rendering coverage for both mirrored 3×4 cases, including the outer reveal, door-leaf bounds, paired rails and narrower window.
+- The owner also requested an agent-first recovery index in `AGENTS.md`. It records proven fixes for missing Git HTTPS credentials (resume the saved workspace or use the connected GitHub integration), stopped Vercel sessions (inspect/resume snapshots), separate sandbox/deployment quotas, exact-SHA validation checks, and single-tree/single-commit batch pushes.
+- Keep PR #62 open and unmerged until fresh screenshots of both façades have been inspected and approved.
