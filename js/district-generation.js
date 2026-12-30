@@ -386,6 +386,7 @@ export function generateDistrictLayout(district,options={}){
    throw new RangeError('Building lot "'+lot.id+'" contains an unknown archetype.');
   }
   const archetypeId=archetypes[Math.floor(random()*archetypes.length)];
+  const archetype=BUILDING_ARCHETYPES[archetypeId];
   const sides=lot.doorSides??['south','north'];
   if(!Array.isArray(sides)||!sides.length||sides.some(side=>side!=='north'&&side!=='south')){
    throw new RangeError('Building lot "'+lot.id+'" has invalid doorSides.');
