@@ -7,9 +7,9 @@ import {screen,setScreen} from './state.js';
 
 let moveTimer=null,moveDir=null,movePointerId=null,moveRepeatTimer=null;
 let joystick=null;
-// The neutral zone is deliberately wide so a thumb can rest near centre and stop movement.
+// Keep the neutral zone just outside the D-pad's visible inner arrow tips.
 // The touch field covers the whole D-pad; the held direction is shown pressed.
-const STICK_DEAD_ZONE=24,STICK_RADIUS=43,STICK_FIRST_STEP_MS=120,STICK_REPEAT_MS=235;
+const STICK_DEAD_ZONE=12,STICK_RADIUS=43,STICK_FIRST_STEP_MS=120,STICK_REPEAT_MS=235;
 function clearStickMovement(){
  if(moveTimer){clearTimeout(moveTimer);clearInterval(moveTimer);moveTimer=null}
  if(moveRepeatTimer){clearInterval(moveRepeatTimer);moveRepeatTimer=null}

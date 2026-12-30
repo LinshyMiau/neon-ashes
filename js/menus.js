@@ -41,7 +41,7 @@ export function openFieldMenu(){
 }
 function help(){
  showDialog('HOW TO PLAY',
- 'MOVEMENT\nUse the small circle on the right. Keep your thumb near its centre to stop; push gently in a direction to walk.\n\nINTERACTION\nMove beside a doorway, relay, crate or gate and press INTERACT. You never enter a building just by walking into its door.\n\nMENU\nBAG contains consumables. REST spends 5 credits to recover 10 HP.\n\nMAP\nThe map is a district overview: it marks your position, buildings, relay status, hostiles and the next objective. It is not another playable area.\n\nCOMBAT\nChoose ATTACK, SPELL or ITEM, then select an action before the turn timer expires.',
+ 'MOVEMENT\nPress and hold an arrow on the D-pad to move. Drag across the arrows to change direction; release or return to the centre to stop.\n\nINTERACTION\nMove beside a doorway, relay, crate or gate and press INTERACT. You never enter a building just by walking into its door.\n\nMENU\nBAG contains consumables. REST spends 5 credits to recover 10 HP.\n\nMAP\nThe map is a district overview: it marks your position, buildings, relay status, hostiles and the next objective. It is not another playable area.\n\nCOMBAT\nChoose ATTACK, SPELL or ITEM, then select an action before the turn timer expires.',
  'GOT IT',()=>{});
 }
 function rest(){

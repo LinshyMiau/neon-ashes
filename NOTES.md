@@ -9,7 +9,7 @@
 - **Step 3.2 (closed buildings) merged in PR #60:** `lower-east-housing` and `north-east-depot` now use the sealed terrace-house renderer with opaque curtains, no exterior sign and distinct roof-vent offsets. IDs, lot positions and footprints are unchanged; both entrances face south. Current-head CI passed 110/110 tests, including Playwright canvas-paint verification.
 - Step 3.1b is complete and merged in PR #62. The modular terrace-house renderer supports widths 3–6, valid door columns and mirrored 3×4 layouts while preserving the original 5×4 lit/dark baseline. Step 3.3 is under review in PR #65: every generated lot requires a south-facing door, while preserving the original seeded side-order draw; the six named closed shells suppress exterior and map labels. A south-door outside spawn may share an exact protected street-route tile, but the footprint and threshold remain clear.
 - Rendering contract: `draw-primitives.js` exposes elapsed `animationTime` in seconds. `main.js` keeps redraws at a fixed 12 Hz on all displays; rain drift, light pulses, and idle character poses on battle/event/crew screens use elapsed time rather than request-frame counts. Lighting rejects offscreen lights and lit surfaces before glow/clip work. Keep the existing palette unchanged.
-- D-pad timing: the first held movement step waits 120 ms (reduced from 190 ms); continuous repeat remains 235 ms. Keep the touch dead zone, direction hysteresis, pointer capture, and movement calls unchanged unless the owner asks.
+- D-pad response: the visible inner arrow tips now register, with a 12px dead zone, 120ms first step and 235ms repeat. Hold, drag, release, direction hysteresis and pointer capture remain intact.
 
 
 ## Current presentation and repository identity
@@ -199,7 +199,7 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 - Buildings require INTERACT beside the threshold; walking into a doorway does not enter. Uncleared rooms start their encounter on entry. Loot/exit also require INTERACT near configured positions.
 - Roaming hostiles trigger within Chebyshev distance 2; defeated instances are tracked by ID.
 - Map is an overview, not a playable area. Field MENU contains BAG, REST and HELP. SCAN is not a separate action; INTERACT handles world objects.
-- Joystick tuning in `input.js`: dead zone 24px, radius 43px, first-step delay 190ms, repeat 235ms, direction hysteresis 8px. Test touch changes on a real phone.
+- D-pad tuning in `input.js`: dead zone 12px, radius 43px, first-step delay 120ms, repeat 235ms, direction hysteresis 8px. Press/hold an arrow, drag to change direction, and release or return to the neutral centre to stop. Test touch changes on a real phone.
 - Save loading filters IDs against current definitions. Renaming/removing IDs drops related progress. Clearing browser cache alone may not clear localStorage; clear site data for a fresh run.
 
 ## Change and validation rules
