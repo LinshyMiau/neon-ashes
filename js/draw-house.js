@@ -37,7 +37,7 @@ function drawWindow(x,y,lit,glowScale=1){
  rect(x-2,y+18,21,1,S.trim);
 }
 
-function drawRoof(px,py,cx){
+function drawRoof(px,py,cx,variant='standard'){
  const left=px-4,top=py-10;
  rect(left-2,top-2,92,45,H.roofShadow);
  rect(left,top,88,41,S.roof);
@@ -65,11 +65,13 @@ function drawRoof(px,py,cx){
   rect(x-1,py-8,5,1,H.metalHighlight);
   rect(x+1,py-5,1,4,S.unitDark);
  }
- // One restrained, recessed slatted roof vent.
- rect(cx-8,py+11,16,12,H.roofShadow);
- rect(cx-7,py+12,14,10,S.metal);
- rect(cx-6,py+13,12,2,H.metalHighlight);
- for(let y=py+15;y<py+21;y+=2)rect(cx-5,y,10,1,H.roofSeam);
+ // One restrained, recessed slatted roof vent. Closed houses can offset it slightly
+ // so neighbouring generated homes share the same language without being clones.
+ const ventCenter=cx+(variant==='vent-east'?6:variant==='vent-west'?-6:0);
+ rect(ventCenter-8,py+11,16,12,H.roofShadow);
+ rect(ventCenter-7,py+12,14,10,S.metal);
+ rect(ventCenter-6,py+13,12,2,H.metalHighlight);
+ for(let y=py+15;y<py+21;y+=2)rect(ventCenter-5,y,10,1,H.roofSeam);
 }
 
 function drawDownpipe(x,py){
@@ -149,7 +151,7 @@ function drawHouseFittings(px,py,cx,glowScale=1){
 
 // The reference house is authored in an 80×64 logical-pixel layout. Scale that
 // layout to the building's actual pixel footprint; 5×4 remains a 1:1 render.
-export function drawTerraceHouse(px,py,lit,width=80,height=64,doorColumn){
+export function drawTerraceHouse(px,py,lit,width=80,height=64,doorColumn,houseVariant='standard'){
  const houseWidth=Number(width),houseHeight=Number(height);
  if(!Number.isSafeInteger(houseWidth)||houseWidth<=0||houseWidth%T!==0||
     !Number.isSafeInteger(houseHeight)||houseHeight<=0||houseHeight%T!==0){
@@ -162,6 +164,9 @@ export function drawTerraceHouse(px,py,lit,width=80,height=64,doorColumn){
  }
  if(!Number.isFinite(px)||!Number.isFinite(py)){
   throw new RangeError('Terrace-house position must use finite logical-pixel coordinates.');
+ }
+ if(!['standard','vent-east','vent-west'].includes(houseVariant)){
+  throw new RangeError('Terrace-house variant must be standard, vent-east or vent-west.');
  }
  const scaleX=houseWidth/80,scaleY=houseHeight/64;
  const glowScale=Math.min(scaleX,scaleY);
@@ -178,7 +183,7 @@ export function drawTerraceHouse(px,py,lit,width=80,height=64,doorColumn){
    transform.b*originX+transform.d*py+transform.f
   );
   const houseX=0,houseY=0,cx=40;
-  drawRoof(houseX,houseY,cx);
+  drawRoof(houseX,houseY,cx,houseVariant);
 
   // Walls, horizontal siding and the brick foundation.
   rect(houseX+2,houseY+30,76,30,S.siding);

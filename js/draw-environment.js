@@ -539,7 +539,7 @@ export function drawBuilding(b,options={}){
  validateBuildingArchitecture(b);
  if(archetype.form==='street-house'){
   const doorColumn=b.door.threshold.x-b.x;
-  drawTerraceHouse(px,py,options.lit??b.access!=='sealed',bw,bh,doorColumn);
+  drawTerraceHouse(px,py,options.lit??b.access!=='sealed',bw,bh,doorColumn,b.houseVariant);
   return;
  }
  const threshold=b.door.threshold;
