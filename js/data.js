@@ -10,6 +10,16 @@ export const characterSheets={
 // Effects are small, composable operations. Spells and items merely package effects and costs.
 export class Effect{
  constructor(type,power=0,duration=0){this.type=type;this.power=power;this.duration=duration}
+ canApply(ctx){
+  const s=ctx.state,b=ctx.battle;
+  if(this.type==='damage')return !!b&&b.enemyHp>0;
+  if(this.type==='heal')return s.hp<s.maxHp;
+  if(this.type==='restoreMp')return s.mp<s.maxMp;
+  if(this.type==='guard')return !!b&&!b.guard;
+  if(this.type==='weaken')return !!b&&!b.weaken;
+  if(this.type==='focus')return !!b;
+  return false;
+ }
  apply(ctx){
   const s=ctx.state,b=ctx.battle;
   if(this.type==='damage'&&b){b.enemyHp=Math.max(0,b.enemyHp-this.power);return this.power+' damage'}
@@ -23,14 +33,29 @@ export class Effect{
 }
 class Spell{
  constructor({id,name,cost,description,effects}){Object.assign(this,{id,name,cost,description,effects})}
- canUse(ctx){return ctx.state.mp>=this.cost}
- use(ctx){if(!this.canUse(ctx))return 'Not enough MP.';ctx.state.mp-=this.cost;return this.effects.map(e=>e.apply(ctx)).join(' · ')}
+ canUse(ctx){return ctx.state.mp>=this.cost&&this.effects.some(effect=>effect.canApply(ctx))}
+ use(ctx){
+  if(ctx.state.mp<this.cost)return 'Not enough MP.';
+  if(!this.canUse(ctx))return this.name+' would have no effect.';
+  ctx.state.mp-=this.cost;
+  return this.effects.map(e=>e.apply(ctx)).join(' · ');
+ }
 }
 class Item{
  constructor({id,name,description,effects,combatOnly=false}){Object.assign(this,{id,name,description,effects,combatOnly})}
  quantity(ctx){return Number(ctx.state.inventory?.[this.id]||0)}
- canUse(ctx){return this.quantity(ctx)>0&&(!this.combatOnly||!!ctx.battle)}
- use(ctx){if(!this.canUse(ctx))return this.quantity(ctx)<=0?'No '+this.name+' left.':'This item can only be used in combat.';ctx.state.inventory[this.id]=this.quantity(ctx)-1;return this.effects.map(e=>e.apply(ctx)).join(' · ')}
+ canUse(ctx){
+  return this.quantity(ctx)>0&&(!this.combatOnly||!!ctx.battle)&&this.effects.some(effect=>effect.canApply(ctx));
+ }
+ use(ctx){
+  if(!this.canUse(ctx)){
+   if(this.quantity(ctx)<=0)return 'No '+this.name+' left.';
+   if(this.combatOnly&&!ctx.battle)return 'This item can only be used in combat.';
+   return this.name+' would have no effect.';
+  }
+  ctx.state.inventory[this.id]=this.quantity(ctx)-1;
+  return this.effects.map(e=>e.apply(ctx)).join(' · ');
+ }
 }
 export const spellBook=[
  new Spell({id:'pulse',name:'Signal Pulse',cost:3,description:'Arc damage; disrupts the target.',effects:[new Effect('damage',15),new Effect('weaken')]}),

@@ -409,6 +409,73 @@ test('field consumables and rest update resources without allowing invalid use',
   assert.equal(game.read('state.credits'), 3);
 });
 
+test('battle items and Mend are unavailable at full resources and never spend them', () => {
+  const game = createGame();
+  game.run("state.hp = state.maxHp; state.mp = state.maxMp;");
+  game.run("useFieldItem('medkit'); useFieldItem('ether');");
+
+  assert.deepEqual(game.json("({hp:state.hp,mp:state.mp,inventory:{...state.inventory}})"), {
+    hp: 24, mp: 8, inventory: { medkit: 2, ether: 2, stim: 1 }
+  }, 'field items with no effect must not be consumed');
+
+  game.run("startBattle({name:'Training Husk', kind:'husk', hp:23, attack:8})");
+  game.run("setBattleCategory('item'); renderBattleMenu();");
+  const itemChoices = game.json(
+    "document.getElementById('battleOptions').children.map(button=>({id:button.dataset.choice,disabled:button.disabled}))"
+  );
+  assert.equal(itemChoices.find(choice => choice.id === 'medkit').disabled, true);
+  assert.equal(itemChoices.find(choice => choice.id === 'ether').disabled, true);
+  assert.equal(itemChoices.find(choice => choice.id === 'stim').disabled, false);
+
+  game.run("battleMove('item','medkit'); battleMove('item','ether');");
+  assert.deepEqual(game.json("({hp:state.hp,mp:state.mp,inventory:{...state.inventory}})"), {
+    hp: 24, mp: 8, inventory: { medkit: 2, ether: 2, stim: 1 }
+  }, 'calling an unavailable item directly must not consume it');
+
+  game.run("setBattleCategory('spell'); renderBattleMenu();");
+  const spellChoices = game.json(
+    "document.getElementById('battleOptions').children.map(button=>({id:button.dataset.choice,disabled:button.disabled}))"
+  );
+  assert.equal(spellChoices.find(choice => choice.id === 'mend').disabled, true);
+  assert.equal(spellChoices.find(choice => choice.id === 'pulse').disabled, false);
+
+  game.run("battleMove('spell','mend');");
+  assert.equal(game.read('state.hp'), 24);
+  assert.equal(game.read('state.mp'), 8, 'Mend must not spend MP when Kira is already at full HP');
+});
+
+test('New Game requires a second in-page confirmation before replacing the save', () => {
+  const game = createGame();
+  game.run("state.hp=9; state.mp=2; state.credits=99; state.inventory.medkit=0; state.activeRelays=['civic']; save(); openFieldMenu();");
+  const originalSave = game.savedState();
+
+  const fieldChoices = game.dialogs.at(-1)[3];
+  const newGameChoice = fieldChoices.find(choice => choice.label === 'NEW GAME');
+  assert.ok(newGameChoice, 'the field menu should offer NEW GAME');
+  newGameChoice.action();
+
+  assert.equal(game.dialogs.at(-1)[1], 'CONFIRM NEW GAME');
+  assert.deepEqual(game.savedState(), originalSave, 'opening the confirmation must not clear the save');
+
+  game.dialogs.at(-1)[3].find(choice => choice.label === 'CANCEL').action();
+  assert.deepEqual(game.savedState(), originalSave, 'cancelling must preserve the save');
+
+  game.run('openFieldMenu()');
+  game.dialogs.at(-1)[3].find(choice => choice.label === 'NEW GAME').action();
+  game.dialogs.at(-1)[3].find(choice => choice.label === 'START NEW GAME').action();
+
+  assert.equal(game.read('screen'), 'field');
+  assert.equal(game.read('state.hp'), 24);
+  assert.equal(game.read('state.maxHp'), 24);
+  assert.equal(game.read('state.mp'), 8);
+  assert.equal(game.read('state.maxMp'), 8);
+  assert.equal(game.read('state.credits'), 12);
+  assert.deepEqual(game.json('state.inventory'), { medkit: 2, ether: 2, stim: 1 });
+  assert.deepEqual(game.array('state.activeRelays'), []);
+  assert.deepEqual(game.array('state.completedDistricts'), []);
+  assert.deepEqual(game.savedState().activeRelays, undefined, 'district progress should be stored in the new default save shape');
+});
+
 test('building footprints and world movement bounds block movement', () => {
   const game = createGame({ portrait: false });
   const building = game.json('buildings[0]');

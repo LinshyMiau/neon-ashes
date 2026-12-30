@@ -79,6 +79,13 @@ export function save(){
   localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot));
  }catch(e){}
 }
+export function startNewGame(){
+ localStorage.removeItem(SAVE_KEY);
+ resetState();
+ setScreen('field');
+ save();
+ say('A new run begins in the Floodline.');
+}
 export function isRelayActive(relay){return state.activeRelays.includes(relay.id)}
 export function relayCount(){return relaySpots.filter(isRelayActive).length}
 export function allRelaysActive(){return relaySpots.length>0&&relayCount()===relaySpots.length}

@@ -1,7 +1,7 @@
 import {battleContext,characterSheets,itemCatalog} from './data.js';
 import {showChoiceDialog,showDialog} from './dialog.js';
 import {getCurrentDistrict} from './districts.js';
-import {hpUI,save,say,screen,state} from './state.js';
+import {hpUI,save,say,screen,startNewGame,state} from './state.js';
 
 export function openCharacterSheet(name='Kira'){
  const c=characterSheets[name];if(!c)return;
@@ -13,16 +13,19 @@ export function openCharacterSheet(name='Kira'){
 function useFieldItem(id){
  const item=itemCatalog.find(x=>x.id===id);if(!item)return;
  if(item.combatOnly){say(item.name+' can only be used during combat.');return}
- if(id==='medkit'&&state.hp>=state.maxHp){say('Kira is already at full HP.');return}
- if(id==='ether'&&state.mp>=state.maxMp){say('Kira is already at full MP.');return}
- const result=item.use(battleContext());if(result.startsWith('No '))return;
+ const ctx=battleContext();
+ if(!item.canUse(ctx)){
+  say(item.quantity(ctx)<=0?'No '+item.name+' left.':item.name+' would have no effect right now.');
+  return;
+ }
+ const result=item.use(ctx);
  save();hpUI();say(item.name+' used: '+result+'.');
 }
 function openBag(){
  const choices=itemCatalog.map(item=>({
   label:item.name.toUpperCase()+'  ×'+Number(state.inventory[item.id]||0),
   description:item.description+(item.combatOnly?' · combat only':''),
-  disabled:!item.canUse(battleContext())||item.combatOnly||(item.id==='medkit'&&state.hp>=state.maxHp)||(item.id==='ether'&&state.mp>=state.maxMp),
+  disabled:!item.canUse(battleContext())||item.combatOnly,
   action:()=>useFieldItem(item.id)
  }));
  choices.push({label:'CLOSE',description:'Return to '+getCurrentDistrict().name,action:()=>{}});
@@ -35,9 +38,18 @@ export function openFieldMenu(){
  showChoiceDialog('FIELD MENU','FIELD OPTIONS','Choose what to do.',[
   {label:'BAG // INVENTORY',description:'Use a medkit, ether cell or other supplies.',action:()=>openBag()},
   {label:'REST // 5 CREDITS',description:restDescription,disabled:state.hp>=state.maxHp||state.credits<5,action:()=>rest()},
+  {label:'NEW GAME',description:'Start over and erase the saved progress on this device.',action:()=>confirmNewGame()},
   {label:'HOW TO PLAY',description:'Controls, interactions and combat basics.',action:()=>help()},
   {label:'CLOSE',description:'Return to the district.',action:()=>{}}
  ]);
+}
+function confirmNewGame(){
+ showChoiceDialog('SYSTEM','CONFIRM NEW GAME',
+  'Start over? This permanently clears your saved progress on this device.',
+  [
+   {label:'START NEW GAME',description:'Erase the current save and begin again.',action:()=>startNewGame()},
+   {label:'CANCEL',description:'Keep your current progress.',action:()=>{}}
+  ]);
 }
 function help(){
  showDialog('HOW TO PLAY',

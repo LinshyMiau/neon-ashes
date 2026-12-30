@@ -47,7 +47,7 @@ export function renderBattleMenu(){
   else small.textContent=entry.description;
   b.appendChild(small);
   let disabled=!battle||battle.phase!=='player';
-  if(battleCategory==='spell')disabled=disabled||state.mp<entry.cost;
+  if(battleCategory==='spell')disabled=disabled||!entry.canUse(battleContext());
   if(battleCategory==='item')disabled=disabled||!entry.canUse(battleContext());
   b.disabled=disabled;opts.appendChild(b);
  });
@@ -64,7 +64,10 @@ export function battleMove(category,id){
   msg='Kira uses '+a.name+' for '+dmg+' damage.'+(a.weaken?' The target is disrupted.':'');
  }else if(category==='spell'){
   const spell=spellBook.find(x=>x.id===id);if(!spell)return;
-  if(!spell.canUse(ctx)){say('Not enough MP for '+spell.name+'.');return}
+  if(!spell.canUse(ctx)){
+   say(state.mp<spell.cost?'Not enough MP for '+spell.name+'.':spell.name+' would have no effect.');
+   return;
+  }
   msg=spell.name+': '+spell.use(ctx)+'.';
  }else if(category==='item'){
   const item=itemCatalog.find(x=>x.id===id);if(!item)return;
