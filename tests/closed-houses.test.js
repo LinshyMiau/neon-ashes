@@ -75,7 +75,7 @@ test('Step 3.2 houses keep their footprints and use sealed south-door house reco
 });
 
 test('Step 3.2 houses render opaque curtains and distinct small roof-vent offsets',async()=>{
- const {context,page,errors}=await openGame();
+ const {context,page,errors,consoleErrors}=await openGame();
  const result=await page.evaluate(async()=>{
   const [{getDistrictById},{drawBuilding},{ctx},{PALETTE}]=await Promise.all([
    import('/js/district-data.js'),import('/js/draw-environment.js'),
