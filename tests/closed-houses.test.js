@@ -17,43 +17,61 @@ test.after(async()=>{
  if(browser)await browser.close();
  if(server)await new Promise(resolve=>server.close(resolve));
 });
-
-test('Step 3.2 houses keep their footprints and use sealed south-door house records',async()=>{
- const [{getDistrictById,DISTRICT_GENERATION_PLANS},{validateBuildingArchitecture,resolveBuildingArchetype},{validateDistrictLayout}]=await Promise.all([
-  import('../js/district-data.js'),
-  import('../js/environment-archetypes.js'),
-  import('../js/district-generation.js')
- ]);
- const district=getDistrictById('floodline-09');
- assert.ok(district,'Floodline descriptor should exist');
- const plan=DISTRICT_GENERATION_PLANS['floodline-09'];
- const expected=[
-  {id:'generated:floodline-09:lower-east-housing',x:18,y:37,w:5,h:4,variant:'vent-east'},
-  {id:'generated:floodline-09:north-east-depot',x:28,y:2,w:3,h:4,variant:'vent-west'}
- ];
- for(const item of expected){
-  const building=district.buildings.find(entry=>entry.id===item.id);
-  assert.ok(building,item.id+' should be generated');
-  assert.deepEqual([building.x,building.y,building.w,building.h],[item.x,item.y,item.w,item.h]);
-  assert.equal(building.access,'sealed');
-  assert.equal(building.archetype,'floodline-street-house');
-  assert.equal(building.houseVariant,item.variant);
-  assert.deepEqual(building.door.threshold,{x:item.x+Math.floor(item.w/2),y:item.y+item.h});
-  assert.deepEqual(building.door.outsideSpawn,{x:item.x+Math.floor(item.w/2),y:item.y+item.h+1});
-  assert.equal(validateBuildingArchitecture(building),true);
-  assert.equal(resolveBuildingArchetype(building).sign,null,'ordinary closed houses must not draw a custom sign');
- }
- const validation=validateDistrictLayout(district,{protectedRoutes:plan.protectedRoutes});
- assert.equal(validation.valid,true,validation.issues.join('\n'));
-});
-
-test('Step 3.2 houses render opaque curtains and distinct small roof-vent offsets',async()=>{
+async function openGame(){
  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
- const page=await context.newPage();
- const errors=[];
+ const page=await context.newPage(),errors=[];
  page.on('pageerror',error=>errors.push(error.message));
  await page.goto(baseURL+'/',{waitUntil:'domcontentloaded'});
  await page.locator('#whereText').waitFor({state:'visible'});
+ return {context,page,errors};
+}
+
+test('Step 3.2 houses keep their footprints and use sealed south-door house records',async()=>{
+ const {context,page,errors}=await openGame();
+ const result=await page.evaluate(async()=>{
+  const [{getDistrictById,DISTRICT_GENERATION_PLANS},{validateBuildingArchitecture,resolveBuildingArchetype},{validateDistrictLayout}]=await Promise.all([
+   import('/js/district-data.js'),
+   import('/js/environment-archetypes.js'),
+   import('/js/district-generation.js')
+  ]);
+  const district=getDistrictById('floodline-09'),plan=DISTRICT_GENERATION_PLANS['floodline-09'];
+  const expected=[
+   {id:'generated:floodline-09:lower-east-housing',x:18,y:37,w:5,h:4,variant:'vent-east'},
+   {id:'generated:floodline-09:north-east-depot',x:28,y:2,w:3,h:4,variant:'vent-west'}
+  ];
+  const targets=expected.map(item=>{
+   const building=district.buildings.find(entry=>entry.id===item.id);
+   if(!building)throw new Error(item.id+' should be generated');
+   return {
+    id:building.id,
+    footprint:[building.x,building.y,building.w,building.h],
+    access:building.access,
+    archetype:building.archetype,
+    variant:building.houseVariant,
+    threshold:building.door.threshold,
+    outsideSpawn:building.door.outsideSpawn,
+    architectureValid:validateBuildingArchitecture(building),
+    sign:resolveBuildingArchetype(building).sign
+   };
+  });
+  const validation=validateDistrictLayout(district,{protectedRoutes:plan.protectedRoutes});
+  return {targets,layoutValid:validation.valid,issues:validation.issues};
+ });
+ assert.deepEqual(errors,[],'page should not raise module/runtime errors');
+ assert.deepEqual(result.targets.map(item=>item.footprint),[[18,37,5,4],[28,2,3,4]]);
+ assert.deepEqual(result.targets.map(item=>item.access),['sealed','sealed']);
+ assert.deepEqual(result.targets.map(item=>item.archetype),['floodline-street-house','floodline-street-house']);
+ assert.deepEqual(result.targets.map(item=>item.variant),['vent-east','vent-west']);
+ assert.deepEqual(result.targets.map(item=>item.threshold),[{x:20,y:41},{x:29,y:6}]);
+ assert.deepEqual(result.targets.map(item=>item.outsideSpawn),[{x:20,y:42},{x:29,y:7}]);
+ assert.deepEqual(result.targets.map(item=>item.architectureValid),[true,true]);
+ assert.deepEqual(result.targets.map(item=>item.sign),[null,null],'ordinary closed houses must not draw custom signs');
+ assert.equal(result.layoutValid,true,result.issues.join('\n'));
+ await context.close();
+});
+
+test('Step 3.2 houses render opaque curtains and distinct small roof-vent offsets',async()=>{
+ const {context,page,errors}=await openGame();
  const result=await page.evaluate(async()=>{
   const [{getDistrictById},{drawBuilding},{ctx},{PALETTE}]=await Promise.all([
    import('/js/district-data.js'),import('/js/draw-environment.js'),
