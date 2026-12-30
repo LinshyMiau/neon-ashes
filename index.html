@@ -19,8 +19,11 @@
 </header>
 <div id="stageWrap">
  <canvas id="screen" width="320" height="224" aria-label="Neon Ashes game screen"></canvas>
- <div id="joystick" aria-label="Virtual movement joystick" role="application">
-  <div id="stickBase"></div><div id="stickKnob"></div><div id="stickLabel">MOVE</div>
+ <div id="joystick" aria-label="Movement D-pad" role="application">
+  <svg id="dpad" viewBox="0 0 100 100" aria-hidden="true">
+   <path data-dir="0" d="M35 3H65V33L50 46 35 33Z"/><path data-dir="1" d="M97 35V65H67L54 50 67 35Z"/>
+   <path data-dir="2" d="M35 97V67L50 54 65 67V97Z"/><path data-dir="3" d="M3 35H33L46 50 33 65H3Z"/>
+  </svg>
  </div>
  <div id="installHint">For a clean fullscreen app: Brave ⋮ → Add to Home screen.<button id="dismissHint">×</button></div>
  <div id="leftControls" aria-label="Left-hand command controls"><button class="primary" id="interact">INTERACT</button><button id="menu">MENU</button></div>
@@ -30,7 +33,7 @@
  <div id="statusline"><span id="statusText">The rain carries a signal through the ruins.</span><span id="whereText">FIELD</span></div>
  <nav id="tabs"><button data-screen="field" class="active">FIELD</button><button data-screen="map">MAP</button><button data-screen="crew">CREW</button><button data-screen="journal">LOG</button></nav>
  <div id="controls">
-  <div id="touchHint">LEFT THUMBSTICK // DRAG TO MOVE</div>
+  <div id="touchHint">D-PAD // PRESS OR DRAG TO MOVE</div>
   <div id="actions"></div>
  </div>
 </div>
