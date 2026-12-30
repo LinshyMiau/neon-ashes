@@ -181,6 +181,84 @@ test('utilitarian saddle roofs use two planes, a horizontal ridge and a recessed
   await context.close();
 });
 
+
+test('Floodline terrace houses add readable details while preserving the centred entrance and lit/dark distinction', async () => {
+  const { context, page } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{ drawTerraceHouse }, { ctx }, { PALETTE }] = await Promise.all([
+      import('/js/draw-house.js'),
+      import('/js/config.js'),
+      import('/js/render-theme.js')
+    ]);
+    const S = PALETTE.exterior.streetscape;
+    const H = S.houseDetails;
+    const before = { alpha: ctx.globalAlpha, composite: ctx.globalCompositeOperation };
+    const sample = (x, y) => Array.from(ctx.getImageData(Math.round(x * 2), Math.round(y * 2), 1, 1).data.slice(0, 3)).join(',');
+    ctx.save();
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.clearRect(0, 0, 320, 224);
+    drawTerraceHouse(40, 40, true);
+    const lit = {
+      roofHighlight: sample(44, 34),
+      windowGlass: sample(54, 84),
+      doorPanel: sample(80, 85),
+      sign: sample(80, 74),
+      acGrille: sample(51, 98),
+      acPipe: sample(65, 98),
+      mailbox: sample(93, 102),
+      meterFace: sample(105, 103),
+      bin: sample(106, 116),
+      stairLeft: sample(72, 111),
+      stairCentre: sample(80, 111),
+      stairRight: sample(88, 111)
+    };
+    ctx.clearRect(0, 0, 320, 224);
+    drawTerraceHouse(40, 40, false);
+    const dark = {
+      windowGlass: sample(54, 84),
+      doorPanel: sample(80, 85),
+      sign: sample(80, 74),
+      bin: sample(106, 116),
+      stairCentre: sample(80, 111)
+    };
+    ctx.restore();
+    return {
+      lit, dark,
+      colors: {
+        roofHighlight: H.roofHighlight, glassLit: S.glassLit, curtainDark: S.curtainDark,
+        doorPanel: S.doorPanel, sign: H.signFace, acGrille: H.acGrille,
+        acPipe: S.metal, mailbox: H.mailbox, meterFace: H.meterFace, bin: H.bin, step: S.step
+      },
+      before,
+      after: { alpha: ctx.globalAlpha, composite: ctx.globalCompositeOperation }
+    };
+  });
+  const rgb = hex => hex.slice(1).match(/.{2}/g).map(value => parseInt(value, 16)).join(',');
+  assert.equal(result.lit.roofHighlight, rgb(result.colors.roofHighlight), 'shingle highlights should be visible');
+  assert.equal(result.lit.windowGlass, rgb(result.colors.glassLit), 'lit windows should retain warm glass');
+  assert.equal(result.dark.windowGlass, rgb(result.colors.curtainDark), 'closed windows should use opaque dark curtains');
+  assert.notEqual(result.lit.windowGlass, result.dark.windowGlass, 'lit and dark homes must remain clearly distinct');
+  assert.equal(result.lit.doorPanel, rgb(result.colors.doorPanel), 'door panels should be recessed and visible');
+  assert.equal(result.lit.sign, rgb(result.colors.sign), 'the small sign should sit above the door');
+  assert.equal(result.lit.acGrille, rgb(result.colors.acGrille), 'the AC unit should have a visible grille');
+  assert.equal(result.lit.acPipe, rgb(result.colors.acPipe), 'the AC pipe should remain visible beside the unit');
+  assert.equal(result.lit.mailbox, rgb(result.colors.mailbox), 'the mailbox should be present beside the entrance');
+  assert.equal(result.lit.meterFace, rgb(result.colors.meterFace), 'the meter box should have a distinct face');
+  assert.equal(result.lit.bin, rgb(result.colors.bin), 'the bins should be visible beside the house');
+  assert.deepEqual(
+    [result.lit.stairLeft, result.lit.stairCentre, result.lit.stairRight],
+    [rgb(result.colors.step), rgb(result.colors.step), rgb(result.colors.step)],
+    'the stair run should remain centred on the door'
+  );
+  assert.deepEqual(
+    [result.dark.doorPanel, result.dark.sign, result.dark.bin, result.dark.stairCentre],
+    [result.lit.doorPanel, result.lit.sign, result.lit.bin, result.lit.stairCentre],
+    'the dark twin should share house geometry and exterior fittings'
+  );
+  assert.deepEqual(result.after, result.before, 'house rendering should restore canvas state');
+  await context.close();
+});
+
 test('district appearance data uses named palette styles and valid render-profile tokens', async () => {
   const { context, page } = await openGamePage();
   const result = await page.evaluate(async () => {

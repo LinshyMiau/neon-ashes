@@ -122,3 +122,25 @@
 ### Open questions
 
 - None for this documentation update.
+
+
+## 30 December 2026 — Step 2.2: Floodline terrace-house details
+
+### Changed
+
+- Refined the shared 5×4 Floodline house renderer with staggered shingle courses, recessed framed windows and projecting sills, a six-panel door, centred porch sign and lantern, and compact exterior AC grille/pipe, meter box, mailbox and two bins.
+- Kept the copyOf twin on the same geometry and exterior fittings; its windows use opaque dark curtains with no warm glass or window glow.
+- Kept the entrance/stair centre at px + 40. No building records, footprint, road/path layout, door thresholds, collisions, or gameplay data changed.
+- Added semantic house-detail colours to render-theme.js, bumped the offline fallback cache to v28, and added a browser pixel regression for the details, entrance alignment, dark twin, and canvas-state restoration.
+
+### Validation
+
+- npm run test:gameplay passed in the Node 22 sandbox.
+- npm run validate:assets passed.
+- node --check passed for js/draw-house.js, js/render-theme.js, and tests/browser.test.js; git diff --check passed.
+- Browser tests and the 412×892 screenshot are pending validation in the full desktop environment.
+
+### Not changed / not reviewed
+
+- The deferred fullscreen vertical-stretch issue and landscape compatibility remain untouched.
+- No physical-device or touch review has been performed.
