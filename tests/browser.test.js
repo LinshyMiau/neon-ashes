@@ -809,7 +809,7 @@ test('streetscape manholes and hydrants render with their semantic palette ramps
     };
   });
   assert.deepEqual(result.composition,{
-    facades:0,sidewalks:0,paths:0,crossings:0,puddles:0,drains:0,manholes:1,hydrants:1,lights:0
+    facades:0,sidewalks:0,paths:0,crossings:0,puddles:0,drains:0,manholes:1,hydrants:1,utilityPoles:0,utilityWires:0,hazardStripes:0,lights:0
   });
   assert.deepEqual(result.pixels,result.expected,'fixture pixels should use the dedicated palette ramps');
   assert.deepEqual(errors,[],'street furniture should render without browser errors');
@@ -837,7 +837,7 @@ test('utility poles, drooping wires and hazard stripes use the streetscape palet
       hazardStripes:[{id:'test-hazard',x:1,y:9,w:2,h:1}]
     }});
     const pixels={
-      poleBody:sample(23,80),
+      poleBody:sample(25,80),
       upperWire:sample(50,44),
       lowerWire:sample(62,61),
       hazardYellow:sample(19,150),
