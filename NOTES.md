@@ -5,7 +5,7 @@
 ## Current status (30 December 2026)
 
 - Step 3.3 is under review in PR #65: generated Floodline lots require south-facing entrances, and the six named closed shells suppress exterior and map labels. The D-pad response fix follows in PR #67. Both are open and unmerged pending the Gamemaker's review.
-- D-pad settings: 12px dead zone, 43px radius, 120ms first-step delay, 235ms repeat and 8px direction hysteresis. Hold, drag, release and pointer capture remain supported.
+- D-pad settings: 14px dead zone, 43px radius, 120ms first-step delay, 235ms repeat and 8px direction hysteresis. Hold, drag, release and pointer capture remain supported.
 - The demo currently has one playable district. The Chapter 3 changes in the review stack are not yet part of `main`.
 
 ## Current presentation and repository identity
@@ -183,7 +183,7 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 - Buildings require INTERACT beside the threshold; walking into a doorway does not enter. Uncleared rooms start their encounter on entry. Loot/exit also require INTERACT near configured positions.
 - Roaming hostiles trigger within Chebyshev distance 2; defeated instances are tracked by ID.
 - Map is an overview, not a playable area. Field MENU contains BAG, REST and HELP. SCAN is not a separate action; INTERACT handles world objects.
-- D-pad tuning in `input.js`: dead zone 12px, radius 43px, first-step delay 120ms, repeat 235ms, direction hysteresis 8px. Press/hold an arrow, drag to change direction, and release or return to the neutral centre to stop. Test touch changes on a real phone.
+- D-pad tuning in `input.js`: dead zone 14px, radius 43px, first-step delay 120ms, repeat 235ms, direction hysteresis 8px. Press/hold an arrow, drag to change direction, and release or return to the neutral centre to stop. Test touch changes on a real phone.
 - Save loading filters IDs against current definitions. Renaming/removing IDs drops related progress. Clearing browser cache alone may not clear localStorage; clear site data for a fresh run.
 
 ## Change and validation rules
