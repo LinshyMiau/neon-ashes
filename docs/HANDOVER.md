@@ -179,3 +179,25 @@
 - `npm run validate:assets` passed: 37 imported module files and 37 runtime assets validated against 41 offline precache entries. JavaScript syntax checks and `git diff --check` passed.
 - Captured and inspected Kira at tile 7,33 using `tools/screenshot.mjs`: 412×892 viewport at 2× device scale. Compared the full portrait capture side by side with `docs/reference.png`. The thin diagonal streaks are visible across the field while Kira, house details, signs and HUD text remain readable.
 - The owner's physical-device Brave/touch review remains outstanding. Landscape compatibility and the deferred fullscreen stretching issue remain out of scope.
+
+
+## 30 December 2026 — Step 2.5: Street furniture (PR 1: manholes and hydrant)
+
+### Changed
+
+- Added two decorative manhole covers to Floodline's central road and one red fire hydrant to the south pavement. The existing west/east drains and streetlamps remain unchanged.
+- Added semantic manhole/hydrant palette ramps and deterministic pixel drawing in draw-environment.js; fixtures remain decorative and do not participate in collision or gameplay.
+- Extended street-scene validation to require unique fixture IDs and in-world integer coordinates for manholes and hydrants.
+- Added schema and browser pixel regressions for fixture bounds, identities, configuration and palette-driven rendering. Bumped the offline fallback cache from v30 to v31.
+
+### Validation
+
+- Local syntax checks passed; asset validation passed (37 imported modules / 37 runtime assets).
+- The non-browser Node suite passed: 70 tests, 0 failures.
+- Browser integration tests and visual screenshot review are pending GitHub CI and the Vercel preview. The Vercel sandbox used for local work did not include the shared libraries required to launch Chromium.
+
+### Not changed / not reviewed
+
+- Utility poles, drooping wires and yellow lower-corner hazard stripes are reserved for Step 2.5 PR 2.
+- Existing drains, roads, paths, protected routes, generated seed, gameplay coordinates, collisions and saves are unchanged.
+- Physical-device Brave/touch review remains the owner's check. Landscape compatibility and fullscreen stretching remain out of scope/deferred.

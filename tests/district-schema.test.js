@@ -194,3 +194,28 @@ test('road material metadata accepts valid profiles and rejects invalid response
     })));
   }
 });
+
+
+test('street furniture has stable IDs and must stay inside the world', () => {
+  const streetScene = {
+    manholes: [{ id: 'west-manhole', x: 4, y: 5 }, { id: 'east-manhole', x: 7, y: 5 }],
+    hydrants: [{ id: 'east-hydrant', x: 9, y: 5 }]
+  };
+  const defined = defineDistrictDescriptor(descriptor({ streetScene }));
+  assert.deepEqual(defined.streetScene, streetScene);
+
+  assert.throws(() => defineDistrictDescriptor(descriptor({
+    streetScene: { manholes: [
+      { id: 'duplicate', x: 4, y: 5 },
+      { id: 'duplicate', x: 7, y: 5 }
+    ] }
+  })), /district.streetScene.manholes contains duplicate ID/);
+
+  assert.throws(() => defineDistrictDescriptor(descriptor({
+    streetScene: { hydrants: [{ id: 'outside-hydrant', x: 12, y: 5 }] }
+  })), /district.streetScene.hydrants\[0\].*inside the 12×12 world/);
+
+  assert.throws(() => defineDistrictDescriptor(descriptor({
+    streetScene: { manholes: [{ id: 'fractional-manhole', x: 4.5, y: 5 }] }
+  })), /streetScene.manholes\[0\]\.x must be an integer/);
+});

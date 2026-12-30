@@ -69,6 +69,8 @@ export const PALETTE = freeze({
       pavement: '#192c41', paving: '#253950', pavingHighlight: '#536b83', pavingJoint: '#13243a',
       curb: '#74869a', curbShadow: '#14263a', crosswalk: '#8799ad',
       puddle: '#123542', puddleHighlight: '#4a929d', drain: '#101c24', drainBar: '#64777c',
+      manhole: { shadow: '#0b1722', rim: '#687987', face: '#263a49', slot: '#142533', highlight: '#84939d', bolt: '#b0bbc0' },
+      hydrant: { shadow: '#17202a', body: '#943f4b', highlight: '#c96b6d', cap: '#e4b66f', metal: '#8b9ba2' },
       lampHousing: '#14263a', lampPole: '#394e68', lampWarm: '#f3bf72', lampCool: '#5de8e4',
       facadeShadow: '#07131b', roofWear: '#4b5e75',
       lawn:'#10242a',roof:'#1d2b41',roofLine:'#111e31',roofEdge:'#354966',siding:'#303d50',sidingLine:'#202c40',sidingHighlight:'#485a72',trim:'#46576d',brick:'#4a2f31',brickLine:'#2b1c22',glassLit:'#f2a94a',glassDark:'#111925',curtainLit:'#b9672f',curtainDark:'#27303f',frame:'#2a2220',door:'#252c3b',doorPanel:'#333c4e',doorMat:'#6a4d2e',brass:'#ffd27a',metal:'#6b7482',step:'#565d69',stepEdge:'#2d323c',unit:'#9aa1a6',unitDark:'#30363f',lawnTuft:'#1e3b3b',fence:'#3a2c26',facadeFoundation: '#192b40', facadeGrime: '#13243a',

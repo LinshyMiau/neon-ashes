@@ -233,6 +233,37 @@ function drawStreetDrain(drain){
  for(let slot=0;slot<5;slot++)rect(x+3+slot*2,y+7,1,4,S.drainBar);
 }
 
+function drawStreetManhole(manhole){
+ const x=manhole.x*T,y=manhole.y*T;
+ rect(x+2,y+4,12,8,S.manhole.shadow);
+ rect(x+3,y+4,10,7,S.manhole.rim);
+ rect(x+4,y+5,8,5,S.manhole.face);
+ rect(x+5,y+6,6,3,S.manhole.slot);
+ rect(x+6,y+6,4,1,S.manhole.highlight);
+ rect(x+6,y+8,4,1,S.manhole.highlight);
+ rect(x+4,y+5,1,1,S.manhole.bolt);
+ rect(x+11,y+5,1,1,S.manhole.bolt);
+}
+
+function drawStreetHydrant(hydrant){
+ const x=hydrant.x*T,y=hydrant.y*T;
+ rect(x+2,y+12,12,2,S.hydrant.shadow);
+ rect(x+4,y+5,8,7,S.hydrant.shadow);
+ rect(x+5,y+4,6,7,S.hydrant.body);
+ rect(x+4,y+3,8,2,S.hydrant.highlight);
+ rect(x+5,y+2,6,2,S.hydrant.body);
+ rect(x+6,y+1,4,1,S.hydrant.cap);
+ rect(x+6,y+2,4,1,S.hydrant.cap);
+ rect(x+2,y+6,4,3,S.hydrant.shadow);
+ rect(x+3,y+6,3,2,S.hydrant.body);
+ rect(x+11,y+6,3,2,S.hydrant.body);
+ rect(x+3,y+7,2,1,S.hydrant.metal);
+ rect(x+11,y+7,2,1,S.hydrant.metal);
+ rect(x+6,y+5,1,5,S.hydrant.highlight);
+ rect(x+9,y+5,1,5,S.hydrant.shadow);
+ rect(x+5,y+11,6,1,S.hydrant.metal);
+}
+
 function drawStreetLamp(light){
  const x=light.x*T,y=light.y*T;
  const color=paletteColor(light.color,S.lampWarm);
@@ -245,7 +276,7 @@ function drawStreetLamp(light){
 
 export function drawStreetComposition(district=getCurrentDistrict()){
  const scene=district.streetScene;
- if(!scene)return {facades:0,sidewalks:0,paths:0,crossings:0,puddles:0,drains:0,lights:0};
+ if(!scene)return {facades:0,sidewalks:0,paths:0,crossings:0,puddles:0,drains:0,manholes:0,hydrants:0,lights:0};
  (scene.sidewalks||[]).forEach(drawStreetSidewalk);
  (scene.lawns||[]).forEach(drawLawn);
  (scene.paths||[]).forEach(path=>{
@@ -257,8 +288,10 @@ export function drawStreetComposition(district=getCurrentDistrict()){
  (scene.signs||[]).forEach(drawNeonSign);
  (scene.crossings||[]).forEach(drawStreetCrossing);
  (scene.drains||[]).forEach(drawStreetDrain);
+ (scene.manholes||[]).forEach(drawStreetManhole);
+ (scene.hydrants||[]).forEach(drawStreetHydrant);
  (scene.lights||[]).forEach(drawStreetLamp);
- return {facades:(scene.facades||[]).length,sidewalks:(scene.sidewalks||[]).length,paths:(scene.paths||[]).length,crossings:(scene.crossings||[]).length,puddles:(scene.puddles||[]).length,drains:(scene.drains||[]).length,lights:(scene.lights||[]).length};
+ return {facades:(scene.facades||[]).length,sidewalks:(scene.sidewalks||[]).length,paths:(scene.paths||[]).length,crossings:(scene.crossings||[]).length,puddles:(scene.puddles||[]).length,drains:(scene.drains||[]).length,manholes:(scene.manholes||[]).length,hydrants:(scene.hydrants||[]).length,lights:(scene.lights||[]).length};
 }
 
 function featureBounds(feature,bounds){

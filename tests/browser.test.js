@@ -724,6 +724,8 @@ test('Floodline residential street composes connected facades, pavement and junc
       crosswalk: district.streetScene.crossings[0],
       housePath: district.streetScene.paths[0],
       puddleRecords: district.streetScene.puddles || [],
+      manholes: district.streetScene.manholes || [],
+      hydrants: district.streetScene.hydrants || [],
       vendingMachines: district.props.filter(prop => prop.kind === 'vendingMachine')
         .map(({x,y,accent}) => ({x,y,accent})),
       streetLightCount: district.rendering?.lighting?.lights?.length || 0,
@@ -733,7 +735,7 @@ test('Floodline residential street composes connected facades, pavement and junc
       )
     };
   });
-  assert.deepEqual(result.composition, {facades:1,sidewalks:2,paths:2,crossings:1,puddles:0,drains:2,lights:2});
+  assert.deepEqual(result.composition, {facades:1,sidewalks:2,paths:2,crossings:1,puddles:0,drains:2,manholes:2,hydrants:1,lights:2});
   assert.deepEqual(result.puddleRecords, [], 'Floodline must not author any puddles');
   assert.equal(result.reflectionsEnabled,false,'Floodline road reflection pass must be disabled');
   assert.equal(result.roadsAreDryAndMatte,true,'all Floodline asphalt must remain dry and non-reflective');
@@ -741,6 +743,11 @@ test('Floodline residential street composes connected facades, pavement and junc
   assert.deepEqual(result.sidewalkIds, ['north-pavement', 'south-pavement']);
   assert.deepEqual(result.crosswalk, {x:14,y:34,w:4,h:2});
   assert.deepEqual(result.housePath, {x:3,y:30,w:1,h:2,lightResponse:0.8});
+  assert.deepEqual(result.manholes, [
+    {id:'west-manhole',x:6,y:34},
+    {id:'east-manhole',x:21,y:34}
+  ]);
+  assert.deepEqual(result.hydrants, [{id:'east-hydrant',x:27,y:36}]);
   assert.deepEqual(result.composition.paths, 2);
   assert.deepEqual(result.vendingMachines, [
     {x:8,y:32,accent:'neonCyan'},
@@ -749,6 +756,48 @@ test('Floodline residential street composes connected facades, pavement and junc
   assert.equal(result.streetLightCount,13,'two vending glows and two cyan streetlamp pools should supplement the scene lighting');
   await page.evaluate(async () => (await import('/js/draw-world.js')).drawWorld());
   assert.deepEqual(errors, [], 'the full street scene must render without browser exceptions');
+  await context.close();
+});
+
+test('streetscape manholes and hydrants render with their semantic palette ramps', async () => {
+  const { context, page, errors } = await openGamePage();
+  const result = await page.evaluate(async () => {
+    const [{drawStreetComposition},{ctx},{PALETTE}] = await Promise.all([
+      import('/js/draw-environment.js'),
+      import('/js/config.js'),
+      import('/js/render-theme.js')
+    ]);
+    const sample=(x,y)=>Array.from(ctx.getImageData(Math.round(x*2),Math.round(y*2),1,1).data.slice(0,3)).join(',');
+    ctx.save();
+    ctx.setTransform(2,0,0,2,0,0);
+    ctx.clearRect(0,0,320,224);
+    const composition=drawStreetComposition({streetScene:{
+      manholes:[{id:'test-manhole',x:1,y:1}],
+      hydrants:[{id:'test-hydrant',x:3,y:1}]
+    }});
+    const pixels={
+      manholeRim:sample(19,20),
+      manholeFace:sample(21,21),
+      hydrantBody:sample(56,25),
+      hydrantHighlight:sample(52,19)
+    };
+    ctx.restore();
+    const rgb=hex=>hex.slice(1).match(/.{2}/g).map(value=>parseInt(value,16)).join(',');
+    return {
+      composition,pixels,
+      expected:{
+        manholeRim:rgb(PALETTE.exterior.streetscape.manhole.rim),
+        manholeFace:rgb(PALETTE.exterior.streetscape.manhole.face),
+        hydrantBody:rgb(PALETTE.exterior.streetscape.hydrant.body),
+        hydrantHighlight:rgb(PALETTE.exterior.streetscape.hydrant.highlight)
+      }
+    };
+  });
+  assert.deepEqual(result.composition,{
+    facades:0,sidewalks:0,paths:0,crossings:0,puddles:0,drains:0,manholes:1,hydrants:1,lights:0
+  });
+  assert.deepEqual(result.pixels,result.expected,'fixture pixels should use the dedicated palette ramps');
+  assert.deepEqual(errors,[],'street furniture should render without browser errors');
   await context.close();
 });
 
