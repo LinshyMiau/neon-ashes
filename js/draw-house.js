@@ -63,7 +63,7 @@ function drawRoof(px,py,layout){
    const courseY=py+(compact?-6:-8)+row*courseHeight;
    const stagger=row%2?9:0;
    rect(left+1,courseY+courseHeight-1,roofWidth-2,1,H.roofSeam);
-   for(let x=left+3+stagger;x<left+roofWidth-3;x+=20){
+   for(let x=left+3+stagger;x+13<=left+roofWidth-2;x+=20){
     rect(x,courseY+2,13,1,H.roofHighlight);
     rect(x+12,courseY+3,1,2,S.roofLine);
    }
@@ -252,10 +252,11 @@ function drawSteps(px,py,layout,cx){
   rect(px+stair.left,y+stair.depth-1,stair.width,1,S.stepEdge);
  }
  for(const rail of stair.rails){
-  const x=px+rail.x;
-  rect(x,py+stair.railY,4,stair.railHeight,S.step);
-  rect(x,py+stair.railY+stair.railHeight,4,5,S.brick);
-  rect(x+1,py+stair.railY-10,2,stair.railHeight+10,S.metal);
+  const x=px+rail.x,width=rail.width??4;
+  rect(x,py+stair.railY,width,stair.railHeight,S.step);
+  rect(x,py+stair.railY+stair.railHeight,width,5,S.brick);
+  const postWidth=Math.min(2,width);
+  rect(x+Math.floor((width-postWidth)/2),py+stair.railY-10,postWidth,stair.railHeight+10,S.metal);
  }
 }
 
