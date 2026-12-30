@@ -2,7 +2,7 @@
 
 **Use:** compact project context for AI coders. Start at `AGENTS.md`, then read this file and inspect only task-relevant source. Source code wins if docs drift. Keep this file concise; update it with changes to architecture/contracts.
 
-## Current status and next review gate (30 December 2026)
+## Current status and next roadmap step (30 December 2026)
 
 - Chapter 3 now follows the 30 December roadmap. The owner’s current direction is that all building entrances face south; no north-facing doors are wanted. PR #57 was closed unmerged and its branch retained as a code reference only.
 - **Step 3.1 (flexible house drawing) established the configurable footprint and zero-based south-door-column contract.** Its original whole-composition scaling approach is superseded by the non-distorting modular implementation in Step 3.1b.
