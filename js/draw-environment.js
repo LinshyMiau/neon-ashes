@@ -180,7 +180,51 @@ function drawStorefrontNeonSign(sign,px,py){
  [...sign.letters].forEach((letter,index)=>text(letter,x+width/2,y+7+index*6,tone,6,'center'));
 }
 
-function drawStorefrontDetails(frontage,px,py,buildingLit,style){
+function drawStationPlatformCanopy(canopy,px,py,bw){
+ const overhang=canopy.overhang??4,top=py+canopy.y,width=bw+overhang*2,height=canopy.height;
+ const left=px-overhang;
+ rect(left-1,top-1,width+2,height+2,A.shadow);
+ rect(left,top,width,height,A.metal);
+ rect(left+1,top+1,width-2,1,A.highlight);
+ rect(left+1,top+height-2,width-2,1,A.awningStripe);
+ for(let stripe=left+6;stripe<left+width-5;stripe+=14)rect(stripe,top+2,3,1,A.glassHighlight);
+ const supportTop=top+height,supportBottom=py+canopy.supportBottom,supportHeight=supportBottom-supportTop;
+ for(const x of [px+canopy.supportInset,px+bw-canopy.supportInset-3]){
+  rect(x-1,supportTop-1,5,2,A.shadow);
+  rect(x,supportTop,3,supportHeight,A.metal);
+  rect(x+1,supportTop,1,supportHeight,A.highlight);
+  rect(x-1,supportBottom,5,2,A.shadow);
+ }
+}
+
+function drawStationClock(clock,px,py){
+ const x=px+clock.x,y=py+clock.y,w=clock.width,h=clock.height;
+ const cx=x+Math.floor(w/2),cy=y+Math.floor(h/2);
+ rect(x-1,y-1,w+2,h+2,A.shadow);
+ rect(x,y,w,h,A.metal);
+ rect(x+1,y+1,w-2,h-2,A.glass);
+ rect(cx,y+1,1,1,A.glassHighlight);
+ rect(x+w-2,cy,1,1,A.glassHighlight);
+ rect(cx,y+h-2,1,1,A.glassHighlight);
+ rect(x+1,cy,1,1,A.glassHighlight);
+ rect(cx,cy-2,1,3,A.lampGlow);
+ rect(cx,cy,3,1,A.lampGlow);
+}
+
+function drawStationDepartureBoard(board,px,py){
+ const x=px+board.x,y=py+board.y,w=board.width,h=board.height;
+ rect(x-1,y-1,w+2,h+2,A.shadow);
+ rect(x,y,w,h,A.metal);
+ rect(x+1,y+1,w-2,h-2,A.glass);
+ rect(x+2,y+3,w-4,1,A.glassHighlight);
+ rect(x+2,y+5,w-4,1,A.lampGlow);
+ rect(x+2,y+7,w-4,1,A.glassHighlight);
+}
+
+function drawStorefrontDetails(frontage,px,py,bw,buildingLit,style){
+ if(frontage.platformCanopy)drawStationPlatformCanopy(frontage.platformCanopy,px,py,bw);
+ if(frontage.stationClock)drawStationClock(frontage.stationClock,px,py);
+ if(frontage.departureBoard)drawStationDepartureBoard(frontage.departureBoard,px,py);
  if(frontage.displayWindow){
   const {x,y,w,h}=frontage.displayWindow,fill=buildingLit?style.window:B.unlitWindow;
   rect(px+x-2,py+y-2,w+4,h+4,B.windowFrame);
@@ -621,7 +665,7 @@ export function drawBuilding(b,options={}){
  rect(px+bw-20,py+7,11,2,B.facadeMark);
  rect(px+4,py+bh-8,2,2,B.accent);
  rect(px+bw-6,py+bh-8,2,2,B.accent);
- if(archetype.frontage)drawStorefrontDetails(archetype.frontage,px,py,b.access!=='sealed',style);
+ if(archetype.frontage)drawStorefrontDetails(archetype.frontage,px,py,bw,b.access!=='sealed',style);
 }
 
 function drawProp(prop){

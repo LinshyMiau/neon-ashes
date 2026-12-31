@@ -195,6 +195,7 @@ The “Current door data” column records the existing map before Chapter 3 con
 ### 3.4 Landmarks
 
 - **Do:** Station, Clinic, then Archive, one each. All entrances face south; convert Archive’s existing north-facing entrance to the south side while preserving its functional interaction. Keep landmarks lit, recognisable by shape and detail, and retain their functional labels. Art may overhang the footprint slightly but must not cover paths, relays or enemies.
+- **Station implementation (31 December 2026):** the dedicated rail-station frontage adds a platform canopy, wall clock and timetable while preserving the existing south entrance, STATION labels and room interaction. Clinic and Archive remain separate follow-ups; this roadmap step is still open.
 - **Done when:** INTERACT, entering and leaving work.
 
 ### 3.5 Cleanup and Gamemaker review

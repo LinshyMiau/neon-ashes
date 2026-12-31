@@ -7,6 +7,26 @@ function freeze(value){
 }
 
 export const BUILDING_ARCHETYPES=freeze({
+ 'rail-station':{
+  style:'station',
+  specialized:true,
+  windows:{columns:3,width:10,height:8,litChance:0.58},
+  sign:{width:54,height:7,kind:'plaque'},
+  roof:[
+   {kind:'vent',x:0.12,y:0.08,w:0.2,h:0.78},
+   {kind:'duct',x:0.42,y:0.22,w:0.31,h:0.52},
+   {kind:'antenna',x:0.84,y:0.02,w:0.05,h:0.94}
+  ],
+  facade:[
+   {kind:'pilaster',x:0.035,y:0.08,w:0.045,h:0.84},
+   {kind:'pipe',x:0.91,y:0.12,w:0.035,h:0.76}
+  ],
+  frontage:{
+   platformCanopy:{overhang:4,y:8,height:4,supportInset:7,supportBottom:39},
+   stationClock:{x:45,y:16,width:10,height:8},
+   departureBoard:{x:73,y:29,width:12,height:10}
+  }
+ },
  'civic-office':{
   style:'station',
   windows:{columns:3,width:10,height:8,litChance:0.58},
