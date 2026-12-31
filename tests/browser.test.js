@@ -108,6 +108,49 @@ test('browser startup renders the field and produces no uncaught JavaScript erro
   await context.close();
 });
 
+test('fullscreen viewport resizes keep the canvas aspect ratio aligned with the stage', async () => {
+  const { context, page } = await openGamePage();
+
+  async function assertCanvasFitsStage() {
+    await page.waitForFunction(() => {
+      const stage = document.querySelector('#stageWrap');
+      const canvas = document.querySelector('#screen');
+      if (!stage?.clientWidth || !stage?.clientHeight || !canvas) return false;
+      const expectedHeight = Math.max(24 * 16 * 2, Math.round(stage.clientHeight / stage.clientWidth * canvas.width));
+      return canvas.height === expectedHeight;
+    });
+
+    const geometry = await page.evaluate(() => {
+      const stage = document.querySelector('#stageWrap');
+      const canvas = document.querySelector('#screen');
+      return {
+        canvasHeight: canvas.height,
+        canvasAspect: canvas.width / canvas.height,
+        stageAspect: stage.clientWidth / stage.clientHeight
+      };
+    });
+
+    assert.ok(
+      Math.abs(geometry.canvasAspect - geometry.stageAspect) < 0.002,
+      `canvas aspect ratio should match the stage after resizing (canvas: ${geometry.canvasAspect}, stage: ${geometry.stageAspect})`
+    );
+    return geometry;
+  }
+
+  const initial = await assertCanvasFitsStage();
+
+  // Browser fullscreen/address-bar changes alter the available portrait viewport.
+  await page.setViewportSize({ width: 390, height: 980 });
+  const expanded = await assertCanvasFitsStage();
+  assert.notEqual(expanded.canvasHeight, initial.canvasHeight, 'canvas backing height should follow the taller stage');
+
+  await page.setViewportSize({ width: 412, height: 915 });
+  const resized = await assertCanvasFitsStage();
+  assert.notEqual(resized.canvasHeight, expanded.canvasHeight, 'canvas backing height should follow the resized stage');
+
+  await context.close();
+});
+
 test('app-shell base colours are applied from the shared render palette', async () => {
   const { context, page } = await openGamePage();
   const values = await page.evaluate(async () => {

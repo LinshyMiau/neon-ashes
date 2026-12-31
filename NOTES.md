@@ -18,7 +18,7 @@
 - The required view is portrait-first (9:16); landscape compatibility is out of scope unless the Gamemaker changes that decision.
 - Keep the street neon-noir and code-drawn: broad shingled roofs, dry matte asphalt, diagonal airborne rain and restrained local lighting. Do not add puddles, wet-road sheen or road-aligned reflections. Keep the existing palette and use deterministic, palette-driven detail.
 - Use `docs/reference.png` as the approved visual comparison. Inspect actual screenshots; successful capture alone is not visual review.
-- A fullscreen issue was reported on 29 December 2026: the canvas contents stretch vertically in browser fullscreen. It has not been fixed or fully investigated. Do not alter canvas sizing, CSS, camera or rendering for this issue unless the Gamemaker asks.
+- Fullscreen and browser-viewport resizing are handled in `js/config.js`: a `ResizeObserver` updates the portrait canvas backing height to match the stage aspect ratio, rounded to one backing pixel. Logical `rows` remains fixed because room layouts and saves depend on it. `tests/browser.test.js` checks the canvas ratio after multiple viewport resizes.
 
 ## Constraints and decisions
 - Static mobile-first game: HTML/CSS/vanilla browser JS. No runtime framework, bundler or build step. `package.json` contains development-only verification tools; nothing from it is shipped to the browser.
