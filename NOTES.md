@@ -2,11 +2,11 @@
 
 **Use:** compact project context for AI coders. Start at `AGENTS.md`, then read this file and inspect only task-relevant source. Source code wins if docs drift. Keep this file concise; update it with changes to architecture/contracts.
 
-## Current status (30 December 2026)
+## Current status (31 December 2026)
 
-- Step 3.3 is under review in PR #65: generated Floodline lots require south-facing entrances, and the six named closed shells suppress exterior and map labels. The D-pad response fix follows in PR #67. Both are open and unmerged pending the Gamemaker's review.
+- Old building art cleanup steps 1 (kit) and 2 (closed houses) are merged. Step 3 (Kiosk and Market Hall) is implemented as a separate review PR; Steps 4–7 have not started.
 - D-pad settings: 14px dead zone, 43px radius, 120ms first-step delay, 235ms repeat and 8px direction hysteresis. Hold, drag, release and pointer capture remain supported.
-- The demo currently has one playable district. The Chapter 3 changes in the review stack are not yet part of `main`.
+- The demo currently has one playable district.
 
 ## Current presentation and repository identity
 
@@ -109,6 +109,7 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 ### Rendering system
 
 - The building kit also serves the six named closed Floodline shells through explicit closed-building archetypes and recipe-selected dark palettes; stable building IDs choose repeatable roof-vent offsets. Their generated lot IDs, coordinates, south-facing doors and hidden labels remain unchanged.
+- North Power Kiosk and North Market Hall are specialized building-kit archetypes. Their shopfront and motel recipes define dark sealed glazing and fittings plus exactly one neon sign apiece; the kiosk keeps cyan OPEN, and the motel keeps magenta MOTEL. Recipe frontage data is rendered by the shared fittings part, not by per-building branches. Both lots retain their original IDs, footprints and south doors.
 - `render-theme.js` is pure shared style data: its grouped `PALETTE` is the single source of truth for exterior, actors, interiors, screen and core app-shell colours; `MATERIALS` and `LIGHTING` provide reusable material and effect tokens. It must not access the DOM or canvas.
 - `render-theme-dom.js` is the explicit DOM adapter. `initializeGame()` calls `applyRenderTheme()` once to publish `PALETTE.chrome` as CSS custom properties; `styles.css` consumes these for its base shell variables. CSS-only shadows, alpha overlays and fine interaction-state details remain local to the stylesheet.
 - `draw-primitives.js` owns reusable canvas operations: pixel-snapped shapes/text plus gradients, radial light, glow and vignette helpers. Effects preserve canvas state with `save()`/`restore()`; `animationTime` is elapsed seconds advanced from the request-animation timestamp.

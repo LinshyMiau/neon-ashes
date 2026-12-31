@@ -139,44 +139,24 @@ export const BUILDING_ARCHETYPES=freeze({
  'neon-shopfront':{
   style:'station',
   specialized:true,
+  form:'building-kit',
+  kitRecipe:'shopfront',
+  entranceSide:'south',
   windows:{columns:2,width:8,height:8,litChance:0},
   sign:null,
-  roof:[
-   {kind:'vent',x:0.12,y:0.08,w:0.2,h:0.78}
-  ],
-  facade:[
-   {kind:'awning',x:0.16,y:0.44,w:0.68,h:0.12},
-   {kind:'pipe',x:0.91,y:0.12,w:0.035,h:0.76}
-  ],
-  frontage:{
-   displayWindow:{x:7,y:16,w:34,h:18},
-   neonSigns:[
-    {orientation:'vertical',x:4,y:35,letters:'OPEN',color:'neonCyan'},
-    {orientation:'vertical',x:35,y:35,letters:'24H',color:'neonMagenta'}
-   ]
-  }
+  roof:[],
+  facade:[]
  },
  'neon-motel':{
   style:'clinic',
   specialized:true,
+  form:'building-kit',
+  kitRecipe:'motel',
+  entranceSide:'south',
   windows:{columns:2,width:9,height:8,litChance:0},
   sign:null,
-  roof:[
-   {kind:'vent',x:0.1,y:0.08,w:0.2,h:0.78},
-   {kind:'duct',x:0.67,y:0.22,w:0.2,h:0.52}
-  ],
-  facade:[
-   {kind:'awning',x:0.2,y:0.42,w:0.58,h:0.12},
-   {kind:'pipe',x:0.91,y:0.12,w:0.035,h:0.76}
-  ],
-  frontage:{
-   windowY:26,
-   acUnit:{x:4,y:40,w:16,h:10},
-   neonSigns:[
-    {orientation:'horizontal',x:18,y:10,width:44,letters:'MOTEL',color:'neonMagenta'},
-    {orientation:'vertical',x:67,y:23,letters:'MOTEL',color:'neonCyan'}
-   ]
-  }
+  roof:[],
+  facade:[]
  },
  'floodline-street-house':{
   style:'residential',
