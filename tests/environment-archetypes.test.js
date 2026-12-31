@@ -82,21 +82,24 @@ test('building window lighting follows access state instead of random facade var
  assert.ok(enterable.windowLights.every(Boolean),'enterable buildings must have lit windows');
 });
 
-test('upper frontage recipes stay specialized and define readable sign treatments',async()=>{
+test('upper Kiosk and Market Hall archetypes resolve to dedicated sealed building-kit recipes',async()=>{
  const {BUILDING_ARCHETYPES,BUILDING_ARCHETYPE_IDS}=await import('../js/environment-archetypes.js');
  const shop=BUILDING_ARCHETYPES['neon-shopfront'];
  const motel=BUILDING_ARCHETYPES['neon-motel'];
- assert.equal(shop.specialized,true);
- assert.equal(motel.specialized,true);
- assert.equal(BUILDING_ARCHETYPE_IDS.includes('neon-shopfront'),false);
- assert.equal(BUILDING_ARCHETYPE_IDS.includes('neon-motel'),false);
- assert.deepEqual(shop.frontage.neonSigns.map(sign=>[sign.orientation,sign.color]),[
-  ['vertical','neonCyan'],['vertical','neonMagenta']
- ]);
- assert.deepEqual(motel.frontage.neonSigns.map(sign=>[sign.orientation,sign.letters,sign.color]),[
-  ['horizontal','MOTEL','neonMagenta'],['vertical','MOTEL','neonCyan']
- ]);
- assert.deepEqual(motel.frontage.acUnit,{x:4,y:40,w:16,h:10});
+ for(const [id,archetype,recipe] of [
+  ['neon-shopfront',shop,'shopfront'],
+  ['neon-motel',motel,'motel']
+ ]){
+  assert.equal(archetype.specialized,true);
+  assert.equal(archetype.form,'building-kit');
+  assert.equal(archetype.kitRecipe,recipe);
+  assert.equal(archetype.entranceSide,'south');
+  assert.equal(archetype.sign,null,'the kit recipe owns the only neon sign');
+  assert.deepEqual(archetype.roof,[]);
+  assert.deepEqual(archetype.facade,[]);
+  assert.equal(Object.hasOwn(archetype,'frontage'),false,'frontage belongs to the shared kit recipe, not the legacy shell');
+  assert.equal(BUILDING_ARCHETYPE_IDS.includes(id),false);
+ }
 });
 
 test('environment prop recipes use valid palette paths and tile-local geometry',async()=>{

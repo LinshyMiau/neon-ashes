@@ -1,8 +1,8 @@
 // Shared, non-distorting Floodline terrace-house renderer.
 // Fixed architectural details keep their pixel dimensions at every footprint.
 import {ctx,T} from './config.js';
-import {glowRect,rect} from './draw-primitives.js';
-import {PALETTE} from './render-theme.js';
+import {glowRect,rect,text} from './draw-primitives.js';
+import {PALETTE,paletteColor} from './render-theme.js';
 import {createTerraceHouseLayout} from './terrace-house-layout.js';
 
 const S=PALETTE.exterior.streetscape;
@@ -302,6 +302,65 @@ function drawSteps(px,py,layout,cx,materials=DEFAULT_MATERIALS){
  }
 }
 
+function drawRecipeDisplayWindow(display,px,py,S){
+ const x=px+display.x,y=py+display.y,w=display.width,h=display.height;
+ rect(x-2,y-2,w+4,h+4,S.displayFrame);
+ rect(x,y,w,h,S.displayGlass);
+ rect(x+Math.floor(w/2),y,1,h,S.displayMullion);
+ rect(x,y+Math.floor(h/2),w,1,S.displayCrossbar);
+ rect(x-2,y+h+1,w+4,2,S.displaySill);
+}
+
+function drawRecipeAwning(awning,px,py,S){
+ const x=px+awning.x,y=py+awning.y,w=awning.width,h=awning.height;
+ rect(x-1,y-1,w+2,h+2,S.awningShadow);
+ rect(x,y,w,h,S.awning);
+ for(let offset=0;offset<w;offset+=awning.stripeWidth*2){
+  rect(x+offset,y,Math.min(awning.stripeWidth,w-offset),h,S.awningStripe);
+ }
+ rect(x,y+h-1,w,1,S.awningEdge);
+}
+
+function drawRecipeAirConditioner(unit,px,py,S){
+ const x=px+unit.x,y=py+unit.y,w=unit.width,h=unit.height;
+ rect(x-1,y-1,w+2,h+2,S.acShadow);
+ rect(x,y,w,h,S.acFrame);
+ rect(x+1,y+1,w-2,h-2,S.acFace);
+ for(let vent=0;vent<unit.vents;vent++){
+  const ventX=x+3+vent*unit.ventSpacing;
+  rect(ventX,y+2,1,h-4,S.acVent);
+ }
+ rect(x+2,y+h-2,w-4,1,S.acSill);
+ rect(x+w-4,y+h,2,4,S.metal);
+}
+
+function drawRecipeNeonSign(sign,px,py,S){
+ const tone=paletteColor(sign.color,S.metal),x=px+sign.x,y=py+sign.y;
+ if(sign.orientation==='horizontal'){
+  const width=sign.width||sign.letters.length*6+8,height=sign.height||10;
+  glowRect(x+1,y+1,width-2,height-2,tone,9,0.32);
+  rect(x,y,width,height,S.neonSignFrame);
+  rect(x,y,width,1,tone);rect(x,y+height-1,width,1,tone);
+  rect(x,y,1,height,tone);rect(x+width-1,y,1,height,tone);
+  text(sign.letters,x+width/2,y+height-2,tone,6,'center');
+  return;
+ }
+ const width=sign.width||9,height=sign.letters.length*6+3;
+ glowRect(x+1,y+1,width-2,height-2,tone,9,0.32);
+ rect(x,y,width,height,S.neonSignFrame);
+ rect(x,y,width,1,tone);rect(x,y+height-1,width,1,tone);
+ rect(x,y,1,height,tone);rect(x+width-1,y,1,height,tone);
+ [...sign.letters].forEach((letter,index)=>text(letter,x+width/2,y+7+index*6,tone,6,'center'));
+}
+
+function drawRecipeFrontage(px,py,frontage,materials){
+ const {streetscape:S}=materials;
+ if(frontage.awning)drawRecipeAwning(frontage.awning,px,py,S);
+ if(frontage.displayWindow)drawRecipeDisplayWindow(frontage.displayWindow,px,py,S);
+ if(frontage.airConditioner)drawRecipeAirConditioner(frontage.airConditioner,px,py,S);
+ if(frontage.neonSign)drawRecipeNeonSign(frontage.neonSign,px,py,S);
+}
+
 function drawWindowsPart(px,py,lit,layout,recipe){
  const materials=materialsFor(recipe),{assemblies,y}=layout.parts.windows;
  for(const window of assemblies)drawWindow(px+window.originX,py+y,lit,window.width,materials);
@@ -313,6 +372,8 @@ function drawDoorPart(px,py,lit,layout,recipe){
 }
 function drawFittingsPart(px,py,lit,layout,recipe){
  const materials=materialsFor(recipe);
+ if(recipe?.frontage)drawRecipeFrontage(px,py,recipe.frontage,materials);
+ if(recipe?.fittings==='frontage')return;
  if(recipe?.fittings==='utility-only'||recipe?.fittings==='service-panel'){
   const {downpipes,compact}=layout.parts.fittings;
   const {streetscape:S,houseDetails:H}=materials;
@@ -364,7 +425,33 @@ export const BUILDING_RECIPES=Object.freeze({
  closedWorkshop:Object.freeze({...closedRecipe('closed-workshop','workshop'),fittings:'service-panel'}),
  closedSubstation:Object.freeze({...closedRecipe('closed-substation','substation'),fittings:'service-panel'}),
  closedMarket:closedRecipe('closed-market','market'),
- closedStorage:closedRecipe('closed-storage','storage')
+ closedStorage:closedRecipe('closed-storage','storage'),
+ shopfront:Object.freeze({
+  id:'kiosk-shopfront',
+  palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits.shopfront}),
+  parts:STANDARD_PARTS,
+  fittings:'frontage',
+  sealed:true,
+  variants:Object.freeze(['standard','vent-west']),
+  frontage:Object.freeze({
+   awning:Object.freeze({x:6,y:12,width:36,height:4,stripeWidth:6}),
+   displayWindow:Object.freeze({x:7,y:16,width:34,height:18}),
+   neonSign:Object.freeze({orientation:'vertical',x:4,y:35,letters:'OPEN',color:'neonCyan'})
+  })
+ }),
+ motel:Object.freeze({
+  id:'market-hall-motel',
+  palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits.motel}),
+  parts:STANDARD_PARTS,
+  fittings:'frontage',
+  sealed:true,
+  variants:Object.freeze(['standard','vent-east']),
+  frontage:Object.freeze({
+   neonSign:Object.freeze({orientation:'horizontal',x:18,y:10,width:44,height:10,letters:'MOTEL',color:'neonMagenta'}),
+   awning:Object.freeze({x:18,y:29,width:44,height:4,stripeWidth:8}),
+   airConditioner:Object.freeze({x:4,y:40,width:16,height:10,vents:4,ventSpacing:3})
+  })
+ })
 });
 
 export function drawBuildingKit(px,py,building,recipe){

@@ -135,6 +135,29 @@ export const PALETTE = freeze({
         glassDark:'#111d20',curtainDark:'#283532',frame:'#202e2c',
         door:'#202e2d',doorPanel:'#2d403d',doorMat:'#41392e',brass:'#98845e',
         metal:'#5d746c',step:'#455750',stepEdge:'#273832',unit:'#6a7d71',unitDark:'#2d3b35'
+      },
+      shopfront:{
+        roof:'#162d37',roofLine:'#0d1d26',roofEdge:'#2d5260',
+        siding:'#29424a',sidingLine:'#192d35',sidingHighlight:'#45646b',
+        trim:'#34535b',brick:'#332a32',brickLine:'#241f29',
+        glassDark:'#101d25',curtainDark:'#24343b',frame:'#1b2a32',
+        door:'#1b2b33',doorPanel:'#263d46',doorMat:'#403b34',brass:'#b08e61',
+        metal:'#5a7780',step:'#465b61',stepEdge:'#263941',unit:'#647d7d',unitDark:'#26383d',
+        displayFrame:'#172a33',displayGlass:'#20323b',displayMullion:'#405660',
+        displayCrossbar:'#344b55',displaySill:'#71828a',
+        awningShadow:'#101e27',awning:'#324f58',awningStripe:'#8c555f',awningEdge:'#607a7d',
+        neonSignFrame:'#101d26'
+      },
+      motel:{
+        roof:'#202638',roofLine:'#101a27',roofEdge:'#3b4b62',
+        siding:'#3a3d4b',sidingLine:'#252b37',sidingHighlight:'#55586b',
+        trim:'#444b5d',brick:'#3e2b35',brickLine:'#28212d',
+        glassDark:'#141b29',curtainDark:'#292f3d',frame:'#222b37',
+        door:'#252b3b',doorPanel:'#333b4d',doorMat:'#493c3c',brass:'#a58b68',
+        metal:'#657384',step:'#4d5665',stepEdge:'#2c3542',unit:'#6f7a86',unitDark:'#303c49',
+        acShadow:'#121e2a',acFrame:'#596a7a',acFace:'#293c4b',acVent:'#8c9aa0',acSill:'#a0a8a4',
+        awningShadow:'#151d2a',awning:'#3a4658',awningStripe:'#8b6b78',awningEdge:'#6b7786',
+        neonSignFrame:'#141c29'
       }
     },
     buildings: {

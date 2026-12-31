@@ -1182,14 +1182,15 @@ test('Map tab masks the old side road wherever the lawn covers it', async () => 
   await context.close();
 });
 
-test('Floodline upper frontage renders readable neon, dark sealed windows, AC detail and both vending machines', async () => {
+test('Kiosk and Market Hall use dark building-kit shopfront and motel recipes with one neon sign each', async () => {
   const { context, page, errors } = await openGamePage();
   const result = await page.evaluate(async () => {
-    const [{ drawBuilding, drawStreetComposition, drawProps }, { getCurrentDistrict }, { ctx }, { PALETTE }] = await Promise.all([
+    const [{ drawBuilding, drawStreetComposition, drawProps }, { getCurrentDistrict }, { ctx }, { PALETTE }, { BUILDING_RECIPES, drawBuildingKit }] = await Promise.all([
       import('/js/draw-environment.js'),
       import('/js/districts.js'),
       import('/js/config.js'),
-      import('/js/render-theme.js')
+      import('/js/render-theme.js'),
+      import('/js/building-kit.js')
     ]);
     const district = getCurrentDistrict();
     const upperBuildings = district.buildings.filter(building => building.y === 2);
@@ -1197,6 +1198,8 @@ test('Floodline upper frontage renders readable neon, dark sealed windows, AC de
     const motel = upperBuildings.find(building => building.name === 'North Market Hall');
     const depot = upperBuildings.find(building => building.name === 'East Transit Depot');
     if (!kiosk || !motel || !depot) throw new Error('The fixed upper frontage buildings are missing');
+    const shopRecipe = BUILDING_RECIPES.shopfront;
+    const motelRecipe = BUILDING_RECIPES.motel;
     const sample = (x,y) => Array.from(ctx.getImageData(Math.round(x*2),Math.round(y*2),1,1).data.slice(0,3));
     const renderWindow = offsetX => {
       ctx.setTransform(2,0,0,2,0,0);
@@ -1207,13 +1210,19 @@ test('Floodline upper frontage renders readable neon, dark sealed windows, AC de
       drawProps(district);
     };
     renderWindow(0);
+    const shopLayout = drawBuildingKit(kiosk.x*16,kiosk.y*16,kiosk,shopRecipe);
+    const motelLayout = drawBuildingKit(motel.x*16,motel.y*16,motel,motelRecipe);
+    const shopSign = shopRecipe.frontage.neonSign;
+    const motelSign = motelRecipe.frontage.neonSign;
+    const shopDisplay = shopRecipe.frontage.displayWindow;
+    const motelWindow = motelLayout.parts.windows.assemblies[0];
     const frontage = {
-      shopCyanSign: sample(20,67),
-      shopMagentaSign: sample(51,67),
-      motelHorizontalSign: sample(146,42),
-      motelVerticalSign: sample(195,55),
-      motelUnlitWindow: sample(154,61),
-      kioskDisplayWindow: sample(30,55)
+      shopNeonSign:sample(kiosk.x*16+shopSign.x,kiosk.y*16+shopSign.y),
+      shopRemovedSecondSign:sample(kiosk.x*16+35,kiosk.y*16+35),
+      motelNeonSign:sample(motel.x*16+motelSign.x,motel.y*16+motelSign.y),
+      motelRemovedSecondSign:sample(motel.x*16+67,motel.y*16+23),
+      motelUnlitWindow:sample(motel.x*16+motelWindow.originX+2,motel.y*16+motelLayout.parts.windows.y+6),
+      kioskDisplayWindow:sample(kiosk.x*16+shopDisplay.x+3,kiosk.y*16+shopDisplay.y+3)
     };
     renderWindow(256);
     frontage.cyanMachine = sample(20*16+7-256,6*16+4);
@@ -1221,48 +1230,65 @@ test('Floodline upper frontage renders readable neon, dark sealed windows, AC de
     ctx.restore();
     return {
       frontage,
-      expected: {
-        cyan: PALETTE.neonCyan,
-        magenta: PALETTE.neonMagenta,
-        unlitWindow: PALETTE.exterior.buildings.unlitWindow
+      expected:{
+        cyan:PALETTE.neonCyan,
+        magenta:PALETTE.neonMagenta,
+        kioskDisplay:PALETTE.exterior.buildingKits.shopfront.displayGlass,
+        motelCurtain:PALETTE.exterior.buildingKits.motel.curtainDark
       },
-      buildings: upperBuildings.map(({id,x,y,w,h,archetype,access,door,room}) => ({
+      recipes:{
+        shop:{id:shopRecipe.id,parts:shopRecipe.parts,sign:shopRecipe.frontage.neonSign,signCount:Object.keys(shopRecipe.frontage).filter(key=>key==='neonSign').length},
+        motel:{id:motelRecipe.id,parts:motelRecipe.parts,sign:motelRecipe.frontage.neonSign,signCount:Object.keys(motelRecipe.frontage).filter(key=>key==='neonSign').length}
+      },
+      archetypes:{shop:kiosk.archetype,motel:motel.archetype,shopRoom:!!kiosk.room,motelRoom:!!motel.room},
+      buildings:upperBuildings.map(({id,x,y,w,h,archetype,access,door,room})=>({
         id,x,y,w,h,archetype,access,door:door.threshold,hasRoom:!!room
       })),
-      vending: district.props.filter(prop => prop.kind === 'vendingMachine')
-        .map(({x,y,accent}) => ({x,y,accent})),
-      vendingLights: district.rendering.lighting.lights
-        .filter(light => (light.x === 20*16+8 && light.y === 6*16+8) ||
-          (light.x === 23*16+8 && light.y === 6*16+8))
-        .map(({x,y,color}) => ({x,y,color})),
-      gapClutter: district.props.filter(prop => prop.x >= 14 && prop.x <= 26 && prop.y <= 5)
+      vending:district.props.filter(prop=>prop.kind==='vendingMachine').map(({x,y,accent})=>({x,y,accent})),
+      vendingLights:district.rendering.lighting.lights
+        .filter(light=>(light.x===20*16+8&&light.y===6*16+8)||(light.x===23*16+8&&light.y===6*16+8))
+        .map(({x,y,color})=>({x,y,color})),
+      gapClutter:district.props.filter(prop=>prop.x>=14&&prop.x<=26&&prop.y<=5),
+      shopLayout:{doorColumn:shopLayout.doorColumn,doorCenterX:shopLayout.doorCenterX,windowCount:shopLayout.parts.windows.assemblies.length},
+      motelLayout:{doorColumn:motelLayout.doorColumn,doorCenterX:motelLayout.doorCenterX,windowCount:motelLayout.parts.windows.assemblies.length}
     };
   });
-  const rgb = hex => hex.slice(1).match(/.{2}/g).map(value => parseInt(value,16));
-  for (const key of ['shopCyanSign','motelVerticalSign','cyanMachine']) {
-    assert.deepEqual(result.frontage[key],rgb(result.expected.cyan),key+' should use the cyan neon palette');
-  }
-  for (const key of ['shopMagentaSign','motelHorizontalSign','magentaMachine']) {
-    assert.deepEqual(result.frontage[key],rgb(result.expected.magenta),key+' should use the magenta neon palette');
-  }
-  for (const key of ['motelUnlitWindow','kioskDisplayWindow']) {
-    assert.deepEqual(result.frontage[key],rgb(result.expected.unlitWindow),key+' should remain dark while the building is sealed');
-  }
+  const rgb=hex=>hex.slice(1).match(/.{2}/g).map(value=>parseInt(value,16));
+  assert.deepEqual(result.frontage.shopNeonSign,rgb(result.expected.cyan),'the kiosk keeps one cyan OPEN sign');
+  assert.deepEqual(result.frontage.motelNeonSign,rgb(result.expected.magenta),'the motel keeps one magenta MOTEL sign');
+  assert.notDeepEqual(result.frontage.shopRemovedSecondSign,rgb(result.expected.magenta),'the kiosk no longer draws a second magenta sign');
+  assert.notDeepEqual(result.frontage.motelRemovedSecondSign,rgb(result.expected.cyan),'the motel no longer draws a second cyan sign');
+  assert.deepEqual(result.frontage.motelUnlitWindow,rgb(result.expected.motelCurtain),'the motel windows stay opaque and dark');
+  assert.deepEqual(result.frontage.kioskDisplayWindow,rgb(result.expected.kioskDisplay),'the kiosk display glazing stays dark');
+  assert.deepEqual(result.frontage.cyanMachine,rgb(result.expected.cyan),'the existing cyan vending machine is unchanged');
+  assert.deepEqual(result.frontage.magentaMachine,rgb(result.expected.magenta),'the existing magenta vending machine is unchanged');
+  assert.deepEqual(result.recipes.shop.parts,['roof','wall','windows','door','fittings','steps']);
+  assert.deepEqual(result.recipes.motel.parts,['roof','wall','windows','door','fittings','steps']);
+  assert.equal(result.recipes.shop.signCount,1);
+  assert.equal(result.recipes.motel.signCount,1);
+  assert.equal(result.archetypes.shop,'neon-shopfront');
+  assert.equal(result.archetypes.motel,'neon-motel');
+  assert.equal(result.archetypes.shopRoom,false);
+  assert.equal(result.archetypes.motelRoom,false);
   assert.deepEqual(result.buildings,[
     {id:'generated:floodline-09:north-west-market',x:8,y:2,w:5,h:4,archetype:'neon-motel',access:'sealed',door:{x:10,y:6},hasRoom:false},
     {id:'generated:floodline-09:north-west-kiosk',x:1,y:2,w:3,h:4,archetype:'neon-shopfront',access:'sealed',door:{x:2,y:6},hasRoom:false},
     {id:'generated:floodline-09:north-east-depot',x:28,y:2,w:3,h:4,archetype:'floodline-street-house',access:'sealed',door:{x:28,y:6},hasRoom:false}
   ]);
+  assert.equal(result.shopLayout.doorColumn,1);
+  assert.equal(result.shopLayout.doorCenterX,24);
+  assert.equal(result.motelLayout.doorColumn,2);
+  assert.equal(result.motelLayout.doorCenterX,40);
   assert.deepEqual(result.vending,[
     {x:20,y:6,accent:'neonCyan'},
     {x:23,y:6,accent:'neonMagenta'}
   ]);
   assert.deepEqual(result.vendingLights,[
-    {x:328,y:104,color:'neonCyan'},
-    {x:376,y:104,color:'neonMagenta'}
-  ],'the vending-machine light pools should follow their relocated fixtures');
-  assert.deepEqual(result.gapClutter,[],'the motel display gap should stay clear of random clutter');
-  assert.deepEqual(errors,[],'the upper storefronts must render without browser exceptions');
+    {x:20*16+8,y:6*16+8,color:'neonCyan'},
+    {x:23*16+8,y:6*16+8,color:'neonMagenta'}
+  ]);
+  assert.deepEqual(result.gapClutter,[],'the gap between the motel and depot stays free of random clutter');
+  assert.deepEqual(errors,[],'the upper frontage buildings must render without browser exceptions');
   await context.close();
 });
 

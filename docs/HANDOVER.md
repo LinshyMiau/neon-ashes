@@ -437,4 +437,12 @@
 - Added dark palette treatments for residential, workshop, substation, market and storage recipes; roof-vent variation is deterministic from building IDs.
 - The renderer uses the shared roof, wall, window, door, fittings and steps parts; no per-building drawing branches or custom signs were added.
 - Service-worker cache advanced to neon-ashes-v44. npm test passed 132/132; npm run validate:assets passed (39 imported modules/runtime assets against 43 precache entries).
-- Portrait captures at 412×892 / 2× for Kira positions (10,16), (10,42) and (29,35) were inspected against docs/reference.png; mobile Brave/touch review remains for the Gamemaker. Clinic, Archive and Station were not changed; step 3 has not started.
+- Portrait captures at 412×892 / 2× for Kira positions (10,16), (10,42) and (29,35) were inspected against docs/reference.png; mobile Brave/touch review remains for the Gamemaker. Clinic, Archive and Station were not changed; Step 3 follows in the next entry.
+
+## 31 December 2026 — Art cleanup step 3: Kiosk and Market Hall
+- Converted North Power Kiosk (neon-shopfront) and North Market Hall (neon-motel) to shared building-kit recipes; removed their legacy generic-shell roof/facade/frontage recipe data.
+- The Kiosk recipe keeps one cyan vertical OPEN neon sign, dark display glazing and a striped awning. The Market Hall recipe keeps one magenta horizontal MOTEL sign, opaque dark windows, an awning and its AC unit. Both remain sealed.
+- Retained both generated IDs, 3×4 / 5×4 footprints, stable lot seeds, south-facing thresholds/outside spawns and no-room state; East Transit Depot and both vending machines are unchanged.
+- Service-worker cache advanced to neon-ashes-v45; no new runtime modules were added.
+- Validation: npm test passed 132/132; npm run validate:assets passed (39 imported modules/runtime assets against 43 offline precache entries). Focused Playwright coverage asserts one neon sign per building, dark glazing, preserved upper-frontage content and south-door coordinates.
+- Captured and inspected 412×892 portrait screenshots at 2× for Kira positions (9,8), (3,8) and (17,8), with docs/reference.png as the approved visual comparison. Mobile Brave/touch review remains for the Gamemaker; Step 4 has not started.

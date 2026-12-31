@@ -12,6 +12,7 @@ export const DISTRICT_GENERATION_PLANS=Object.freeze({
   seed:'FLOODLINE-EXPANSION-01',
   maxBuildings:14,
   buildingLots:[
+   // Kiosk and Market Hall retain fixed lot geometry; sealed artwork is recipe-driven.
    {id:'north-west-kiosk',x:1,y:2,w:3,h:4,chance:0.86,archetypes:['neon-shopfront'],doorSides:['north','south'],requiredDoorSide:'south',name:'North Power Kiosk',label:'POWER',mapLabel:'POWER'},
    {id:'north-west-market',x:8,y:2,w:5,h:4,chance:0.88,archetypes:['neon-motel'],doorSides:['north','south'],requiredDoorSide:'south',name:'North Market Hall',label:'MARKET',mapLabel:'MKT'},
    {id:'north-east-annex',x:18,y:2,w:5,h:4,chance:0.84,archetypes:['records-annex','civic-office'],doorSides:['north','south'],requiredDoorSide:'south',name:'North Records Annex',label:'RECORDS',mapLabel:'REC'},
