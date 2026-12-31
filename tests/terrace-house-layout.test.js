@@ -87,3 +87,18 @@ test('building-kit layouts retain centred 3-wide legacy doors and fit two narrow
  assert.equal(layout.parts.steps.width<=48,true);
  assert.equal(layout.houseVariant,'vent-east');
 });
+
+
+test('clinic kit layout fits four narrow lit windows around its central south entrance',()=>{
+ for(const [width,height,doorColumn] of [[80,64,2],[96,48,3]]){
+  const layout=createTerraceHouseLayout(width,height,doorColumn,'standard',{
+   mode:'building-kit',windowY:15,windowAssemblyWidth:13,windowGap:1,maxWindowsPerSegment:2
+  });
+  assert.equal(layout.parts.windows.y,15);
+  assert.equal(layout.parts.windows.assemblies.length,4);
+  assert.ok(layout.parts.windows.assemblies.every(window=>window.width===13));
+  for(const window of layout.parts.windows.assemblies){
+   assert.ok(window.left>=0&&window.left+window.width<=width);
+  }
+ }
+});

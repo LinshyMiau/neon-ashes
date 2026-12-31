@@ -33,6 +33,7 @@ function drawWindow(x,y,lit,assemblyWidth=25,materials=DEFAULT_MATERIALS){
  // Keep the window's height and stepped depth fixed; narrow only its width when needed.
  const glassWidth=assemblyWidth-8;
  const innerWidth=glassWidth-2;
+ const curtainWidth=Math.min(3,Math.max(1,Math.floor((glassWidth-1)/3)));
  const centreX=x+Math.floor(glassWidth/2);
  rect(x-4,y-4,assemblyWidth,22,H.windowRecess);
  rect(x-2,y-2,assemblyWidth-4,18,S.trim);
@@ -45,8 +46,8 @@ function drawWindow(x,y,lit,assemblyWidth=25,materials=DEFAULT_MATERIALS){
   rect(x+glassWidth-6,y+3,3,1,H.windowGlint);
   rect(x+1,y+6,innerWidth,1,S.frame);
   rect(centreX,y+1,1,11,S.frame);
-  rect(x,y,3,13,S.curtainLit);
-  rect(x+glassWidth-3,y,3,13,S.curtainLit);
+  rect(x,y,curtainWidth,13,S.curtainLit);
+  rect(x+glassWidth-curtainWidth,y,curtainWidth,13,S.curtainLit);
  }else{
   rect(x,y,glassWidth,13,S.curtainDark);
   rect(x+3,y+2,1,9,H.curtainFold);
@@ -333,6 +334,13 @@ function drawRecipeRoofDetails(features,px,py,width,materials){
     rect(x+Math.floor(w/2),y,Math.max(1,Math.floor(w/2)),h,S.roofDetailHighlight);
     rect(x-3,y+Math.max(1,Math.floor(h/3)),w+6,1,S.roofDetailMetal);
     break;
+   case 'skylight':
+    rect(x-1,y-1,w+2,h+2,S.skylightShadow);
+    rect(x,y,w,h,S.skylightGlass);
+    rect(x+1,y+1,Math.max(1,w-2),1,S.skylightHighlight);
+    rect(x+1,y+Math.floor(h/2),Math.max(1,w-2),1,S.skylightMullion);
+    rect(x+Math.floor(w/2),y+1,1,Math.max(1,h-2),S.skylightMullion);
+    break;
    default: throw new RangeError('Unknown building-kit roof detail: '+String(feature.kind));
   }
  }
@@ -353,6 +361,11 @@ function drawRecipeWallDetails(features,px,py,layout,materials){
     rect(x-1,y,w+2,h,S.facadeDetailShadow);
     rect(x,y,w,h,S.facadeDetailMetal);
     rect(x+Math.floor(w/2),y,1,h,S.facadeDetailHighlight);
+    break;
+   case 'lamp':
+    rect(x,y,w,h,S.wallLampHousing);
+    rect(x+1,y+1,Math.max(1,w-2),Math.max(1,h-2),S.wallLampGlow);
+    glowRect(x+Math.floor(w/2),y+h,2,2,S.wallLampGlow,7,0.28);
     break;
    default: throw new RangeError('Unknown building-kit wall detail: '+String(feature.kind));
   }
@@ -398,6 +411,27 @@ function drawRecipeDepartureBoard(board,px,py,S){
  rect(x+2,y+3,w-4,1,S.boardGlassHighlight);
  rect(x+2,y+5,w-4,1,S.boardGlow);
  rect(x+2,y+7,w-4,1,S.boardGlassHighlight);
+}
+
+function drawRecipeWallLamp(lamp,px,py,S){
+ const x=px+lamp.x,y=py+lamp.y,w=lamp.width,h=lamp.height;
+ rect(x,y,w,h,S.wallLampHousing);
+ rect(x+1,y+1,Math.max(1,w-2),Math.max(1,h-2),S.wallLampGlow);
+ glowRect(x+Math.floor(w/2),y+h,2,2,S.wallLampGlow,7,0.28);
+}
+
+function drawRecipeLightbox(lightbox,px,py,width,building,S){
+ if(!lightbox||building?.showLabel===false||!building?.exteriorLabel)return;
+ const signWidth=Math.min(lightbox.width,width-18),x=px+width/2-signWidth/2;
+ const y=py+lightbox.offsetY,height=lightbox.height;
+ rect(x-1,y,signWidth+2,height+1,S.lightboxEdge);
+ rect(x,y+1,signWidth,height-1,S.lightboxFill);
+ rect(x+2,y,signWidth-4,1,S.lightboxGlow);
+ glowRect(x+2,y,signWidth-4,1,S.lightboxGlow,5,0.22);
+ // Small medical cross keeps the sign identifiable without a separate shell renderer.
+ rect(x+3,y+3,5,1,S.medicalCross);
+ rect(x+5,y+1,1,5,S.medicalCross);
+ text(building.exteriorLabel,px+width/2+3,y+height-1,S.lightboxText,5,'center');
 }
 
 function drawRecipePlaque(plaque,px,py,width,building,S){
@@ -465,6 +499,8 @@ function drawRecipeFrontage(px,py,frontage,materials,layout,building){
  if(frontage.stationClock)drawRecipeStationClock(frontage.stationClock,px,py,S);
  if(frontage.departureBoard)drawRecipeDepartureBoard(frontage.departureBoard,px,py,S);
  if(frontage.plaque)drawRecipePlaque(frontage.plaque,px,py,layout.width,building,S);
+ if(frontage.lightbox)drawRecipeLightbox(frontage.lightbox,px,py,layout.width,building,S);
+ if(frontage.wallLamp)drawRecipeWallLamp(frontage.wallLamp,px,py,S);
  if(frontage.awning)drawRecipeAwning(frontage.awning,px,py,S);
  if(frontage.displayWindow)drawRecipeDisplayWindow(frontage.displayWindow,px,py,S);
  if(frontage.airConditioner)drawRecipeAirConditioner(frontage.airConditioner,px,py,S);
@@ -568,6 +604,23 @@ export const BUILDING_RECIPES=Object.freeze({
    neonSign:Object.freeze({orientation:'horizontal',x:18,y:10,width:44,height:10,letters:'MOTEL',color:'neonMagenta'}),
    awning:Object.freeze({x:18,y:29,width:44,height:4,stripeWidth:8}),
    airConditioner:Object.freeze({x:4,y:40,width:16,height:10,vents:4,ventSpacing:3})
+  })
+ }),
+ clinic:Object.freeze({
+  id:'medical-clinic',
+  palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits.clinic}),
+  parts:STANDARD_PARTS,
+  fittings:'frontage',
+  layout:Object.freeze({windowY:15,windowAssemblyWidth:13,windowGap:1,maxWindowsPerSegment:2}),
+  roofDetails:Object.freeze([
+   Object.freeze({kind:'skylight',x:0.13,y:0.12,w:0.28,h:0.72}),
+   Object.freeze({kind:'vent',x:0.64,y:0.08,w:0.18,h:0.78})
+  ]),
+  wallDetails:Object.freeze([]),
+  frontage:Object.freeze({
+   lightbox:Object.freeze({width:50,height:7,offsetY:-9}),
+   awning:Object.freeze({x:23,y:27,width:50,height:4,stripeWidth:6}),
+   wallLamp:Object.freeze({x:83,y:31,width:6,height:6})
   })
  }),
  station:Object.freeze({

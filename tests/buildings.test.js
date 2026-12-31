@@ -188,6 +188,89 @@ test('terrace-house recipe composes pixel-sized kit parts for every configured f
  await context.close();
 });
 
+test('Shuttered Clinic uses a lit medical building-kit recipe and keeps its room entrance and loot',async()=>{
+ const {context,page,errors}=await openGame();
+ const result=await page.evaluate(async()=>{
+  const [{drawBuilding},{getCurrentDistrict},{ctx},{PALETTE},{BUILDING_RECIPES},{createTerraceHouseLayout}]=await Promise.all([
+   import('/js/draw-environment.js'),import('/js/districts.js'),
+   import('/js/config.js'),import('/js/render-theme.js'),
+   import('/js/building-kit.js'),import('/js/terrace-house-layout.js')
+  ]);
+  const source=getCurrentDistrict().buildings.find(building=>building.id===1);
+  const clinic={...source,access:'open'};
+  const recipe=BUILDING_RECIPES.clinic,palette=PALETTE.exterior.buildingKits.clinic;
+  const layout=createTerraceHouseLayout(clinic.w*16,clinic.h*16,
+   clinic.door.threshold.x-clinic.x,'standard',{...recipe.layout,mode:'building-kit'});
+  const sample=(x,y)=>Array.from(ctx.getImageData(Math.round(x*2),Math.round(y*2),1,1).data.slice(0,3)).join(',');
+  const rgb=color=>{
+   const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
+   c.fillStyle=color;c.fillRect(0,0,1,1);
+   return Array.from(c.getImageData(0,0,1,1).data.slice(0,3)).join(',');
+  };
+  const px=clinic.x*16,py=clinic.y*16;
+  ctx.save();ctx.setTransform(2,0,0,2,0,0);
+  ctx.clearRect(0,0,ctx.canvas.width/2,ctx.canvas.height/2);
+  ctx.translate(-px+80,-py+80);
+  drawBuilding(clinic,{lit:true});
+  const firstWindow=layout.parts.windows.assemblies[0];
+  const result={
+   footprint:{x:clinic.x,y:clinic.y,w:clinic.w,h:clinic.h},
+   label:clinic.exteriorLabel,mapLabel:clinic.mapLabel,access:clinic.access,
+   door:clinic.door,
+   room:{style:clinic.room.style,loot:clinic.room.loot,encounter:clinic.room.encounter},
+   recipe:{id:recipe.id,parts:recipe.parts,layout:recipe.layout,
+    roofDetails:recipe.roofDetails.map(feature=>feature.kind),
+    wallDetails:recipe.wallDetails.map(feature=>feature.kind),frontage:Object.keys(recipe.frontage).sort()},
+   layout:{doorColumn:layout.doorColumn,doorCenterX:layout.doorCenterX,
+    windowCount:layout.parts.windows.assemblies.length,windowY:layout.parts.windows.y,
+    windowWidths:layout.parts.windows.assemblies.map(window=>window.width)},
+   pixels:{
+    skylight:sample(80+17,80-6),
+    ventArea:Array.from({length:7},(_,row)=>Array.from({length:20},(_,column)=>sample(80+58+column,80-8+row))).flat(),
+    awning:sample(80+24,80+28),
+    wallLampArea:Array.from({length:12},(_,row)=>Array.from({length:16},(_,column)=>sample(80+78+column,80+27+row))).flat(),
+    lightbox:sample(80+26,80-9),
+    window:sample(80+firstWindow.originX+1,80+layout.parts.windows.y+4),
+    doorArea:Array.from({length:26},(_,row)=>Array.from({length:18},(_,column)=>sample(80+layout.doorCenterX-9+column,80+22+row))).flat()
+   },
+   expected:{
+    skylight:rgb(palette.skylightHighlight),vent:rgb(palette.roofDetailMetal),
+    awning:rgb(palette.awningStripe),wallLamp:rgb(palette.wallLampGlow),
+    lightbox:rgb(palette.lightboxGlow),window:rgb(palette.glassLit),door:rgb(palette.doorPanel)
+   }
+  };
+  ctx.restore();return result;
+ });
+ assert.deepEqual(errors,[],'clinic kit rendering should not raise browser errors');
+ for(const key of ['skylight','awning']){
+  assert.equal(result.pixels[key],result.expected[key],'clinic '+key+' should render with its recipe palette material');
+ }
+ const lightboxRgb=result.pixels.lightbox.split(',').map(Number),expectedLightbox=result.expected.lightbox.split(',').map(Number);
+ assert.ok(lightboxRgb.every((channel,index)=>Math.abs(channel-expectedLightbox[index])<=1),'the clinic lightbox should glow with its recipe colour');
+ assert.ok(result.pixels.ventArea.includes(result.expected.vent),'the roof vent should use the recipe metal colour');
+ assert.ok(result.pixels.wallLampArea.includes(result.expected.wallLamp),'the clinic wall lamp should use its recipe glow colour');
+ assert.ok(result.pixels.doorArea.includes(result.expected.door),'the kit door should render with the clinic door-panel colour');
+ const windowRgb=result.pixels.window.split(',').map(Number),expectedWindow=result.expected.window.split(',').map(Number);
+ assert.ok(windowRgb.every((channel,index)=>Math.abs(channel-expectedWindow[index])<=1),
+  'the clinic windows should be illuminated: '+JSON.stringify({windowRgb,expectedWindow}));
+ assert.deepEqual(result.footprint,{x:19,y:18,w:6,h:3});
+ assert.equal(result.label,'CLINIC');
+ assert.equal(result.mapLabel,'CLINIC');
+ assert.equal(result.access,'open');
+ assert.equal(result.door.threshold.y,result.door.outsideSpawn.y-1);
+ assert.equal(result.door.threshold.x-result.footprint.x,3);
+ assert.equal(result.room.style,'clinicWard');
+ assert.equal(result.room.loot.id,'room1');
+ assert.equal(result.room.encounter.enemy,'husk');
+ assert.equal(result.recipe.id,'medical-clinic');
+ assert.deepEqual(result.recipe.parts,['roof','wall','windows','door','fittings','steps']);
+ assert.deepEqual(result.recipe.roofDetails,['skylight','vent']);
+ assert.deepEqual(result.recipe.wallDetails,[]);
+ assert.deepEqual(result.recipe.frontage,['awning','lightbox','wallLamp']);
+ assert.deepEqual(result.layout,{doorColumn:3,doorCenterX:56,windowCount:4,windowY:15,windowWidths:[13,13,13,13]});
+ await context.close();
+});
+
 test('rail station is rebuilt on the kit and keeps its canopy, clock, board, plaque and room entrance',async()=>{
  const {context,page,errors}=await openGame();
  const result=await page.evaluate(async()=>{

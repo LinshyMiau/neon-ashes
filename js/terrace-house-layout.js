@@ -37,7 +37,8 @@ export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='s
  const frame={start:doorCenterX-frameWidth/2,end:doorCenterX+frameWidth/2};
  const outerWallReveal=column===0?frame.start-2:column===columns-1?widthPx-2-frame.end:0;
  const approvedFiveByFour=!kitMode&&widthPx===80&&heightPx===64&&column===2;
- const windowAssemblyWidth=kitMode?(columns===3?14:18):(columns===3?21:WINDOW_ASSEMBLY_WIDTH);
+ const windowAssemblyWidth=kitMode?(Number.isSafeInteger(options.windowAssemblyWidth)?Math.max(9,options.windowAssemblyWidth):(columns===3?14:18)):(columns===3?21:WINDOW_ASSEMBLY_WIDTH);
+ const windowGap=kitMode&&Number.isSafeInteger(options.windowGap)?Math.max(0,options.windowGap):WINDOW_GAP;
  const windows=[];
 
  if(approvedFiveByFour){
@@ -55,12 +56,12 @@ export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='s
   for(const segment of segments){
    const available=segment.end-segment.start;
    const maxPerSegment=Number.isSafeInteger(options.maxWindowsPerSegment)?Math.max(1,options.maxWindowsPerSegment):2;
-   const count=Math.min(maxPerSegment,Math.floor((available+WINDOW_GAP)/(windowAssemblyWidth+WINDOW_GAP)));
+   const count=Math.min(maxPerSegment,Math.floor((available+windowGap)/(windowAssemblyWidth+windowGap)));
    if(count<1)continue;
-   const packedWidth=count*windowAssemblyWidth+(count-1)*WINDOW_GAP;
+   const packedWidth=count*windowAssemblyWidth+(count-1)*windowGap;
    const first=Math.round(segment.start+(available-packedWidth)/2);
    for(let index=0;index<count;index++){
-    const left=first+index*(windowAssemblyWidth+WINDOW_GAP);
+    const left=first+index*(windowAssemblyWidth+windowGap);
     windows.push({left,width:windowAssemblyWidth,originX:left+4});
    }
   }
