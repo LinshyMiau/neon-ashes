@@ -176,6 +176,19 @@ export const PALETTE = freeze({
         boardShadow:'#14232c',boardMetal:'#425860',boardGlass:'#224452',
         boardGlassHighlight:'#9ac9c5',boardGlow:'#f3c67a',
         plaqueEdge:'#526770',plaqueFill:'#10212a',plaqueText:'#d8e5dc'
+      },
+      clinic:{
+        roof:'#18313c',roofLine:'#0d222b',roofEdge:'#3a5963',
+        siding:'#354c53',sidingLine:'#20373d',sidingHighlight:'#60777a',
+        trim:'#45616a',brick:'#343b3b',brickLine:'#263233',
+        glassDark:'#142831',glassLit:'#c4e0d5',curtainDark:'#294047',curtainLit:'#84aaa0',
+        frame:'#233b42',door:'#203940',doorPanel:'#36565b',doorMat:'#554c3e',brass:'#d0b77e',
+        metal:'#58757a',step:'#536c6c',stepEdge:'#304448',unit:'#6b8985',unitDark:'#2e4949',
+        roofDetailShadow:'#122832',roofDetailMetal:'#55767b',roofDetailHighlight:'#a3c6bf',
+        skylightShadow:'#122833',skylightGlass:'#285261',skylightHighlight:'#b6e4d9',skylightMullion:'#648e91',
+        wallLampHousing:'#1b3039',wallLampGlow:'#f1d58f',
+        lightboxEdge:'#6f9894',lightboxFill:'#102b35',lightboxGlow:'#9fe2d2',lightboxText:'#d4eee2',medicalCross:'#f4dca4',
+        awningShadow:'#152b34',awning:'#496b70',awningStripe:'#b4d8c9',awningEdge:'#8eb9ad'
       }
     },
     buildings: {

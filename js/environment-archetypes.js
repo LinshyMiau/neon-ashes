@@ -34,16 +34,13 @@ export const BUILDING_ARCHETYPES=freeze({
  },
  'medical-clinic':{
   style:'clinic',
+  form:'building-kit',
+  kitRecipe:'clinic',
+  entranceSide:'south',
   windows:{columns:4,width:9,height:8,litChance:0.7},
-  sign:{width:50,height:7,kind:'lightbox'},
-  roof:[
-   {kind:'skylight',x:0.13,y:0.12,w:0.28,h:0.72},
-   {kind:'vent',x:0.64,y:0.08,w:0.18,h:0.78}
-  ],
-  facade:[
-   {kind:'awning',x:0.24,y:0.48,w:0.52,h:0.13},
-   {kind:'lamp',x:0.88,y:0.24,w:0.07,h:0.2}
-  ]
+  sign:null,
+  roof:[],
+  facade:[]
  },
  'residential-block':{
   style:'residential',

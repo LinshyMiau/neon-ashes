@@ -455,3 +455,12 @@
 - Added recipe-specific compact window positioning and advanced the service-worker cache to neon-ashes-v46; no new runtime modules were added.
 - Validation: npm test passed 132/132; npm run validate:assets passed (39 imported modules/runtime assets against 43 offline precache entries). The focused browser regression verifies the station kit parts, palette fixtures, lit windows, plaque, door and room/loot data.
 - Captured portrait screenshots at 412×892 CSS pixels / 2× for Kira positions (10,22) and (10,24); inspected the full view and a station detail crop against docs/reference.png. Mobile Brave/touch review remains for the Gamemaker. Clinic, Archive and all other buildings remain unchanged; Step 5 has not started.
+
+## 31 December 2026 — Art cleanup step 5: Clinic
+- Moved the Medical Clinic archetype to a dedicated six-part building-kit recipe and clinic palette. It remains eligible for seeded generated lots and the scene inspector.
+- The recipe provides the roof skylight and vent, four compact lit windows where the footprint allows, striped awning, recipe-lit CLINIC lightbox with medical cross and wall lamp; the Clinic keeps its south-facing kit door.
+- Adjusted the shared window renderer so very narrow window assemblies retain a visible lit-glass area between their scaled curtains. Existing wider window geometry (including the approved 5×4 terrace house and Station) remains unchanged.
+- Preserved the fixed Shuttered Clinic 6×3 position/footprint, stable building ID, south threshold/outside spawn, clinicWard room, Husk encounter and room1 loot; district generation plans and loot records are unchanged.
+- Service-worker cache advanced to neon-ashes-v47; no new runtime modules were added.
+- Validation: npm test passed 135/135; npm run validate:assets passed (39 imported modules/runtime assets against 43 offline precache entries). Focused browser regression covers the kit palette/details, lit windows, signage, door and Clinic room/encounter/loot data; layout tests cover four narrow lit windows around the south entrance on 5×4 and 6×3 footprints.
+- Captured portrait screenshots at 412×892 CSS pixels / 2× for Kira positions (22,22) and (22,24); inspected the full Clinic view and a building detail crop against docs/reference.png. Mobile Brave/touch review remains for the Gamemaker. Archive and Step 7 have not started.
