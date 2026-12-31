@@ -264,6 +264,11 @@ test('room entry, encounter clearing, loot collection and exit use configured ID
   const game = createGame();
   const building = game.json('buildings.find(building => building.id === 0)');
   const loot = building.room.loot;
+  assert.equal(building.archetype, 'rail-station');
+  assert.equal(building.exteriorLabel, 'STATION');
+  assert.equal(building.mapLabel, 'STATION');
+  assert.equal(building.door.threshold.y, building.y + building.h, 'Station entrance remains south-facing');
+  assert.equal(building.door.outsideSpawn.y, building.y + building.h + 1, 'Station approach remains south of the doorway');
   game.run("globalThis.lootEvents = []; onGameEvent(GAME_EVENTS.ROOM_LOOT_COLLECTED, event => lootEvents.push(event.lootId))");
 
   game.setPosition(building.door.threshold.x, building.door.threshold.y + 1);

@@ -413,3 +413,11 @@
 - Added generator, closed-label and touch-start/release regressions; cache is `neon-ashes-v39`.
 - Local checks: `npm test` 121/121, `npm run validate:assets` passed (38 runtime modules/assets; 42 precache entries), and `git diff --check` passed.
 - Captured a 412×892 portrait house screenshot; image transfer for visual inspection was unavailable in this workspace. CI, preview and mobile Brave review remain outstanding.
+
+## 31 December 2026 — Step 3.4 Station
+
+- Added a dedicated, non-generated rail-station archetype with a shallow platform canopy, wall clock and timetable using the existing palette.
+- Preserved Station ID 0, its 6×3 footprint, south-facing entrance, STATION labels, room/loot IDs and INTERACT flow; Clinic and Archive are untouched.
+- Full suite passes 128/128; asset validation checks 38 runtime assets against 42 precache entries; git diff --check is clean.
+- PR review follow-up: bumped the offline cache from v41 to v42, render-tested Station at its authored coordinates with its south door and canopy-post foot, extended posts to 44 and moved the timetable inward to x=70.
+- Captured and inspected a 412×892 portrait screenshot at 2×; mobile Brave/touch review and Gamemaker approval remain outstanding.

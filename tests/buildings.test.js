@@ -146,6 +146,57 @@ test('approved 5×4 terrace house remains pixel-identical in lit and dark states
 });
 
 
+test('rail station has a lit platform canopy, wall clock and timetable',async()=>{
+ const {context,page,errors}=await openGame();
+ const result=await page.evaluate(async()=>{
+  const [{drawBuilding},{getCurrentDistrict},{ctx},{PALETTE}]=await Promise.all([
+   import('/js/draw-environment.js'),import('/js/districts.js'),
+   import('/js/config.js'),import('/js/render-theme.js')
+  ]);
+  const source=getCurrentDistrict().buildings.find(building=>building.id===0);
+  const station={...source,access:'open'};
+  const sample=(x,y)=>Array.from(ctx.getImageData(Math.round(x*2),Math.round(y*2),1,1).data.slice(0,3)).join(',');
+  const rgb=color=>{
+   const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
+   c.fillStyle=color;c.fillRect(0,0,1,1);
+   return Array.from(c.getImageData(0,0,1,1).data.slice(0,3)).join(',');
+  };
+  const px=station.x*16,py=station.y*16;
+  ctx.save();ctx.setTransform(2,0,0,2,0,0);
+  ctx.clearRect(0,0,ctx.canvas.width/2,ctx.canvas.height/2);
+  drawBuilding(station,{lit:true});
+  const palette=PALETTE.exterior.buildings;
+  const architecture=palette.architecture;
+  const result={
+   canopy:sample(px+50,py+8),
+   support:sample(px+8,py+20),
+   supportFoot:sample(px+8,py+43),
+   clock:sample(px+50,py+19),
+   timetable:sample(px+72,py+30),
+   doorPanel:sample(px+(station.door.threshold.x-station.x)*16+8,py+station.h*16-18),
+   window:sample(px+25,py+18),
+   label:station.exteriorLabel,
+   mapLabel:station.mapLabel,
+   door:station.door,
+   expected:{
+    canopy:rgb(architecture.metal),support:rgb(architecture.highlight),supportFoot:rgb(architecture.highlight),
+    clock:rgb(architecture.lampGlow),timetable:rgb(architecture.glass),doorPanel:rgb(palette.doorInset),
+    window:rgb(palette.styles.station.window)
+   }
+  };
+  ctx.restore();
+  return result;
+ });
+ assert.deepEqual(errors,[],'station rendering should not raise browser errors');
+ for(const key of ['canopy','support','supportFoot','clock','timetable','doorPanel','window']){
+  assert.equal(result[key],result.expected[key],'station '+key+' should render with its palette material');
+ }
+ assert.equal(result.label,'STATION');
+ assert.equal(result.mapLabel,'STATION');
+ assert.equal(result.door.threshold.y,result.door.outsideSpawn.y-1);
+ await context.close();
+});
+
 test('all generated Floodline buildings have south doors and the six closed shells have no labels',async()=>{
  const {context,page,errors}=await openGame();
  const result=await page.evaluate(async()=>{
