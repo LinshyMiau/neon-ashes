@@ -192,16 +192,9 @@ The “Current door data” column records the existing map before Chapter 3 con
 - **Done when:** all six entrances face south, every building is dark and clearly has no usable lit entrance, and collision/INTERACT/save behaviour is verified.
 - **Complete 30 December 2026 — PR #65.**
 
-### 3.4 Landmarks
+### 3.4–3.5 Replaced by the art cleanup plan
 
-- **Do:** Station, Clinic, then Archive, one each. All entrances face south; convert Archive’s existing north-facing entrance to the south side while preserving its functional interaction. Keep landmarks lit, recognisable by shape and detail, and retain their functional labels. Art may overhang the footprint slightly but must not cover paths, relays or enemies.
-- **Station implementation (31 December 2026):** the dedicated rail-station frontage adds a platform canopy, wall clock and timetable while preserving the existing south entrance, STATION labels and room interaction. Clinic and Archive remain separate follow-ups; this roadmap step is still open.
-- **Done when:** INTERACT, entering and leaving work.
-
-### 3.5 Cleanup and Gamemaker review
-
-- **Do:** remove drawing code only when a search shows it is unused, then ask the Gamemaker to review every building in portrait.
-- **Done when:** the Gamemaker approves. Do not start Chapter 4 before this.
+The former steps 3.4 and 3.5 are superseded by [docs/ART_CLEANUP_PLAN.md](ART_CLEANUP_PLAN.md), dated 31 December 2026. Follow that plan's ordered steps, with one PR per step. Step 1 is the modular building kit; the remaining steps cover the closed buildings, landmarks and removal of obsolete art. Do not continue using the former one-building-at-a-time sequence.
 
 ## Chapter 4: Characters and objects
 

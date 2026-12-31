@@ -24,7 +24,7 @@ test('terrace-house layouts keep fixed windows and door geometry inside widths 3
     for(const window of layout.windows){
      assert.equal(window.width,columns===3?21:25,'3-wide window narrows while other widths retain the authored assembly');
      assert.ok(window.left>=0&&window.left+window.width<=width,'window assembly stays inside the footprint');
-     if(!layout.legacy){
+     if(!layout.approvedFiveByFour){
       assert.ok(window.left>=layout.door.frame.end||window.left+window.width<=layout.door.frame.start,
        'window assembly must not overlap the door surround');
      }
@@ -53,10 +53,10 @@ test('terrace-house layouts keep fixed windows and door geometry inside widths 3
  }
 });
 
-test('3-wide centre doors are rejected; 5×4 legacy composition keeps its exact component positions',()=>{
+test('3-wide centre doors are rejected; approved 5×4 composition keeps its exact component positions',()=>{
  assert.throws(()=>createTerraceHouseLayout(48,64,1),/outer tile/);
  const layout=createTerraceHouseLayout(80,64,2,'standard');
- assert.equal(layout.legacy,true);
+ assert.equal(layout.approvedFiveByFour,true);
  assert.deepEqual(layout.windows.map(window=>window.originX),[10,53]);
  assert.deepEqual(layout.chimneyCenters,[12,62]);
  assert.deepEqual(layout.door.frame,{start:29,end:51});

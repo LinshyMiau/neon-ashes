@@ -146,6 +146,48 @@ test('approved 5×4 terrace house remains pixel-identical in lit and dark states
 });
 
 
+test('terrace-house recipe composes pixel-sized kit parts for every configured footprint',async()=>{
+ const {context,page,errors}=await openGame();
+ const result=await page.evaluate(async()=>{
+  const [{BUILDING_KIT_PARTS,BUILDING_RECIPES},{createTerraceHouseLayout},{getCurrentDistrict},{PALETTE}]=await Promise.all([
+   import('/js/building-kit.js'),import('/js/terrace-house-layout.js'),
+   import('/js/districts.js'),import('/js/render-theme.js')
+  ]);
+  const recipe=BUILDING_RECIPES.terraceHouse;
+  const district=getCurrentDistrict();
+  const sizes=[...new Set(district.buildings.map(building=>building.w+'x'+building.h))];
+  const footprints=sizes.map(size=>{
+   const [width,depth]=size.split('x').map(Number);
+   const column=width===3?0:Math.floor(width/2);
+   const layout=createTerraceHouseLayout(width*16,depth*16,column);
+   return {
+    width,depth,
+    partKeys:Object.keys(layout.parts).sort(),
+    roofHeight:layout.parts.roof.geometry.height,
+    wallWidth:layout.parts.wall.width,
+    windowY:layout.parts.windows.y,
+    doorFrameWidth:layout.parts.door.frameWidth,
+    stepDepth:layout.parts.steps.depth
+   };
+  });
+  return {
+   recipeParts:recipe.parts,
+   rendererNames:Object.keys(BUILDING_KIT_PARTS).sort(),
+   paletteMatches:recipe.palette.streetscape===PALETTE.exterior.streetscape&&
+    recipe.palette.houseDetails===PALETTE.exterior.streetscape.houseDetails,
+   footprints
+  };
+ });
+ assert.deepEqual(errors,[],'kit composition should not raise browser errors');
+ assert.deepEqual(result.recipeParts,['roof','wall','windows','door','fittings','steps']);
+ assert.deepEqual(result.rendererNames,['door','fittings','roof','steps','wall','windows']);
+ assert.equal(result.paletteMatches,true,'the recipe must select the shared streetscape palette');
+ assert.ok(result.footprints.every(item=>item.partKeys.join(',')==='door,fittings,roof,steps,wall,windows'));
+ assert.ok(result.footprints.every(item=>item.roofHeight>0&&item.wallWidth>0&&item.doorFrameWidth>0&&item.stepDepth>0));
+ assert.ok(result.footprints.some(item=>item.depth===3),'the kit must support 3-tile-deep buildings');
+ await context.close();
+});
+
 test('rail station has a lit platform canopy, wall clock and timetable',async()=>{
  const {context,page,errors}=await openGame();
  const result=await page.evaluate(async()=>{

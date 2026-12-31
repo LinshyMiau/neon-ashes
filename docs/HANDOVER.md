@@ -421,3 +421,13 @@
 - Full suite passes 128/128; asset validation checks 38 runtime assets against 42 precache entries; git diff --check is clean.
 - PR review follow-up: bumped the offline cache from v41 to v42, render-tested Station at its authored coordinates with its south door and canopy-post foot, extended posts to 44 and moved the timetable inward to x=70.
 - Captured and inspected a 412×892 portrait screenshot at 2×; mobile Brave/touch review and Gamemaker approval remain outstanding.
+
+
+## 31 December 2026 — Art cleanup step 1
+- Split the terrace-house renderer into roof, wall, windows, door, fittings and steps kit parts; the recipe selects the shared streetscape palette.
+- Added named pixel geometry for each part and renamed the legacy flag to approvedFiveByFour; the 5×4 lit/dark image hashes remain the regression baseline.
+- Added configured-footprint coverage, precached building-kit.js, and raised the service-worker cache to v43.
+- Marked ROADMAP 3.4/3.5 as superseded by the art cleanup plan; removed the obsolete CLI/deletion preflight from AGENTS.md.
+- Validation: `npm test` passed 129/129 tests (Node v24.24.0 in the resumed sandbox); `npm run validate:assets` passed with 39 imported module files, 39 runtime assets and 43 offline precache entries.
+- Portrait screenshot captured at 412×892 CSS pixels / 2× device scale and visually compared with `docs/reference.png`; full capture: `/tmp/neon-art-kit-step1.png` in the validation sandbox.
+- Real-device Brave/touch review remains for the Gamemaker; no later plan step has started.

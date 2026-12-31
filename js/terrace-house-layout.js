@@ -35,11 +35,11 @@ export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='s
  const leafWidth=columns===3?10:Math.min(14,frameWidth-4);
  const frame={start:doorCenterX-frameWidth/2,end:doorCenterX+frameWidth/2};
  const outerWallReveal=column===0?frame.start-2:column===columns-1?widthPx-2-frame.end:0;
- const legacy=widthPx===80&&heightPx===64&&column===2;
+ const approvedFiveByFour=widthPx===80&&heightPx===64&&column===2;
  const windowAssemblyWidth=columns===3?21:WINDOW_ASSEMBLY_WIDTH;
  const windows=[];
 
- if(legacy){
+ if(approvedFiveByFour){
   // Preserve the approved 5×4 façade exactly, including its slight overlap
   // with the door surround.
   windows.push({left:6,width:WINDOW_ASSEMBLY_WIDTH,originX:10});
@@ -89,7 +89,7 @@ export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='s
   :widthPx===80?[12,62]:[Math.round(widthPx*0.15),Math.round(widthPx*0.775)];
 
  const downpipes=[];
- if(legacy){
+ if(approvedFiveByFour){
   downpipes.push(3,widthPx-5);
  }else if(!compact){
   for(const center of [3,widthPx-5]){
@@ -102,7 +102,7 @@ export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='s
  }
 
  let porchLampX=null;
- if(!legacy){
+ if(!approvedFiveByFour){
   const candidates=column===0
    ?[doorCenterX+5,doorCenterX+2]
    :column===columns-1
@@ -113,9 +113,9 @@ export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='s
    !windows.some(window=>overlaps({start:x,end:x+2},{start:window.left,end:window.left+window.width})))??null;
  }
 
- return {
+ const layout={
   width:widthPx,height:heightPx,columns,doorColumn:column,doorCenterX,
-  compact,legacy,windows,
+  compact,approvedFiveByFour,windows,
   wall:{x:2,width:widthPx-4,top:compact?22:30,height:compact?22:30,
    brickTop:compact?44:60,brickHeight:compact?7:9},
   door:{frame,frameY:compact?24:36,frameWidth,frameHeight:compact?24:28,
@@ -130,4 +130,15 @@ export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='s
   chimneyCenters,ventCenterX,downpipes,porchLampX,
   roof:{top:compact?-8:-10,height:compact?29:41}
  };
+ // Independent pixel geometry for the six reusable building-kit parts.
+ // Top-level aliases remain for existing layout inspection and regression tests.
+ layout.parts=Object.freeze({
+  roof:Object.freeze({geometry:layout.roof,chimneyCenters:layout.chimneyCenters,ventCenterX:layout.ventCenterX}),
+  wall:layout.wall,
+  windows:Object.freeze({assemblies:layout.windows,y:layout.windowY}),
+  door:layout.door,
+  steps:layout.stair,
+  fittings:Object.freeze({plaque:layout.plaque,downpipes:layout.downpipes,porchLampX:layout.porchLampX,approvedFiveByFour})
+ });
+ return layout;
 }
