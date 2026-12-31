@@ -190,6 +190,7 @@ The “Current door data” column records the existing map before Chapter 3 con
 - **Do:** eliminate north-facing entrances from the generated Floodline building plan, not merely from the six named closed shells. Every generated lot must require a south-facing entrance. Preserve the original `doorSides` seed draw and apply `requiredDoorSide:'south'` after that draw so the fixed-seed roster and archetype choices do not change unnecessarily. Rebuild generated shells from the updated lot definitions; do not preserve old generated placements, saved layouts or caches. Remove exterior and map labels from the six named closed shells.
 - A door's outside spawn may share an exact protected street-route tile when that tile is the usable south-side approach. The building footprint and door threshold must remain clear of protected routes, and the outside spawn must remain walkable and clear of every non-route protected area. Old local saves and offline caches are disposable at this development stage: do not add migrations, compatibility shims or cache-preservation work for them. Reset or version the current save/cache cleanly when necessary.
 - **Done when:** all six entrances face south, every building is dark and clearly has no usable lit entrance, and collision/INTERACT/save behaviour is verified.
+- **Complete 30 December 2026 — PR #65.**
 
 ### 3.4 Landmarks
 
@@ -255,9 +256,6 @@ Do not start until the Gamemaker has approved the graphics.
 - A test fails: find out why. Do not edit the expected value just to pass.
 - Unsure: stop, say what is uncertain and ask.
 
-## Deferred visual issue — fullscreen scaling
+## Fullscreen scaling
 
-- **Gamemaker report (29 December 2026):** when the game is put into browser fullscreen, rendered objects stretch vertically and lose their intended proportions.
-- This is recorded for a future, separately authorised investigation. It has not been diagnosed or fixed. Do not bundle a fix into another roadmap step.
-- Likely cause, not yet tested: `config.js` sets the canvas height once at load, while CSS stretches the canvas to 100% of a stage that grows in fullscreen. Fix only if the Gamemaker asks.
-- This is distinct from landscape compatibility, which remains explicitly out of scope. The Gamemaker has approved the current portrait presentation, not the distorted fullscreen presentation.
+- Fixed in PR #73 (31 December 2026). A real-phone check is still to be confirmed.
