@@ -188,6 +188,94 @@ test('terrace-house recipe composes pixel-sized kit parts for every configured f
  await context.close();
 });
 
+test('Records Annex uses a lit archive building-kit recipe and keeps its south-facing room door',async()=>{
+ const {context,page,errors}=await openGame();
+ const result=await page.evaluate(async()=>{
+  const [{drawBuilding},{getCurrentDistrict},{ctx},{PALETTE},{BUILDING_RECIPES},{createTerraceHouseLayout}]=await Promise.all([
+   import('/js/draw-environment.js'),import('/js/districts.js'),
+   import('/js/config.js'),import('/js/render-theme.js'),
+   import('/js/building-kit.js'),import('/js/terrace-house-layout.js')
+  ]);
+  const source=getCurrentDistrict().buildings.find(building=>building.id===3);
+  const archive={...source,access:'open'};
+  const recipe=BUILDING_RECIPES.archive,palette=PALETTE.exterior.buildingKits.archive;
+  const layout=createTerraceHouseLayout(archive.w*16,archive.h*16,
+   archive.door.threshold.x-archive.x,'standard',{...recipe.layout,mode:'building-kit'});
+  const sample=(x,y)=>Array.from(ctx.getImageData(Math.round(x*2),Math.round(y*2),1,1).data.slice(0,3)).join(',');
+  const rgb=color=>{
+   const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
+   c.fillStyle=color;c.fillRect(0,0,1,1);
+   return Array.from(c.getImageData(0,0,1,1).data.slice(0,3)).join(',');
+  };
+  const px=archive.x*16,py=archive.y*16;
+  ctx.save();ctx.setTransform(2,0,0,2,0,0);
+  ctx.clearRect(0,0,ctx.canvas.width/2,ctx.canvas.height/2);
+  ctx.translate(-px+80,-py+80);
+  drawBuilding(archive,{lit:true});
+  const firstWindow=layout.parts.windows.assemblies[0];
+  const result={
+   footprint:{x:archive.x,y:archive.y,w:archive.w,h:archive.h},
+   label:archive.exteriorLabel,mapLabel:archive.mapLabel,access:archive.access,
+   door:archive.door,
+   room:{style:archive.room.style,loot:archive.room.loot,encounter:archive.room.encounter,
+    furniture:archive.room.furniture.map(item=>item.kind)},
+   recipe:{id:recipe.id,parts:recipe.parts,layout:recipe.layout,
+    roofDetails:recipe.roofDetails.map(feature=>feature.kind),
+    wallDetails:recipe.wallDetails.map(feature=>feature.kind),frontage:Object.keys(recipe.frontage).sort()},
+   layout:{doorColumn:layout.doorColumn,doorCenterX:layout.doorCenterX,
+    windowCount:layout.parts.windows.assemblies.length,windowY:layout.parts.windows.y,
+    windowWidths:layout.parts.windows.assemblies.map(window=>window.width)},
+   pixels:{
+    plaque:sample(80+15,80+6),
+    lampArea:Array.from({length:10},(_,row)=>Array.from({length:12},(_,column)=>sample(80+6+column,80+29+row))).flat(),
+    ductArea:Array.from({length:8},(_,row)=>Array.from({length:20},(_,column)=>sample(80+50+column,80-8+row))).flat(),
+    pilasterArea:Array.from({length:30},(_,row)=>Array.from({length:9},(_,column)=>sample(80+4+column,80+24+row))).flat(),
+    window:sample(80+firstWindow.originX+3,80+layout.parts.windows.y+4),
+    doorArea:Array.from({length:26},(_,row)=>Array.from({length:18},(_,column)=>sample(80+layout.doorCenterX-9+column,80+22+row))).flat()
+   },
+   expected:{
+    plaque:rgb(palette.plaqueFill),lamp:rgb(palette.wallLampGlow),
+    solar:rgb(palette.solarPanel),duct:rgb(palette.roofDetailHighlight),
+    pilaster:rgb(palette.pilasterHighlight),window:rgb(palette.glassLit),door:rgb(palette.doorPanel)
+   }
+  };
+  const image=ctx.getImageData(0,0,ctx.canvas.width,ctx.canvas.height).data;
+  const solarRgb=palette.solarPanel.slice(1).match(/.{2}/g).map(value=>parseInt(value,16));
+  let solarCount=0;
+  for(let index=0;index<image.length;index+=4){
+   if(image[index]===solarRgb[0]&&image[index+1]===solarRgb[1]&&image[index+2]===solarRgb[2])solarCount++;
+  }
+  result.solarCount=solarCount;
+  ctx.restore();return result;
+ });
+ assert.deepEqual(errors,[],'archive kit rendering should not raise browser errors');
+ assert.equal(result.pixels.plaque,result.expected.plaque,'ARCHIVE should use the archive plaque material');
+ assert.ok(result.pixels.lampArea.includes(result.expected.lamp),'the archive wall lamp should glow');
+ assert.ok(result.solarCount>0,'the roof should contain recipe solar panels; count='+result.solarCount);
+ assert.ok(result.pixels.ductArea.includes(result.expected.duct),'the roof should retain its duct detail');
+ assert.ok(result.pixels.pilasterArea.includes(result.expected.pilaster),'the facade should retain archive pilasters');
+ assert.ok(result.pixels.doorArea.includes(result.expected.door),'the kit door should use the archive palette');
+ const windowRgb=result.pixels.window.split(',').map(Number),expectedWindow=result.expected.window.split(',').map(Number);
+ assert.ok(windowRgb.every((channel,index)=>Math.abs(channel-expectedWindow[index])<=1),'the archive windows should be illuminated');
+ assert.deepEqual(result.footprint,{x:result.footprint.x,y:result.footprint.y,w:5,h:4});
+ assert.equal(result.label,'ARCHIVE');
+ assert.equal(result.mapLabel,'ARCHIVE');
+ assert.equal(result.access,'open');
+ assert.equal(result.door.threshold.x-result.footprint.x,2);
+ assert.equal(result.door.threshold.y,result.footprint.y+result.footprint.h);
+ assert.equal(result.door.outsideSpawn.y,result.door.threshold.y+1);
+ assert.deepEqual(result.recipe.parts,['roof','wall','windows','door','fittings','steps']);
+ assert.deepEqual(result.recipe.roofDetails,['solar','duct']);
+ assert.deepEqual(result.recipe.wallDetails,['pilaster','pilaster']);
+ assert.deepEqual(result.recipe.frontage,['plaque','wallLamp']);
+ assert.deepEqual(result.layout,{doorColumn:2,doorCenterX:40,windowCount:4,windowY:15,windowWidths:[13,13,13,13]});
+ assert.equal(result.room.style,'recordsArchive');
+ assert.equal(result.room.loot.id,'room3');
+ assert.equal(result.room.encounter.enemy,'husk');
+ assert.ok(result.room.furniture.includes('bookshelf'));
+ await context.close();
+});
+
 test('Shuttered Clinic uses a lit medical building-kit recipe and keeps its room entrance and loot',async()=>{
  const {context,page,errors}=await openGame();
  const result=await page.evaluate(async()=>{

@@ -189,6 +189,20 @@ export const PALETTE = freeze({
         wallLampHousing:'#1b3039',wallLampGlow:'#f1d58f',
         lightboxEdge:'#6f9894',lightboxFill:'#102b35',lightboxGlow:'#9fe2d2',lightboxText:'#d4eee2',medicalCross:'#f4dca4',
         awningShadow:'#152b34',awning:'#496b70',awningStripe:'#b4d8c9',awningEdge:'#8eb9ad'
+      },
+      archive:{
+        roof:'#192d3d',roofLine:'#0d1d2b',roofEdge:'#3a5366',
+        siding:'#344954',sidingLine:'#20343f',sidingHighlight:'#607985',
+        trim:'#465e6b',brick:'#3a3037',brickLine:'#28232d',
+        glassDark:'#142934',glassLit:'#a8d1d3',curtainDark:'#29424a',curtainLit:'#83adb2',
+        frame:'#243c47',door:'#203742',doorPanel:'#345260',doorMat:'#51483e',brass:'#c4aa78',
+        metal:'#597681',step:'#526a70',stepEdge:'#2d454e',unit:'#6d8587',unitDark:'#30474d',
+        roofDetailShadow:'#122633',roofDetailMetal:'#526f7c',roofDetailHighlight:'#9bbdc2',
+        solarPanelShadow:'#112735',solarPanel:'#264958',solarPanelCell:'#6e9ba4',solarPanelHighlight:'#a7c9cb',
+        facadeDetailShadow:'#1d303a',facadeDetailMetal:'#607a83',facadeDetailHighlight:'#9bb4b7',
+        pilaster:'#738b90',pilasterHighlight:'#b1c3c1',
+        plaqueEdge:'#66838c',plaqueFill:'#132a36',plaqueText:'#d8e7e2',
+        wallLampHousing:'#1a303a',wallLampGlow:'#f0d08d'
       }
     },
     buildings: {

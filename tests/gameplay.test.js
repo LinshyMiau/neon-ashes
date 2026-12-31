@@ -65,6 +65,41 @@ test('Floodline compiles a seeded city layout without replacing authored gamepla
 });
 
 
+test('Records Annex enters from the south, awards its existing loot and exits to the south spawn',()=>{
+ const game=createGame();
+ const archive=game.json("buildings.find(building=>building.id===3)");
+ assert.ok(archive);
+ assert.equal(archive.w,5);
+ assert.equal(archive.h,4);
+ assert.equal(archive.door.threshold.x,archive.x+2);
+ assert.equal(archive.door.threshold.y,archive.y+archive.h);
+ assert.equal(archive.door.outsideSpawn.x,archive.door.threshold.x);
+ assert.equal(archive.door.outsideSpawn.y,archive.door.threshold.y+1);
+ assert.equal(game.read("solid("+archive.door.threshold.x+","+archive.door.threshold.y+")"),false);
+ assert.equal(game.read("solid("+archive.door.outsideSpawn.x+","+archive.door.outsideSpawn.y+")"),false);
+ assert.equal(archive.room.style,'recordsArchive');
+ assert.equal(archive.room.encounter.enemy,'husk');
+ assert.equal(archive.room.loot.id,'room3');
+
+ game.run('state.cleared.push(3)');
+ const initialCredits=game.read('state.credits');
+ game.setPosition(archive.door.threshold.x,archive.door.threshold.y);
+ game.run('interact()');
+ assert.equal(game.read('state.room'),3);
+ assert.deepEqual(game.json('({x:state.x,y:state.y})'),archive.door.insideSpawn);
+
+ game.setPosition(archive.room.loot.x,archive.room.loot.y);
+ game.run('interact()');
+ assert.ok(game.read("state.looted.includes('room3')"));
+ assert.equal(game.read('state.credits'),initialCredits+archive.room.loot.credits);
+ assert.ok(game.read('state.journal.includes(' + JSON.stringify(archive.room.loot.journal) + ')'));
+
+ game.setPosition(archive.door.insideExit.x,archive.door.insideExit.y);
+ game.run('interact()');
+ assert.equal(game.read('state.room'),null);
+ assert.deepEqual(game.json('({x:state.x,y:state.y})'),archive.door.outsideSpawn);
+});
+
 test('generated exterior shells are sealed and explain that they cannot be entered', () => {
   const game = createGame();
   const shell = game.json("buildings.find(building => String(building.id).startsWith('generated:floodline-09:'))");

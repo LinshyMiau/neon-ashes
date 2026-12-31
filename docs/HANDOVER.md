@@ -463,4 +463,14 @@
 - Preserved the fixed Shuttered Clinic 6×3 position/footprint, stable building ID, south threshold/outside spawn, clinicWard room, Husk encounter and room1 loot; district generation plans and loot records are unchanged.
 - Service-worker cache advanced to neon-ashes-v47; no new runtime modules were added.
 - Validation: npm test passed 135/135; npm run validate:assets passed (39 imported modules/runtime assets against 43 offline precache entries). Focused browser regression covers the kit palette/details, lit windows, signage, door and Clinic room/encounter/loot data; layout tests cover four narrow lit windows around the south entrance on 5×4 and 6×3 footprints.
-- Captured portrait screenshots at 412×892 CSS pixels / 2× for Kira positions (22,22) and (22,24); inspected the full Clinic view and a building detail crop against docs/reference.png. Mobile Brave/touch review remains for the Gamemaker. Archive and Step 7 have not started.
+- Captured portrait screenshots at 412×892 CSS pixels / 2× for Kira positions (22,22) and (22,24); inspected the full Clinic view and a building detail crop against docs/reference.png. Mobile Brave/touch review remains for the Gamemaker. Step 6 follows in the next entry.
+
+## 31 December 2026 — Art cleanup step 6: Archive
+- Moved Records Annex (records-annex) to a dedicated lit six-part building-kit recipe and archive palette; the archetype remains available to generated lots and the scene inspector.
+- The recipe keeps the solar array and roof duct, paired facade pilasters, wall lamp and ARCHIVE plaque. Four compact window assemblies stay illuminated.
+- Moved the fixed Records Annex door from the north edge to the south edge: threshold remains centred (building x + 2) at y + 4, with the outside spawn one tile south. The original 5×4 footprint, building ID 3, inside spawn/exit, recordsArchive room, Husk encounter and room3 loot are unchanged.
+- The gameplay regression enters through the south threshold, collects room3 and exits to the new south outside spawn. Browser rendering coverage checks the recipe palette/details, lit windows, plaque, door and retained room data.
+- Service-worker cache advanced to neon-ashes-v48; no new runtime modules were added.
+- Validation: npm test passed 138/138; npm run validate:assets passed (39 imported modules/runtime assets against 43 offline precache entries). Browser coverage checks archive kit details, illuminated windows, plaque and south door; gameplay coverage enters from the south, collects room3 and exits at the south outside spawn.
+- Captured portrait screenshots at 412×892 CSS pixels / 2× for Kira positions (34,32) and (31,32); inspected both full views and an Archive detail crop against docs/reference.png. Mobile Brave/touch review remains for the Gamemaker.
+- Archive remains unmerged pending the Gamemaker's review; Step 7 has not started.

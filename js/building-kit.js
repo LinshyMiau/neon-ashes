@@ -341,6 +341,13 @@ function drawRecipeRoofDetails(features,px,py,width,materials){
     rect(x+1,y+Math.floor(h/2),Math.max(1,w-2),1,S.skylightMullion);
     rect(x+Math.floor(w/2),y+1,1,Math.max(1,h-2),S.skylightMullion);
     break;
+   case 'solar':
+    rect(x-1,y-1,w+2,h+2,S.solarPanelShadow);
+    rect(x,y,w,h,S.solarPanel);
+    rect(x+1,y+1,Math.max(1,w-2),1,S.solarPanelHighlight);
+    for(let sx=x+4;sx<x+w-2;sx+=6)rect(sx,y+1,1,Math.max(1,h-2),S.solarPanelCell);
+    rect(x+1,y+h-2,Math.max(1,w-2),1,S.solarPanelCell);
+    break;
    default: throw new RangeError('Unknown building-kit roof detail: '+String(feature.kind));
   }
  }
@@ -621,6 +628,25 @@ export const BUILDING_RECIPES=Object.freeze({
    lightbox:Object.freeze({width:50,height:7,offsetY:-9}),
    awning:Object.freeze({x:23,y:27,width:50,height:4,stripeWidth:6}),
    wallLamp:Object.freeze({x:83,y:31,width:6,height:6})
+  })
+ }),
+ archive:Object.freeze({
+  id:'records-annex',
+  palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits.archive}),
+  parts:STANDARD_PARTS,
+  fittings:'frontage',
+  layout:Object.freeze({windowY:15,windowAssemblyWidth:13,windowGap:1,maxWindowsPerSegment:2}),
+  roofDetails:Object.freeze([
+   Object.freeze({kind:'solar',x:0.12,y:0.1,w:0.43,h:0.8}),
+   Object.freeze({kind:'duct',x:0.68,y:0.24,w:0.2,h:0.5})
+  ]),
+  wallDetails:Object.freeze([
+   Object.freeze({kind:'pilaster',x:0.055,y:0.08,w:0.045,h:0.84}),
+   Object.freeze({kind:'pilaster',x:0.9,y:0.08,w:0.045,h:0.84})
+  ]),
+  frontage:Object.freeze({
+   plaque:Object.freeze({width:54,height:7,offsetY:4}),
+   wallLamp:Object.freeze({x:8,y:31,width:6,height:6})
   })
  }),
  station:Object.freeze({

@@ -57,17 +57,13 @@ export const BUILDING_ARCHETYPES=freeze({
  },
  'records-annex':{
   style:'archive',
+  form:'building-kit',
+  kitRecipe:'archive',
+  entranceSide:'south',
   windows:{columns:4,width:9,height:8,litChance:0.46},
-  sign:{width:54,height:7,kind:'plaque'},
-  roof:[
-   {kind:'solar',x:0.12,y:0.1,w:0.43,h:0.8},
-   {kind:'duct',x:0.68,y:0.24,w:0.2,h:0.5}
-  ],
-  facade:[
-   {kind:'pilaster',x:0.055,y:0.08,w:0.045,h:0.84},
-   {kind:'pilaster',x:0.9,y:0.08,w:0.045,h:0.84},
-   {kind:'lamp',x:0.12,y:0.27,w:0.06,h:0.18}
-  ]
+  sign:null,
+  roof:[],
+  facade:[]
  },
  'closed-residential':{
   style:'residential',
