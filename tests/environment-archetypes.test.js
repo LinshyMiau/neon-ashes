@@ -14,7 +14,7 @@ test('building archetypes are immutable and map to existing palette styles',asyn
   assert.ok(PALETTE.exterior.buildings.styles[archetype.style],id+' must resolve a facade palette style');
   assert.ok(Number.isInteger(archetype.windows.columns)&&archetype.windows.columns>=2);
   if(archetype.form==='building-kit'){
-   if(id==='medical-clinic')assert.equal(archetype.specialized,undefined,'generated clinic lots remain in the random pool');
+   if(id==='medical-clinic'||id==='records-annex')assert.equal(archetype.specialized,undefined,'generated clinic/archive lots remain in the random pool');
    else assert.equal(archetype.specialized,true,'named landmarks and closed-shell recipes stay out of the generic random pool');
    assert.equal(archetype.entranceSide,'south');
    assert.equal(archetype.sign,null,'closed kit houses do not use custom signs');
@@ -27,6 +27,20 @@ test('building archetypes are immutable and map to existing palette styles',asyn
   }
   assert.equal(resolveBuildingArchetype({archetype:id,style:archetype.style}).id,id);
  }
+});
+
+test('records annex uses its lit building-kit recipe and remains available to generated lots',async()=>{
+ const {BUILDING_ARCHETYPES,BUILDING_ARCHETYPE_IDS}=await import('../js/environment-archetypes.js');
+ const archive=BUILDING_ARCHETYPES['records-annex'];
+ assert.equal(archive.style,'archive');
+ assert.equal(archive.form,'building-kit');
+ assert.equal(archive.kitRecipe,'archive');
+ assert.equal(archive.entranceSide,'south');
+ assert.equal(archive.sign,null);
+ assert.deepEqual(archive.roof,[]);
+ assert.deepEqual(archive.facade,[]);
+ assert.ok(BUILDING_ARCHETYPE_IDS.includes('records-annex'),
+  'seeded district lots and the scene inspector can still select the Archive recipe');
 });
 
 test('medical clinic uses its lit building-kit recipe and remains available to generated lots',async()=>{

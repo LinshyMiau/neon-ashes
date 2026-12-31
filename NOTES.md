@@ -4,7 +4,7 @@
 
 ## Current status (31 December 2026)
 
-- Old building art cleanup steps 1 (kit), 2 (closed houses), 3 (Kiosk and Market Hall) and 4 (Station) are merged. Step 5 (Clinic) is implemented as a separate review PR; Steps 6–7 have not started.
+- Old building art cleanup steps 1 (kit), 2 (closed houses), 3 (Kiosk and Market Hall), 4 (Station) and 5 (Clinic) are merged. Step 6 (Archive) is implemented as a separate review PR; Step 7 has not started.
 - D-pad settings: 14px dead zone, 43px radius, 120ms first-step delay, 235ms repeat and 8px direction hysteresis. Hold, drag, release and pointer capture remain supported.
 - The demo currently has one playable district.
 
@@ -112,6 +112,7 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 - North Power Kiosk and North Market Hall are specialized building-kit archetypes. Their shopfront and motel recipes define dark sealed glazing and fittings plus exactly one neon sign apiece; the kiosk keeps cyan OPEN, and the motel keeps magenta MOTEL. Recipe frontage data is rendered by the shared fittings part, not by per-building branches. Both lots retain their original IDs, footprints and south doors.
 - Old Station Office now resolves to the shared building kit through a dedicated station recipe. Its roof/wall details and canopy, clock, departure board and STATION plaque are recipe-driven; the existing 6×3 footprint, south door, room, encounter and loot data are unchanged.
 - Medical Clinic remains in the generated-archetype pool but now resolves to a shared six-part kit recipe and dedicated palette. The recipe keeps a skylight/vent, four narrow lit windows, striped awning, recipe-lit CLINIC lightbox with medical cross, wall lamp and south-facing kit door; fixed Clinic room/encounter/loot data is unchanged.
+- Records Annex remains in the generated-archetype pool and now resolves to a lit six-part archive kit recipe with solar panels, ducting, pilasters, wall lamp and ARCHIVE plaque. Its fixed building keeps ID 3, 5×4 footprint, south-facing door, recordsArchive room, Husk encounter and room3 loot.
 - `render-theme.js` is pure shared style data: its grouped `PALETTE` is the single source of truth for exterior, actors, interiors, screen and core app-shell colours; `MATERIALS` and `LIGHTING` provide reusable material and effect tokens. It must not access the DOM or canvas.
 - `render-theme-dom.js` is the explicit DOM adapter. `initializeGame()` calls `applyRenderTheme()` once to publish `PALETTE.chrome` as CSS custom properties; `styles.css` consumes these for its base shell variables. CSS-only shadows, alpha overlays and fine interaction-state details remain local to the stylesheet.
 - `draw-primitives.js` owns reusable canvas operations: pixel-snapped shapes/text plus gradients, radial light, glow and vignette helpers. Effects preserve canvas state with `save()`/`restore()`; `animationTime` is elapsed seconds advanced from the request-animation timestamp.
