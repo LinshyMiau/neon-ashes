@@ -154,7 +154,7 @@ test('rail station has a lit platform canopy, wall clock and timetable',async()=
    import('/js/config.js'),import('/js/render-theme.js')
   ]);
   const source=getCurrentDistrict().buildings.find(building=>building.id===0);
-  const station={...source,x:2,y:2,access:'open'};
+  const station={...source,access:'open'};
   const sample=(x,y)=>Array.from(ctx.getImageData(Math.round(x*2),Math.round(y*2),1,1).data.slice(0,3)).join(',');
   const rgb=color=>{
    const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
@@ -170,15 +170,17 @@ test('rail station has a lit platform canopy, wall clock and timetable',async()=
   const result={
    canopy:sample(px+50,py+8),
    support:sample(px+8,py+20),
+   supportFoot:sample(px+8,py+43),
    clock:sample(px+50,py+19),
-   timetable:sample(px+75,py+30),
+   timetable:sample(px+72,py+30),
+   doorPanel:sample(px+(station.door.threshold.x-station.x)*16+8,py+station.h*16-18),
    window:sample(px+25,py+18),
    label:station.exteriorLabel,
    mapLabel:station.mapLabel,
    door:station.door,
    expected:{
-    canopy:rgb(architecture.metal),support:rgb(architecture.highlight),
-    clock:rgb(architecture.lampGlow),timetable:rgb(architecture.glass),
+    canopy:rgb(architecture.metal),support:rgb(architecture.highlight),supportFoot:rgb(architecture.highlight),
+    clock:rgb(architecture.lampGlow),timetable:rgb(architecture.glass),doorPanel:rgb(palette.doorInset),
     window:rgb(palette.styles.station.window)
    }
   };
@@ -186,7 +188,7 @@ test('rail station has a lit platform canopy, wall clock and timetable',async()=
   return result;
  });
  assert.deepEqual(errors,[],'station rendering should not raise browser errors');
- for(const key of ['canopy','support','clock','timetable','window']){
+ for(const key of ['canopy','support','supportFoot','clock','timetable','doorPanel','window']){
   assert.equal(result[key],result.expected[key],'station '+key+' should render with its palette material');
  }
  assert.equal(result.label,'STATION');

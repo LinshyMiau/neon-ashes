@@ -22,9 +22,9 @@ export const BUILDING_ARCHETYPES=freeze({
    {kind:'pipe',x:0.91,y:0.12,w:0.035,h:0.76}
   ],
   frontage:{
-   platformCanopy:{overhang:4,y:8,height:4,supportInset:7,supportBottom:39},
+   platformCanopy:{overhang:4,y:8,height:4,supportInset:7,supportBottom:44},
    stationClock:{x:45,y:16,width:10,height:8},
-   departureBoard:{x:73,y:29,width:12,height:10}
+   departureBoard:{x:70,y:29,width:12,height:10}
   }
  },
  'civic-office':{

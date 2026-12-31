@@ -27,14 +27,14 @@ test('rail station is a dedicated, non-generative landmark with its platform det
  assert.equal(BUILDING_ARCHETYPE_IDS.includes('rail-station'),false,
   'the named station must not be selected as a random generated shell');
  assert.deepEqual(station.frontage,{
-  platformCanopy:{overhang:4,y:8,height:4,supportInset:7,supportBottom:39},
+  platformCanopy:{overhang:4,y:8,height:4,supportInset:7,supportBottom:44},
   stationClock:{x:45,y:16,width:10,height:8},
-  departureBoard:{x:73,y:29,width:12,height:10}
+  departureBoard:{x:70,y:29,width:12,height:10}
  });
  assert.ok(Object.isFrozen(station.frontage));
  const {platformCanopy,stationClock,departureBoard}=station.frontage;
  assert.ok(platformCanopy.overhang<=4,'canopy may only overhang the footprint slightly');
- assert.ok(platformCanopy.supportBottom<48,'canopy supports stop before the south-side doorway approach');
+ assert.equal(platformCanopy.supportBottom,44,'canopy posts reach the lower base without extending into the south-side approach');
  for(const feature of [stationClock,departureBoard]){
   assert.ok(feature.x>=0&&feature.x+feature.width<=96,'station details stay within the 6-tile footprint width');
   assert.ok(feature.y>=0&&feature.y+feature.height<=48,'station details stay within the 3-tile footprint depth');
