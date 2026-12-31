@@ -116,9 +116,14 @@ test('modular terrace houses keep fixed windows, tile-aligned doors and containe
 test('approved 5×4 terrace house remains pixel-identical in lit and dark states',async()=>{
  const {context,page,errors}=await openGame();
  const hashes=await page.evaluate(async()=>{
-  const [{drawBuilding},{getCurrentDistrict},{ctx}]=await Promise.all([
+  const [{drawBuilding},{getCurrentDistrict},{ctx,rows,T}]=await Promise.all([
    import('/js/draw-environment.js'),import('/js/districts.js'),import('/js/config.js')
   ]);
+  // Keep this approved whole-canvas rendering snapshot independent of the live
+  // viewport size; fullscreen fitting may change the backing height after startup.
+  ctx.canvas.height=rows*T*2;
+  ctx.setTransform(2,0,0,2,0,0);
+  ctx.imageSmoothingEnabled=false;
   const source=getCurrentDistrict().buildings.find(building=>building.id===2);
   const house={...source,x:5,y:3,w:5,h:4,door:{...source.door,threshold:{x:7,y:7},outsideSpawn:{x:7,y:8}}};
   const output={};
