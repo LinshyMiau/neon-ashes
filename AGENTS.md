@@ -24,6 +24,15 @@ Use the connected GitHub and Vercel tools directly when they are available. Do n
 - For a scoped change, create a branch from the latest main SHA with `mcp__GitHub__create_branch`. Stage complete file contents with `create_blob`, create one tree with `create_tree`, create one commit with `create_commit`, then advance the branch using `update_ref` with an expected SHA. Open one PR with `create_pull_request`. Do not silently merge; wait for the Gamemaker's approval.
 - Confirm the latest main SHA before branching. Do not assume a previous chat's branch or SHA is still current.
 
+#### Branch cleanup and persistent authentication
+
+- Before **every** branch creation, read these branch/authentication rules, confirm `gh auth status --hostname github.com` shows the intended account, and verify that account's actual push permission on this repository (for example, `gh api repos/LinshyMiau/neon-ashes --jq .permissions`). Confirm there is an authenticated branch-deletion route as well as a branch-creation route. Do not create a branch until both are available.
+- The working deletion route for this repository is the authenticated GitHub CLI/API call `gh api -X DELETE repos/LinshyMiau/neon-ashes/git/refs/heads/<branch-name>`. The slash-separated branch name is passed after `heads/`. Use the connected GitHub integration for creation/PR operations where suitable, and use this authenticated CLI/API route for deletion because the currently available GitHub connector does not expose a branch-delete operation.
+- **Keep the GitHub CLI signed in between tasks.** Do not run `gh auth logout`, revoke the OAuth token, remove saved credentials, or otherwise sign out unless the Gamemaker explicitly asks or there is a concrete security reason. The CLI's expiring token can refresh automatically while its refresh token remains valid. Do not request another device code while the saved session is valid, and never print or expose credentials. Re-check `gh auth status` when needed; if authentication has genuinely expired, arrange authorisation before creating a branch.
+- After a PR is confirmed merged, delete that PR's temporary head branch and verify both that the GitHub branch lookup returns not found and that `git ls-remote --heads https://github.com/LinshyMiau/neon-ashes.git refs/heads/<branch-name>` returns no ref. Delete only the task branch; do not remove other branches.
+- If the Gamemaker explicitly abandons or supersedes an unmerged task branch, delete only that named branch and verify its absence. Never delete an unmerged branch merely because it is old or inconvenient.
+- If cleanup fails, report the exact blocker and stop creating further temporary branches until a working deletion route is restored. Never claim a branch was deleted without checking the remote.
+
 ### Vercel and preview checks
 
 - Use `mcp__Vercel__open_deployments` to inspect or open the preview for the exact PR branch/commit. The Neon Ashes Vercel project ID currently used is `prj_8QgvQBOeSslncADMLFqMLwyuRYLd`; if that ID is not accepted, discover the connected project from the Vercel tools rather than guessing.
