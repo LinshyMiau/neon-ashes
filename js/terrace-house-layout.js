@@ -54,7 +54,8 @@ export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='s
   ];
   for(const segment of segments){
    const available=segment.end-segment.start;
-   const count=Math.min(2,Math.floor((available+WINDOW_GAP)/(windowAssemblyWidth+WINDOW_GAP)));
+   const maxPerSegment=Number.isSafeInteger(options.maxWindowsPerSegment)?Math.max(1,options.maxWindowsPerSegment):2;
+   const count=Math.min(maxPerSegment,Math.floor((available+WINDOW_GAP)/(windowAssemblyWidth+WINDOW_GAP)));
    if(count<1)continue;
    const packedWidth=count*windowAssemblyWidth+(count-1)*WINDOW_GAP;
    const first=Math.round(segment.start+(available-packedWidth)/2);
@@ -142,7 +143,7 @@ export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='s
    leaf:{start:doorCenterX-leafWidth/2,end:doorCenterX+leafWidth/2},panelInset:kitMode?2:(columns===3?2:4),
    leafY:kitMode?(compact?25:37):(compact?27:39),leafHeight:kitMode?(compact?17:20):(compact?20:24)},
   plaque:{width:kitMode?0:Math.min(20,frameWidth-2),y:compact?19:33},
-  windowY:kitMode?(compact?11:25):(compact?26:40),
+  windowY:kitMode?(Number.isSafeInteger(options.windowY)?options.windowY:(compact?11:25)):(compact?26:40),
   stair:{left:stairLeft,width:stairWidth,landingY:kitMode?(compact?42:58):(compact?48:63),
    stepY:kitMode?(compact?47:63):(compact?54:69),count:kitMode?(compact?2:3):(compact?3:4),depth:kitMode?3:(compact?3:4),
    rails,railY:kitMode?(compact?47:63):(compact?54:69),railHeight:compact?8:10},

@@ -188,15 +188,20 @@ test('terrace-house recipe composes pixel-sized kit parts for every configured f
  await context.close();
 });
 
-test('rail station has a lit platform canopy, wall clock and timetable',async()=>{
+test('rail station is rebuilt on the kit and keeps its canopy, clock, board, plaque and room entrance',async()=>{
  const {context,page,errors}=await openGame();
  const result=await page.evaluate(async()=>{
-  const [{drawBuilding},{getCurrentDistrict},{ctx},{PALETTE}]=await Promise.all([
+  const [{drawBuilding},{getCurrentDistrict},{ctx},{PALETTE},{BUILDING_RECIPES},{createTerraceHouseLayout}]=await Promise.all([
    import('/js/draw-environment.js'),import('/js/districts.js'),
-   import('/js/config.js'),import('/js/render-theme.js')
+   import('/js/config.js'),import('/js/render-theme.js'),
+   import('/js/building-kit.js'),import('/js/terrace-house-layout.js')
   ]);
   const source=getCurrentDistrict().buildings.find(building=>building.id===0);
   const station={...source,access:'open'};
+  const recipe=BUILDING_RECIPES.station;
+  const palette=PALETTE.exterior.buildingKits.station;
+  const layout=createTerraceHouseLayout(station.w*16,station.h*16,
+   station.door.threshold.x-station.x,'standard',{...recipe.layout,mode:'building-kit'});
   const sample=(x,y)=>Array.from(ctx.getImageData(Math.round(x*2),Math.round(y*2),1,1).data.slice(0,3)).join(',');
   const rgb=color=>{
    const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
@@ -207,35 +212,54 @@ test('rail station has a lit platform canopy, wall clock and timetable',async()=
   ctx.save();ctx.setTransform(2,0,0,2,0,0);
   ctx.clearRect(0,0,ctx.canvas.width/2,ctx.canvas.height/2);
   drawBuilding(station,{lit:true});
-  const palette=PALETTE.exterior.buildings;
-  const architecture=palette.architecture;
-  const result={
+  const output={
    canopy:sample(px+50,py+8),
    support:sample(px+8,py+20),
    supportFoot:sample(px+8,py+43),
    clock:sample(px+50,py+19),
    timetable:sample(px+72,py+30),
-   doorPanel:sample(px+(station.door.threshold.x-station.x)*16+8,py+station.h*16-18),
-   window:sample(px+25,py+18),
+   doorPanel:sample(px+56,py+30),
+   window:sample(px+22,py+20),
+   plaque:sample(px+22,py-8),
    label:station.exteriorLabel,
    mapLabel:station.mapLabel,
+   access:station.access,
+   building:{x:station.x,y:station.y,w:station.w,h:station.h},
    door:station.door,
+   room:station.room,
+   recipe:{id:recipe.id,parts:recipe.parts,frontage:recipe.frontage},
+   layout:{doorColumn:layout.doorColumn,doorCenterX:layout.doorCenterX,
+    windowCount:layout.parts.windows.assemblies.length,windowY:layout.parts.windows.y,
+    windowWidths:layout.parts.windows.assemblies.map(window=>window.width)},
    expected:{
-    canopy:rgb(architecture.metal),support:rgb(architecture.highlight),supportFoot:rgb(architecture.highlight),
-    clock:rgb(architecture.lampGlow),timetable:rgb(architecture.glass),doorPanel:rgb(palette.doorInset),
-    window:rgb(palette.styles.station.window)
+    canopy:rgb(palette.canopyMetal),support:rgb(palette.canopyHighlight),supportFoot:rgb(palette.canopyHighlight),
+    clock:rgb(palette.clockGlow),timetable:rgb(palette.boardGlass),doorPanel:rgb(palette.doorPanel),
+    window:rgb(palette.glassLit),plaque:rgb(palette.plaqueFill)
    }
   };
   ctx.restore();
-  return result;
+  return output;
  });
- assert.deepEqual(errors,[],'station rendering should not raise browser errors');
- for(const key of ['canopy','support','supportFoot','clock','timetable','doorPanel','window']){
-  assert.equal(result[key],result.expected[key],'station '+key+' should render with its palette material');
+ assert.deepEqual(errors,[],'station kit rendering should not raise browser errors');
+ for(const key of ['canopy','support','supportFoot','clock','timetable','doorPanel','plaque']){
+  assert.equal(result[key],result.expected[key],'station '+key+' should render with its recipe palette material');
  }
+ const actualWindow=result.window.split(',').map(Number);
+ const expectedWindow=result.expected.window.split(',').map(Number);
+ assert.ok(actualWindow.every((channel,index)=>Math.abs(channel-expectedWindow[index])<=1),
+  'the station window should be lit with its recipe glass colour');
  assert.equal(result.label,'STATION');
  assert.equal(result.mapLabel,'STATION');
+ assert.equal(result.access,'open');
  assert.equal(result.door.threshold.y,result.door.outsideSpawn.y-1);
+ assert.equal(result.door.threshold.x-result.building.x,3);
+ assert.equal(result.room.style,'stationOffice');
+ assert.equal(result.room.loot.id,'room0');
+ assert.deepEqual(result.building,{x:7,y:18,w:6,h:3});
+ assert.equal(result.recipe.id,'rail-station');
+ assert.deepEqual(result.recipe.parts,['roof','wall','windows','door','fittings','steps']);
+ assert.deepEqual(Object.keys(result.recipe.frontage).sort(),['departureBoard','plaque','platformCanopy','stationClock']);
+ assert.deepEqual(result.layout,{doorColumn:3,doorCenterX:56,windowCount:2,windowY:15,windowWidths:[18,18]});
  await context.close();
 });
 

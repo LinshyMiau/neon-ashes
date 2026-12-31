@@ -446,3 +446,12 @@
 - Service-worker cache advanced to neon-ashes-v45; no new runtime modules were added.
 - Validation: npm test passed 132/132; npm run validate:assets passed (39 imported modules/runtime assets against 43 offline precache entries). Focused Playwright coverage asserts one neon sign per building, dark glazing, preserved upper-frontage content and south-door coordinates.
 - Captured and inspected 412×892 portrait screenshots at 2× for Kira positions (9,8), (3,8) and (17,8), with docs/reference.png as the approved visual comparison. Mobile Brave/touch review remains for the Gamemaker; Step 4 has not started.
+
+## 31 December 2026 — Art cleanup step 4: Station
+- Rebuilt Old Station Office on the six shared building-kit parts using a dedicated station palette and recipe; the old generic shell is no longer used for the Station.
+- Moved its roof vent/duct/antenna and facade pilaster/pipe details into recipe data rendered by the shared roof and wall parts.
+- Preserved the platform canopy, wall clock, departure board and STATION plaque through the shared fittings part.
+- The station remains a 6×3 landmark with its original generated position, south-facing door/approach, stationOffice room, encounter and room0 loot record unchanged.
+- Added recipe-specific compact window positioning and advanced the service-worker cache to neon-ashes-v46; no new runtime modules were added.
+- Validation: npm test passed 132/132; npm run validate:assets passed (39 imported modules/runtime assets against 43 offline precache entries). The focused browser regression verifies the station kit parts, palette fixtures, lit windows, plaque, door and room/loot data.
+- Captured portrait screenshots at 412×892 CSS pixels / 2× for Kira positions (10,22) and (10,24); inspected the full view and a station detail crop against docs/reference.png. Mobile Brave/touch review remains for the Gamemaker. Clinic, Archive and all other buildings remain unchanged; Step 5 has not started.

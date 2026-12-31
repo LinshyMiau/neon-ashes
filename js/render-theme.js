@@ -158,6 +158,24 @@ export const PALETTE = freeze({
         acShadow:'#121e2a',acFrame:'#596a7a',acFace:'#293c4b',acVent:'#8c9aa0',acSill:'#a0a8a4',
         awningShadow:'#151d2a',awning:'#3a4658',awningStripe:'#8b6b78',awningEdge:'#6b7786',
         neonSignFrame:'#141c29'
+      },
+      station:{
+        roof:'#182d3a',roofLine:'#0e1e28',roofEdge:'#38545e',
+        siding:'#344a51',sidingLine:'#20353c',sidingHighlight:'#5a7075',
+        trim:'#425b63',brick:'#3d3130',brickLine:'#29302f',
+        glassDark:'#142a33',glassLit:'#a9c7b9',curtainDark:'#263d43',curtainLit:'#718f8b',
+        frame:'#243b43',door:'#203840',doorPanel:'#304e57',doorMat:'#594b3c',brass:'#d1ad70',
+        metal:'#425860',step:'#53696a',stepEdge:'#2e4248',unit:'#627a7d',unitDark:'#2c4147',
+        roofDetailShadow:'#14232c',roofDetailMetal:'#425860',roofDetailHighlight:'#82979a',
+        facadeDetailShadow:'#1d303a',facadeDetailMetal:'#60767a',facadeDetailHighlight:'#9ba8a0',
+        pilaster:'#718185',pilasterHighlight:'#9aa8a5',
+        canopyShadow:'#14232c',canopyMetal:'#425860',canopyHighlight:'#82979a',
+        canopyStripe:'#c9b17e',canopyGlassHighlight:'#9ac9c5',
+        clockShadow:'#14232c',clockMetal:'#425860',clockGlass:'#224452',
+        clockGlassHighlight:'#9ac9c5',clockGlow:'#f3c67a',
+        boardShadow:'#14232c',boardMetal:'#425860',boardGlass:'#224452',
+        boardGlassHighlight:'#9ac9c5',boardGlow:'#f3c67a',
+        plaqueEdge:'#526770',plaqueFill:'#10212a',plaqueText:'#d8e5dc'
       }
     },
     buildings: {
