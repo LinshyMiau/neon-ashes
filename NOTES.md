@@ -4,7 +4,7 @@
 
 ## Current status (31 December 2026)
 
-- Old building art cleanup steps 1 (kit) and 2 (closed houses) are merged. Step 3 (Kiosk and Market Hall) is implemented as a separate review PR; Steps 4–7 have not started.
+- Old building art cleanup steps 1 (kit), 2 (closed houses) and 3 (Kiosk and Market Hall) are merged. Step 4 (Station) is implemented as a separate review PR; Steps 5–7 have not started.
 - D-pad settings: 14px dead zone, 43px radius, 120ms first-step delay, 235ms repeat and 8px direction hysteresis. Hold, drag, release and pointer capture remain supported.
 - The demo currently has one playable district.
 
@@ -110,6 +110,7 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 
 - The building kit also serves the six named closed Floodline shells through explicit closed-building archetypes and recipe-selected dark palettes; stable building IDs choose repeatable roof-vent offsets. Their generated lot IDs, coordinates, south-facing doors and hidden labels remain unchanged.
 - North Power Kiosk and North Market Hall are specialized building-kit archetypes. Their shopfront and motel recipes define dark sealed glazing and fittings plus exactly one neon sign apiece; the kiosk keeps cyan OPEN, and the motel keeps magenta MOTEL. Recipe frontage data is rendered by the shared fittings part, not by per-building branches. Both lots retain their original IDs, footprints and south doors.
+- Old Station Office now resolves to the shared building kit through a dedicated station recipe. Its roof/wall details and canopy, clock, departure board and STATION plaque are recipe-driven; the existing 6×3 footprint, south door, room, encounter and loot data are unchanged.
 - `render-theme.js` is pure shared style data: its grouped `PALETTE` is the single source of truth for exterior, actors, interiors, screen and core app-shell colours; `MATERIALS` and `LIGHTING` provide reusable material and effect tokens. It must not access the DOM or canvas.
 - `render-theme-dom.js` is the explicit DOM adapter. `initializeGame()` calls `applyRenderTheme()` once to publish `PALETTE.chrome` as CSS custom properties; `styles.css` consumes these for its base shell variables. CSS-only shadows, alpha overlays and fine interaction-state details remain local to the stylesheet.
 - `draw-primitives.js` owns reusable canvas operations: pixel-snapped shapes/text plus gradients, radial light, glow and vignette helpers. Effects preserve canvas state with `save()`/`restore()`; `animationTime` is elapsed seconds advanced from the request-animation timestamp.

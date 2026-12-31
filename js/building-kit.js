@@ -302,6 +302,112 @@ function drawSteps(px,py,layout,cx,materials=DEFAULT_MATERIALS){
  }
 }
 
+function recipeFeatureBounds(feature,bounds){
+ return {
+  x:bounds.x+Math.round(feature.x*bounds.w),
+  y:bounds.y+Math.round(feature.y*bounds.h),
+  w:Math.max(2,Math.round(feature.w*bounds.w)),
+  h:Math.max(2,Math.round(feature.h*bounds.h))
+ };
+}
+
+function drawRecipeRoofDetails(features,px,py,width,materials){
+ const {streetscape:S}=materials;
+ const bounds={x:px+4,y:py-8,w:width-8,h:7};
+ for(const feature of features||[]){
+  const {x,y,w,h}=recipeFeatureBounds(feature,bounds);
+  switch(feature.kind){
+   case 'vent':
+    rect(x-1,y-1,w+2,h+2,S.roofDetailShadow);
+    rect(x,y,w,h,S.roofDetailMetal);
+    rect(x+1,y+1,Math.max(1,w-2),1,S.roofDetailHighlight);
+    for(let sx=x+2;sx<x+w-1;sx+=3)rect(sx,y+2,1,Math.max(1,h-3),S.roofDetailShadow);
+    break;
+   case 'duct':
+    rect(x,y,w,h,S.roofDetailMetal);
+    rect(x,y,w,1,S.roofDetailHighlight);
+    rect(x+w-2,y+1,2,Math.max(1,h-1),S.roofDetailShadow);
+    break;
+   case 'antenna':
+    rect(x,y,w,h,S.roofDetailShadow);
+    rect(x+Math.floor(w/2),y,Math.max(1,Math.floor(w/2)),h,S.roofDetailHighlight);
+    rect(x-3,y+Math.max(1,Math.floor(h/3)),w+6,1,S.roofDetailMetal);
+    break;
+   default: throw new RangeError('Unknown building-kit roof detail: '+String(feature.kind));
+  }
+ }
+}
+
+function drawRecipeWallDetails(features,px,py,layout,materials){
+ const {streetscape:S}=materials,wall=layout.parts.wall;
+ const bounds={x:px+wall.x,y:py+wall.top,w:wall.width,h:wall.height};
+ for(const feature of features||[]){
+  const {x,y,w,h}=recipeFeatureBounds(feature,bounds);
+  switch(feature.kind){
+   case 'pilaster':
+    rect(x-1,y,w+2,h,S.facadeDetailShadow);
+    rect(x,y,w,h,S.pilaster);
+    rect(x+1,y,Math.max(1,w-2),h,S.pilasterHighlight);
+    break;
+   case 'pipe':
+    rect(x-1,y,w+2,h,S.facadeDetailShadow);
+    rect(x,y,w,h,S.facadeDetailMetal);
+    rect(x+Math.floor(w/2),y,1,h,S.facadeDetailHighlight);
+    break;
+   default: throw new RangeError('Unknown building-kit wall detail: '+String(feature.kind));
+  }
+ }
+}
+
+function drawRecipeStationCanopy(canopy,px,py,width,S){
+ const overhang=canopy.overhang??4,top=py+canopy.y,canopyWidth=width+overhang*2,height=canopy.height;
+ const left=px-overhang;
+ rect(left-1,top-1,canopyWidth+2,height+2,S.canopyShadow);
+ rect(left,top,canopyWidth,height,S.canopyMetal);
+ rect(left+1,top+1,canopyWidth-2,1,S.canopyHighlight);
+ rect(left+1,top+height-2,canopyWidth-2,1,S.canopyStripe);
+ for(let stripe=left+6;stripe<left+canopyWidth-5;stripe+=14)rect(stripe,top+2,3,1,S.canopyGlassHighlight);
+ const supportTop=top+height,supportBottom=py+canopy.supportBottom,supportHeight=supportBottom-supportTop;
+ for(const x of [px+canopy.supportInset,px+width-canopy.supportInset-3]){
+  rect(x-1,supportTop-1,5,2,S.canopyShadow);
+  rect(x,supportTop,3,supportHeight,S.canopyMetal);
+  rect(x+1,supportTop,1,supportHeight,S.canopyHighlight);
+  rect(x-1,supportBottom,5,2,S.canopyShadow);
+ }
+}
+
+function drawRecipeStationClock(clock,px,py,S){
+ const x=px+clock.x,y=py+clock.y,w=clock.width,h=clock.height;
+ const cx=x+Math.floor(w/2),cy=y+Math.floor(h/2);
+ rect(x-1,y-1,w+2,h+2,S.clockShadow);
+ rect(x,y,w,h,S.clockMetal);
+ rect(x+1,y+1,w-2,h-2,S.clockGlass);
+ rect(cx,y+1,1,1,S.clockGlassHighlight);
+ rect(x+w-2,cy,1,1,S.clockGlassHighlight);
+ rect(cx,y+h-2,1,1,S.clockGlassHighlight);
+ rect(x+1,cy,1,1,S.clockGlassHighlight);
+ rect(cx,cy-2,1,3,S.clockGlow);
+ rect(cx,cy,3,1,S.clockGlow);
+}
+
+function drawRecipeDepartureBoard(board,px,py,S){
+ const x=px+board.x,y=py+board.y,w=board.width,h=board.height;
+ rect(x-1,y-1,w+2,h+2,S.boardShadow);
+ rect(x,y,w,h,S.boardMetal);
+ rect(x+1,y+1,w-2,h-2,S.boardGlass);
+ rect(x+2,y+3,w-4,1,S.boardGlassHighlight);
+ rect(x+2,y+5,w-4,1,S.boardGlow);
+ rect(x+2,y+7,w-4,1,S.boardGlassHighlight);
+}
+
+function drawRecipePlaque(plaque,px,py,width,building,S){
+ if(!plaque||building.showLabel===false||!building.exteriorLabel)return;
+ const plaqueWidth=Math.min(plaque.width,width-18),x=px+width/2-plaqueWidth/2,y=py+plaque.offsetY,height=plaque.height;
+ rect(x-1,y,plaqueWidth+2,height+1,S.plaqueEdge);
+ rect(x,y+1,plaqueWidth,height-1,S.plaqueFill);
+ text(building.exteriorLabel,px+width/2,y+height-1,S.plaqueText,5,'center');
+}
+
 function drawRecipeDisplayWindow(display,px,py,S){
  const x=px+display.x,y=py+display.y,w=display.width,h=display.height;
  rect(x-2,y-2,w+4,h+4,S.displayFrame);
@@ -353,8 +459,12 @@ function drawRecipeNeonSign(sign,px,py,S){
  [...sign.letters].forEach((letter,index)=>text(letter,x+width/2,y+7+index*6,tone,6,'center'));
 }
 
-function drawRecipeFrontage(px,py,frontage,materials){
+function drawRecipeFrontage(px,py,frontage,materials,layout,building){
  const {streetscape:S}=materials;
+ if(frontage.platformCanopy)drawRecipeStationCanopy(frontage.platformCanopy,px,py,layout.width,S);
+ if(frontage.stationClock)drawRecipeStationClock(frontage.stationClock,px,py,S);
+ if(frontage.departureBoard)drawRecipeDepartureBoard(frontage.departureBoard,px,py,S);
+ if(frontage.plaque)drawRecipePlaque(frontage.plaque,px,py,layout.width,building,S);
  if(frontage.awning)drawRecipeAwning(frontage.awning,px,py,S);
  if(frontage.displayWindow)drawRecipeDisplayWindow(frontage.displayWindow,px,py,S);
  if(frontage.airConditioner)drawRecipeAirConditioner(frontage.airConditioner,px,py,S);
@@ -365,14 +475,22 @@ function drawWindowsPart(px,py,lit,layout,recipe){
  const materials=materialsFor(recipe),{assemblies,y}=layout.parts.windows;
  for(const window of assemblies)drawWindow(px+window.originX,py+y,lit,window.width,materials);
 }
-function drawRoofPart(px,py,lit,layout,recipe){drawRoof(px,py,layout,materialsFor(recipe));}
-function drawWallPart(px,py,lit,layout,recipe){drawWall(px,py,layout,materialsFor(recipe));}
+function drawRoofPart(px,py,lit,layout,recipe){
+ const materials=materialsFor(recipe);
+ drawRoof(px,py,layout,materials);
+ drawRecipeRoofDetails(recipe?.roofDetails,px,py,layout.width,materials);
+}
+function drawWallPart(px,py,lit,layout,recipe){
+ const materials=materialsFor(recipe);
+ drawWall(px,py,layout,materials);
+ drawRecipeWallDetails(recipe?.wallDetails,px,py,layout,materials);
+}
 function drawDoorPart(px,py,lit,layout,recipe){
  drawDoor(px,py,layout,layout.doorCenterX,materialsFor(recipe),recipe?.sealed===true);
 }
-function drawFittingsPart(px,py,lit,layout,recipe){
+function drawFittingsPart(px,py,lit,layout,recipe,building){
  const materials=materialsFor(recipe);
- if(recipe?.frontage)drawRecipeFrontage(px,py,recipe.frontage,materials);
+ if(recipe?.frontage)drawRecipeFrontage(px,py,recipe.frontage,materials,layout,building);
  if(recipe?.fittings==='frontage')return;
  if(recipe?.fittings==='utility-only'||recipe?.fittings==='service-panel'){
   const {downpipes,compact}=layout.parts.fittings;
@@ -451,6 +569,28 @@ export const BUILDING_RECIPES=Object.freeze({
    awning:Object.freeze({x:18,y:29,width:44,height:4,stripeWidth:8}),
    airConditioner:Object.freeze({x:4,y:40,width:16,height:10,vents:4,ventSpacing:3})
   })
+ }),
+ station:Object.freeze({
+  id:'rail-station',
+  palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits.station}),
+  parts:STANDARD_PARTS,
+  fittings:'frontage',
+  layout:Object.freeze({windowY:15,maxWindowsPerSegment:1}),
+  roofDetails:Object.freeze([
+   Object.freeze({kind:'vent',x:0.12,y:0.08,w:0.2,h:0.78}),
+   Object.freeze({kind:'duct',x:0.42,y:0.22,w:0.31,h:0.52}),
+   Object.freeze({kind:'antenna',x:0.84,y:0.02,w:0.05,h:0.94})
+  ]),
+  wallDetails:Object.freeze([
+   Object.freeze({kind:'pilaster',x:0.035,y:0.08,w:0.045,h:0.84}),
+   Object.freeze({kind:'pipe',x:0.91,y:0.12,w:0.035,h:0.76})
+  ]),
+  frontage:Object.freeze({
+   platformCanopy:Object.freeze({overhang:4,y:8,height:4,supportInset:7,supportBottom:44}),
+   stationClock:Object.freeze({x:45,y:16,width:10,height:8}),
+   departureBoard:Object.freeze({x:70,y:29,width:12,height:10}),
+   plaque:Object.freeze({width:54,height:7,offsetY:-9})
+  })
  })
 });
 
@@ -461,14 +601,14 @@ export function drawBuildingKit(px,py,building,recipe){
  if(!recipe||!Array.isArray(recipe.parts))throw new TypeError('Building-kit recipe must define ordered parts.');
  const doorColumn=building.door.threshold.x-building.x;
  const variant=seededVariant(building,recipe);
- const layout=createTerraceHouseLayout(building.w*T,building.h*T,doorColumn,variant,{mode:'building-kit'});
+ const layout=createTerraceHouseLayout(building.w*T,building.h*T,doorColumn,variant,{...(recipe.layout||{}),mode:'building-kit'});
  const lit=building.access!=='sealed';
  ctx.save();
  try{
   for(const partName of recipe.parts){
    const drawPart=BUILDING_KIT_PARTS[partName];
    if(typeof drawPart!=='function')throw new Error('Unknown building-kit part: '+partName);
-   drawPart(px,py,lit,layout,recipe);
+   drawPart(px,py,lit,layout,recipe,building);
   }
  }finally{
   ctx.restore();
