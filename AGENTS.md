@@ -14,7 +14,6 @@ Use these proven paths before spending time on speculative workarounds. Local sa
 | GitHub Actions `validate` is needed while Vercel is unavailable | Query `fetch_commit_workflow_runs` for the exact SHA with event `pull_request`, then inspect with `fetch_workflow_run_jobs`. | Treat the `validate` job independently from failing/pending Vercel status contexts. Record the exact SHA and run URL; never reuse an older head's pass. |
 | Many files need changing on an active PR | Create complete blobs in parallel, one tree based on the current head tree, one commit with current head as parent, then update the branch once using an expected-SHA guard. | Avoid sequential per-file `update_file` calls when deployments matter: each produces another commit and may trigger another preview. Recheck PR head; if it moved, refetch and rebuild. |
 
-
 ## Tool access: GitHub, Vercel and screenshots
 
 Use the connected GitHub and Vercel tools directly when they are available. Do not assume repository, preview or screenshot access is unavailable just because it is not exposed as a normal shell command.
