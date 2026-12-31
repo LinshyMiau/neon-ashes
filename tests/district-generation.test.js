@@ -23,11 +23,11 @@ function plan(){
    {x:2,y:8},{x:2,y:9},{x:2,y:10},{x:2,y:11},{x:2,y:12},{x:2,y:13}
   ]}],
   buildingLots:[
-   {id:'north-west',x:4,y:3,w:4,h:3,archetypes:['civic-office','medical-clinic'],doorSides:['north','south']},
-   {id:'mid-west',x:4,y:8,w:4,h:3,archetypes:['residential-block','records-annex'],doorSides:['north','south'],chance:0.85},
-   {id:'south-west',x:4,y:12,w:4,h:2,archetypes:['residential-block','records-annex'],doorSides:['north'],chance:0.6},
+   {id:'north-west',x:4,y:3,w:4,h:3,archetypes:['kit-civic-office','medical-clinic'],doorSides:['north','south']},
+   {id:'mid-west',x:4,y:8,w:4,h:3,archetypes:['kit-residential-block','records-annex'],doorSides:['north','south'],chance:0.85},
+   {id:'south-west',x:4,y:12,w:4,h:2,archetypes:['kit-residential-block','records-annex'],doorSides:['north'],chance:0.6},
    {id:'north-east',x:12,y:3,w:4,h:3,archetypes:['medical-clinic','records-annex'],doorSides:['north','south']},
-   {id:'mid-east',x:12,y:8,w:4,h:3,archetypes:['civic-office','residential-block'],doorSides:['north','south']}
+   {id:'mid-east',x:12,y:8,w:4,h:3,archetypes:['kit-civic-office','kit-residential-block'],doorSides:['north','south']}
   ],
   propZones:[
    {id:'west-yard',x:1,y:3,w:3,h:10,count:7,kinds:['planter','crate','litSign'],minSpacing:1},
@@ -159,7 +159,7 @@ test('a south-facing entrance may use a protected street tile as its outside app
   protectedRoutes:[{id:'frontage-walkway',points:[{x:6,y:12}]}],
   buildingLots:[{
    id:'south-frontage',x:4,y:8,w:4,h:3,
-   archetypes:['civic-office'],doorSides:['south']
+   archetypes:['kit-civic-office'],doorSides:['south']
   }],
   propZones:[]
  };

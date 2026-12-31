@@ -473,4 +473,15 @@
 - Service-worker cache advanced to neon-ashes-v48; no new runtime modules were added.
 - Validation: npm test passed 138/138; npm run validate:assets passed (39 imported modules/runtime assets against 43 offline precache entries). Browser coverage checks archive kit details, illuminated windows, plaque and south door; gameplay coverage enters from the south, collects room3 and exits at the south outside spawn.
 - Captured portrait screenshots at 412×892 CSS pixels / 2× for Kira positions (34,32) and (31,32); inspected both full views and an Archive detail crop against docs/reference.png. Mobile Brave/touch review remains for the Gamemaker.
-- Archive remains unmerged pending the Gamemaker's review; Step 7 has not started.
+- PR #83 merged into main after the Gamemaker's approval; its Archive kit and south-door gameplay flow are live. Step 7 follows in the next entry.
+
+## 31 December 2026 — Art cleanup step 7: legacy shell removal
+- Removed the style-only legacy archetype map and fallback. Every building must declare a kit-backed archetype, an explicit kit recipe and a south-facing entrance; district-generation validation no longer accepts style-only building records.
+- Converted the last generated civic-office and residential-block lot choices to explicit kit-backed archetypes and added corresponding shared recipes. Seeded lot choices, placement and stable IDs are retained.
+- Removed the generic shell drawing branch, roof/facade feature interpreter, standalone saddle-roof painter and obsolete station/shop frontage drawing helpers. The existing Kiosk, Market Hall, Station, Clinic and Archive details remain data-driven in shared kit recipes.
+- Kept the approved terrace-house compositor and its approved 5×4 pixel-baseline tests. Floodline's sole streetscape facade now requires copyOf to reference an authored building in the same district; the schema and renderer reject standalone facades.
+- Removed unused generic-shell and standalone-roof palette groups, updated the scene inspector to offer kit-backed archetypes only, and advanced the offline cache to neon-ashes-v49. No new runtime modules were added.
+- Added regression coverage that all compiled district buildings resolve to complete kit recipes; scene-inspector archetype options are kit-backed; street facades are copy-only; and all generated civic/residential choices remain valid.
+- Validation: npm test passed 137/137; npm run validate:assets passed (39 imported module files/runtime assets against 43 offline precache entries).
+- Captured portrait screenshots at 412×892 CSS pixels / 2× for Kira positions (7,33), (22,22) and (29,35); inspected all three full views and a close-up comparison of the terrace-house twin against docs/reference.png. Mobile Brave/touch review remains for the Gamemaker.
+- Step 7 is submitted as a separate review PR and remains unmerged pending the Gamemaker's approval.

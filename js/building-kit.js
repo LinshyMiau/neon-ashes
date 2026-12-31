@@ -582,6 +582,30 @@ export const BUILDING_RECIPES=Object.freeze({
   palette:DEFAULT_MATERIALS,
   parts:STANDARD_PARTS
  }),
+ civicOffice:Object.freeze({
+  id:'civic-office',
+  palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits.station}),
+  parts:STANDARD_PARTS,
+  fittings:'utility-only',
+  sealed:true,
+  roofDetails:Object.freeze([
+   Object.freeze({kind:'vent',x:0.12,y:0.08,w:0.2,h:0.78}),
+   Object.freeze({kind:'duct',x:0.42,y:0.22,w:0.31,h:0.52}),
+   Object.freeze({kind:'antenna',x:0.84,y:0.02,w:0.05,h:0.94})
+  ]),
+  wallDetails:Object.freeze([
+   Object.freeze({kind:'pilaster',x:0.035,y:0.08,w:0.045,h:0.84}),
+   Object.freeze({kind:'pipe',x:0.91,y:0.12,w:0.035,h:0.76})
+  ])
+ }),
+ residentialBlock:Object.freeze({
+  id:'residential-block',
+  palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits.residential}),
+  parts:STANDARD_PARTS,
+  fittings:'utility-only',
+  sealed:true,
+  variants:Object.freeze(['vent-east','vent-west'])
+ }),
  closedResidential:closedRecipe('closed-residential','residential'),
  closedWorkshop:Object.freeze({...closedRecipe('closed-workshop','workshop'),fittings:'service-panel'}),
  closedSubstation:Object.freeze({...closedRecipe('closed-substation','substation'),fittings:'service-panel'}),

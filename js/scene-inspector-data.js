@@ -1,6 +1,15 @@
 import {BUILDING_ARCHETYPE_IDS,BUILDING_ARCHETYPES} from './environment-archetypes.js';
 import {generateDistrictLayout} from './district-generation.js';
 
+export const SCENE_INSPECTOR_BUILDING_ARCHETYPES=Object.freeze(
+ BUILDING_ARCHETYPE_IDS.filter(id=>
+  BUILDING_ARCHETYPES[id]?.form==='building-kit'&&!!BUILDING_ARCHETYPES[id]?.kitRecipe
+ )
+);
+if(SCENE_INSPECTOR_BUILDING_ARCHETYPES.length!==BUILDING_ARCHETYPE_IDS.length){
+ throw new RangeError('Every scene-inspector building option must resolve to a building-kit recipe.');
+}
+
 function freeze(value){
  if(!value||typeof value!=='object'||Object.isFrozen(value))return value;
  Object.values(value).forEach(freeze);
@@ -61,7 +70,7 @@ rows.forEach((y,row)=>columns.forEach((x,column)=>{
  lots.push({
   id:group+'-'+['near','mid','far','edge'][column%4]+'-'+['north','upper','lower','south'][row],
   x,y,w:4,h:3,
-  archetypes:BUILDING_ARCHETYPE_IDS,
+  archetypes:SCENE_INSPECTOR_BUILDING_ARCHETYPES,
   doorSides:['north','south'],
   label:'BLOCK '+String(lots.length+1).padStart(2,'0')
  });
@@ -88,7 +97,7 @@ export function createSceneInspectorLayout(options={}){
  const archetype=options.archetype??'all';
  const archetypes=archetype==='all'
   ?BUILDING_ARCHETYPE_IDS
-  :Object.prototype.hasOwnProperty.call(BUILDING_ARCHETYPES,archetype)?[archetype]:null;
+  :SCENE_INSPECTOR_BUILDING_ARCHETYPES.includes(archetype)?[archetype]:null;
  if(!archetypes)throw new RangeError('Unknown inspector building archetype: '+String(archetype));
 
  const buildingLots=SCENE_INSPECTOR_BUILDING_LOTS.map(lot=>({

@@ -5,14 +5,11 @@ import {drawTerraceHouse} from './draw-house.js';
 import {drawBuildingKit,BUILDING_RECIPES} from './building-kit.js';
 import {PALETTE,paletteColor} from './render-theme.js';
 import {drawMaterialSurface} from './draw-textures.js';
-import {createBuildingPresentation,validateBuildingArchitecture,PROP_ARCHETYPES,PROP_KINDS} from './environment-archetypes.js';
+import {resolveBuildingArchetype,validateBuildingArchitecture,PROP_ARCHETYPES,PROP_KINDS} from './environment-archetypes.js';
 
-const E = PALETTE.exterior;
-const G = E.ground;
-const B = E.buildings;
-const P = E.props;
-const S = E.streetscape;
-const A = B.architecture;
+const G = PALETTE.exterior.ground;
+const P = PALETTE.exterior.props;
+const S = PALETTE.exterior.streetscape;
 
 export {PROP_KINDS};
 
@@ -49,7 +46,7 @@ export function drawRain(options = {}) {
  const seedValue=Math.trunc(seed);
  ctx.save();
  ctx.globalAlpha*=Math.max(0,Math.min(1,opacity));
- ctx.strokeStyle=options.color||E.rain;
+ ctx.strokeStyle=options.color||PALETTE.exterior.rain;
  ctx.lineWidth=strokeWidth;
  ctx.lineCap='butt';
  ctx.beginPath();
@@ -145,105 +142,12 @@ function drawStreetSidewalk(sidewalk){
  rect(x+4,curbY,w-8,1,S.curb);
 }
 
-function drawStreetFacadeWindow(x,y,style,accent){
- rect(x-1,y-1,12,9,B.windowFrame);
- rect(x,y,10,7,accent||style.window);
- rect(x+4,y,1,7,B.windowMullion);
- rect(x,y+3,10,1,B.windowCrossbar);
- rect(x-1,y+8,12,1,B.windowSill);
- rect(x+2,y+1,2,1,B.windowGlint);
-}
-
 function drawNeonSign({x,y,letters,color}){
  const tone=paletteColor(color,S.lampWarm),nx=x*T+3,nh=letters.length*6+3,ny=y*T-nh;
  glowRect(nx,ny,9,nh,tone,10,0.35);
- rect(nx,ny,9,nh,S.facadeShadow);
+ rect(nx,ny,9,nh,S.streetSignShadow);
  rect(nx,ny,1,nh,tone);rect(nx+8,ny,1,nh,tone);
  [...letters].forEach((letter,i)=>text(letter,nx+4.5,ny+7+i*6,tone,6,'center'));
-}
-
-function drawStorefrontNeonSign(sign,px,py){
- const tone=paletteColor(sign.color,S.lampWarm),x=px+sign.x,y=py+sign.y;
- if(sign.orientation==='horizontal'){
-  const width=sign.width||sign.letters.length*6+8,height=10;
-  glowRect(x+1,y+1,width-2,height-2,tone,9,0.32);
-  rect(x,y,width,height,B.facadeShadow);
-  rect(x,y,width,1,tone);rect(x,y+height-1,width,1,tone);
-  rect(x,y,1,height,tone);rect(x+width-1,y,1,height,tone);
-  text(sign.letters,x+width/2,y+height-2,tone,6,'center');
-  return;
- }
- const width=9,height=sign.letters.length*6+3;
- glowRect(x+1,y+1,width-2,height-2,tone,9,0.32);
- rect(x,y,width,height,B.facadeShadow);
- rect(x,y,width,1,tone);rect(x,y+height-1,width,1,tone);
- rect(x,y,1,height,tone);rect(x+width-1,y,1,height,tone);
- [...sign.letters].forEach((letter,index)=>text(letter,x+width/2,y+7+index*6,tone,6,'center'));
-}
-
-function drawStationPlatformCanopy(canopy,px,py,bw){
- const overhang=canopy.overhang??4,top=py+canopy.y,width=bw+overhang*2,height=canopy.height;
- const left=px-overhang;
- rect(left-1,top-1,width+2,height+2,A.shadow);
- rect(left,top,width,height,A.metal);
- rect(left+1,top+1,width-2,1,A.highlight);
- rect(left+1,top+height-2,width-2,1,A.awningStripe);
- for(let stripe=left+6;stripe<left+width-5;stripe+=14)rect(stripe,top+2,3,1,A.glassHighlight);
- const supportTop=top+height,supportBottom=py+canopy.supportBottom,supportHeight=supportBottom-supportTop;
- for(const x of [px+canopy.supportInset,px+bw-canopy.supportInset-3]){
-  rect(x-1,supportTop-1,5,2,A.shadow);
-  rect(x,supportTop,3,supportHeight,A.metal);
-  rect(x+1,supportTop,1,supportHeight,A.highlight);
-  rect(x-1,supportBottom,5,2,A.shadow);
- }
-}
-
-function drawStationClock(clock,px,py){
- const x=px+clock.x,y=py+clock.y,w=clock.width,h=clock.height;
- const cx=x+Math.floor(w/2),cy=y+Math.floor(h/2);
- rect(x-1,y-1,w+2,h+2,A.shadow);
- rect(x,y,w,h,A.metal);
- rect(x+1,y+1,w-2,h-2,A.glass);
- rect(cx,y+1,1,1,A.glassHighlight);
- rect(x+w-2,cy,1,1,A.glassHighlight);
- rect(cx,y+h-2,1,1,A.glassHighlight);
- rect(x+1,cy,1,1,A.glassHighlight);
- rect(cx,cy-2,1,3,A.lampGlow);
- rect(cx,cy,3,1,A.lampGlow);
-}
-
-function drawStationDepartureBoard(board,px,py){
- const x=px+board.x,y=py+board.y,w=board.width,h=board.height;
- rect(x-1,y-1,w+2,h+2,A.shadow);
- rect(x,y,w,h,A.metal);
- rect(x+1,y+1,w-2,h-2,A.glass);
- rect(x+2,y+3,w-4,1,A.glassHighlight);
- rect(x+2,y+5,w-4,1,A.lampGlow);
- rect(x+2,y+7,w-4,1,A.glassHighlight);
-}
-
-function drawStorefrontDetails(frontage,px,py,bw,buildingLit,style){
- if(frontage.platformCanopy)drawStationPlatformCanopy(frontage.platformCanopy,px,py,bw);
- if(frontage.stationClock)drawStationClock(frontage.stationClock,px,py);
- if(frontage.departureBoard)drawStationDepartureBoard(frontage.departureBoard,px,py);
- if(frontage.displayWindow){
-  const {x,y,w,h}=frontage.displayWindow,fill=buildingLit?style.window:B.unlitWindow;
-  rect(px+x-2,py+y-2,w+4,h+4,B.windowFrame);
-  rect(px+x,py+y,w,h,fill);
-  rect(px+x+Math.floor(w/2),py+y,1,h,B.windowMullion);
-  rect(px+x,py+y+Math.floor(h/2),w,1,B.windowCrossbar);
-  rect(px+x-2,py+y+h+1,w+4,2,B.windowSill);
- }
- if(frontage.acUnit){
-  const unit=frontage.acUnit,x=px+unit.x,y=py+unit.y,w=unit.w||16,h=unit.h||10;
-  rect(x-1,y-1,w+2,h+2,B.facadeShadow);
-  rect(x,y,w,h,B.metal);
-  rect(x+1,y+1,w-2,h-2,B.windowFrame);
-  for(let vent=0;vent<4;vent++)rect(x+3+vent*3,y+2,1,h-4,B.metal);
-  rect(x+2,y+h-2,w-4,1,B.windowSill);
-  rect(x+w-4,y+h,2,4,B.metal);
- }
- (frontage.neonSigns||[]).forEach(sign=>drawStorefrontNeonSign(sign,px,py));
 }
 
 function drawLawn(lawn){
@@ -262,47 +166,16 @@ function drawLawn(lawn){
 }
 
 function drawStreetFacade(facade,district){
- // A twin reuses an authored house drawing, shifted sideways; it stays decorative.
- const source=facade.copyOf===undefined?null:district.buildings.find(b=>b.id===facade.copyOf);
- if(source){
-  const shift=point=>({...point,x:point.x-source.x+facade.x}),door=source.door;
-  drawBuilding({...source,x:facade.x,y:facade.y,door:{...door,threshold:shift(door.threshold),outsideSpawn:shift(door.outsideSpawn)}},{lit:false});
-  return;
+ if(!Number.isSafeInteger(facade.copyOf)){
+  throw new TypeError('Street-scene facades must reference an authored building with copyOf.');
  }
- const style=B.styles[facade.style];
- if(!style)throw new RangeError('Unknown streetscape facade style: '+String(facade.style));
- const x=facade.x*T,y=facade.y*T,w=facade.w*T,h=facade.h*T;
- const wallTop=y+h-18,wallBottom=y+h-4;
- const centerX=x+w/2+(Number(facade.doorOffset)||0);
- const accent=paletteColor(facade.accent,style.window);
- // Compact footprint shadow; the roof itself is a plain two-plane saddle.
- poly([[x+3,y+8],[x+w-5,y+8],[x+w+2,wallBottom+3],[x+6,wallBottom+3],[x+1,wallBottom-2]],S.facadeShadow);
- drawSaddleRoof(x+6,y+7,w-12,y+15,wallTop-2,{ventX:x+w-23});
- rect(x+7,wallTop,w-14,wallBottom-wallTop,style.wall);
- drawMaterialSurface(x+7,wallTop,w-14,wallBottom-wallTop,{
-  material:facade.material||'facade',
-  seed:facade.seed??materialSeed(facade.x,facade.y,facade.w),
-  wetness:facade.wetness??0,opacity:facade.textureOpacity??0.44
- });
- rect(x+7,wallTop,w-14,1,A.highlight);
- rect(x+8,wallBottom-5,w-16,3,S.facadeFoundation);
- const wearOffset=10+((facade.x*5+facade.y*3)%Math.max(1,Math.floor(w-30)));
- rect(x+wearOffset,wallBottom-4,4,1,S.facadeGrime);
- rect(x+w-16,wallBottom-5,3,2,S.facadeWear);
- rect(x+7,wallBottom-2,w-14,2,B.darkTrim);
- const signX=x+10,signY=wallTop+1;
- rect(signX-1,signY-1,10,4,S.facadeShadow);
- rect(signX,signY,8,2,S.facadeSign);
- glowRect(signX+3,signY,3,1,accent,6,0.22);
- rect(signX+1,signY,6,1,accent);
- drawStreetFacadeWindow(x+9,wallTop+4,style,accent);
- drawStreetFacadeWindow(x+w-21,wallTop+4,style,accent);
- const doorX=Math.max(x+15,Math.min(x+w-15,centerX));
- rect(doorX-6,wallTop+1,12,wallBottom-wallTop-1,B.doorFrame);
- rect(doorX-4,wallTop+3,8,wallBottom-wallTop-4,B.doorInset);
- rect(doorX+2,wallTop+7,1,2,B.doorLight);
- rect(doorX-7,wallBottom,14,2,A.highlight);
- rect(x+w-5,wallTop+2,2,wallBottom-wallTop-4,A.pipe);
+ const source=district.buildings.find(building=>building.id===facade.copyOf);
+ if(!source)throw new RangeError('Street-scene facade "'+String(facade.id)+'" references missing building "'+facade.copyOf+'".');
+ const shift=point=>({...point,x:point.x-source.x+facade.x}),door=source.door;
+ drawBuilding({
+  ...source,x:facade.x,y:facade.y,
+  door:{...door,threshold:shift(door.threshold),outsideSpawn:shift(door.outsideSpawn)}
+ },{lit:false});
 }
 
 function drawStreetCrossing(crossing){
@@ -450,229 +323,28 @@ export function drawStreetComposition(district=getCurrentDistrict()){
  };
 }
 
-function featureBounds(feature,bounds){
- return {
-  x:Math.round(bounds.x+feature.x*bounds.w),
-  y:Math.round(bounds.y+feature.y*bounds.h),
-  w:Math.max(2,Math.round(feature.w*bounds.w)),
-  h:Math.max(2,Math.round(feature.h*bounds.h))
- };
+export function resolveBuildingKitRecipe(building){
+ const archetype=resolveBuildingArchetype(building);
+ const recipe=BUILDING_RECIPES[archetype.kitRecipe];
+ if(!recipe||!Array.isArray(recipe.parts)){
+  throw new RangeError('Building archetype "'+archetype.id+'" references an unknown kit recipe "'+archetype.kitRecipe+'".');
+ }
+ return {archetype,recipe};
 }
 
-function drawRoofFeature(feature,bounds){
- const {x,y,w,h}=featureBounds(feature,bounds);
- switch(feature.kind){
-  case 'vent':
-   rect(x-1,y-1,w+2,h+2,A.shadow);
-   rect(x,y,w,h,A.metal);
-   rect(x+1,y+1,Math.max(1,w-2),1,A.highlight);
-   for(let sx=x+2;sx<x+w-1;sx+=3)rect(sx,y+2,1,Math.max(1,h-3),A.shadow);
-   break;
-  case 'duct':
-   rect(x,y,w,h,A.metal);
-   rect(x,y,w,1,A.highlight);
-   rect(x+w-2,y+1,2,Math.max(1,h-1),A.shadow);
-   break;
-  case 'antenna':
-   rect(x,y,w,h,A.shadow);
-   rect(x+Math.floor(w/2),y,Math.max(1,Math.floor(w/2)),h,A.highlight);
-   rect(x-3,y+Math.max(1,Math.floor(h/3)),w+6,1,A.metal);
-   break;
-  case 'skylight':
-   rect(x-1,y-1,w+2,h+2,A.shadow);
-   rect(x,y,w,h,A.glass);
-   rect(x+1,y+1,Math.max(1,w-2),1,A.glassHighlight);
-   break;
-  case 'dish':
-   rect(x+Math.floor(w/2),y+Math.floor(h/2),2,Math.max(1,Math.floor(h/2)),A.metal);
-   rect(x,y+1,w,Math.max(2,Math.floor(h/2)),A.shadow);
-   rect(x+1,y,w-2,Math.max(1,Math.floor(h/2)-1),A.highlight);
-   break;
-  case 'tank':
-   rect(x-1,y,w+2,h,A.shadow);
-   rect(x,y,w,h-1,A.metal);
-   rect(x+1,y+1,Math.max(1,w-2),1,A.highlight);
-   rect(x,y+h-2,w,1,A.shadow);
-   break;
-  case 'solar':
-   rect(x-1,y-1,w+2,h+2,A.shadow);
-   rect(x,y,w,h,A.solar);
-   for(let sx=x+Math.max(3,Math.floor(w/3));sx<x+w;sx+=Math.max(3,Math.floor(w/3)))rect(sx,y,1,h,A.glassHighlight);
-   rect(x,y+Math.floor(h/2),w,1,A.glassHighlight);
-   break;
-  default: throw new RangeError('Unknown roof feature: '+String(feature.kind));
- }
-}
-
-function drawFacadeFeature(feature,bounds){
- const {x,y,w,h}=featureBounds(feature,bounds);
- switch(feature.kind){
-  case 'pilaster':
-   rect(x,y,w,h,A.pilasterShadow);
-   rect(x+1,y,w,h,A.pilaster);
-   rect(x+1,y,1,h,A.pilasterHighlight);
-   break;
-  case 'pipe':
-   rect(x,y,w,h,A.pipeShadow);
-   rect(x+Math.max(1,Math.floor(w/2)),y,1,h,A.pipe);
-   for(let py=y+4;py<y+h;py+=12)rect(x-1,py,w+2,1,A.pipeHighlight);
-   break;
-  case 'awning':
-   rect(x-1,y-1,w+2,h+2,A.awningShadow);
-   rect(x,y,w,h,A.awning);
-   for(let sx=x+3;sx<x+w-1;sx+=6)rect(sx,y,2,h,A.awningStripe);
-   break;
-  case 'balcony':
-   rect(x-1,y+h-2,w+2,3,A.balconyShadow);
-   rect(x,y+h-3,w,1,A.balconyRail);
-   rect(x,y+h-1,w,1,A.balconyHighlight);
-   for(let sx=x+3;sx<x+w;sx+=5)rect(sx,y+h-3,1,3,A.balconyRail);
-   break;
-  case 'lamp':
-   rect(x,y,w,h,A.lampHousing);
-   rect(x+1,y+1,Math.max(1,w-2),Math.max(1,h-2),A.lampGlow);
-   glowRect(x+Math.floor(w/2),y+h,2,2,A.lampGlow,3,0.28);
-   break;
-  default: throw new RangeError('Unknown facade feature: '+String(feature.kind));
- }
-}
-
-
-
-export function drawSaddleRoof(left,top,width,ridgeY,frontY,options={}){
- const x=Number(left),y=Number(top),w=Number(width),ridge=Number(ridgeY),front=Number(frontY);
- if(![x,y,w,ridge,front].every(Number.isFinite)||w<24||ridge<=y||front<=ridge){
-  throw new RangeError('Saddle roof requires finite bounds, width >= 24 and top < ridge < front eave.');
- }
- const alpha=Number(options.alpha??1);
- const requestedVentX=Number(options.ventX??(x+w*0.68));
- if(!Number.isFinite(alpha)||!Number.isFinite(requestedVentX))throw new TypeError('Saddle roof options must be finite.');
- const colors=S.houseRoof,right=x+w,ventX=Math.max(x+3,Math.min(right-12,requestedVentX));
- ctx.save();
- try{
-  ctx.globalAlpha*=Math.max(0,Math.min(1,alpha));
-  // Two continuous planes meet on one horizontal ridge. The rear plane is
-  // deliberately short; the visible front pitch is broad but not steep.
-  poly([[x-2,y-1],[right+2,y-1],[right+3,front+2],[x-3,front+2]],colors.shadow);
-  poly([[x,y],[right,y],[right,ridge],[x,ridge]],colors.rear);
-  poly([[x,ridge],[right,ridge],[right+2,front],[x-2,front]],colors.front);
-  rect(x,ridge-1,w,2,colors.ridge);
-
-  const depth=front-ridge;
-  const courseCount=Math.max(2,Math.floor(depth/6));
-  for(let row=1;row<courseCount;row++){
-   const lineY=Math.round(ridge+depth*row/courseCount);
-   const stagger=row%2?0:7;
-   for(let sx=Math.round(x+5+stagger);sx<right-5;sx+=18){
-    const length=Math.min(12,right-5-sx);
-    if(length>2)rect(sx,lineY,length,1,row%3===0?colors.courseWear:colors.course);
-   }
-  }
-
-  if(options.vent!==false){
-   const ventY=Math.round(ridge+depth*0.56);
-   rect(ventX-1,ventY-1,12,7,colors.ventShadow);
-   rect(ventX,ventY,10,5,colors.ventFace);
-   rect(ventX+1,ventY+1,8,1,colors.ventLip);
-   rect(ventX+1,ventY+3,8,1,colors.ventSlat);
-  }
- }finally{ctx.restore();}
- return Object.freeze({rearDepth:ridge-y,frontDepth:front-ridge});
-}
-
-export function drawBuilding(b,options={}){
- const {x,y,w,h}=b,px=x*T,py=y*T,bw=w*T,bh=h*T;
- const {archetype,windowLights}=createBuildingPresentation(b);
- const style=B.styles[archetype.style];
- if(!style)throw new RangeError('Unknown building palette style: '+String(archetype.style));
- validateBuildingArchitecture(b);
- if(archetype.form==='building-kit'){
-  const recipe=BUILDING_RECIPES[archetype.kitRecipe];
-  if(!recipe)throw new RangeError('Unknown building-kit recipe: '+String(archetype.kitRecipe));
-  drawBuildingKit(px,py,b,recipe);
-  return;
- }
+export function drawBuilding(building,options={}){
+ const {archetype,recipe}=resolveBuildingKitRecipe(building);
+ validateBuildingArchitecture(building);
+ const {x,y,w,h}=building,px=x*T,py=y*T;
  if(archetype.form==='street-house'){
-  const doorColumn=b.door.threshold.x-b.x;
-  drawTerraceHouse(px,py,options.lit??b.access!=='sealed',bw,bh,doorColumn,b.houseVariant);
+  drawTerraceHouse(px,py,options.lit??building.access!=='sealed',w*T,h*T,
+   building.door.threshold.x-building.x,building.houseVariant);
   return;
  }
- const threshold=b.door.threshold;
- const doorX=threshold.x*T+T/2;
- const northEntry=threshold.y<b.y;
- rect(px-3,py+7,bw+6,bh+5,B.shadow);
- rect(px-1,py+5,bw+2,bh-2,B.inset);
- rect(px,py+9,bw,bh-11,style.wall);
- rect(px+3,py+12,bw-6,bh-16,B.innerWall);
- drawMaterialSurface(px+3,py+12,bw-6,bh-16,{
-  material:b.material||'facade',
-  seed:b.textureSeed??materialSeed(x,y,w*31+h),
-  wetness:b.wetness??0,opacity:b.textureOpacity??0.42
- });
- rect(px-2,py+5,bw+4,5,B.roofEdge);
- rect(px+1,py+3,bw-2,3,style.roof);
- rect(px+5,py+1,bw-10,3,B.roofHighlight);
- rect(px+8,py+7,bw-16,2,B.darkTrim);
- rect(px+8,py+bh-5,bw-16,2,B.trim);
-
- // Each archetype supplies roof hardware and facade treatment as compact visual recipes.
- const roofBounds={x:px+5,y:py+2,w:bw-10,h:7};
- archetype.roof.forEach(feature=>drawRoofFeature(feature,roofBounds));
- const facadeBounds={x:px+4,y:py+11,w:bw-8,h:bh-20};
- archetype.facade.forEach(feature=>drawFacadeFeature(feature,facadeBounds));
-
- const windowY=archetype.frontage?.windowY!==undefined
-  ?py+archetype.frontage.windowY
-  :(northEntry?py+bh-15:py+15);
- const columns=archetype.windows.columns;
- const usableWidth=bw-18;
- for(let index=0;index<columns;index++){
-  const center=px+9+(index+1)*usableWidth/(columns+1);
-  const windowWidth=archetype.windows.width;
-  const windowHeight=archetype.windows.height;
-  const wx=Math.round(center-(windowWidth+4)/2);
-  if(Math.abs((wx+(windowWidth+4)/2)-doorX)<10)continue;
-  rect(wx-2,windowY-2,windowWidth+4,windowHeight+5,B.windowFrame);
-  rect(wx,windowY,windowWidth,windowHeight,windowLights[index]?style.window:B.unlitWindow);
-  rect(wx+Math.floor(windowWidth/2),windowY,1,windowHeight,B.windowMullion);
-  rect(wx,windowY+Math.floor(windowHeight/2),windowWidth,1,B.windowCrossbar);
-  rect(wx-2,windowY+windowHeight+1,windowWidth+4,2,B.windowSill);
-  if(windowLights[index])rect(wx+2,windowY+2,2,1,B.windowGlint);
+ if(archetype.form!=='building-kit'){
+  throw new RangeError('Unsupported building form "'+String(archetype.form)+'".');
  }
-
- const doorY=northEntry?py+10:py+bh-23;
- rect(doorX-8,doorY,16,24,B.doorFrame);
- rect(doorX-6,doorY+2,12,22,B.doorBase);
- rect(doorX-4,doorY+3,8,19,B.doorInset);
- if(b.access==='sealed'){
-  // Exterior shells are intentionally non-enterable; show a barred shutter, not a lit door.
-  rect(doorX-6,doorY+7,12,2,B.windowSill);
-  rect(doorX-6,doorY+15,12,2,B.windowSill);
-  rect(doorX-1,doorY+10,2,4,B.doorFrame);
- }else{
-  rect(doorX+2,doorY+12,1,2,B.doorLight);
-  rect(doorX-10,doorY+22,20,3,B.threshold);
- }
- const stepY=northEntry?py-2:py+bh-2;
- rect(doorX-10,stepY,20,4,b.access==='sealed'?B.stepShadow:B.step);
- rect(doorX-7,stepY+1,14,2,B.stepShadow);
-
- if(b.showLabel!==false&&b.exteriorLabel&&archetype.sign){
-  const signWidth=Math.min(archetype.sign.width,bw-18);
-  const signX=px+bw/2-signWidth/2,signY=py-9;
-  rect(signX-1,signY,signWidth+2,archetype.sign.height+1,B.architecture.signEdge);
-  rect(signX,signY+1,signWidth,archetype.sign.height-1,B.sign);
-  if(archetype.sign.kind==='lightbox'){
-   rect(signX+2,signY,signWidth-4,1,B.architecture.signGlow);
-   glowRect(signX+2,signY,signWidth-4,1,B.architecture.signGlow,4,0.22);
-  }
-  text(b.exteriorLabel,px+bw/2,signY+archetype.sign.height-1,B.signText,5,'center');
- }
- rect(px+9,py+7,11,2,B.facadeMark);
- rect(px+bw-20,py+7,11,2,B.facadeMark);
- rect(px+4,py+bh-8,2,2,B.accent);
- rect(px+bw-6,py+bh-8,2,2,B.accent);
- if(archetype.frontage)drawStorefrontDetails(archetype.frontage,px,py,bw,b.access!=='sealed',style);
+ drawBuildingKit(px,py,building,recipe);
 }
 
 function drawProp(prop){

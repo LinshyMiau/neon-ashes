@@ -77,11 +77,7 @@ function validateStreetScene(scene,bounds){
     const id=identifier(item.id,path+'.id');
     if(seen.has(id))throw new RangeError('district.streetScene.facades contains duplicate ID "'+id+'".');
     seen.add(id);
-    label(item.style,path+'.style');
-    if(!['station','clinic','residential','archive'].includes(item.style))throw new RangeError(path+'.style must name a supported exterior building style.');
-    if(item.label!==undefined)label(item.label,path+'.label');
-    if(item.accent!==undefined)label(item.accent,path+'.accent');
-    if(item.doorOffset!==undefined&&(!Number.isFinite(Number(item.doorOffset))||Math.abs(Number(item.doorOffset))>area.width*8))throw new RangeError(path+'.doorOffset must be a finite offset inside the facade.');
+    integer(item.copyOf,path+'.copyOf',{min:0});
    }
    if(key==='sidewalks'&&item.roadEdge!==undefined&&!['north','south'].includes(item.roadEdge))throw new RangeError(path+'.roadEdge must be north or south.');
    if(key==='puddles'&&item.tint!==undefined)label(item.tint,path+'.tint');
@@ -230,6 +226,12 @@ export function validateDistrictDescriptor(input){
     lootIds.add(lootId);
     position(loot,path+'.room.loot');
    }
+  }
+ });
+ const buildingIds=new Set(district.buildings.map(building=>building.id));
+ (district.streetScene?.facades||[]).forEach((facade,index)=>{
+  if(!buildingIds.has(facade.copyOf)){
+   throw new RangeError('district.streetScene.facades['+index+'].copyOf must reference a building in the same district.');
   }
  });
  district.props.forEach((prop,index)=>{

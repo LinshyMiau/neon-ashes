@@ -54,7 +54,7 @@ test('Step 3.2 houses keep their footprints and use sealed south-door house reco
     threshold:building.door.threshold,
     outsideSpawn:building.door.outsideSpawn,
     architectureValid:validateBuildingArchitecture(building),
-    sign:resolveBuildingArchetype(building).sign
+    hasLegacySignField:Object.hasOwn(resolveBuildingArchetype(building),'sign')
    };
   });
   const validation=validateDistrictLayout(district,{protectedRoutes:plan.protectedRoutes});
@@ -69,7 +69,7 @@ test('Step 3.2 houses keep their footprints and use sealed south-door house reco
  assert.deepEqual(result.targets.map(item=>item.threshold),[{x:20,y:41},{x:28,y:6}]);
  assert.deepEqual(result.targets.map(item=>item.outsideSpawn),[{x:20,y:42},{x:28,y:7}]);
  assert.deepEqual(result.targets.map(item=>item.architectureValid),[true,true]);
- assert.deepEqual(result.targets.map(item=>item.sign),[null,null],'ordinary closed houses must not draw custom signs');
+ assert.deepEqual(result.targets.map(item=>item.hasLegacySignField),[false,false],'kit archetypes must not retain legacy sign metadata');
  assert.equal(result.layoutValid,true,result.issues.join('\n'));
  await context.close();
 });
@@ -247,7 +247,7 @@ test('Step 2 named closed buildings render through dark pixel-sized kit recipes'
      access:building.access,threshold:building.door.threshold,outsideSpawn:building.door.outsideSpawn,
      showLabel:building.showLabel,hasExteriorLabel:Object.hasOwn(building,'exteriorLabel'),
      hasMapLabel:Object.hasOwn(building,'mapLabel')},
-    archetype:{id:archetype.id,form:archetype.form,entranceSide:archetype.entranceSide,sign:archetype.sign,kitRecipe:archetype.kitRecipe},
+    archetype:{id:archetype.id,form:archetype.form,entranceSide:archetype.entranceSide,hasLegacySignField:Object.hasOwn(archetype,'sign'),kitRecipe:archetype.kitRecipe},
     recipe:{parts:recipe.parts,sealed:recipe.sealed,hasDistinctPalette:recipe.palette.streetscape!==PALETTE.exterior.streetscape},
     expectedParts:Object.keys(BUILDING_KIT_PARTS).sort(),
     layoutDoor:geometry.doorColumn,
@@ -272,7 +272,7 @@ test('Step 2 named closed buildings render through dark pixel-sized kit recipes'
   assert.equal(item.building.outsideSpawn.y,item.building.y+item.building.h+1,item.lot+' approach remains south');
   assert.equal(item.archetype.form,'building-kit');
   assert.equal(item.archetype.entranceSide,'south');
-  assert.equal(item.archetype.sign,null);
+  assert.equal(item.archetype.hasLegacySignField,false);
   assert.deepEqual(item.recipe.parts,['roof','wall','windows','door','fittings','steps']);
   assert.equal(item.recipe.sealed,true);
   assert.equal(item.recipe.hasDistinctPalette,true);

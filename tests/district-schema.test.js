@@ -247,3 +247,21 @@ test('street furniture has stable IDs and must stay inside the world', () => {
     ] }
   })), /hazardStripes contains duplicate ID/);
 });
+
+
+test('street-scene facades must copy a building instead of defining a standalone shell',()=>{
+  assert.throws(()=>defineDistrictDescriptor(descriptor({
+    streetScene:{facades:[{id:'legacy-facade',x:1,y:1,w:5,h:4,style:'residential'}]}
+  })),/copyOf.*integer/);
+  assert.throws(()=>defineDistrictDescriptor(descriptor({
+    streetScene:{facades:[{id:'negative-copy',x:1,y:1,w:5,h:4,copyOf:-1}]}
+  })),/copyOf.*greater than or equal to 0/);
+  assert.throws(()=>defineDistrictDescriptor(descriptor({
+    streetScene:{facades:[{id:'missing-copy',x:1,y:1,w:5,h:4,copyOf:99}]}
+  })),/copyOf must reference a building in the same district/);
+  const district=defineDistrictDescriptor(descriptor({
+    buildings:[{id:2,x:2,y:3,w:5,h:4,door:{threshold:{x:4,y:7},outsideSpawn:{x:4,y:8}}}],
+    streetScene:{facades:[{id:'twin',x:1,y:1,w:5,h:4,copyOf:2}]}
+  }));
+  assert.deepEqual(district.streetScene.facades,[{id:'twin',x:1,y:1,w:5,h:4,copyOf:2}]);
+});

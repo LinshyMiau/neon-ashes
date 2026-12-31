@@ -1,7 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {
- SCENE_INSPECTOR_TEMPLATE,SCENE_INSPECTOR_BUILDING_LOTS,SCENE_INSPECTOR_ROUTES,
+ SCENE_INSPECTOR_TEMPLATE,SCENE_INSPECTOR_BUILDING_LOTS,SCENE_INSPECTOR_BUILDING_ARCHETYPES,SCENE_INSPECTOR_ROUTES,
  createSceneInspectorLayout
 }=require('../js/scene-inspector-data.js');
 
@@ -58,4 +58,23 @@ test('invalid seeds and density values are rejected explicitly',()=>{
  assert.throws(()=>createSceneInspectorLayout({seed:''}),/Layout seed/);
  assert.throws(()=>createSceneInspectorLayout({seed:'valid',buildingDensity:Number.NaN}),/finite/);
  assert.throws(()=>createSceneInspectorLayout({seed:'valid',propDensity:-1}),/density/);
+});
+
+
+test('scene inspector exposes only kit-backed architecture options',async()=>{
+ const {BUILDING_ARCHETYPES}=await import('../js/environment-archetypes.js');
+ assert.ok(SCENE_INSPECTOR_BUILDING_ARCHETYPES.length>0);
+ assert.deepEqual(
+  SCENE_INSPECTOR_BUILDING_ARCHETYPES,
+  SCENE_INSPECTOR_BUILDING_ARCHETYPES.filter(id=>
+   BUILDING_ARCHETYPES[id].form==='building-kit'&&typeof BUILDING_ARCHETYPES[id].kitRecipe==='string'
+  )
+ );
+ for(const archetype of SCENE_INSPECTOR_BUILDING_ARCHETYPES){
+  const layout=createSceneInspectorLayout({seed:'kit-option-'+archetype,archetype,buildingDensity:100,propDensity:0});
+  assert.equal(layout.validation.valid,true,layout.validation.issues.join('\n'));
+  assert.ok(layout.generatedBuildings.length>0,archetype+' should produce buildings');
+  assert.ok(layout.generatedBuildings.every(building=>building.archetype===archetype));
+ }
+ assert.throws(()=>createSceneInspectorLayout({archetype:'civic-office'}),/Unknown inspector building archetype/);
 });
