@@ -13,8 +13,17 @@ test('building archetypes are immutable and map to existing palette styles',asyn
   assert.ok(Object.isFrozen(archetype.facade));
   assert.ok(PALETTE.exterior.buildings.styles[archetype.style],id+' must resolve a facade palette style');
   assert.ok(Number.isInteger(archetype.windows.columns)&&archetype.windows.columns>=2);
-  assert.ok(archetype.roof.length>0);
-  assert.ok(archetype.facade.length>0);
+  if(archetype.form==='building-kit'){
+   assert.equal(archetype.specialized,true,'named closed-shell recipes stay out of the generic random pool');
+   assert.equal(archetype.entranceSide,'south');
+   assert.equal(archetype.sign,null,'closed kit houses do not use custom signs');
+   assert.ok(archetype.kitRecipe);
+   assert.deepEqual(archetype.roof,[]);
+   assert.deepEqual(archetype.facade,[]);
+  }else{
+   assert.ok(archetype.roof.length>0);
+   assert.ok(archetype.facade.length>0);
+  }
   assert.equal(resolveBuildingArchetype({archetype:id,style:archetype.style}).id,id);
  }
 });
@@ -130,3 +139,29 @@ test('specialised Floodline street house requires a south-facing ground-floor en
  }),/one tile beyond its entrance/);
 });
 
+
+
+test('closed building archetypes select explicit dark palette-backed kit recipes',async()=>{
+ const [{BUILDING_ARCHETYPES},{PALETTE}]=await Promise.all([
+  import('../js/environment-archetypes.js'),
+  import('../js/render-theme.js')
+ ]);
+ const expected={
+  'closed-residential':['closedResidential','residential'],
+  'closed-workshop':['closedWorkshop','workshop'],
+  'closed-substation':['closedSubstation','substation'],
+  'closed-market':['closedMarket','market'],
+  'closed-storage':['closedStorage','storage']
+ };
+ for(const [id,[recipeId,paletteId]] of Object.entries(expected)){
+  const archetype=BUILDING_ARCHETYPES[id];
+  assert.equal(archetype.form,'building-kit');
+  assert.equal(archetype.kitRecipe,recipeId);
+  assert.equal(archetype.entranceSide,'south');
+  assert.equal(archetype.sign,null);
+  assert.deepEqual(archetype.roof,[]);
+  assert.deepEqual(archetype.facade,[]);
+  assert.ok(PALETTE.exterior.buildingKits[paletteId]);
+  assert.ok(Object.isFrozen(PALETTE.exterior.buildingKits[paletteId]));
+ }
+});

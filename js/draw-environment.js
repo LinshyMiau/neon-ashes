@@ -2,6 +2,7 @@ import {H,T,W,WORLD_COLS,WORLD_ROWS,ctx} from './config.js';
 import {getCurrentDistrict} from './districts.js';
 import {animationTime,noise,poly,rect,text,glowRect} from './draw-primitives.js';
 import {drawTerraceHouse} from './draw-house.js';
+import {drawBuildingKit,BUILDING_RECIPES} from './building-kit.js';
 import {PALETTE,paletteColor} from './render-theme.js';
 import {drawMaterialSurface} from './draw-textures.js';
 import {createBuildingPresentation,validateBuildingArchitecture,PROP_ARCHETYPES,PROP_KINDS} from './environment-archetypes.js';
@@ -585,6 +586,12 @@ export function drawBuilding(b,options={}){
  const style=B.styles[archetype.style];
  if(!style)throw new RangeError('Unknown building palette style: '+String(archetype.style));
  validateBuildingArchitecture(b);
+ if(archetype.form==='building-kit'){
+  const recipe=BUILDING_RECIPES[archetype.kitRecipe];
+  if(!recipe)throw new RangeError('Unknown building-kit recipe: '+String(archetype.kitRecipe));
+  drawBuildingKit(px,py,b,recipe);
+  return;
+ }
  if(archetype.form==='street-house'){
   const doorColumn=b.door.threshold.x-b.x;
   drawTerraceHouse(px,py,options.lit??b.access!=='sealed',bw,bh,doorColumn,b.houseVariant);

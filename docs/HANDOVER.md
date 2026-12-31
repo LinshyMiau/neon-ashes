@@ -431,3 +431,10 @@
 - Validation: `npm test` passed 129/129 tests (Node v24.24.0 in the resumed sandbox); `npm run validate:assets` passed with 39 imported module files, 39 runtime assets and 43 offline precache entries.
 - Portrait screenshot captured at 412×892 CSS pixels / 2× device scale and visually compared with `docs/reference.png`; full capture: `/tmp/neon-art-kit-step1.png` in the validation sandbox.
 - Real-device Brave/touch review remains for the Gamemaker; no later plan step has started.
+
+## 31 December 2026 — Art cleanup step 2
+- Replaced the six named closed building lots with dedicated sealed kit recipes; stable IDs, lot seeds, footprints, south doors and hidden labels remain unchanged.
+- Added dark palette treatments for residential, workshop, substation, market and storage recipes; roof-vent variation is deterministic from building IDs.
+- The renderer uses the shared roof, wall, window, door, fittings and steps parts; no per-building drawing branches or custom signs were added.
+- Service-worker cache advanced to neon-ashes-v44. npm test passed 132/132; npm run validate:assets passed (39 imported modules/runtime assets against 43 precache entries).
+- Portrait captures at 412×892 / 2× for Kira positions (10,16), (10,42) and (29,35) were inspected against docs/reference.png; mobile Brave/touch review remains for the Gamemaker. Clinic, Archive and Station were not changed; step 3 has not started.

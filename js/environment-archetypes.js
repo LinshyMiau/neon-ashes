@@ -81,6 +81,61 @@ export const BUILDING_ARCHETYPES=freeze({
    {kind:'lamp',x:0.12,y:0.27,w:0.06,h:0.18}
   ]
  },
+ 'closed-residential':{
+  style:'residential',
+  specialized:true,
+  form:'building-kit',
+  kitRecipe:'closedResidential',
+  entranceSide:'south',
+  windows:{columns:2,width:10,height:8,litChance:0},
+  sign:null,
+  roof:[],
+  facade:[]
+ },
+ 'closed-workshop':{
+  style:'station',
+  specialized:true,
+  form:'building-kit',
+  kitRecipe:'closedWorkshop',
+  entranceSide:'south',
+  windows:{columns:2,width:10,height:8,litChance:0},
+  sign:null,
+  roof:[],
+  facade:[]
+ },
+ 'closed-substation':{
+  style:'archive',
+  specialized:true,
+  form:'building-kit',
+  kitRecipe:'closedSubstation',
+  entranceSide:'south',
+  windows:{columns:2,width:10,height:8,litChance:0},
+  sign:null,
+  roof:[],
+  facade:[]
+ },
+ 'closed-market':{
+  style:'clinic',
+  specialized:true,
+  form:'building-kit',
+  kitRecipe:'closedMarket',
+  entranceSide:'south',
+  windows:{columns:2,width:10,height:8,litChance:0},
+  sign:null,
+  roof:[],
+  facade:[]
+ },
+ 'closed-storage':{
+  style:'residential',
+  specialized:true,
+  form:'building-kit',
+  kitRecipe:'closedStorage',
+  entranceSide:'south',
+  windows:{columns:2,width:10,height:8,litChance:0},
+  sign:null,
+  roof:[],
+  facade:[]
+ },
  'neon-shopfront':{
   style:'station',
   specialized:true,
