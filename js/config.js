@@ -23,13 +23,15 @@ export const ctx=canvas.getContext('2d');
 // Drawing functions continue to use the original 320px logical coordinate system.
 canvas.width=W*2;canvas.height=H*2;ctx.setTransform(2,0,0,2,0,0);
 ctx.imageSmoothingEnabled=false;
-// Fullscreen and address-bar changes resize the stage. Match the drawing height to it
-// so nothing stretches. rows stays fixed because rooms and saves depend on it.
+// Fullscreen and address-bar changes resize the stage. Match the backing-store
+// aspect ratio to its new box, rounded to one backing pixel. rows stays fixed
+// because rooms and saves depend on it.
 function fitCanvas(){
  if(!portraitLayout||!stage.clientWidth||!stage.clientHeight)return;
- const next=Math.max(24,Math.ceil(stage.clientHeight/stage.clientWidth*W/T))*T;
- if(next===H)return;
- H=next;canvas.height=H*2;ctx.setTransform(2,0,0,2,0,0);ctx.imageSmoothingEnabled=false;
+ const nextHeight=Math.max(24*T*2,Math.round(stage.clientHeight/stage.clientWidth*canvas.width));
+ if(nextHeight===canvas.height)return;
+ H=nextHeight/2;canvas.height=nextHeight;
+ ctx.setTransform(2,0,0,2,0,0);ctx.imageSmoothingEnabled=false;
 }
 if(typeof ResizeObserver!=='undefined'&&document.getElementById('app'))new ResizeObserver(fitCanvas).observe(stage);
 export const $=id=>document.getElementById(id);
