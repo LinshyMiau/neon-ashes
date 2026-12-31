@@ -17,7 +17,7 @@ export function drawTerraceHouse(px,py,lit,width=80,height=64,doorColumn,houseVa
   for(const partName of recipe.parts){
    const drawPart=BUILDING_KIT_PARTS[partName];
    if(typeof drawPart!=='function')throw new Error('Unknown terrace-house kit part: '+partName);
-   drawPart(px,py,lit,layout);
+   drawPart(px,py,lit,layout,recipe);
   }
  }finally{
   ctx.restore();

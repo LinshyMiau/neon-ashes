@@ -95,6 +95,48 @@ export const PALETTE = freeze({
         doorShadow: '#151d29', doorHighlight: '#859097'
       }
     },
+    buildingKits: {
+      residential:{
+        roof:'#1c2b3b',roofLine:'#101c29',roofEdge:'#34495b',
+        siding:'#344451',sidingLine:'#202e39',sidingHighlight:'#526371',
+        trim:'#3b4b5a',brick:'#3d2d32',brickLine:'#281e25',
+        glassDark:'#111c28',curtainDark:'#29313d',frame:'#222d34',
+        door:'#202d38',doorPanel:'#2b3945',doorMat:'#4b3e32',brass:'#a28b62',
+        metal:'#5b6c76',step:'#46545f',stepEdge:'#27343d',unit:'#61737a',unitDark:'#29363e'
+      },
+      workshop:{
+        roof:'#192a35',roofLine:'#0d1b25',roofEdge:'#304651',
+        siding:'#33454b',sidingLine:'#1d2f35',sidingHighlight:'#53696b',
+        trim:'#3b5259',brick:'#3b2d31',brickLine:'#281e23',
+        glassDark:'#101c25',curtainDark:'#26343a',frame:'#202d32',
+        door:'#1c2b32',doorPanel:'#2a3d43',doorMat:'#403b31',brass:'#9c895f',
+        metal:'#596f72',step:'#43545a',stepEdge:'#25363b',unit:'#687a78',unitDark:'#293a3b'
+      },
+      substation:{
+        roof:'#182b3a',roofLine:'#0d1a27',roofEdge:'#314a5a',
+        siding:'#30434f',sidingLine:'#1d303c',sidingHighlight:'#4c6572',
+        trim:'#3b5360',brick:'#3c2d32',brickLine:'#281e25',
+        glassDark:'#101c29',curtainDark:'#26343e',frame:'#1e2d36',
+        door:'#1d2c38',doorPanel:'#2a3d4a',doorMat:'#4a4032',brass:'#b08a54',
+        metal:'#647b84',step:'#43545f',stepEdge:'#24343e',unit:'#75827c',unitDark:'#2a3940'
+      },
+      market:{
+        roof:'#202737',roofLine:'#111824',roofEdge:'#3d475b',
+        siding:'#3c3c4a',sidingLine:'#292a37',sidingHighlight:'#5a5261',
+        trim:'#494553',brick:'#422b36',brickLine:'#2b202b',
+        glassDark:'#151825',curtainDark:'#302d3c',frame:'#272936',
+        door:'#282b3a',doorPanel:'#383746',doorMat:'#493b3a',brass:'#aa825d',
+        metal:'#65707b',step:'#514957',stepEdge:'#302c37',unit:'#6c6975',unitDark:'#30303a'
+      },
+      storage:{
+        roof:'#1a2b31',roofLine:'#0c1c20',roofEdge:'#344d50',
+        siding:'#334847',sidingLine:'#203431',sidingHighlight:'#4e6760',
+        trim:'#3d5652',brick:'#3a2f31',brickLine:'#292125',
+        glassDark:'#111d20',curtainDark:'#283532',frame:'#202e2c',
+        door:'#202e2d',doorPanel:'#2d403d',doorMat:'#41392e',brass:'#98845e',
+        metal:'#5d746c',step:'#455750',stepEdge:'#273832',unit:'#6a7d71',unitDark:'#2d3b35'
+      }
+    },
     buildings: {
       styles: {
         station: {wall: '#43545c', roof: '#1d3039', window: '#a9c7b9'},

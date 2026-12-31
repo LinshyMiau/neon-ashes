@@ -1,12 +1,35 @@
 // Shared, non-distorting Floodline terrace-house renderer.
 // Fixed architectural details keep their pixel dimensions at every footprint.
+import {ctx,T} from './config.js';
 import {glowRect,rect} from './draw-primitives.js';
 import {PALETTE} from './render-theme.js';
+import {createTerraceHouseLayout} from './terrace-house-layout.js';
 
 const S=PALETTE.exterior.streetscape;
 const H=S.houseDetails;
+const DEFAULT_MATERIALS=Object.freeze({streetscape:S,houseDetails:H});
 
-function drawWindow(x,y,lit,assemblyWidth=25){
+function materialsFor(recipe){
+ const palette=recipe?.palette??{};
+ return {
+  streetscape:palette.streetscape===S?S:{...S,...palette.streetscape},
+  houseDetails:palette.houseDetails===H?H:{...H,...palette.houseDetails}
+ };
+}
+
+function seededVariant(building,recipe){
+ const variants=recipe.variants??['standard'];
+ let hash=2166136261;
+ const source=String(building.id??building.name??(building.x+':'+building.y));
+ for(let index=0;index<source.length;index++){
+  hash^=source.charCodeAt(index);
+  hash=Math.imul(hash,16777619);
+ }
+ return variants[(hash>>>0)%variants.length];
+}
+
+function drawWindow(x,y,lit,assemblyWidth=25,materials=DEFAULT_MATERIALS){
+ const {streetscape:S,houseDetails:H}=materials;
  // Keep the window's height and stepped depth fixed; narrow only its width when needed.
  const glassWidth=assemblyWidth-8;
  const innerWidth=glassWidth-2;
@@ -36,12 +59,13 @@ function drawWindow(x,y,lit,assemblyWidth=25){
  rect(x-2,y+18,assemblyWidth-4,1,S.trim);
 }
 
-function drawRoof(px,py,layout){
+function drawRoof(px,py,layout,materials=DEFAULT_MATERIALS){
+ const {streetscape:S,houseDetails:H}=materials;
  const {width,compact}=layout;
  const {geometry:roof,chimneyCenters,ventCenterX}=layout.parts.roof;
  const left=px-4,top=py+roof.top,roofWidth=width+8;
- if(!compact&&width===80){
-  // Keep the existing 5-wide roof geometry unchanged.
+ if(!layout.kitMode&&!compact&&width===80){
+  // Keep the established 5-wide terrace-house roof geometry unchanged.
   rect(left-2,top-2,92,45,H.roofShadow);
   rect(left,top,88,41,S.roof);
   for(let row=0;row<6;row++){
@@ -96,7 +120,8 @@ function drawRoof(px,py,layout){
  for(let y=ventY+4;y<ventY+10;y+=2)rect(px+ventCenterX-5,y,10,1,H.roofSeam);
 }
 
-function drawDownpipe(x,py,height=38){
+function drawDownpipe(x,py,height=38,materials=DEFAULT_MATERIALS){
+ const {streetscape:S,houseDetails:H}=materials;
  rect(x-1,py+31,4,height,H.fittingShadow);
  rect(x,py+32,2,height-2,S.metal);
  rect(x+1,py+33,1,height-5,H.pipeHighlight);
@@ -104,7 +129,8 @@ function drawDownpipe(x,py,height=38){
  rect(x-1,py+31+height-2,4,2,S.metal);
 }
 
-function drawAirConditioner(px,py){
+function drawAirConditioner(px,py,materials=DEFAULT_MATERIALS){
+ const {streetscape:S,houseDetails:H}=materials;
  rect(px+7,py+55,18,13,H.fittingShadow);
  rect(px+8,py+56,16,11,S.unit);
  rect(px+9,py+57,14,9,S.unitDark);
@@ -117,7 +143,8 @@ function drawAirConditioner(px,py){
  rect(px+25,py+56,1,1,H.pipeHighlight);
 }
 
-function drawMeterBox(px,py){
+function drawMeterBox(px,py,materials=DEFAULT_MATERIALS){
+ const {streetscape:S,houseDetails:H}=materials;
  const x=px+64,y=py+61;
  rect(x-1,y-1,12,9,H.fittingShadow);
  rect(x,y,10,7,S.unit);
@@ -128,7 +155,8 @@ function drawMeterBox(px,py){
  rect(x+1,y+6,8,1,H.fittingShadow);
 }
 
-function drawMailbox(px,py){
+function drawMailbox(px,py,materials=DEFAULT_MATERIALS){
+ const {streetscape:S,houseDetails:H}=materials;
  const x=px+53,y=py+59;
  rect(x-1,y-1,11,8,H.fittingShadow);
  rect(x,y,9,6,H.mailbox);
@@ -137,7 +165,8 @@ function drawMailbox(px,py){
  rect(x+8,y+2,1,3,S.metal);
 }
 
-function drawBin(x,y,height){
+function drawBin(x,y,height,materials=DEFAULT_MATERIALS){
+ const {streetscape:S,houseDetails:H}=materials;
  rect(x-1,y,9,3,H.binShadow);
  rect(x,y+2,7,height-2,H.bin);
  rect(x,y+2,7,2,H.binLid);
@@ -146,7 +175,8 @@ function drawBin(x,y,height){
  rect(x+4,y+height-1,2,2,H.binShadow);
 }
 
-function drawApprovedFiveByFourFittings(px,py,cx){
+function drawApprovedFiveByFourFittings(px,py,cx,materials=DEFAULT_MATERIALS){
+ const {streetscape:S,houseDetails:H}=materials;
  const center=px+cx;
  rect(center-10,py+33,20,4,H.signEdge);
  rect(center-9,py+34,18,2,H.signFace);
@@ -157,15 +187,16 @@ function drawApprovedFiveByFourFittings(px,py,cx){
  glowRect(center-13,py+42,2,3,S.brass,9,0.45);
  rect(center+11,py+46,3,5,S.metal);
  rect(center+12,py+47,1,2,S.brass);
- for(const x of [px+3,px+75])drawDownpipe(x,py);
- drawAirConditioner(px,py);
- drawMailbox(px,py);
- drawMeterBox(px,py);
- drawBin(px+63,py+70,13);
- drawBin(px+72,py+73,10);
+ for(const x of [px+3,px+75])drawDownpipe(x,py,38,materials);
+ drawAirConditioner(px,py,materials);
+ drawMailbox(px,py,materials);
+ drawMeterBox(px,py,materials);
+ drawBin(px+63,py+70,13,materials);
+ drawBin(px+72,py+73,10,materials);
 }
 
-function drawAdaptiveFittings(px,py,layout,cx){
+function drawAdaptiveFittings(px,py,layout,cx,materials=DEFAULT_MATERIALS){
+ const {streetscape:S,houseDetails:H}=materials;
  const {plaque,porchLampX,downpipes,compact}=layout.parts.fittings;
  const plateLeft=cx-plaque.width/2;
  rect(px+plateLeft,py+plaque.y,plaque.width,4,H.signEdge);
@@ -180,10 +211,11 @@ function drawAdaptiveFittings(px,py,layout,cx){
   rect(px+porchLampX+1,y+2,1,3,S.brass);
   glowRect(px+porchLampX+1,y+2,1,3,S.brass,7,0.36);
  }
- for(const center of downpipes)drawDownpipe(px+center,py,compact?24:38);
+ for(const center of downpipes)drawDownpipe(px+center,py,compact?24:38,materials);
 }
 
-function drawWall(px,py,layout){
+function drawWall(px,py,layout,materials=DEFAULT_MATERIALS){
+ const {streetscape:S}=materials;
  const {width,compact}=layout;
  const wall=layout.parts.wall;
  rect(px+wall.x,py+wall.top,wall.width,wall.height,S.siding);
@@ -200,7 +232,8 @@ function drawWall(px,py,layout){
  }
 }
 
-function drawDoor(px,py,layout,cx){
+function drawDoor(px,py,layout,cx,materials=DEFAULT_MATERIALS,sealed=false){
+ const {streetscape:S,houseDetails:H}=materials;
  if(layout.approvedFiveByFour){
   rect(px+cx-11,py+36,22,28,H.doorShadow);
   rect(px+cx-9,py+37,18,26,S.trim);
@@ -226,10 +259,16 @@ function drawDoor(px,py,layout,cx){
  rect(panelLeft,py+door.leafY+13,panelWidth,door.leafHeight-16,S.doorPanel);
  rect(panelLeft,py+door.leafY+3,1,6,H.doorHighlight);
  rect(panelLeft,py+door.leafY+12,1,door.leafHeight-14,H.doorHighlight);
- rect(px+cx+Math.max(2,door.leafWidth/2-3),py+door.leafY+door.leafHeight-11,2,2,S.brass);
+ if(sealed){
+  rect(panelLeft,py+door.leafY+7,panelWidth,2,H.doorShadow);
+  rect(panelLeft,py+door.leafY+16,panelWidth,2,H.doorShadow);
+ }else{
+  rect(px+cx+Math.max(2,door.leafWidth/2-3),py+door.leafY+door.leafHeight-11,2,2,S.brass);
+ }
 }
 
-function drawSteps(px,py,layout,cx){
+function drawSteps(px,py,layout,cx,materials=DEFAULT_MATERIALS){
+ const {streetscape:S}=materials;
  if(layout.approvedFiveByFour){
   rect(px+cx-15,py+63,30,6,S.step);
   rect(px+cx-6,py+63,12,3,S.doorMat);
@@ -263,19 +302,37 @@ function drawSteps(px,py,layout,cx){
  }
 }
 
-function drawWindowsPart(px,py,lit,layout){
- const {assemblies,y}=layout.parts.windows;
- for(const window of assemblies)drawWindow(px+window.originX,py+y,lit,window.width);
+function drawWindowsPart(px,py,lit,layout,recipe){
+ const materials=materialsFor(recipe),{assemblies,y}=layout.parts.windows;
+ for(const window of assemblies)drawWindow(px+window.originX,py+y,lit,window.width,materials);
 }
-function drawRoofPart(px,py,lit,layout){drawRoof(px,py,layout);}
-function drawWallPart(px,py,lit,layout){drawWall(px,py,layout);}
-function drawDoorPart(px,py,lit,layout){drawDoor(px,py,layout,layout.doorCenterX);}
-function drawFittingsPart(px,py,lit,layout){
- if(layout.approvedFiveByFour)drawApprovedFiveByFourFittings(px,py,layout.doorCenterX);
- else drawAdaptiveFittings(px,py,layout,layout.doorCenterX);
+function drawRoofPart(px,py,lit,layout,recipe){drawRoof(px,py,layout,materialsFor(recipe));}
+function drawWallPart(px,py,lit,layout,recipe){drawWall(px,py,layout,materialsFor(recipe));}
+function drawDoorPart(px,py,lit,layout,recipe){
+ drawDoor(px,py,layout,layout.doorCenterX,materialsFor(recipe),recipe?.sealed===true);
 }
-function drawStepsPart(px,py,lit,layout){drawSteps(px,py,layout,layout.doorCenterX);}
-
+function drawFittingsPart(px,py,lit,layout,recipe){
+ const materials=materialsFor(recipe);
+ if(recipe?.fittings==='utility-only'||recipe?.fittings==='service-panel'){
+  const {downpipes,compact}=layout.parts.fittings;
+  const {streetscape:S,houseDetails:H}=materials;
+  for(const center of downpipes)drawDownpipe(px+center,py,compact?24:38,materials);
+  if(recipe.fittings==='service-panel'){
+   const wall=layout.parts.wall;
+   const boxX=layout.houseVariant==='vent-east'?px+wall.x+2:px+layout.width-wall.x-12;
+   const boxY=py+wall.brickTop-7;
+   rect(boxX-1,boxY-1,12,9,H.fittingShadow);
+   rect(boxX,boxY,10,7,S.unit);
+   rect(boxX+1,boxY+1,6,4,S.unitDark);
+   rect(boxX+2,boxY+2,3,1,S.metal);
+   rect(boxX+8,boxY+2,1,3,S.brass);
+  }
+  return;
+ }
+ if(layout.approvedFiveByFour)drawApprovedFiveByFourFittings(px,py,layout.doorCenterX,materials);
+ else drawAdaptiveFittings(px,py,layout,layout.doorCenterX,materials);
+}
+function drawStepsPart(px,py,lit,layout,recipe){drawSteps(px,py,layout,layout.doorCenterX,materialsFor(recipe));}
 // Independent pixel-space parts; recipes choose their order and palette.
 export const BUILDING_KIT_PARTS=Object.freeze({
  roof:drawRoofPart,
@@ -285,10 +342,49 @@ export const BUILDING_KIT_PARTS=Object.freeze({
  fittings:drawFittingsPart,
  steps:drawStepsPart
 });
+const STANDARD_PARTS=Object.freeze(['roof','wall','windows','door','fittings','steps']);
+function closedRecipe(id,paletteKey){
+ return Object.freeze({
+  id,
+  palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits[paletteKey]}),
+  parts:STANDARD_PARTS,
+  fittings:'utility-only',
+  sealed:true,
+  variants:Object.freeze(['vent-east','vent-west'])
+ });
+}
+
 export const BUILDING_RECIPES=Object.freeze({
  terraceHouse:Object.freeze({
   id:'terrace-house',
-  palette:Object.freeze({streetscape:S,houseDetails:H}),
-  parts:Object.freeze(['roof','wall','windows','door','fittings','steps'])
- })
+  palette:DEFAULT_MATERIALS,
+  parts:STANDARD_PARTS
+ }),
+ closedResidential:closedRecipe('closed-residential','residential'),
+ closedWorkshop:Object.freeze({...closedRecipe('closed-workshop','workshop'),fittings:'service-panel'}),
+ closedSubstation:Object.freeze({...closedRecipe('closed-substation','substation'),fittings:'service-panel'}),
+ closedMarket:closedRecipe('closed-market','market'),
+ closedStorage:closedRecipe('closed-storage','storage')
 });
+
+export function drawBuildingKit(px,py,building,recipe){
+ if(!Number.isFinite(px)||!Number.isFinite(py)){
+  throw new RangeError('Building-kit position must use finite logical-pixel coordinates.');
+ }
+ if(!recipe||!Array.isArray(recipe.parts))throw new TypeError('Building-kit recipe must define ordered parts.');
+ const doorColumn=building.door.threshold.x-building.x;
+ const variant=seededVariant(building,recipe);
+ const layout=createTerraceHouseLayout(building.w*T,building.h*T,doorColumn,variant,{mode:'building-kit'});
+ const lit=building.access!=='sealed';
+ ctx.save();
+ try{
+  for(const partName of recipe.parts){
+   const drawPart=BUILDING_KIT_PARTS[partName];
+   if(typeof drawPart!=='function')throw new Error('Unknown building-kit part: '+partName);
+   drawPart(px,py,lit,layout,recipe);
+  }
+ }finally{
+  ctx.restore();
+ }
+ return layout;
+}

@@ -72,3 +72,18 @@ test('terrace-house variants offset only the vent and keep one chimney on 3-wide
  assert.ok(west.chimneyCenters[0]>west.ventCenterX);
  assert.ok(east.chimneyCenters[0]<east.ventCenterX);
 });
+
+
+test('building-kit layouts retain centred 3-wide legacy doors and fit two narrow windows',()=>{
+ const layout=createTerraceHouseLayout(48,64,1,'vent-east',{mode:'building-kit'});
+ assert.equal(layout.kitMode,true);
+ assert.equal(layout.approvedFiveByFour,false);
+ assert.equal(layout.doorColumn,1);
+ assert.equal(layout.doorCenterX,24);
+ assert.equal(layout.windows.length,2);
+ assert.ok(layout.windows.every(window=>window.width===14));
+ assert.ok(layout.windows[0].left+layout.windows[0].width<=layout.door.frame.start);
+ assert.ok(layout.windows[1].left>=layout.door.frame.end);
+ assert.equal(layout.parts.steps.width<=48,true);
+ assert.equal(layout.houseVariant,'vent-east');
+});
