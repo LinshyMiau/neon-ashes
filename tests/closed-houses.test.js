@@ -222,8 +222,15 @@ test('Step 2 named closed buildings render through dark pixel-sized kit recipes'
     };
     rendered.push({
      variant:layout.houseVariant,
-     wall:sample(16+layout.width/2,16+layout.parts.wall.top+1),
-     darkWindow:sample(16+layout.parts.windows.assemblies[0].originX+layout.parts.windows.assemblies[0].width-10,16+layout.parts.windows.y+6),
+     wall:(()=>{
+      const leftWindows=layout.parts.windows.assemblies.filter(window=>window.left+window.width<=layout.parts.door.frame.start);
+      const rightEdge=leftWindows.length?Math.max(...leftWindows.map(window=>window.left+window.width)):layout.parts.wall.x;
+      const x=Math.round((rightEdge+layout.parts.door.frame.start)/2);
+      return sample(16+x,16+layout.parts.wall.top+1);
+     })(),
+     darkWindow:sample(16+layout.parts.windows.assemblies.at(-1).originX+
+      (layout.parts.windows.assemblies.at(-1).width-8-Math.min(3,Math.max(1,Math.floor((layout.parts.windows.assemblies.at(-1).width-9)/3)))),
+      16+layout.parts.windows.y+6),
      expectedWall:rgb(expectedPalette.siding),
      expectedCurtain:rgb(expectedPalette.curtainDark),
      doorColumn:layout.doorColumn,

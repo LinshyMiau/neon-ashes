@@ -1105,7 +1105,7 @@ test('Kiosk and Market Hall use dark building-kit shopfront and motel recipes wi
     const shopSign = shopRecipe.frontage.neonSign;
     const motelSign = motelRecipe.frontage.neonSign;
     const shopWindow = shopLayout.parts.windows.assemblies[0];
-    const motelWindow = motelLayout.parts.windows.assemblies[0];
+    const motelWindow = motelLayout.parts.windows.assemblies.at(-1);
     const frontage = {
       shopNeonSign:sample(kiosk.x*16+shopSign.x,kiosk.y*16+shopSign.y),
       shopRemovedSecondSign:sample(kiosk.x*16+35,kiosk.y*16+35),
