@@ -1,32 +1,42 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 
-test('building archetypes are immutable and map to existing palette styles',async()=>{
- const [{BUILDING_ARCHETYPES,BUILDING_ARCHETYPE_IDS,resolveBuildingArchetype},{PALETTE}]=await Promise.all([
-  import('../js/environment-archetypes.js'),
-  import('../js/render-theme.js')
+test('every building archetype is kit-backed and legacy shell metadata is gone',async()=>{
+ const {BUILDING_ARCHETYPES,BUILDING_ARCHETYPE_IDS,resolveBuildingArchetype}=await import('../js/environment-archetypes.js');
+ assert.deepEqual(BUILDING_ARCHETYPE_IDS,[
+  'kit-civic-office','medical-clinic','kit-residential-block','records-annex'
  ]);
- assert.deepEqual(BUILDING_ARCHETYPE_IDS,['civic-office','medical-clinic','residential-block','records-annex']);
  for(const [id,archetype] of Object.entries(BUILDING_ARCHETYPES)){
-  assert.ok(Object.isFrozen(archetype));
-  assert.ok(Object.isFrozen(archetype.roof));
-  assert.ok(Object.isFrozen(archetype.facade));
-  assert.ok(PALETTE.exterior.buildings.styles[archetype.style],id+' must resolve a facade palette style');
-  assert.ok(Number.isInteger(archetype.windows.columns)&&archetype.windows.columns>=2);
-  if(archetype.form==='building-kit'){
-   if(id==='medical-clinic'||id==='records-annex')assert.equal(archetype.specialized,undefined,'generated clinic/archive lots remain in the random pool');
-   else assert.equal(archetype.specialized,true,'named landmarks and closed-shell recipes stay out of the generic random pool');
-   assert.equal(archetype.entranceSide,'south');
-   assert.equal(archetype.sign,null,'closed kit houses do not use custom signs');
-   assert.ok(archetype.kitRecipe);
-   assert.deepEqual(archetype.roof,[]);
-   assert.deepEqual(archetype.facade,[]);
-  }else{
-   assert.ok(archetype.roof.length>0);
-   assert.ok(archetype.facade.length>0);
+  assert.ok(Object.isFrozen(archetype),id+' must be immutable');
+  assert.ok(['building-kit','street-house'].includes(archetype.form),id+' must use a kit form');
+  assert.equal(typeof archetype.kitRecipe,'string',id+' must select a kit recipe');
+  assert.equal(archetype.entranceSide,'south',id+' must face south');
+  for(const obsolete of ['windows','sign','roof','facade']){
+   assert.equal(Object.hasOwn(archetype,obsolete),false,id+' must not retain legacy '+obsolete+' metadata');
   }
-  assert.equal(resolveBuildingArchetype({archetype:id,style:archetype.style}).id,id);
+  assert.equal(
+   resolveBuildingArchetype({archetype:id,style:archetype.style}).id,
+   id
+  );
  }
+ assert.throws(()=>resolveBuildingArchetype({style:'station'}),/Unknown or missing kit building archetype/,
+  'style-only records must not fall back to legacy archetypes');
+ assert.throws(()=>resolveBuildingArchetype({archetype:'kit-civic-office',style:'clinic'}),/does not match/);
+});
+
+test('remaining generic civic and residential lots are explicit kit archetypes',async()=>{
+ const {BUILDING_ARCHETYPES}=await import('../js/environment-archetypes.js');
+ assert.deepEqual(
+  ['kit-civic-office','kit-residential-block'].map(id=>({
+   form:BUILDING_ARCHETYPES[id].form,
+   recipe:BUILDING_ARCHETYPES[id].kitRecipe,
+   entrance:BUILDING_ARCHETYPES[id].entranceSide
+  })),
+  [
+   {form:'building-kit',recipe:'civicOffice',entrance:'south'},
+   {form:'building-kit',recipe:'residentialBlock',entrance:'south'}
+  ]
+ );
 });
 
 test('records annex uses its lit building-kit recipe and remains available to generated lots',async()=>{
@@ -36,11 +46,7 @@ test('records annex uses its lit building-kit recipe and remains available to ge
  assert.equal(archive.form,'building-kit');
  assert.equal(archive.kitRecipe,'archive');
  assert.equal(archive.entranceSide,'south');
- assert.equal(archive.sign,null);
- assert.deepEqual(archive.roof,[]);
- assert.deepEqual(archive.facade,[]);
- assert.ok(BUILDING_ARCHETYPE_IDS.includes('records-annex'),
-  'seeded district lots and the scene inspector can still select the Archive recipe');
+ assert.ok(BUILDING_ARCHETYPE_IDS.includes('records-annex'));
 });
 
 test('medical clinic uses its lit building-kit recipe and remains available to generated lots',async()=>{
@@ -50,11 +56,7 @@ test('medical clinic uses its lit building-kit recipe and remains available to g
  assert.equal(clinic.form,'building-kit');
  assert.equal(clinic.kitRecipe,'clinic');
  assert.equal(clinic.entranceSide,'south');
- assert.equal(clinic.sign,null);
- assert.deepEqual(clinic.roof,[]);
- assert.deepEqual(clinic.facade,[]);
- assert.ok(BUILDING_ARCHETYPE_IDS.includes('medical-clinic'),
-  'seeded district lots and the scene inspector can still select the Clinic recipe');
+ assert.ok(BUILDING_ARCHETYPE_IDS.includes('medical-clinic'));
 });
 
 test('rail station is a dedicated, non-generative building-kit landmark',async()=>{
@@ -65,92 +67,17 @@ test('rail station is a dedicated, non-generative building-kit landmark',async()
  assert.equal(station.form,'building-kit');
  assert.equal(station.kitRecipe,'station');
  assert.equal(station.entranceSide,'south');
- assert.equal(station.sign,null);
- assert.deepEqual(station.roof,[]);
- assert.deepEqual(station.facade,[]);
- assert.equal(BUILDING_ARCHETYPE_IDS.includes('rail-station'),false,
-  'the named station must not be selected as a random generated shell');
+ assert.equal(BUILDING_ARCHETYPE_IDS.includes('rail-station'),false);
 });
 
-test('legacy building styles resolve to compatible archetypes',async()=>{
- const {resolveBuildingArchetype}=await import('../js/environment-archetypes.js');
- assert.equal(resolveBuildingArchetype({style:'station'}).id,'civic-office');
- assert.equal(resolveBuildingArchetype({style:'clinic'}).id,'medical-clinic');
- assert.equal(resolveBuildingArchetype({style:'residential'}).id,'residential-block');
- assert.equal(resolveBuildingArchetype({style:'archive'}).id,'records-annex');
- assert.throws(()=>resolveBuildingArchetype({style:'unknown'}),/Unknown building archetype/);
- assert.throws(()=>resolveBuildingArchetype({archetype:'civic-office',style:'clinic'}),/does not match/);
-});
-
-test('building window lighting is stable for identical access and structure records',async()=>{
- const {createBuildingPresentation}=await import('../js/environment-archetypes.js');
- const building={id:'annex-east',x:14,y:9,w:5,h:4,archetype:'records-annex',style:'archive'};
- const first=createBuildingPresentation(building);
- const second=createBuildingPresentation({...building});
- assert.deepEqual(second.windowLights,first.windowLights);
- assert.equal(first.windowLights.length,4);
- assert.ok(first.windowLights.every(value=>typeof value==='boolean'));
-});
-
-test('building window lighting follows access state instead of random facade variants',async()=>{
- const {createBuildingPresentation}=await import('../js/environment-archetypes.js');
- const sealed=createBuildingPresentation({
-  id:'sealed-shell',x:8,y:2,w:5,h:4,archetype:'neon-motel',style:'clinic',access:'sealed'
- });
- const enterable=createBuildingPresentation({
-  id:'enterable-room',x:1,y:18,w:6,h:3,archetype:'civic-office',style:'station',room:{}
- });
- assert.deepEqual(sealed.windowLights,[false,false]);
- assert.ok(enterable.windowLights.every(Boolean),'enterable buildings must have lit windows');
-});
-
-test('upper Kiosk and Market Hall archetypes resolve to dedicated sealed building-kit recipes',async()=>{
- const {BUILDING_ARCHETYPES,BUILDING_ARCHETYPE_IDS}=await import('../js/environment-archetypes.js');
- const shop=BUILDING_ARCHETYPES['neon-shopfront'];
- const motel=BUILDING_ARCHETYPES['neon-motel'];
- for(const [id,archetype,recipe] of [
-  ['neon-shopfront',shop,'shopfront'],
-  ['neon-motel',motel,'motel']
- ]){
-  assert.equal(archetype.specialized,true);
-  assert.equal(archetype.form,'building-kit');
-  assert.equal(archetype.kitRecipe,recipe);
-  assert.equal(archetype.entranceSide,'south');
-  assert.equal(archetype.sign,null,'the kit recipe owns the only neon sign');
-  assert.deepEqual(archetype.roof,[]);
-  assert.deepEqual(archetype.facade,[]);
-  assert.equal(Object.hasOwn(archetype,'frontage'),false,'frontage belongs to the shared kit recipe, not the legacy shell');
-  assert.equal(BUILDING_ARCHETYPE_IDS.includes(id),false);
- }
-});
-
-test('environment prop recipes use valid palette paths and tile-local geometry',async()=>{
- const [{PROP_ARCHETYPES,PROP_KINDS},{paletteColor}]=await Promise.all([
-  import('../js/environment-archetypes.js'),
-  import('../js/render-theme.js')
- ]);
- assert.deepEqual(PROP_KINDS,['planter','container','vendingMachine','litSign','crate','relaySign']);
- for(const [kind,archetype] of Object.entries(PROP_ARCHETYPES)){
-  assert.ok(Object.isFrozen(archetype));
-  assert.ok(archetype.elements.length>0);
-  for(const element of archetype.elements){
-   assert.ok([element.x,element.y,element.w,element.h].every(Number.isFinite),kind+' geometry must be numeric');
-   assert.ok(element.w>0&&element.h>0,kind+' rectangles must have positive size');
-   assert.ok(paletteColor(element.color),kind+' colour path must resolve');
-   assert.ok(element.x>=0&&element.y>=0&&element.x+element.w<=16&&element.y+element.h<=16);
-  }
- }
-});
-
-test('specialised Floodline street house requires a south-facing ground-floor entrance',async()=>{
+test('specialised Floodline street house resolves to the approved terrace-house kit recipe',async()=>{
  const {BUILDING_ARCHETYPES,BUILDING_ARCHETYPE_IDS,validateBuildingArchitecture}=await import('../js/environment-archetypes.js');
  const house=BUILDING_ARCHETYPES['floodline-street-house'];
  assert.equal(house.form,'street-house');
+ assert.equal(house.kitRecipe,'terraceHouse');
  assert.equal(house.entranceSide,'south');
  assert.equal(house.specialized,true);
- assert.equal(BUILDING_ARCHETYPE_IDS.includes('floodline-street-house'),false,
-  'the one-off hero blueprint must not be selected for random generated lots');
-
+ assert.equal(BUILDING_ARCHETYPE_IDS.includes('floodline-street-house'),false);
  const building={
   id:2,x:7,y:26,w:5,h:4,style:'residential',archetype:'floodline-street-house',
   door:{threshold:{x:9,y:30},outsideSpawn:{x:9,y:31}}
@@ -164,12 +91,9 @@ test('specialised Floodline street house requires a south-facing ground-floor en
  }),/one tile beyond its entrance/);
 });
 
-
-
 test('closed building archetypes select explicit dark palette-backed kit recipes',async()=>{
  const [{BUILDING_ARCHETYPES},{PALETTE}]=await Promise.all([
-  import('../js/environment-archetypes.js'),
-  import('../js/render-theme.js')
+  import('../js/environment-archetypes.js'),import('../js/render-theme.js')
  ]);
  const expected={
   'closed-residential':['closedResidential','residential'],
@@ -183,10 +107,37 @@ test('closed building archetypes select explicit dark palette-backed kit recipes
   assert.equal(archetype.form,'building-kit');
   assert.equal(archetype.kitRecipe,recipeId);
   assert.equal(archetype.entranceSide,'south');
-  assert.equal(archetype.sign,null);
-  assert.deepEqual(archetype.roof,[]);
-  assert.deepEqual(archetype.facade,[]);
+  assert.equal(archetype.specialized,true);
   assert.ok(PALETTE.exterior.buildingKits[paletteId]);
   assert.ok(Object.isFrozen(PALETTE.exterior.buildingKits[paletteId]));
+ }
+});
+
+test('upper Kiosk and Market Hall use recipe-owned shopfront details and stay out of the random pool',async()=>{
+ const {BUILDING_ARCHETYPES,BUILDING_ARCHETYPE_IDS}=await import('../js/environment-archetypes.js');
+ for(const [id,recipe] of [['neon-shopfront','shopfront'],['neon-motel','motel']]){
+  const archetype=BUILDING_ARCHETYPES[id];
+  assert.equal(archetype.specialized,true);
+  assert.equal(archetype.form,'building-kit');
+  assert.equal(archetype.kitRecipe,recipe);
+  assert.equal(archetype.entranceSide,'south');
+  assert.equal(BUILDING_ARCHETYPE_IDS.includes(id),false);
+ }
+});
+
+test('environment prop recipes use valid palette paths and tile-local geometry',async()=>{
+ const [{PROP_ARCHETYPES,PROP_KINDS},{paletteColor}]=await Promise.all([
+  import('../js/environment-archetypes.js'),import('../js/render-theme.js')
+ ]);
+ assert.deepEqual(PROP_KINDS,['planter','container','vendingMachine','litSign','crate','relaySign']);
+ for(const [kind,archetype] of Object.entries(PROP_ARCHETYPES)){
+  assert.ok(Object.isFrozen(archetype));
+  assert.ok(archetype.elements.length>0);
+  for(const element of archetype.elements){
+   assert.ok([element.x,element.y,element.w,element.h].every(Number.isFinite),kind+' geometry must be numeric');
+   assert.ok(element.w>0&&element.h>0,kind+' rectangles must have positive size');
+   assert.ok(paletteColor(element.color),kind+' colour path must resolve');
+   assert.ok(element.x>=0&&element.y>=0&&element.x+element.w<=16&&element.y+element.h<=16);
+  }
  }
 });

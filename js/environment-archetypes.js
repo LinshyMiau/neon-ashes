@@ -1,5 +1,4 @@
-// Reusable, immutable visual recipes. Geometry in building features is normalized
-// to the roof/facade bounds; prop elements use logical pixels within one 16px tile.
+// Reusable immutable kit-backed building archetypes and tile-local prop recipes.
 function freeze(value){
  if(!value||typeof value!=='object'||Object.isFrozen(value))return value;
  Object.values(value).forEach(freeze);
@@ -8,169 +7,50 @@ function freeze(value){
 
 export const BUILDING_ARCHETYPES=freeze({
  'rail-station':{
-  style:'station',
-  specialized:true,
-  form:'building-kit',
-  kitRecipe:'station',
-  entranceSide:'south',
-  windows:{columns:3,width:10,height:8,litChance:0.58},
-  sign:null,
-  roof:[],
-  facade:[]
+  style:'station',specialized:true,form:'building-kit',kitRecipe:'station',entranceSide:'south'
  },
- 'civic-office':{
-  style:'station',
-  windows:{columns:3,width:10,height:8,litChance:0.58},
-  sign:{width:54,height:7,kind:'plaque'},
-  roof:[
-   {kind:'vent',x:0.12,y:0.08,w:0.2,h:0.78},
-   {kind:'duct',x:0.42,y:0.22,w:0.31,h:0.52},
-   {kind:'antenna',x:0.84,y:0.02,w:0.05,h:0.94}
-  ],
-  facade:[
-   {kind:'pilaster',x:0.035,y:0.08,w:0.045,h:0.84},
-   {kind:'pipe',x:0.91,y:0.12,w:0.035,h:0.76}
-  ]
+ 'kit-civic-office':{
+  style:'station',form:'building-kit',kitRecipe:'civicOffice',entranceSide:'south'
  },
  'medical-clinic':{
-  style:'clinic',
-  form:'building-kit',
-  kitRecipe:'clinic',
-  entranceSide:'south',
-  windows:{columns:4,width:9,height:8,litChance:0.7},
-  sign:null,
-  roof:[],
-  facade:[]
+  style:'clinic',form:'building-kit',kitRecipe:'clinic',entranceSide:'south'
  },
- 'residential-block':{
-  style:'residential',
-  windows:{columns:3,width:10,height:8,litChance:0.76},
-  sign:{width:52,height:7,kind:'plaque'},
-  roof:[
-   {kind:'tank',x:0.67,y:0.04,w:0.18,h:0.9},
-   {kind:'dish',x:0.2,y:0.12,w:0.18,h:0.78}
-  ],
-  facade:[
-   {kind:'balcony',x:0.31,y:0.38,w:0.4,h:0.25},
-   {kind:'pipe',x:0.09,y:0.12,w:0.035,h:0.76}
-  ]
+ 'kit-residential-block':{
+  style:'residential',form:'building-kit',kitRecipe:'residentialBlock',entranceSide:'south'
  },
  'records-annex':{
-  style:'archive',
-  form:'building-kit',
-  kitRecipe:'archive',
-  entranceSide:'south',
-  windows:{columns:4,width:9,height:8,litChance:0.46},
-  sign:null,
-  roof:[],
-  facade:[]
+  style:'archive',form:'building-kit',kitRecipe:'archive',entranceSide:'south'
  },
  'closed-residential':{
-  style:'residential',
-  specialized:true,
-  form:'building-kit',
-  kitRecipe:'closedResidential',
-  entranceSide:'south',
-  windows:{columns:2,width:10,height:8,litChance:0},
-  sign:null,
-  roof:[],
-  facade:[]
+  style:'residential',specialized:true,form:'building-kit',kitRecipe:'closedResidential',entranceSide:'south'
  },
  'closed-workshop':{
-  style:'station',
-  specialized:true,
-  form:'building-kit',
-  kitRecipe:'closedWorkshop',
-  entranceSide:'south',
-  windows:{columns:2,width:10,height:8,litChance:0},
-  sign:null,
-  roof:[],
-  facade:[]
+  style:'station',specialized:true,form:'building-kit',kitRecipe:'closedWorkshop',entranceSide:'south'
  },
  'closed-substation':{
-  style:'archive',
-  specialized:true,
-  form:'building-kit',
-  kitRecipe:'closedSubstation',
-  entranceSide:'south',
-  windows:{columns:2,width:10,height:8,litChance:0},
-  sign:null,
-  roof:[],
-  facade:[]
+  style:'archive',specialized:true,form:'building-kit',kitRecipe:'closedSubstation',entranceSide:'south'
  },
  'closed-market':{
-  style:'clinic',
-  specialized:true,
-  form:'building-kit',
-  kitRecipe:'closedMarket',
-  entranceSide:'south',
-  windows:{columns:2,width:10,height:8,litChance:0},
-  sign:null,
-  roof:[],
-  facade:[]
+  style:'clinic',specialized:true,form:'building-kit',kitRecipe:'closedMarket',entranceSide:'south'
  },
  'closed-storage':{
-  style:'residential',
-  specialized:true,
-  form:'building-kit',
-  kitRecipe:'closedStorage',
-  entranceSide:'south',
-  windows:{columns:2,width:10,height:8,litChance:0},
-  sign:null,
-  roof:[],
-  facade:[]
+  style:'residential',specialized:true,form:'building-kit',kitRecipe:'closedStorage',entranceSide:'south'
  },
  'neon-shopfront':{
-  style:'station',
-  specialized:true,
-  form:'building-kit',
-  kitRecipe:'shopfront',
-  entranceSide:'south',
-  windows:{columns:2,width:8,height:8,litChance:0},
-  sign:null,
-  roof:[],
-  facade:[]
+  style:'station',specialized:true,form:'building-kit',kitRecipe:'shopfront',entranceSide:'south'
  },
  'neon-motel':{
-  style:'clinic',
-  specialized:true,
-  form:'building-kit',
-  kitRecipe:'motel',
-  entranceSide:'south',
-  windows:{columns:2,width:9,height:8,litChance:0},
-  sign:null,
-  roof:[],
-  facade:[]
+  style:'clinic',specialized:true,form:'building-kit',kitRecipe:'motel',entranceSide:'south'
  },
  'floodline-street-house':{
-  style:'residential',
-  form:'street-house',
-  specialized:true,
-  entranceSide:'south',
-  windows:{columns:2,width:9,height:9,litChance:0.84},
-  sign:null,
-  roof:[
-   {kind:'tank',x:0.12,y:0.12,w:0.18,h:0.7},
-   {kind:'solar',x:0.62,y:0.16,w:0.22,h:0.66}
-  ],
-  facade:[
-   {kind:'awning',x:0.24,y:0.35,w:0.52,h:0.18},
-   {kind:'pipe',x:0.9,y:0.12,w:0.035,h:0.76}
-  ]
+  style:'residential',specialized:true,form:'street-house',kitRecipe:'terraceHouse',entranceSide:'south'
  }
 });
 
-export const LEGACY_BUILDING_ARCHETYPES=Object.freeze({
- station:'civic-office',
- clinic:'medical-clinic',
- residential:'residential-block',
- archive:'records-annex'
-});
+export const BUILDING_ARCHETYPE_IDS=Object.freeze(
+ Object.keys(BUILDING_ARCHETYPES).filter(id=>!BUILDING_ARCHETYPES[id].specialized)
+);
 
-export const BUILDING_ARCHETYPE_IDS=Object.freeze(Object.keys(BUILDING_ARCHETYPES).filter(id=>!BUILDING_ARCHETYPES[id].specialized));
-
-// A prop recipe is a set of palette-backed rectangles in 16px tile-local space.
-// New districts can reuse a prop kind without introducing renderer branches.
 export const PROP_ARCHETYPES=freeze({
  planter:{elements:[
   {x:4,y:8,w:8,h:7,color:'exterior.props.planter'},
@@ -212,11 +92,14 @@ export const PROP_KINDS=Object.freeze(Object.keys(PROP_ARCHETYPES));
 
 export function resolveBuildingArchetype(building){
  if(!building||typeof building!=='object')throw new TypeError('Building must be an object.');
- const id=building.archetype||LEGACY_BUILDING_ARCHETYPES[building.style];
+ const id=building.archetype;
  const archetype=BUILDING_ARCHETYPES[id];
- if(!archetype)throw new RangeError('Unknown building archetype: '+String(id||building.style));
+ if(!archetype)throw new RangeError('Unknown or missing kit building archetype: '+String(id));
  if(building.style&&building.style!==archetype.style){
   throw new RangeError('Building style "'+building.style+'" does not match archetype "'+id+'".');
+ }
+ if(!archetype.kitRecipe||!['building-kit','street-house'].includes(archetype.form)){
+  throw new RangeError('Building archetype "'+id+'" does not resolve to a kit recipe.');
  }
  return {id,...archetype};
 }
@@ -238,7 +121,7 @@ function entranceSideFor(building){
 // This prevents a visual recipe from accidentally drawing a ground-floor door on its roof.
 export function validateBuildingArchitecture(building){
  const archetype=resolveBuildingArchetype(building);
- if(!archetype.entranceSide)return true;
+ if(!archetype.entranceSide)throw new RangeError('Building archetype "'+archetype.id+'" must declare its entrance side.');
  const actualSide=entranceSideFor(building);
  if(actualSide!==archetype.entranceSide){
   throw new RangeError(
@@ -257,14 +140,4 @@ export function validateBuildingArchitecture(building){
   throw new RangeError('Building "'+String(building.id)+'" outsideSpawn must be one tile beyond its entrance.');
  }
  return true;
-}
-
-// Window state reflects access: enterable buildings are lit; sealed buildings stay dark.
-export function createBuildingPresentation(building){
- const archetype=resolveBuildingArchetype(building);
- const x=Number(building.x),y=Number(building.y);
- if(!Number.isFinite(x)||!Number.isFinite(y))throw new TypeError('Building coordinates must be finite.');
- const windowLit=building.access!=='sealed';
- const windowLights=Array.from({length:archetype.windows.columns},()=>windowLit);
- return {archetype,windowLights};
 }

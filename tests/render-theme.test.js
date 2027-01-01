@@ -9,8 +9,7 @@ test('neon-noir theme exposes an immutable, grouped colour palette and material 
     assert.match(PALETTE[key], /^#[0-9a-f]{6}$/i, key + ' should be a six-digit hex token');
   }
   assert.match(PALETTE.exterior.ground.base, /^#[0-9a-f]{6}$/i);
-  assert.equal(Object.keys(PALETTE.exterior.buildings.styles).length, 4);
-  assert.equal(PALETTE.exterior.buildings.styles.station.wall, '#43545c');
+  assert.equal(PALETTE.exterior.buildings, undefined, 'the generic building-shell palette is removed');
   assert.deepEqual(Object.keys(PALETTE.interiors.styles), ['stationOffice','clinicWard','residentialFlat','recordsArchive']);
   for (const style of Object.values(PALETTE.interiors.styles)) {
     assert.ok(Object.isFrozen(style), 'room palette style records should be immutable');
@@ -24,10 +23,7 @@ test('neon-noir theme exposes an immutable, grouped colour palette and material 
   assert.ok(Object.isFrozen(PALETTE));
   assert.ok(Object.isFrozen(PALETTE.exterior));
   assert.ok(Object.isFrozen(PALETTE.exterior.ground.tileShades));
-  assert.ok(Object.isFrozen(PALETTE.exterior.streetscape.houseRoof));
-  for (const colour of Object.values(PALETTE.exterior.streetscape.houseRoof)) {
-    assert.match(colour, /^#[0-9a-f]{6}$/i);
-  }
+  assert.equal(PALETTE.exterior.streetscape.houseRoof, undefined, 'the standalone saddle-roof palette is removed');
   assert.ok(Object.isFrozen(PALETTE.actors.kira));
   assert.ok(Object.isFrozen(MATERIALS));
   for (const id of ['asphalt','pavement','concrete','facade','glass','metal','polishedConcrete','interiorTile','timber']) {
@@ -86,7 +82,7 @@ test('semantic palette paths resolve without accepting unknown colour names', as
   const { PALETTE, paletteColor } = await import('../js/render-theme.js');
   assert.equal(paletteColor('neonCyan'), PALETTE.neonCyan);
   assert.equal(paletteColor('exterior.rain'), PALETTE.exterior.rain);
-  assert.equal(paletteColor('exterior.buildings.styles.archive.wall'), PALETTE.exterior.buildings.styles.archive.wall);
+  assert.equal(paletteColor('exterior.buildings.styles.archive.wall'), null, 'legacy generic-shell palette paths no longer resolve');
   assert.equal(paletteColor('exterior.missing'), null);
   assert.equal(paletteColor('exterior.missing', PALETTE.void), PALETTE.void);
   assert.equal(paletteColor('', PALETTE.void), PALETTE.void);

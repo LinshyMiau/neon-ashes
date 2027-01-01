@@ -1,4 +1,4 @@
-import {BUILDING_ARCHETYPES,BUILDING_ARCHETYPE_IDS,LEGACY_BUILDING_ARCHETYPES,PROP_ARCHETYPES,PROP_KINDS} from './environment-archetypes.js';
+import {BUILDING_ARCHETYPES,BUILDING_ARCHETYPE_IDS,PROP_ARCHETYPES,PROP_KINDS} from './environment-archetypes.js';
 
 // Seeded district layout generation. It is deliberately pure: authoring data in,
 // generated placement data out. It does not mutate the source descriptor or game state.
@@ -167,7 +167,7 @@ export function validateDistrictLayout(district,options={}){
   if(ids.has(id))issues.push(path+' duplicates building ID "'+id+'".');
   ids.add(id);
   buildingRects.push({building,rect:rectFromBuilding(building),path});
-  const archetypeId=building.archetype||(owns(LEGACY_BUILDING_ARCHETYPES,building.style)?LEGACY_BUILDING_ARCHETYPES[building.style]:null);
+  const archetypeId=building.archetype;
   if(!archetypeId||!owns(BUILDING_ARCHETYPES,archetypeId))issues.push(path+' uses an unknown building archetype.');
   else if(building.style&&building.style!==BUILDING_ARCHETYPES[archetypeId].style)issues.push(path+' style does not match its archetype.');
   if(!object(building.door)||!insideMovement(building.door.threshold,bounds)){

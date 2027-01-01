@@ -181,202 +181,92 @@ test('app-shell base colours are applied from the shared render palette', async 
 
 
 
-test('utilitarian saddle roofs use two planes, a horizontal ridge and a recessed low-profile vent', async () => {
-  const { context, page } = await openGamePage();
-  const result = await page.evaluate(async () => {
-    const [{ drawSaddleRoof, drawStreetComposition }, { ctx }, { PALETTE }] = await Promise.all([
-      import('/js/draw-environment.js'),
-      import('/js/config.js'),
-      import('/js/render-theme.js')
-    ]);
-    const before={alpha:ctx.globalAlpha,composite:ctx.globalCompositeOperation};
-    const sample=(x,y)=>Array.from(ctx.getImageData(Math.round(x*2),Math.round(y*2),1,1).data.slice(0,3)).join(',');
-    ctx.save();
-    ctx.setTransform(2,0,0,2,0,0);
-    ctx.clearRect(0,0,320,224);
-    const shape=drawSaddleRoof(40,20,100,32,80,{ventX:105});
-    const pixels={
-      rear:sample(90,25),ridge:sample(90,32),front:sample(90,35),
-      vent:sample(107,61),course:sample(90,44)
-    };
-    const colors=PALETTE.exterior.streetscape.houseRoof;
-    ctx.clearRect(0,0,320,224);
-    drawStreetComposition({streetScene:{facades:[{id:'roof-test',x:1,y:1,w:4,h:4,style:'residential'}]}});
-    const facadePixels={
-      rear:sample(48,25),
-      ridge:sample(48,31),
-      front:sample(48,35)
-    };
-    ctx.restore();
-    return {pixels,facadePixels,colors,shape,before,after:{alpha:ctx.globalAlpha,composite:ctx.globalCompositeOperation}};
-  });
-  const rgb=hex=>hex.slice(1).match(/.{2}/g).map(value=>parseInt(value,16)).join(',');
-  assert.equal(result.pixels.rear,rgb(result.colors.rear),'rear slope should be the narrow dark plane');
-  assert.equal(result.pixels.ridge,rgb(result.colors.ridge),'ridge should be a continuous horizontal seam');
-  assert.equal(result.pixels.front,rgb(result.colors.front),'front slope should be the broad visible plane');
-  assert.equal(result.pixels.vent,rgb(result.colors.ventFace),'vent should be recessed into the front slope');
-  assert.notEqual(result.pixels.course,result.pixels.front,'front plane should have subtle horizontal courses');
-  assert.ok(result.shape.frontDepth>result.shape.rearDepth*3,'front slope should be substantially broader than rear slope');
-  assert.equal(result.facadePixels.rear,rgb(result.colors.rear),'streetscape facade should use the same rear plane');
-  assert.equal(result.facadePixels.ridge,rgb(result.colors.ridge),'streetscape facade should share the horizontal ridge');
-  assert.equal(result.facadePixels.front,rgb(result.colors.front),'streetscape facade should share the broad front plane');
-  assert.deepEqual(result.after,result.before,'roof renderer should restore canvas state');
-  await context.close();
+test('Floodline street-scene facade is only a copy of the approved terrace-house kit',async()=>{
+ const {context,page,errors}=await openGamePage();
+ const result=await page.evaluate(async()=>{
+  const [{drawStreetComposition},{getCurrentDistrict},{ctx}]=await Promise.all([
+   import('/js/draw-environment.js'),import('/js/districts.js'),import('/js/config.js')
+  ]);
+  const district=getCurrentDistrict(),facades=district.streetScene?.facades||[];
+  const before={alpha:ctx.globalAlpha,composite:ctx.globalCompositeOperation};
+  const source=facades.map(facade=>({
+   id:facade.id,copyOf:facade.copyOf,source:district.buildings.find(building=>building.id===facade.copyOf)?.id,
+   hasLegacyStyle:Object.hasOwn(facade,'style')
+  }));
+  drawStreetComposition(district);
+  return {source,before,after:{alpha:ctx.globalAlpha,composite:ctx.globalCompositeOperation}};
+ });
+ assert.deepEqual(errors,[],'the copy-only streetscape facade should render without browser errors');
+ assert.deepEqual(result.source,[{id:'twin-house',copyOf:2,source:2,hasLegacyStyle:false}]);
+ assert.deepEqual(result.after,result.before,'the facade composition must restore canvas state');
+ await context.close();
 });
 
 
-test('Floodline terrace houses add readable details while preserving the centred entrance and lit/dark distinction', async () => {
-  const { context, page } = await openGamePage();
-  const result = await page.evaluate(async () => {
-    const [{ drawTerraceHouse }, { ctx }, { PALETTE }] = await Promise.all([
-      import('/js/draw-house.js'),
-      import('/js/config.js'),
-      import('/js/render-theme.js')
-    ]);
-    const S = PALETTE.exterior.streetscape;
-    const H = S.houseDetails;
-    const before = { alpha: ctx.globalAlpha, composite: ctx.globalCompositeOperation };
-    const sample = (x, y) => Array.from(ctx.getImageData(Math.round(x * 2), Math.round(y * 2), 1, 1).data.slice(0, 3)).join(',');
-    ctx.save();
-    ctx.setTransform(2, 0, 0, 2, 0, 0);
-    ctx.clearRect(0, 0, 320, 224);
-    drawTerraceHouse(40, 40, true);
-    const lit = {
-      roofHighlight: sample(44, 34),
-      chimneyTop: sample(53, 30),
-      windowGlass: sample(54, 84),
-      doorPanel: sample(80, 85),
-      sign: sample(80, 74),
-      acGrille: sample(51, 98),
-      acPipe: sample(65, 98),
-      mailbox: sample(96, 102),
-      meterFace: sample(105, 103),
-      bin: sample(106, 116),
-      stairLeft: sample(72, 111),
-      stairCentre: sample(80, 111),
-      stairRight: sample(88, 111)
-    };
-    ctx.clearRect(0, 0, 320, 224);
-    drawTerraceHouse(40, 40, false);
-    const dark = {
-      windowGlass: sample(54, 84),
-      doorPanel: sample(80, 85),
-      sign: sample(80, 74),
-      bin: sample(106, 116),
-      stairCentre: sample(80, 111)
-    };
-    ctx.restore();
-    return {
-      lit, dark,
-      colors: {
-        roofHighlight: H.roofHighlight, roofEdge: S.roofEdge, glassLit: S.glassLit, curtainDark: S.curtainDark,
-        doorPanel: S.doorPanel, sign: H.signFace, acGrille: H.acGrille,
-        acPipe: S.metal, mailbox: H.mailbox, meterFace: H.meterFace, bin: H.bin, step: S.step
-      },
-      before,
-      after: { alpha: ctx.globalAlpha, composite: ctx.globalCompositeOperation }
-    };
-  });
-  const rgb = hex => hex.slice(1).match(/.{2}/g).map(value => parseInt(value, 16)).join(',');
-  assert.equal(result.lit.roofHighlight, rgb(result.colors.roofHighlight), 'shingle highlights should be visible');
-  assert.equal(result.lit.chimneyTop, rgb(result.colors.roofEdge), 'chimneys should now be short stubs below the roof top edge');
-  assert.ok(result.lit.windowGlass.split(',').every((channel, i) => Math.abs(Number(channel) - Number(rgb(result.colors.glassLit).split(',')[i])) <= 2), 'lit windows should retain warm glass after glow blending');
-  assert.equal(result.dark.windowGlass, rgb(result.colors.curtainDark), 'closed windows should use opaque dark curtains');
-  assert.notEqual(result.lit.windowGlass, result.dark.windowGlass, 'lit and dark homes must remain clearly distinct');
-  assert.equal(result.lit.doorPanel, rgb(result.colors.doorPanel), 'door panels should be recessed and visible');
-  assert.equal(result.lit.sign, rgb(result.colors.sign), 'the small sign should sit above the door');
-  assert.equal(result.lit.acGrille, rgb(result.colors.acGrille), 'the AC unit should have a visible grille');
-  assert.equal(result.lit.acPipe, rgb(result.colors.acPipe), 'the AC pipe should remain visible beside the unit');
-  assert.equal(result.lit.mailbox, rgb(result.colors.mailbox), 'the mailbox should be present beside the entrance');
-  assert.equal(result.lit.meterFace, rgb(result.colors.meterFace), 'the meter box should have a distinct face');
-  assert.equal(result.lit.bin, rgb(result.colors.bin), 'the bins should be visible beside the house');
-  assert.deepEqual(
-    [result.lit.stairLeft, result.lit.stairCentre, result.lit.stairRight],
-    [rgb(result.colors.step), rgb(result.colors.step), rgb(result.colors.step)],
-    'the stair run should remain centred on the door'
-  );
-  assert.deepEqual(
-    [result.dark.doorPanel, result.dark.sign, result.dark.bin, result.dark.stairCentre],
-    [result.lit.doorPanel, result.lit.sign, result.lit.bin, result.lit.stairCentre],
-    'the dark twin should share house geometry and exterior fittings'
-  );
-  assert.deepEqual(result.after, result.before, 'house rendering should restore canvas state');
-  await context.close();
-});
-
-test('district appearance data uses named palette styles and valid render-profile tokens', async () => {
-  const { context, page } = await openGamePage();
-  const result = await page.evaluate(async () => {
-    const [{ DISTRICTS }, { PALETTE, MATERIALS, paletteColor }, { PROP_KINDS }, { BUILDING_ARCHETYPES, resolveBuildingArchetype }, { validateRoomVisuals }] = await Promise.all([
-      import('/js/district-data.js'),
-      import('/js/render-theme.js'),
-      import('/js/draw-environment.js'),
-      import('/js/environment-archetypes.js'),
-      import('/js/draw-interiors.js')
-    ]);
-    const buildingStyles = Object.keys(PALETTE.exterior.buildings.styles);
-    const mapBuildingStyles = Object.keys(PALETTE.screens.map.buildingStyles);
-    const issues = [];
-    for (const district of DISTRICTS) {
-      for (const building of district.buildings || []) {
-        if (!buildingStyles.includes(building.style)) issues.push('building:' + building.id + ':' + building.style);
-        if (!mapBuildingStyles.includes(building.style)) issues.push('map:' + building.id + ':' + building.style);
-        try {
-          const archetype = resolveBuildingArchetype(building);
-          if (!Object.prototype.hasOwnProperty.call(BUILDING_ARCHETYPES, archetype.id)) issues.push('archetype:' + building.id);
-        } catch (error) {
-          issues.push('archetype:' + building.id + ':' + error.message);
-        }
-      }
-      for (const prop of district.props || []) {
-        if (!PROP_KINDS.includes(prop.kind)) issues.push('prop:' + prop.kind);
-      }
-      for (const road of district.map?.roads || []) {
-        if (!MATERIALS[road.material]) issues.push('road-material:' + road.material);
-        if (![road.wetness,road.textureOpacity,road.lightResponse,road.seed].every(Number.isFinite)) issues.push('road-texture-values');
-        if (road.wetness < 0 || road.wetness > 1) issues.push('road-wetness');
-      }
-      for (const building of district.buildings || []) {
-        if (!building.room) continue;
-        try { validateRoomVisuals(building.room); }
-        catch (error) { issues.push('room-visual:' + building.id + ':' + error.message); }
-        if (!MATERIALS[building.room.layout?.floorMaterial]) issues.push('room-floor-material:' + building.id);
-        if (!building.room.rendering?.lighting?.enabled) issues.push('room-lighting:' + building.id);
-        for (const light of building.room.rendering?.lighting?.lights || []) {
-          if (!paletteColor(light.color)) issues.push('room-light-colour:' + building.id);
-          if (![light.x,light.y,light.radius,light.intensity].every(Number.isFinite)) issues.push('room-light-values:' + building.id);
-        }
-      }
-      const profile = district.rendering || {};
-      if (profile.reflections?.enabled && !paletteColor(profile.reflections.color)) {
-        issues.push('reflection-colour:' + profile.reflections.color);
-      }
-      if (profile.lighting?.enabled) {
-        if (!paletteColor(profile.lighting.ambientColor)) issues.push('ambient-colour:' + profile.lighting.ambientColor);
-        for (const light of profile.lighting.lights || []) {
-          if (!paletteColor(light.color)) issues.push('light-colour:' + light.color);
-          if (![light.x,light.y,light.radius,light.intensity].every(Number.isFinite)) issues.push('light-values');
-          if (light.pulse !== undefined && (!Number.isFinite(light.pulse) || light.pulse < 0 || light.pulse > 0.3)) issues.push('light-pulse');
-        }
-      }
-      if (profile.atmosphere?.enabled) {
-        if (!paletteColor(profile.atmosphere.color) || !profile.atmosphere.color.startsWith('exterior.')) issues.push('atmosphere-colour:' + profile.atmosphere.color);
-        if (profile.atmosphere.haze?.enabled && !paletteColor(profile.atmosphere.haze.color)) issues.push('haze-colour:' + profile.atmosphere.haze.color);
-        for (const layer of profile.atmosphere.rainLayers || []) {
-          if (!paletteColor(layer.color)) issues.push('rain-colour:' + layer.color);
-          if (![layer.count,layer.speedX,layer.speedY,layer.opacity,layer.length,layer.slant,layer.seed].every(Number.isFinite)) issues.push('rain-layer-values');
-        }
-      }
+test('every compiled district building resolves to a kit recipe and render-profile tokens remain valid',async()=>{
+ const {context,page}=await openGamePage();
+ const result=await page.evaluate(async()=>{
+  const [{DISTRICTS},{PALETTE,MATERIALS,paletteColor},{PROP_KINDS,resolveBuildingKitRecipe},
+   {validateRoomVisuals}]=await Promise.all([
+    import('/js/district-data.js'),import('/js/render-theme.js'),
+    import('/js/draw-environment.js'),import('/js/draw-interiors.js')
+   ]);
+  const mapBuildingStyles=Object.keys(PALETTE.screens.map.buildingStyles),issues=[];let buildingCount=0;
+  for(const district of DISTRICTS){
+   for(const building of district.buildings||[]){
+    buildingCount++;
+    if(!mapBuildingStyles.includes(building.style))issues.push('map-style:'+building.id+':'+building.style);
+    try{
+     const {archetype,recipe}=resolveBuildingKitRecipe(building);
+     if(!archetype.kitRecipe)issues.push('missing-kit-recipe:'+building.id);
+     if(!recipe.parts.includes('roof')||!recipe.parts.includes('wall')||
+        !recipe.parts.includes('windows')||!recipe.parts.includes('door')||
+        !recipe.parts.includes('fittings')||!recipe.parts.includes('steps')){
+      issues.push('incomplete-kit-parts:'+building.id);
+     }
+    }catch(error){issues.push('building:'+building.id+':'+error.message);}
+    if(building.room&&!validateRoomVisuals(building.room))issues.push('room:'+building.id);
+    for(const light of building.room?.rendering?.lighting?.lights||[]){
+     if(!paletteColor(light.color))issues.push('room-light-colour:'+building.id);
+     if(![light.x,light.y,light.radius,light.intensity].every(Number.isFinite))issues.push('room-light-values:'+building.id);
     }
-    return {districtCount:DISTRICTS.length,buildingStyles,buildingArchetypes:Object.keys(BUILDING_ARCHETYPES),propKinds:PROP_KINDS,issues};
-  });
-  assert.deepEqual(result.issues, []);
-  assert.ok(result.districtCount > 0);
-  assert.ok(result.buildingStyles.length >= 4);
-  assert.ok(result.buildingArchetypes.length >= 4);
-  assert.ok(result.propKinds.length >= 5);
-  await context.close();
+   }
+   for(const prop of district.props||[])if(!PROP_KINDS.includes(prop.kind))issues.push('prop:'+prop.kind);
+   for(const road of district.map?.roads||[]){
+    if(!MATERIALS[road.material])issues.push('road-material:'+road.material);
+    if(![road.wetness,road.textureOpacity,road.lightResponse,road.seed].every(Number.isFinite))issues.push('road-texture-values');
+    if(road.wetness<0||road.wetness>1)issues.push('road-wetness');
+   }
+   const profile=district.rendering||{};
+   if(profile.reflections?.enabled&&!paletteColor(profile.reflections.color))issues.push('reflection-colour:'+profile.reflections.color);
+   if(profile.lighting?.enabled){
+    if(!paletteColor(profile.lighting.ambientColor))issues.push('ambient-colour:'+profile.lighting.ambientColor);
+    for(const light of profile.lighting.lights||[]){
+     if(!paletteColor(light.color))issues.push('light-colour:'+light.color);
+     if(![light.x,light.y,light.radius,light.intensity].every(Number.isFinite))issues.push('light-values');
+     if(light.pulse!==undefined&&(!Number.isFinite(light.pulse)||light.pulse<0||light.pulse>0.3))issues.push('light-pulse');
+    }
+   }
+   if(profile.atmosphere?.enabled){
+    if(!paletteColor(profile.atmosphere.color)||!profile.atmosphere.color.startsWith('exterior.'))issues.push('atmosphere-colour:'+profile.atmosphere.color);
+    if(profile.atmosphere.haze?.enabled&&!paletteColor(profile.atmosphere.haze.color))issues.push('haze-colour:'+profile.atmosphere.haze.color);
+    for(const layer of profile.atmosphere.rainLayers||[]){
+     if(!paletteColor(layer.color))issues.push('rain-colour:'+layer.color);
+     if(![layer.count,layer.speedX,layer.speedY,layer.opacity,layer.length,layer.slant,layer.seed].every(Number.isFinite))issues.push('rain-layer-values');
+    }
+   }
+  }
+  return {districtCount:DISTRICTS.length,buildingCount,issues,
+   genericShellPalette:PALETTE.exterior.buildings===undefined,
+   saddleRoofPalette:PALETTE.exterior.streetscape.houseRoof===undefined};
+ });
+ assert.ok(result.buildingCount>=14,'all authored and seeded buildings should be checked');
+ assert.equal(result.genericShellPalette,true);
+ assert.equal(result.saddleRoofPalette,true);
+ assert.deepEqual(result.issues,[]);
+ await context.close();
 });
+
 
 test('atmosphere effects add subtle haze, directional rain and road-aligned neon reflections', async () => {
   const { context, page, errors } = await openGamePage();
