@@ -42,7 +42,7 @@ Use the connected GitHub and Vercel tools directly when they are available. Do n
 - A successful screenshot command only proves capture. It does **not** count as visual review. Open/inspect the actual PNG with an available image-viewing tool. Compare it side by side with `docs/reference.png` when reviewing street art. If the image is inside a Vercel sandbox, transfer/encode the actual image and render it into the conversation for inspection; do not infer its appearance from logs, filenames, dimensions or a tiny uninspected thumbnail.
 - For multiple screens, capture each separately and label the comparison. Record viewport, device scale, inspected images and limitations in the handover. Automated Chromium is not a substitute for the Gamemaker's mobile Brave/touch check.
 
-1. Read `NOTES.md` for the compact source map, data contracts, shared-state caveats, test rules and current project/visual-review status.
+1. Read `NOTES.md` for the compact source map, data contracts, shared-state caveats, test rules and current project/visual-review status. For building-kit or procedural-building work, also read `docs/BUILDING_GENERATOR_PLAN.md`; it is authoritative for the current sequence and scope decisions.
 2. Inspect only task-relevant implementation files. Code is authoritative if docs drift.
 3. Start from latest `main`; use a scoped task branch/PR. Do not edit the separate `mobile-3d-game` project.
 4. Runtime is vanilla JS using native ES modules; `index.html` loads only `js/main.js`. Import every cross-file name explicitly. Never reassign an imported binding; add a setter in its owner.

@@ -1,34 +1,121 @@
 # Modular building generator plan
 
+**Status (1 January 2027):** Steps 1 and 2 are complete and merged (PRs #88 and #89). Step 3 is the next task and has not started. Step 4 has not started.
+
 ## Problem
 
-`terrace-house-layout.js` and the recipes in `building-kit.js` use fixed window heights that ignore the roof. In kit mode the roof ends near y=23 (3 tiles deep) or y=35 (4 tiles), while windows are drawn from about y=7, 11 or 21. Signs, awnings and fittings also use hand-typed pixel positions. Tests sample fixed pixels, so they do not catch overlaps.
+The first generator passes established roof-derived wall zones and named frontage slots, but the roof details are not yet coherent. The current renderer adds generic metal chimney stubs according to roof width and a central louvred vent by default, even on archetypes that do not need them. Recipe-specific roof details are compressed into a shallow 7px band, so solar panels, ducts and other equipment can read as thin slits. The old terrace-house wall grille and pipe also read more like a vent than a recognisable outdoor air-conditioning unit.
+
+These are architectural and component-system problems, not simply pixel-polish issues. Moving the existing ad-hoc details into a registry unchanged would preserve the inconsistencies.
 
 ## Goal
 
-One generator whose placement rules always work, with parts and themes that can be swapped per environment.
+Build one procedural building system whose placement and component rules apply consistently to every building: landmarks, generated buildings, the authored Floodline house and its copy-only twin-house façade. The same rules must work for existing buildings and future generated lots, without protecting individual buildings from shared improvements or creating per-building drawing exceptions.
 
-## Design
+docs/reference.png remains the repository's visual comparison. The Gamemaker also keeps local reference pictures that can be used to steer the art direction back when needed; do not assume an agent can see local-only images unless they are attached or available in the repository.
 
-1. **Zones.** Layout computes the roof first, then the wall band from the roof's bottom edge to the ground. Windows and doors go only in the wall band. Recipes cannot set `windowY` or move parts onto the roof.
-2. **Slots.** Named places such as `roofSign`, `doorAwning`, `besideDoorLeft`, `besideDoorRight` and `wallLow`. A part declares its size and slot, never pixel coordinates. If it does not fit, it is omitted; a required part that does not fit fails the test.
-3. **Parts.** Roof, window, door, steps and fittings each have a size and a draw function `(ctx, box, materials)`, kept in a registry.
-4. **Themes.** A theme is data: which registered parts and which palette. A recipe picks a theme and building features. Changing a theme must not change placement rules.
-5. **Fit test.** For every building in `district-data.js`, every supported width and depth and every theme: no part leaves its zone, no wall part overlaps the roof, and no two parts overlap unless declared as layered (for example an awning over a door frame).
+## Design principles
 
-## Steps (one PR each)
+1. **Zones first.** Layout computes the roof first, then derives the wall band from the roof's bottom edge to the ground. Windows and doors stay in the wall band; wall parts do not drift onto the roof.
+2. **Named slots.** Signs, awnings, clocks, boards, lamps and wall units use named slots derived from the building geometry. A part declares its size and slot, not a hand-authored pixel position.
+3. **Explicit equipment.** A building recipe explicitly declares its roof equipment. There is no automatic chimney count or generic vent merely because a roof is a certain width. An intentionally bare roof is represented by an empty equipment list.
+4. **Measured parts.** Components have real pixel dimensions, footprints, mounting/base details and clearances. Roof equipment is placed in a measured roof zone, not squeezed into an arbitrary 7px strip.
+5. **Procedural reuse.** Authored buildings, generated lots and copy-only façades use the same recipes, component renderers and fit rules. Do not preserve a visual exception just because it was an earlier screenshot baseline.
+6. **Fit is a contract.** For every configured building, supported footprint and recipe: parts remain inside their zones, equipment does not collide with other equipment or structural details, and overlaps are allowed only when explicitly documented.
 
-1. **Zones and fit test.** Derive window and door positions from the roof's bottom edge. Add the geometry part of the fit test. Small buildings have about 22px of wall: try shorter windows or a shallower roof and show both to the Gamemaker.
-2. **Slots.** Move all signs, awnings, clocks, boards, lamps and units to slots. Extend the fit test to them.
-3. **Parts and themes.** Add the registry and move current looks into a default theme. Prove swapping with one small test theme.
+## Completed steps
+
+### 1. Zones and fit test — complete (PR #88)
+
+- Derive wall geometry from the roof's lower edge.
+- Keep windows and doors inside the wall band.
+- Add the geometry portion of the fit test, covering configured buildings and supported footprints.
+- Small buildings use a shallower roof while retaining a supported window size.
+
+### 2. Named fitting slots — complete (PR #89)
+
+- Move signs, awnings, clocks, boards, lamps and wall units to named slots derived from roof, wall, window and door geometry.
+- Resolve part positions from declared slot, size and minimum-width requirements rather than recipe-authored x/y coordinates.
+- Distinguish required from optional fittings and report parts that cannot be placed.
+- Include legacy terrace-house and utility fittings in fit-test bounds, with intentional layering declared.
+- Cover every compiled district building, every kit recipe over configured footprints, and the copy-only twin-house façade.
+- Portrait captures of every configured building and the twin-house composition are stored in docs/building-slots-step2/.
+
+## Steps (one PR per top-level step)
+
+### 3. Roofscape and exterior-equipment redesign — next
+
+This step replaces the current width-driven roof clutter with a coherent procedural equipment system. Complete all five phases below as one scoped Step 3 change; do not move on to Step 4 until the complete step has been reviewed and approved.
+
+**Phase 1 — establish roof languages and an equipment matrix**
+
+Define three coherent roof languages:
+
+- **Residential:** pitched/shingled roofs with restrained, believable details.
+- **Commercial/civic:** flat or parapet roofs with organised service areas and deliberate equipment groupings.
+- **Industrial/utility:** functional extraction, ducts, access and electrical/service hardware.
+
+Map each current archetype to the equipment it genuinely needs. Starting direction:
+
+- Floodline houses: one well-proportioned masonry chimney/flue or a discreet vent, not an automatic pair of thin metal stubs.
+- Kiosk: generally a clean roof; add an extractor only if the shop recipe needs one.
+- Motel: no decorative chimney; a purposeful HVAC solution.
+- Station: antenna plus one coherent ventilation/HVAC assembly.
+- Clinic: skylight plus a ventilation unit.
+- Archive: solar array plus a service duct.
+- Workshop: extraction fan/duct.
+- Substation: purposeful electrical/service equipment, not generic roof decoration.
+- Storage: mostly clear roof, optionally an access hatch.
+- Residential blocks and future house variants: restrained residential equipment using the same shared rules.
+
+Treat this as a design starting point, not a mandate to add every listed item. A recipe may intentionally have no roof equipment.
+
+**Phase 2 — build reusable procedural equipment components**
+
+Create reusable component renderers for the required equipment, such as masonry chimney/flue, vent stack, rooftop exhaust unit, HVAC condenser, skylight, solar array, antenna, duct and access hatch. Each component needs a measured footprint and coherent visible construction: casing or masonry, cap/grille/panel details, base or mounting, depth/shadow cues and any necessary pipe or support.
+
+The component set must be data-driven and reusable across recipes. Do not solve one building by adding a one-off drawing branch.
+
+**Phase 3 — place equipment in measured roof zones**
+
+Replace the arbitrary 7px roof-detail band with a roof equipment zone derived from the actual roof geometry and available surface. Place and size parts using declared dimensions and fit rules. Equipment must not overlap other equipment, roof signs, parapets, roof edges or structural details unless an intentional relationship is explicitly declared and tested.
+
+Do not draw generic chimney stubs or a generic central louvred vent by default. Each recipe must explicitly declare the equipment it uses; roof width alone must never create a chimney. Apply the same component and placement rules to the authored 5×4 house and the copy-only twin-house façade.
+
+**Phase 4 — make air-conditioning recognisable and placeable**
+
+Replace the old terrace-house 18×13 wall grille/casing and small pipe with a recognisable outdoor condenser: clear casing, fan/grille face, depth or shadow, mounting brackets and connecting pipework. It must fit a genuinely free wall area without covering a window, door or other required fitting. Apply the same reusable treatment to the twin-house façade.
+
+The Motel currently declares an optional low-wall AC fitting that the resolver omits because it cannot fit. Resolve this deliberately: redesign the available slot/layout so the intended unit is visibly placed, or remove the declaration only if the archetype is explicitly designed not to have one. Do not leave a misleading, silently omitted equipment declaration. Required/optional status must reflect the actual design intent.
+
+**Phase 5 — enforce the system and review every building**
+
+- Test every configured building, every kit recipe and every distinct supported footprint, including the copy-only twin-house façade.
+- Assert that every roof component is explicitly declared, lies inside its roof zone, and has no undeclared overlap with another component, sign, roof edge or structural part.
+- Test empty equipment lists, required components, optional components and clear omission reasons.
+- Remove the old width-based chimney/vent assumptions and update tests that encoded them.
+- Replace the former 5×4 pixel-identity lock with meaningful component, layout, bounds and appearance assertions. Do not retain an old pixel hash as a reason to block an intentionally approved redesign; keep unrelated regressions intact.
+- Capture and inspect portrait screenshots of every building, plus close-ups of roofs and AC units. Compare with docs/reference.png and any local reference images the Gamemaker supplies. Report anything that visibly drifts from the intended art direction.
+
+**Step 3 invariants:** preserve gameplay IDs, lot positions, footprints, entrance positions/orientations, rooms, encounter data, exits and loot. This is a visual/component-system redesign, not permission to alter gameplay or district generation seeds.
+
+### 4. General building-part registry and themes — formerly Step 3
+
+- Add the general registry for roof, wall, window, door, steps and fittings. Each registered part has a measured size and a draw function such as (ctx, box, materials).
+- Keep reusable component definitions separate from recipe placement. Recipes select registered parts and named slots; they do not contain custom drawing branches or hard-coded coordinates.
+- Make a theme data-driven: it selects registered parts and a palette without changing geometry or placement rules.
+- Move the coherent designs completed in Step 3 into the default theme rather than treating the current ad-hoc roof details as the target.
+- Prove theme swapping with one small test theme. The same recipe, fit rules and geometry must work under both themes.
 
 ## Rules
 
-- The approved 5x4 house stays pixel-identical.
-- Keep building IDs, footprints, door positions, seeds, rooms and loot.
-- Raise the cache number in `sw.js`; run `npm test` and `npm run validate:assets`.
-- Show portrait screenshots of every building and get Gamemaker approval before merging.
+- **No protected 5×4 baseline:** the Gamemaker explicitly removed the old pixel-identical restriction on 1 January 2027. The authored 5×4 house and its copy-only twin may be redesigned and must receive the same procedural improvements as other buildings.
+- Use the same shared rules for authored and generated buildings. Do not add special-case drawing paths for the baseline house or its duplicate.
+- Keep gameplay building IDs, lot positions, footprints, door/entrance positions, room data, encounters, exits and loot unchanged unless the Gamemaker separately approves a gameplay change.
+- Keep the portrait-first art direction and use the repository and Gamemaker-supplied reference images for visual review. If the art drifts, correct it against the references rather than preserving an accidental intermediate design.
+- Raise the cache number in sw.js whenever shipped runtime assets change. Run npm test and npm run validate:assets.
+- For each step, show portrait screenshots of every affected building and obtain Gamemaker approval before merging. Do not start a later step without a separate explicit task.
 
 ## Not covered
 
-`docs/Glitch_1.png` to `Glitch_4.png` show Kira drawn on top of roofs, a sign and a fence. That is draw order, not building layout, and needs its own fix.
+docs/Glitch_1.png to docs/Glitch_4.png show Kira drawn on top of roofs, a sign and a fence. That is draw order, not building layout, and needs its own fix.
