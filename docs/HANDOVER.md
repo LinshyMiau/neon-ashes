@@ -509,6 +509,8 @@
 - Captured and visually inspected the portrait overview sheets for the complete 14-building set and twin-house view. Overview review confirms the intended compositions are visible; individual material placement is also covered by focused Archive, Clinic, Station and Kiosk/Motel browser pixel assertions.
 - Automated Chromium only; a physical-phone Brave/touch check remains for the Gamemaker.
 
-### Review gate
+### Completion and scope decision
 
-- This Step 2 PR is unmerged and awaits the Gamemaker's review and approval. Do not merge it or start Step 3 before approval.
+- PR #89 merged into main on 1 January 2027 as bfed8c9; Steps 1 and 2 are complete. PR-head validation passed 139/139 tests, asset validation and git diff --check; portrait captures are in docs/building-slots-step2/. Physical-phone Brave/touch review remains with the Gamemaker.
+- **Gamemaker decision (1 January 2027):** the authored 5×4 terrace house and its copyOf twin are no longer pixel-locked and may be redesigned. The same procedural improvements must apply to these and to future generated buildings. The Gamemaker keeps local reference pictures as an art-direction fallback.
+- Step 3 is now the five-phase roofscape/equipment redesign in docs/BUILDING_GENERATOR_PLAN.md; it has not started. The former general parts-and-themes work is Step 4.
