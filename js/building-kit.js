@@ -60,7 +60,7 @@ function drawWindow(x,y,lit,assemblyWidth=25,materials=DEFAULT_MATERIALS){
  rect(x-2,y+18,assemblyWidth-4,1,S.trim);
 }
 
-function drawRoof(px,py,layout,materials=DEFAULT_MATERIALS){
+function drawRoof(px,py,layout,materials=DEFAULT_MATERIALS,hideVent=false){
  const {streetscape:S,houseDetails:H}=materials;
  const {width,compact}=layout;
  const {geometry:roof,chimneyCenters,ventCenterX}=layout.parts.roof;
@@ -114,6 +114,7 @@ function drawRoof(px,py,layout,materials=DEFAULT_MATERIALS){
   rect(x-1,py-8,5,1,H.metalHighlight);
   rect(x+1,py-5,1,4,S.unitDark);
  }
+ if(hideVent)return;
  const ventY=py+(compact?8:11);
  rect(px+ventCenterX-8,ventY,16,12,H.roofShadow);
  rect(px+ventCenterX-7,ventY+1,14,10,S.metal);
@@ -520,7 +521,7 @@ function drawWindowsPart(px,py,lit,layout,recipe){
 }
 function drawRoofPart(px,py,lit,layout,recipe){
  const materials=materialsFor(recipe);
- drawRoof(px,py,layout,materials);
+ drawRoof(px,py,layout,materials,recipe?.hideVent===true);
  drawRecipeRoofDetails(recipe?.roofDetails,px,py,layout.width,materials);
 }
 function drawWallPart(px,py,lit,layout,recipe){
@@ -617,11 +618,11 @@ export const BUILDING_RECIPES=Object.freeze({
   parts:STANDARD_PARTS,
   fittings:'frontage',
   sealed:true,
+  hideVent:true,
   variants:Object.freeze(['standard','vent-west']),
   frontage:Object.freeze({
-   awning:Object.freeze({x:6,y:12,width:36,height:4,stripeWidth:6}),
-   displayWindow:Object.freeze({x:7,y:16,width:34,height:18}),
-   neonSign:Object.freeze({orientation:'vertical',x:4,y:35,letters:'OPEN',color:'neonCyan'})
+   awning:Object.freeze({x:17,y:29,width:14,height:4,stripeWidth:4}),
+   neonSign:Object.freeze({orientation:'horizontal',x:6,y:12,width:36,height:10,letters:'POWER',color:'neonCyan'})
   })
  }),
  motel:Object.freeze({
@@ -630,11 +631,12 @@ export const BUILDING_RECIPES=Object.freeze({
   parts:STANDARD_PARTS,
   fittings:'frontage',
   sealed:true,
+  hideVent:true,
   variants:Object.freeze(['standard','vent-east']),
   frontage:Object.freeze({
-   neonSign:Object.freeze({orientation:'horizontal',x:18,y:10,width:44,height:10,letters:'MOTEL',color:'neonMagenta'}),
-   awning:Object.freeze({x:18,y:29,width:44,height:4,stripeWidth:8}),
-   airConditioner:Object.freeze({x:4,y:40,width:16,height:10,vents:4,ventSpacing:3})
+   neonSign:Object.freeze({orientation:'horizontal',x:18,y:12,width:44,height:10,letters:'MOTEL',color:'neonMagenta'}),
+   awning:Object.freeze({x:29,y:29,width:22,height:4,stripeWidth:4}),
+   airConditioner:Object.freeze({x:4,y:46,width:16,height:10,vents:4,ventSpacing:3})
   })
  }),
  clinic:Object.freeze({
@@ -642,6 +644,7 @@ export const BUILDING_RECIPES=Object.freeze({
   palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits.clinic}),
   parts:STANDARD_PARTS,
   fittings:'frontage',
+  hideVent:true,
   layout:Object.freeze({windowY:15,windowAssemblyWidth:13,windowGap:1,maxWindowsPerSegment:2}),
   roofDetails:Object.freeze([
    Object.freeze({kind:'skylight',x:0.13,y:0.12,w:0.28,h:0.72}),
@@ -650,8 +653,8 @@ export const BUILDING_RECIPES=Object.freeze({
   wallDetails:Object.freeze([]),
   frontage:Object.freeze({
    lightbox:Object.freeze({width:50,height:7,offsetY:-9}),
-   awning:Object.freeze({x:23,y:27,width:50,height:4,stripeWidth:6}),
-   wallLamp:Object.freeze({x:83,y:31,width:6,height:6})
+   awning:Object.freeze({x:46,y:18,width:20,height:3,stripeWidth:4}),
+   wallLamp:Object.freeze({x:39,y:27,width:6,height:6})
   })
  }),
  archive:Object.freeze({
@@ -670,7 +673,7 @@ export const BUILDING_RECIPES=Object.freeze({
   ]),
   frontage:Object.freeze({
    plaque:Object.freeze({width:54,height:7,offsetY:4}),
-   wallLamp:Object.freeze({x:8,y:31,width:6,height:6})
+   wallLamp:Object.freeze({x:19,y:40,width:6,height:6})
   })
  }),
  station:Object.freeze({
@@ -678,20 +681,18 @@ export const BUILDING_RECIPES=Object.freeze({
   palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits.station}),
   parts:STANDARD_PARTS,
   fittings:'frontage',
+  hideVent:true,
   layout:Object.freeze({windowY:15,maxWindowsPerSegment:1}),
   roofDetails:Object.freeze([
    Object.freeze({kind:'vent',x:0.12,y:0.08,w:0.2,h:0.78}),
    Object.freeze({kind:'duct',x:0.42,y:0.22,w:0.31,h:0.52}),
    Object.freeze({kind:'antenna',x:0.84,y:0.02,w:0.05,h:0.94})
   ]),
-  wallDetails:Object.freeze([
-   Object.freeze({kind:'pilaster',x:0.035,y:0.08,w:0.045,h:0.84}),
-   Object.freeze({kind:'pipe',x:0.91,y:0.12,w:0.035,h:0.76})
-  ]),
+  wallDetails:Object.freeze([]),
   frontage:Object.freeze({
-   platformCanopy:Object.freeze({overhang:4,y:8,height:4,supportInset:7,supportBottom:44}),
-   stationClock:Object.freeze({x:45,y:16,width:10,height:8}),
-   departureBoard:Object.freeze({x:70,y:29,width:12,height:10}),
+   platformCanopy:Object.freeze({overhang:4,y:8,height:4,supportInset:2,supportBottom:44}),
+   stationClock:Object.freeze({x:51,y:13,width:10,height:8}),
+   departureBoard:Object.freeze({x:73,y:35,width:14,height:9}),
    plaque:Object.freeze({width:54,height:7,offsetY:-9})
   })
  })
