@@ -2,8 +2,9 @@
 
 **Use:** compact project context for AI coders. Start at `AGENTS.md`, then read this file and inspect only task-relevant source. Source code wins if docs drift. Keep this file concise; update it with changes to architecture/contracts.
 
-## Current status (31 December 2026)
+## Current status (1 January 2027)
 
+- The modular building-generator plan Step 1 (roof-derived zones and geometry fit test) merged as PR #88. Step 2 (named fitting slots) is being reviewed in a separate PR; do not start Step 3 until the Gamemaker approves it.
 - Old building art cleanup steps 1 (kit), 2 (closed houses), 3 (Kiosk and Market Hall), 4 (Station), 5 (Clinic) and 6 (Archive) are merged. Step 7 (legacy shell removal) is implemented as a separate review PR.
 - D-pad settings: 14px dead zone, 43px radius, 120ms first-step delay, 235ms repeat and 8px direction hysteresis. Hold, drag, release and pointer capture remain supported.
 - The demo currently has one playable district.
@@ -91,7 +92,7 @@
 | `tests/district-generation.test.js` | Seed repeatability, safe placement, protected route and reachability checks |
 | `tests/render-scene.test.js` | Scene-layer ordering, validation and dispatch contract tests |
 | `tests/render-foundation.test.js` | Camera bounds, coordinate transforms and deterministic procedural-math tests |
-| `tests/buildings.test.js` | Playwright rendering regressions for modular terrace-house footprints, mirrored 3-wide entrances, fixed windows, closed façades and canvas-state restoration |
+| `tests/buildings.test.js` | Playwright fit checks for every district building, kit recipe, configured footprint and named sign/fitting slot; modular terrace-house and visual regressions |
 | `tests/browser.test.js` | Playwright browser tests for startup, tabs, interaction, combat, save/reload, offline startup, and street-scene roof/rain/prop/street-furniture pixel contracts |
 | `tests/helpers/game-harness.js` | VM harness loading real gameplay scripts with browser/render boundaries stubbed |
 | `tests/helpers/static-server.js` | Minimal HTTP server used only by browser tests |
@@ -108,6 +109,8 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 
 ### Rendering system
 - Building-kit layout derives the roof's lower trim edge first, then places wall, window and door geometry inside the wall band. Three-tile-deep buildings use a shallower roof and keep the standard 22px window. Recipes cannot override windowY.
+
+- Building-kit frontage details use named slots (roofSign, doorAwning, besideDoorLeft, besideDoorRight, wallLow, and platformCanopy), not per-recipe pixel coordinates. resolveBuildingKitFrontage() derives placement from roof/wall/window/door bounds; a fitting may shrink to available space, optional fittings are omitted, and required fittings fail the fit check when they do not fit. resolveBuildingKitFittings() also reports fixed terrace-house and utility fittings for test coverage. Explicit layeredWith relationships document intentional/preserved overlaps; the Station canopy derives its top from the roof bottom and support feet from the building ground band.
 
 
 - The building kit also serves the six named closed Floodline shells through explicit closed-building archetypes and recipe-selected dark palettes; stable building IDs choose repeatable roof-vent offsets. Their generated lot IDs, coordinates, south-facing doors and hidden labels remain unchanged.

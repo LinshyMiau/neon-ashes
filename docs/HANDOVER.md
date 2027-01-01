@@ -485,3 +485,30 @@
 - Validation: npm test passed 137/137; npm run validate:assets passed (39 imported module files/runtime assets against 43 offline precache entries).
 - Captured portrait screenshots at 412×892 CSS pixels / 2× for Kira positions (7,33), (22,22) and (29,35); inspected all three full views and a close-up comparison of the terrace-house twin against docs/reference.png. Mobile Brave/touch review remains for the Gamemaker.
 - Step 7 is submitted as a separate review PR and remains unmerged pending the Gamemaker's approval.
+
+
+## 1 January 2027 — Building generator plan Step 2: fitting slots
+
+### Changed
+
+- Started from the Step 1 merge on main at d4af6c9b1e2c411fcc107b025fd864185abca0fa (PR #88). Work is confined to build/slots-fit-test-step2; Step 3 has not started.
+- Added named frontage slots for roof signs, door awnings, either side of the door, low wall units and the Station platform canopy. Recipes now declare fitting slot, pixel size and any explicit minimum supported width instead of fixed x/y coordinates.
+- The shared resolver derives positions from roof, upper-wall, door and window geometry, clamps sign/awning width to free space, reports omitted optional fittings and returns a fit error for required fittings that cannot be placed. The canopy top and supports derive from roof-bottom and ground-band geometry.
+- Repositioned the Kiosk, Motel and Clinic awnings into their available frontage bands; the Motel AC is an optional low-wall fitting. Station clock and compact departure board use stacked free wall space beside the entrance, both fully above the brick band, with the STATION plaque in the roof-sign slot. The Archive plaque is fitted in the roof-sign area clear of its roof duct/vent detail.
+- Added resolveBuildingKitFittings() bounds for the existing terrace-house sign, lamps, pipes, meter/mailbox, AC, bins and closed-shell service panels. Documented intentionally layered legacy pixels so the fit check can check every fitting without changing the approved 5×4 house.
+- Expanded the browser fit test to inspect all 14 compiled district buildings, all kit recipes across every distinct configured footprint, and the copy-only twin-house façade. It checks roof/wall/ground bounds, door/window collisions, fitting collisions, slot membership and required parts. Kiosk/Motel, Clinic, Archive and Station pixel assertions now sample resolved fitting positions and verify the three previously hidden awnings are visible.
+- Added docs/building-slots-step2/ with portrait captures of all 14 configured buildings plus the Floodline twin-house composition and four overview sheets. Captures are 412×892 CSS pixels at 2× device scale (824×1784 source PNGs converted to review JPEGs).
+- Advanced the offline fallback cache from neon-ashes-v52 to neon-ashes-v53.
+
+### Validation
+
+- npm test passed all 139 tests.
+- npm run validate:assets passed: 1 module entry point, 39 imported module files and 39 runtime assets checked against 43 offline precache entries.
+- tests/buildings.test.js passed all 8 tests, including the approved 5×4 pixel-identical regression and the full sign/fitting geometry fit check.
+- git diff --check passed.
+- Captured and visually inspected the portrait overview sheets for the complete 14-building set and twin-house view. Overview review confirms the intended compositions are visible; individual material placement is also covered by focused Archive, Clinic, Station and Kiosk/Motel browser pixel assertions.
+- Automated Chromium only; a physical-phone Brave/touch check remains for the Gamemaker.
+
+### Review gate
+
+- This Step 2 PR is unmerged and awaits the Gamemaker's review and approval. Do not merge it or start Step 3 before approval.

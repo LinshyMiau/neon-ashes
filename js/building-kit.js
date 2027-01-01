@@ -415,9 +415,10 @@ function drawRecipeDepartureBoard(board,px,py,S){
  rect(x-1,y-1,w+2,h+2,S.boardShadow);
  rect(x,y,w,h,S.boardMetal);
  rect(x+1,y+1,w-2,h-2,S.boardGlass);
- rect(x+2,y+3,w-4,1,S.boardGlassHighlight);
- rect(x+2,y+5,w-4,1,S.boardGlow);
- rect(x+2,y+7,w-4,1,S.boardGlassHighlight);
+ const rows=h<=7?[2,4,6]:[3,5,7];
+ rect(x+2,y+rows[0],w-4,1,S.boardGlassHighlight);
+ rect(x+2,y+rows[1],w-4,1,S.boardGlow);
+ rect(x+2,y+rows[2],w-4,1,S.boardGlassHighlight);
 }
 
 function drawRecipeWallLamp(lamp,px,py,S){
@@ -429,8 +430,8 @@ function drawRecipeWallLamp(lamp,px,py,S){
 
 function drawRecipeLightbox(lightbox,px,py,width,building,S){
  if(!lightbox||building?.showLabel===false||!building?.exteriorLabel)return;
- const signWidth=Math.min(lightbox.width,width-18),x=px+width/2-signWidth/2;
- const y=py+lightbox.offsetY,height=lightbox.height;
+ const signWidth=lightbox.width,x=px+lightbox.x;
+ const y=py+lightbox.y,height=lightbox.height;
  rect(x-1,y,signWidth+2,height+1,S.lightboxEdge);
  rect(x,y+1,signWidth,height-1,S.lightboxFill);
  rect(x+2,y,signWidth-4,1,S.lightboxGlow);
@@ -443,7 +444,7 @@ function drawRecipeLightbox(lightbox,px,py,width,building,S){
 
 function drawRecipePlaque(plaque,px,py,width,building,S){
  if(!plaque||building.showLabel===false||!building.exteriorLabel)return;
- const plaqueWidth=Math.min(plaque.width,width-18),x=px+width/2-plaqueWidth/2,y=py+plaque.offsetY,height=plaque.height;
+ const plaqueWidth=plaque.width,x=px+plaque.x,y=py+plaque.y,height=plaque.height;
  rect(x-1,y,plaqueWidth+2,height+1,S.plaqueEdge);
  rect(x,y+1,plaqueWidth,height-1,S.plaqueFill);
  text(building.exteriorLabel,px+width/2,y+height-1,S.plaqueText,5,'center');
@@ -469,16 +470,16 @@ function drawRecipeAwning(awning,px,py,S){
 }
 
 function drawRecipeAirConditioner(unit,px,py,S){
- const x=px+unit.x,y=py+unit.y,w=unit.width,h=unit.height;
- rect(x-1,y-1,w+2,h+2,S.acShadow);
- rect(x,y,w,h,S.acFrame);
- rect(x+1,y+1,w-2,h-2,S.acFace);
+ const x=px+unit.x,y=py+unit.y,w=unit.width,h=unit.height,bodyHeight=h-4;
+ rect(x-1,y-1,w+2,h+1,S.acShadow);
+ rect(x,y,w,bodyHeight,S.acFrame);
+ rect(x+1,y+1,w-2,bodyHeight-2,S.acFace);
  for(let vent=0;vent<unit.vents;vent++){
   const ventX=x+3+vent*unit.ventSpacing;
-  rect(ventX,y+2,1,h-4,S.acVent);
+  rect(ventX,y+2,1,bodyHeight-4,S.acVent);
  }
- rect(x+2,y+h-2,w-4,1,S.acSill);
- rect(x+w-4,y+h,2,4,S.metal);
+ rect(x+2,y+bodyHeight-2,w-4,1,S.acSill);
+ rect(x+w-4,y+bodyHeight,2,4,S.metal);
 }
 
 function drawRecipeNeonSign(sign,px,py,S){
@@ -500,18 +501,230 @@ function drawRecipeNeonSign(sign,px,py,S){
  [...sign.letters].forEach((letter,index)=>text(letter,x+width/2,y+7+index*6,tone,6,'center'));
 }
 
-function drawRecipeFrontage(px,py,frontage,materials,layout,building){
+function overlapsBox(a,b){
+ return a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;
+}
+
+function fittingInsets(name){
+ switch(name){
+  case 'stationClock':
+  case 'departureBoard':
+  case 'awning':return {left:1,top:1,right:1,bottom:1};
+  case 'plaque':
+  case 'lightbox':return {left:1,top:0,right:1,bottom:1};
+  case 'wallLamp':return {left:0,top:0,right:0,bottom:2};
+  case 'displayWindow':return {left:2,top:2,right:2,bottom:3};
+  case 'airConditioner':return {left:1,top:1,right:1,bottom:0};
+  case 'neonSign':return {left:0,top:0,right:0,bottom:0};
+  default:return null;
+ }
+}
+
+function recipeRoofObstacles(recipe,layout){
+ const obstacles=[],featureBounds={x:4,y:-8,w:layout.width-8,h:7};
+ for(const feature of recipe?.roofDetails||[]){
+  const {x,y,w,h}=recipeFeatureBounds(feature,featureBounds);
+  let box={left:x,top:y,right:x+w,bottom:y+h};
+  if(['vent','skylight','solar'].includes(feature.kind)){
+   box={left:x-1,top:y-1,right:x+w+1,bottom:y+h+1};
+  }else if(feature.kind==='antenna'){
+   box={left:x-3,top:y,right:x+w+3,bottom:y+h};
+  }
+  obstacles.push({name:'roof-'+feature.kind,box});
+ }
+ if(recipe?.hideVent!==true){
+  const y=layout.compact?8:11,center=layout.parts.roof.ventCenterX;
+  obstacles.push({name:'roof-vent',box:{left:center-8,top:y,right:center+8,bottom:y+12}});
+ }
+ const canopy=recipe?.frontage?.platformCanopy;
+ if(canopy){
+  const overhang=canopy.overhang??4,left=-overhang,top=layout.parts.roof.geometry.bottom-canopy.height-7;
+  const canopyWidth=layout.width+overhang*2;
+  obstacles.push({name:'platform-canopy',box:{
+   left:left-1,top:top-1,right:left+canopyWidth+1,bottom:top+canopy.height+1
+  }});
+ }
+ return obstacles;
+}
+
+function recipeWallObstacles(recipe,layout){
+ const wall=layout.parts.wall,obstacles=[],bounds={x:wall.x,y:wall.top,w:wall.width,h:wall.height};
+ for(const feature of recipe?.wallDetails||[]){
+  const {x,y,w,h}=recipeFeatureBounds(feature,bounds);
+  obstacles.push({name:'wall-'+feature.kind,box:{left:x-1,top:y,right:x+w+1,bottom:y+h}});
+ }
+ return obstacles;
+}
+
+/**
+ * Resolve fittings from named geometry slots. Recipes describe the slot and
+ * fitting size; placement is derived from roof, wall, door and window geometry.
+ */
+export function resolveBuildingKitFrontage(frontage,layout,recipe={}){
+ const placements={},items=[],issues=[],omitted=[];
+ if(!frontage)return {frontage:placements,items,issues,omitted,obstacles:[],fixedParts:[]};
+ const roof=layout.parts.roof.geometry,wall=layout.parts.wall,door=layout.parts.door;
+ const roofObstacles=recipeRoofObstacles(recipe,layout),wallObstacles=recipeWallObstacles(recipe,layout);
+ const occupied=[];
+ const windows=layout.parts.windows.assemblies.map(window=>({
+  left:window.left,top:layout.parts.windows.y-layout.parts.windows.topInset,
+  right:window.left+window.width,bottom:layout.parts.windows.y+layout.parts.windows.bottomExtent
+ }));
+ const doorBox={left:door.frame.start,top:door.frameY,right:door.frame.end,bottom:door.frameY+door.frameHeight};
+ const leftWindows=windows.filter(box=>box.right<=doorBox.left);
+ const rightWindows=windows.filter(box=>box.left>=doorBox.right);
+ const sideSlots={
+  besideDoorLeft:{left:leftWindows.length?Math.max(...leftWindows.map(box=>box.right)):wall.x,
+   right:doorBox.left,top:wall.top,bottom:wall.brickTop},
+  besideDoorRight:{left:doorBox.right,right:rightWindows.length?Math.min(...rightWindows.map(box=>box.left)):wall.x+wall.width,
+   top:wall.top,bottom:wall.bottom}
+ };
+ const sideCursors={besideDoorLeft:wall.top,besideDoorRight:wall.top};
+ const lowTop=Math.max(doorBox.bottom,...windows.map(box=>box.bottom),wall.top);
+ const lowCursor=lowTop;
+ for(const [name,part] of Object.entries(frontage).filter(([name])=>name!=='platformCanopy')){
+  const slot=part.slot,insets=fittingInsets(name),height=part.height,required=part.required!==false&&layout.width>=(part.requiredAtWidth??0);
+  let x=null,y=null,bounds=null,slotBox=null;
+  if(!insets||!Number.isSafeInteger(part.width)||part.width<1||!Number.isSafeInteger(height)||height<1){
+   issues.push({part:name,issue:'missing valid size or fitting bounds'});continue;
+  }
+  const lp=insets.left,rp=insets.right,tp=insets.top,bp=insets.bottom;
+  let width=slot==='roofSign'?Math.min(part.width,layout.width-lp-rp):part.width;
+  if(!Number.isSafeInteger(width)||width<1){
+   issues.push({part:name,slot,issue:'no horizontal room for fitting',size:{width:part.width,height}});continue;
+  }
+  const outerWidth=width+lp+rp,outerHeight=height+tp+bp;
+  if(slot==='roofSign'){
+   slotBox={left:0,top:roof.top,right:layout.width,bottom:roof.bottom};
+   const candidateX=Math.round((layout.width-width)/2);
+   for(let candidateY=roof.bottom-height-bp-2;candidateY>=roof.top+tp;candidateY--){
+    const box={left:candidateX-lp,top:candidateY-tp,right:candidateX+width+rp,bottom:candidateY+height+bp};
+    if(box.left<0||box.right>layout.width||box.top<roof.top||box.bottom>roof.bottom)continue;
+    if(roofObstacles.some(obstacle=>overlapsBox(box,obstacle.box))||occupied.some(other=>overlapsBox(box,other.bounds)))continue;
+    x=candidateX;y=candidateY;bounds=box;break;
+   }
+  }else if(slot==='doorAwning'){
+   const leftBoundary=leftWindows.length?Math.max(...leftWindows.map(box=>box.right)):wall.x;
+   const rightBoundary=rightWindows.length?Math.min(...rightWindows.map(box=>box.left)):wall.x+wall.width;
+   const symmetricClearance=Math.floor(2*Math.min(layout.doorCenterX-leftBoundary-lp, rightBoundary-layout.doorCenterX-rp));
+   width=Math.min(width,symmetricClearance);
+   slotBox={left:leftBoundary,top:wall.top,right:rightBoundary,bottom:wall.brickTop};
+   x=Math.round(layout.doorCenterX-width/2);y=wall.top+tp;
+   bounds={left:x-lp,top:y-tp,right:x+width+rp,bottom:y+height+bp};
+   if(bounds.left<0||bounds.right>layout.width||bounds.top<wall.top||bounds.bottom>wall.brickTop)bounds=null;
+  }else if(slot==='besideDoorLeft'||slot==='besideDoorRight'){
+   slotBox=sideSlots[slot];
+   x=slotBox.left+lp+Math.floor((slotBox.right-slotBox.left-outerWidth)/2);
+   y=sideCursors[slot]+tp;
+   bounds={left:x-lp,top:y-tp,right:x+width+rp,bottom:y+height+bp};
+   if(outerWidth>slotBox.right-slotBox.left||bounds.bottom>slotBox.bottom||bounds.top<slotBox.top)bounds=null;
+   else sideCursors[slot]=bounds.bottom;
+  }else if(slot==='wallLow'){
+   slotBox={left:wall.x,top:lowTop,right:wall.x+wall.width,bottom:wall.bottom};
+   x=wall.x+Math.floor((wall.width-outerWidth)/2)+lp;y=lowCursor+tp;
+   bounds={left:x-lp,top:y-tp,right:x+width+rp,bottom:y+height+bp};
+   if(outerWidth>wall.width||bounds.bottom>wall.bottom)bounds=null;
+  }else{
+   issues.push({part:name,issue:'unknown fitting slot: '+String(slot)});continue;
+  }
+  if(bounds){
+   const structural=slot==='doorAwning'?[]:[
+    ...windows.map((box,index)=>({name:'window-'+index,box})),{name:'door',box:doorBox},...wallObstacles
+   ];
+   if(structural.some(obstacle=>overlapsBox(bounds,obstacle.box)))bounds=null;
+  }
+  if(!bounds){
+   placements[name]=null;omitted.push(name);
+   if(required)issues.push({part:name,slot,issue:'required fitting does not fit its slot',size:{width,height},slotBox});
+   continue;
+  }
+  const resolved={...part,x,y,bounds,slot,layeredWith:slot==='doorAwning'?['door']:[]};
+  placements[name]=resolved;items.push({name,...resolved});occupied.push(items[items.length-1]);
+ }
+ const fixedParts=[];
+ const canopy=frontage.platformCanopy;
+ if(canopy){
+  const overhang=canopy.overhang??4,left=-overhang,top=layout.parts.roof.geometry.bottom-canopy.height-7,canopyWidth=layout.width+overhang*2;
+  const resolvedCanopy={...canopy,slot:'platformCanopy',y:top,supportBottom:layout.height-4};
+  fixedParts.push({name:'platformCanopy',...resolvedCanopy,
+   bounds:{left:left-1,top:top-1,right:left+canopyWidth+1,bottom:top+canopy.height+1},
+   supports:[
+    {left:canopy.supportInset-1,top:top+canopy.height-1,right:canopy.supportInset+4,bottom:resolvedCanopy.supportBottom+2},
+    {left:layout.width-canopy.supportInset-4,top:top+canopy.height-1,right:layout.width-canopy.supportInset+1,bottom:resolvedCanopy.supportBottom+2}
+   ]});
+ }
+ return {frontage:placements,items,issues,omitted,obstacles:[...roofObstacles,...wallObstacles],fixedParts};
+}
+
+/**
+ * Return every fitting's painted pixel bounds for layout validation. This
+ * includes the long-standing terrace-house fittings that are not recipe
+ * frontage components, so fit checks cover signs, lamps, pipes and units too.
+ */
+export function resolveBuildingKitFittings(layout,recipe={},building={}){
+ const frontage=resolveBuildingKitFrontage(recipe.frontage,layout,recipe);
+ const items=[...frontage.items.map(item=>({...item})),
+  ...frontage.fixedParts.map(part=>({...part,slot:part.slot, bounds:part.bounds}))];
+ const issues=[...frontage.issues],fittings=layout.parts.fittings;
+ const add=(name,left,top,right,bottom,slot='utility',layeredWith=[])=>{
+  const bounds={left,top,right,bottom};
+  if(![left,top,right,bottom].every(Number.isFinite)||right<=left||bottom<=top){
+   issues.push({part:name,issue:'invalid fitting bounds',bounds});return;
+  }
+  items.push({name,slot,bounds,layeredWith});
+ };
+ const downpipeHeight=layout.compact?24:38;
+ const addDownpipes=()=>fittings.downpipes.forEach((center,index)=>
+  add('downpipe-'+index,center-1,31,center+3,31+downpipeHeight));
+ if(recipe.fittings==='frontage')return {items,issues,omitted:frontage.omitted};
+ if(recipe.fittings==='utility-only'||recipe.fittings==='service-panel'){
+  addDownpipes();
+  if(recipe.fittings==='service-panel'){
+   const panel=servicePanelGeometry(layout);
+   add('service-panel',panel.x-1,panel.y,panel.x+11,panel.y+6,'wallLow');
+  }
+  return {items,issues,omitted:frontage.omitted};
+ }
+ if(layout.approvedFiveByFour){
+  const center=layout.doorCenterX;
+  add('house-sign',center-10,33,center+10,37,'wall-sign',['door','window-0','window-1']);
+  add('porch-lamp',center-14,40,center-10,47,'utility',['door','window-0']);
+  add('door-side-lamp',center+11,46,center+14,51,'utility',['window-1']);
+  addDownpipes();
+  add('air-conditioner',7,54,27,68,'utility',['window-0']);
+  add('mailbox',52,58,63,66);
+  add('meter-box',63,60,75,69,'utility',['downpipe-1']);
+  add('bin-0',62,70,71,84);
+  add('bin-1',71,73,80,85);
+ }else{
+  const {plaque,porchLampX}=fittings,center=layout.doorCenterX;
+  if(plaque.width>0)add('house-plaque',center-plaque.width/2,plaque.y,
+   center+plaque.width/2,plaque.y+4,'wall-sign',['door']);
+  if(porchLampX!==null){
+   const y=layout.compact?27:40;
+   add('porch-lamp',porchLampX,y,porchLampX+3,y+6);
+  }
+  addDownpipes();
+ }
+ return {items,issues,omitted:frontage.omitted};
+}
+
+function drawRecipeFrontage(px,py,frontage,materials,layout,building,recipe){
  const {streetscape:S}=materials;
- if(frontage.platformCanopy)drawRecipeStationCanopy(frontage.platformCanopy,px,py,layout.width,S);
- if(frontage.stationClock)drawRecipeStationClock(frontage.stationClock,px,py,S);
- if(frontage.departureBoard)drawRecipeDepartureBoard(frontage.departureBoard,px,py,S);
- if(frontage.plaque)drawRecipePlaque(frontage.plaque,px,py,layout.width,building,S);
- if(frontage.lightbox)drawRecipeLightbox(frontage.lightbox,px,py,layout.width,building,S);
- if(frontage.wallLamp)drawRecipeWallLamp(frontage.wallLamp,px,py,S);
- if(frontage.awning)drawRecipeAwning(frontage.awning,px,py,S);
- if(frontage.displayWindow)drawRecipeDisplayWindow(frontage.displayWindow,px,py,S);
- if(frontage.airConditioner)drawRecipeAirConditioner(frontage.airConditioner,px,py,S);
- if(frontage.neonSign)drawRecipeNeonSign(frontage.neonSign,px,py,S);
+ const resolved=resolveBuildingKitFrontage(frontage,layout,recipe);
+ if(resolved.issues.length)throw new RangeError('Building frontage does not fit: '+JSON.stringify(resolved.issues));
+ const parts=resolved.frontage;
+ const canopy=resolved.fixedParts.find(part=>part.name==='platformCanopy');
+ if(canopy)drawRecipeStationCanopy(canopy,px,py,layout.width,S);
+ if(parts.stationClock)drawRecipeStationClock(parts.stationClock,px,py,S);
+ if(parts.departureBoard)drawRecipeDepartureBoard(parts.departureBoard,px,py,S);
+ if(parts.plaque)drawRecipePlaque(parts.plaque,px,py,layout.width,building,S);
+ if(parts.lightbox)drawRecipeLightbox(parts.lightbox,px,py,layout.width,building,S);
+ if(parts.wallLamp)drawRecipeWallLamp(parts.wallLamp,px,py,S);
+ if(parts.awning)drawRecipeAwning(parts.awning,px,py,S);
+ if(parts.displayWindow)drawRecipeDisplayWindow(parts.displayWindow,px,py,S);
+ if(parts.airConditioner)drawRecipeAirConditioner(parts.airConditioner,px,py,S);
+ if(parts.neonSign)drawRecipeNeonSign(parts.neonSign,px,py,S);
 }
 
 function drawWindowsPart(px,py,lit,layout,recipe){
@@ -531,22 +744,27 @@ function drawWallPart(px,py,lit,layout,recipe){
 function drawDoorPart(px,py,lit,layout,recipe){
  drawDoor(px,py,layout,layout.doorCenterX,materialsFor(recipe),recipe?.sealed===true);
 }
+function servicePanelGeometry(layout){
+ const wall=layout.parts.wall,door=layout.parts.door.frame,panelWidth=10;
+ const preferred=door.end+2;
+ const x=preferred+panelWidth<=layout.width-wall.x?preferred:door.start-panelWidth-2;
+ return {x,y:wall.bottom-6,width:panelWidth,height:6};
+}
+
 function drawFittingsPart(px,py,lit,layout,recipe,building){
  const materials=materialsFor(recipe);
- if(recipe?.frontage)drawRecipeFrontage(px,py,recipe.frontage,materials,layout,building);
+ if(recipe?.frontage)drawRecipeFrontage(px,py,recipe.frontage,materials,layout,building,recipe);
  if(recipe?.fittings==='frontage')return;
  if(recipe?.fittings==='utility-only'||recipe?.fittings==='service-panel'){
   const {downpipes,compact}=layout.parts.fittings;
   const {streetscape:S,houseDetails:H}=materials;
   for(const center of downpipes)drawDownpipe(px+center,py,compact?24:38,materials);
   if(recipe.fittings==='service-panel'){
-   const wall=layout.parts.wall;
-   const boxX=layout.houseVariant==='vent-east'?px+wall.x+2:px+layout.width-wall.x-12;
-   const boxY=py+wall.brickTop-7;
-   rect(boxX-1,boxY-1,12,9,H.fittingShadow);
-   rect(boxX,boxY,10,7,S.unit);
-   rect(boxX+1,boxY+1,6,4,S.unitDark);
-   rect(boxX+2,boxY+2,3,1,S.metal);
+   const panel=servicePanelGeometry(layout),boxX=px+panel.x,boxY=py+panel.y;
+   rect(boxX-1,boxY,12,6,H.fittingShadow);
+   rect(boxX,boxY+1,10,4,S.unit);
+   rect(boxX+1,boxY+2,6,2,S.unitDark);
+   rect(boxX+2,boxY+3,3,1,S.metal);
    rect(boxX+8,boxY+2,1,3,S.brass);
   }
   return;
@@ -620,8 +838,8 @@ export const BUILDING_RECIPES=Object.freeze({
   hideVent:true,
   variants:Object.freeze(['standard','vent-west']),
   frontage:Object.freeze({
-   awning:Object.freeze({x:17,y:29,width:14,height:4,stripeWidth:4}),
-   neonSign:Object.freeze({orientation:'horizontal',x:6,y:12,width:36,height:10,letters:'POWER',color:'neonCyan'})
+   awning:Object.freeze({slot:'doorAwning',width:14,height:4,stripeWidth:4}),
+   neonSign:Object.freeze({slot:'roofSign',orientation:'horizontal',width:36,height:10,letters:'POWER',color:'neonCyan'})
   })
  }),
  motel:Object.freeze({
@@ -633,9 +851,9 @@ export const BUILDING_RECIPES=Object.freeze({
   hideVent:true,
   variants:Object.freeze(['standard','vent-east']),
   frontage:Object.freeze({
-   neonSign:Object.freeze({orientation:'horizontal',x:18,y:12,width:44,height:10,letters:'MOTEL',color:'neonMagenta'}),
-   awning:Object.freeze({x:29,y:29,width:22,height:4,stripeWidth:4}),
-   airConditioner:Object.freeze({x:4,y:46,width:16,height:10,vents:4,ventSpacing:3})
+   neonSign:Object.freeze({slot:'roofSign',orientation:'horizontal',width:44,height:10,letters:'MOTEL',color:'neonMagenta'}),
+   awning:Object.freeze({slot:'doorAwning',width:22,height:4,stripeWidth:4}),
+   airConditioner:Object.freeze({slot:'wallLow',width:16,height:14,vents:4,ventSpacing:3,required:false})
   })
  }),
  clinic:Object.freeze({
@@ -651,9 +869,9 @@ export const BUILDING_RECIPES=Object.freeze({
   ]),
   wallDetails:Object.freeze([]),
   frontage:Object.freeze({
-   lightbox:Object.freeze({width:50,height:7,offsetY:-9}),
-   awning:Object.freeze({x:46,y:18,width:20,height:3,stripeWidth:4}),
-   wallLamp:Object.freeze({x:39,y:27,width:6,height:6})
+   lightbox:Object.freeze({slot:'roofSign',width:50,height:7}),
+   awning:Object.freeze({slot:'doorAwning',width:20,height:3,stripeWidth:4}),
+   wallLamp:Object.freeze({slot:'besideDoorLeft',width:6,height:6,requiredAtWidth:96})
   })
  }),
  archive:Object.freeze({
@@ -671,8 +889,8 @@ export const BUILDING_RECIPES=Object.freeze({
    Object.freeze({kind:'pilaster',x:0.955,y:0.08,w:0.04,h:0.84})
   ]),
   frontage:Object.freeze({
-   plaque:Object.freeze({width:54,height:7,offsetY:4}),
-   wallLamp:Object.freeze({x:19,y:40,width:6,height:6})
+   plaque:Object.freeze({slot:'roofSign',width:54,height:7,requiredAtWidth:96}),
+   wallLamp:Object.freeze({slot:'besideDoorLeft',width:6,height:6,requiredAtWidth:80})
   })
  }),
  station:Object.freeze({
@@ -689,10 +907,10 @@ export const BUILDING_RECIPES=Object.freeze({
   ]),
   wallDetails:Object.freeze([]),
   frontage:Object.freeze({
-   platformCanopy:Object.freeze({overhang:4,y:8,height:4,supportInset:2,supportBottom:44}),
-   stationClock:Object.freeze({x:51,y:13,width:10,height:8}),
-   departureBoard:Object.freeze({x:73,y:35,width:14,height:9}),
-   plaque:Object.freeze({width:54,height:7,offsetY:-9})
+   platformCanopy:Object.freeze({slot:'platformCanopy',overhang:4,height:4,supportInset:2}),
+   stationClock:Object.freeze({slot:'besideDoorLeft',width:10,height:8,requiredAtWidth:96}),
+   departureBoard:Object.freeze({slot:'besideDoorLeft',width:12,height:7,requiredAtWidth:96}),
+   plaque:Object.freeze({slot:'roofSign',width:54,height:7})
   })
  })
 });

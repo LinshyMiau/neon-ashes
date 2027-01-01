@@ -1075,7 +1075,7 @@ test('Map tab masks the old side road wherever the lawn covers it', async () => 
 test('Kiosk and Market Hall use dark building-kit shopfront and motel recipes with one neon sign each', async () => {
   const { context, page, errors } = await openGamePage();
   const result = await page.evaluate(async () => {
-    const [{ drawBuilding, drawStreetComposition, drawProps }, { getCurrentDistrict }, { ctx }, { PALETTE }, { BUILDING_RECIPES, drawBuildingKit }] = await Promise.all([
+    const [{ drawBuilding, drawStreetComposition, drawProps }, { getCurrentDistrict }, { ctx }, { PALETTE }, { BUILDING_RECIPES, drawBuildingKit, resolveBuildingKitFrontage }] = await Promise.all([
       import('/js/draw-environment.js'),
       import('/js/districts.js'),
       import('/js/config.js'),
@@ -1102,14 +1102,20 @@ test('Kiosk and Market Hall use dark building-kit shopfront and motel recipes wi
     renderWindow(0);
     const shopLayout = drawBuildingKit(kiosk.x*16,kiosk.y*16,kiosk,shopRecipe);
     const motelLayout = drawBuildingKit(motel.x*16,motel.y*16,motel,motelRecipe);
-    const shopSign = shopRecipe.frontage.neonSign;
-    const motelSign = motelRecipe.frontage.neonSign;
+    const shopFittings = resolveBuildingKitFrontage(shopRecipe.frontage,shopLayout,shopRecipe).frontage;
+    const motelFittings = resolveBuildingKitFrontage(motelRecipe.frontage,motelLayout,motelRecipe).frontage;
+    const shopSign = shopFittings.neonSign;
+    const motelSign = motelFittings.neonSign;
+    const shopAwning = shopFittings.awning;
+    const motelAwning = motelFittings.awning;
     const shopWindow = shopLayout.parts.windows.assemblies[0];
     const motelWindow = motelLayout.parts.windows.assemblies.at(-1);
     const frontage = {
       shopNeonSign:sample(kiosk.x*16+shopSign.x,kiosk.y*16+shopSign.y),
+      shopAwning:sample(kiosk.x*16+shopAwning.x+1,kiosk.y*16+shopAwning.y+1),
       shopRemovedSecondSign:sample(kiosk.x*16+35,kiosk.y*16+35),
       motelNeonSign:sample(motel.x*16+motelSign.x,motel.y*16+motelSign.y),
+      motelAwning:sample(motel.x*16+motelAwning.x+1,motel.y*16+motelAwning.y+1),
       motelRemovedSecondSign:sample(motel.x*16+67,motel.y*16+23),
       motelUnlitWindow:sample(motel.x*16+motelWindow.originX+2,motel.y*16+motelLayout.parts.windows.y+6),
       kioskUnlitWindow:sample(kiosk.x*16+shopWindow.originX+2,kiosk.y*16+shopLayout.parts.windows.y+6)
@@ -1124,7 +1130,9 @@ test('Kiosk and Market Hall use dark building-kit shopfront and motel recipes wi
         cyan:PALETTE.neonCyan,
         magenta:PALETTE.neonMagenta,
         kioskCurtain:PALETTE.exterior.buildingKits.shopfront.curtainDark,
-        motelCurtain:PALETTE.exterior.buildingKits.motel.curtainDark
+        motelCurtain:PALETTE.exterior.buildingKits.motel.curtainDark,
+        kioskAwning:PALETTE.exterior.buildingKits.shopfront.awningStripe,
+        motelAwning:PALETTE.exterior.buildingKits.motel.awningStripe
       },
       recipes:{
         shop:{id:shopRecipe.id,parts:shopRecipe.parts,sign:shopRecipe.frontage.neonSign,signCount:Object.keys(shopRecipe.frontage).filter(key=>key==='neonSign').length},
@@ -1145,7 +1153,9 @@ test('Kiosk and Market Hall use dark building-kit shopfront and motel recipes wi
   });
   const rgb=hex=>hex.slice(1).match(/.{2}/g).map(value=>parseInt(value,16));
   assert.deepEqual(result.frontage.shopNeonSign,rgb(result.expected.cyan),'the kiosk keeps one cyan POWER sign');
+  assert.deepEqual(result.frontage.shopAwning,rgb(result.expected.kioskAwning),'the kiosk awning is visible in its resolved frontage slot');
   assert.deepEqual(result.frontage.motelNeonSign,rgb(result.expected.magenta),'the motel keeps one magenta MOTEL sign');
+  assert.deepEqual(result.frontage.motelAwning,rgb(result.expected.motelAwning),'the motel awning is visible in its resolved frontage slot');
   assert.notDeepEqual(result.frontage.shopRemovedSecondSign,rgb(result.expected.magenta),'the kiosk no longer draws a second magenta sign');
   assert.notDeepEqual(result.frontage.motelRemovedSecondSign,rgb(result.expected.cyan),'the motel no longer draws a second cyan sign');
   assert.deepEqual(result.frontage.motelUnlitWindow,rgb(result.expected.motelCurtain),'the motel windows stay opaque and dark');
