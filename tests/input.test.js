@@ -30,6 +30,8 @@ test('D-pad starts movement promptly and stops when released',async()=>{
  const pad=await page.locator('#joystick').boundingBox();
  assert.ok(pad,'the movement pad must be present');
  await page.clock.install({time:new Date('2026-12-30T12:00:00Z')});
+ // install() alone lets real time keep running; pause so load cannot skew the timing.
+ await page.clock.pauseAt(new Date('2026-12-30T12:00:01Z'));
  await page.mouse.move(pad.x+pad.width/2+30,pad.y+pad.height/2);
  await page.mouse.down();
  await page.clock.runFor(70);
@@ -67,6 +69,8 @@ test('a press near the inner tip of a visible D-pad arrow registers',async()=>{
  const pad=await page.locator('#joystick').boundingBox();
  assert.ok(pad,'the movement pad must be present');
  await page.clock.install({time:new Date('2026-12-30T12:00:00Z')});
+ // install() alone lets real time keep running; pause so load cannot skew the timing.
+ await page.clock.pauseAt(new Date('2026-12-30T12:00:01Z'));
  const x=pad.x+pad.width/2;
  const y=pad.y+pad.height/2-14;
  await page.mouse.move(x,y);

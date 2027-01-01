@@ -148,3 +148,9 @@ header{min-height:50px;padding:0 2px 4px;gap:4px}
 #dpad path{fill:#182833d9;stroke:#5d7d88;stroke-width:1.5;stroke-linejoin:round;filter:drop-shadow(0 3px 0 #050b10);transition:transform .06s,filter .06s}
 #dpad path.pressed{fill:#29424e;stroke:#8fc9c4;transform:translateY(2.5px);filter:drop-shadow(0 .5px 0 #050b10)}
 
+
+/* Objective text wraps to two lines instead of being cut off. */
+#dock{grid-template-rows:34px 32px 0}
+#statusline #statusText{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:14px;font-size:10px}
+/* Keep the dialog's button on screen when the text is long. */
+#dialogButton{position:sticky;bottom:0;box-shadow:0 16px 0 #0b1923}
