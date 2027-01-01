@@ -107,7 +107,7 @@
 Mutable bindings have primary owners and are reassigned only there: `state`/`screen` in `state.js`; `buildings`/`relaySpots`/`HOSTILES` in `districts.js`; `battle`/`battleCategory` (`setBattleCategory()`) in `battle.js`; `facing`/`walkFrame` in `explore.js`; pointer timers/direction in `input.js`; render `frame` (`advanceFrame()`) in `draw-primitives.js`. Systems still mutate properties on the shared `state` object.
 
 ### Rendering system
-- Building-kit layout derives the roof's lower trim edge first, then places wall, window and door geometry inside the wall band. Three-tile-deep buildings use a shorter 18px window; deeper façades keep the existing 22px window. Recipes cannot override windowY.
+- Building-kit layout derives the roof's lower trim edge first, then places wall, window and door geometry inside the wall band. Three-tile-deep buildings use a shallower roof and keep the standard 22px window. Recipes cannot override windowY.
 
 
 - The building kit also serves the six named closed Floodline shells through explicit closed-building archetypes and recipe-selected dark palettes; stable building IDs choose repeatable roof-vent offsets. Their generated lot IDs, coordinates, south-facing doors and hidden labels remain unchanged.

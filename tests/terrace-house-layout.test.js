@@ -90,7 +90,7 @@ test('building-kit layouts retain centred 3-wide legacy doors and fit two narrow
 
 
 test('clinic kit layout fits four narrow lit windows around its central south entrance',()=>{
- for(const [width,height,doorColumn,expectedY] of [[80,64,2,39],[96,48,3,26]]){
+ for(const [width,height,doorColumn,expectedY] of [[80,64,2,39],[96,48,3,23]]){
   const layout=createTerraceHouseLayout(width,height,doorColumn,'standard',{
    mode:'building-kit',windowAssemblyWidth:13,windowGap:1,maxWindowsPerSegment:2
   });

@@ -428,7 +428,7 @@ test('Shuttered Clinic uses a lit medical building-kit recipe and keeps its room
  assert.deepEqual(result.recipe.roofDetails,['skylight','vent']);
  assert.deepEqual(result.recipe.wallDetails,[]);
  assert.deepEqual(result.recipe.frontage,['awning','lightbox','wallLamp']);
- assert.deepEqual(result.layout,{doorColumn:3,doorCenterX:56,windowCount:4,windowY:26,windowWidths:[13,13,13,13]});
+ assert.deepEqual(result.layout,{doorColumn:3,doorCenterX:56,windowCount:4,windowY:23,windowWidths:[13,13,13,13]});
  await context.close();
 });
 
@@ -503,7 +503,7 @@ test('rail station is rebuilt on the kit and keeps its canopy, clock, board, pla
  assert.equal(result.recipe.id,'rail-station');
  assert.deepEqual(result.recipe.parts,['roof','wall','windows','door','fittings','steps']);
  assert.deepEqual(Object.keys(result.recipe.frontage).sort(),['departureBoard','plaque','platformCanopy','stationClock']);
- assert.deepEqual(result.layout,{doorColumn:3,doorCenterX:56,windowCount:2,windowY:26,windowWidths:[18,18]});
+ assert.deepEqual(result.layout,{doorColumn:3,doorCenterX:56,windowCount:2,windowY:23,windowWidths:[18,18]});
  await context.close();
 });
 

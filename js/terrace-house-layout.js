@@ -40,8 +40,8 @@ export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='s
  const approvedFiveByFour=!kitMode&&widthPx===80&&heightPx===64&&column===2;
  // The roof zone ends after the lower trim, not at the shingle body's edge.
  const roofTop=compact?-8:-10;
- const roofHeight=compact?29:41;
- const roofTrimTop=compact?20:32;
+ const roofHeight=compact?25:41;
+ const roofTrimTop=compact?16:32;
  const roofBottom=roofTrimTop+3;
  const roof={top:roofTop,height:roofHeight,bottom:roofBottom};
  if(Object.hasOwn(options,'windowY')){
@@ -50,9 +50,9 @@ export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='s
  const windowAssemblyWidth=kitMode?(Number.isSafeInteger(options.windowAssemblyWidth)?Math.max(9,options.windowAssemblyWidth):(columns===3?14:18)):(columns===3?21:WINDOW_ASSEMBLY_WIDTH);
  const windowGap=kitMode&&Number.isSafeInteger(options.windowGap)?Math.max(0,options.windowGap):WINDOW_GAP;
  const windows=[];
- const windowHeight=compact&&!approvedFiveByFour?18:22;
- const windowTopInset=windowHeight===18?3:4;
- const windowBottomExtent=windowHeight===18?15:18;
+ const windowHeight=22;
+ const windowTopInset=4;
+ const windowBottomExtent=18;
 
  if(approvedFiveByFour){
   // Preserve the approved 5×4 façade exactly, including its slight overlap

@@ -28,40 +28,12 @@ function seededVariant(building,recipe){
  return variants[(hash>>>0)%variants.length];
 }
 
-function drawWindow(x,y,lit,assemblyWidth=25,materials=DEFAULT_MATERIALS,windowHeight=22){
+function drawWindow(x,y,lit,assemblyWidth=25,materials=DEFAULT_MATERIALS){
  const {streetscape:S,houseDetails:H}=materials;
  const glassWidth=assemblyWidth-8;
  const innerWidth=glassWidth-2;
  const curtainWidth=Math.min(3,Math.max(1,Math.floor((glassWidth-1)/3)));
  const centreX=x+Math.floor(glassWidth/2);
- if(windowHeight===18){
-  // Compact buildings use a shorter, still pixel-aligned window assembly.
-  rect(x-4,y-3,assemblyWidth,18,H.windowRecess);
-  rect(x-2,y-2,assemblyWidth-4,14,S.trim);
-  rect(x-1,y-1,assemblyWidth-6,12,S.frame);
-  rect(x,y,glassWidth,10,S.glassDark);
-  if(lit){
-   rect(x+1,y+1,innerWidth,8,S.glassLit);
-   glowRect(x+2,y+2,Math.max(1,glassWidth-4),6,S.glassLit,8,0.28);
-   rect(x+2,y+2,4,1,H.windowGlint);
-   rect(x+glassWidth-6,y+3,3,1,H.windowGlint);
-   rect(x+1,y+5,innerWidth,1,S.frame);
-   rect(centreX,y+1,1,8,S.frame);
-   rect(x,y,curtainWidth,10,S.curtainLit);
-   rect(x+glassWidth-curtainWidth,y,curtainWidth,10,S.curtainLit);
-  }else{
-   rect(x,y,glassWidth,10,S.curtainDark);
-   rect(x+3,y+2,1,6,H.curtainFold);
-   rect(x+glassWidth-5,y+2,1,6,H.curtainFold);
-   rect(centreX,y,1,10,H.windowRecess);
-  }
-  rect(centreX,y,1,10,S.frame);
-  rect(x-3,y+10,assemblyWidth-2,2,H.windowSillShadow);
-  rect(x-4,y+12,assemblyWidth,2,H.windowSill);
-  rect(x-2,y+14,assemblyWidth-4,1,S.trim);
-  return;
- }
- // Full-height windows keep the established 5×4 artwork unchanged.
  rect(x-4,y-4,assemblyWidth,22,H.windowRecess);
  rect(x-2,y-2,assemblyWidth-4,18,S.trim);
  rect(x-1,y-1,assemblyWidth-6,16,S.frame);
@@ -125,8 +97,8 @@ function drawRoof(px,py,layout,materials=DEFAULT_MATERIALS,hideVent=false){
   rect(left,top,roofWidth,2,S.roofEdge);
   rect(left,top,2,roof.height,S.roofEdge);
   rect(left+roofWidth-2,top,2,roof.height,S.roofEdge);
-  rect(left,py+(compact?18:30),roofWidth,2,S.trim);
-  rect(px,py+(compact?20:32),width,3,S.roofLine);
+  rect(left,py+(compact?14:30),roofWidth,2,S.trim);
+  rect(px,py+(compact?16:32),width,3,S.roofLine);
  }
  for(const center of chimneyCenters){
   const x=px+center;
@@ -543,8 +515,8 @@ function drawRecipeFrontage(px,py,frontage,materials,layout,building){
 }
 
 function drawWindowsPart(px,py,lit,layout,recipe){
- const materials=materialsFor(recipe),{assemblies,y,height}=layout.parts.windows;
- for(const window of assemblies)drawWindow(px+window.originX,py+y,lit,window.width,materials,height);
+ const materials=materialsFor(recipe),{assemblies,y}=layout.parts.windows;
+ for(const window of assemblies)drawWindow(px+window.originX,py+y,lit,window.width,materials);
 }
 function drawRoofPart(px,py,lit,layout,recipe){
  const materials=materialsFor(recipe);
