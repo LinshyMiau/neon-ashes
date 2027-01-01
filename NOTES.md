@@ -107,6 +107,8 @@
 Mutable bindings have primary owners and are reassigned only there: `state`/`screen` in `state.js`; `buildings`/`relaySpots`/`HOSTILES` in `districts.js`; `battle`/`battleCategory` (`setBattleCategory()`) in `battle.js`; `facing`/`walkFrame` in `explore.js`; pointer timers/direction in `input.js`; render `frame` (`advanceFrame()`) in `draw-primitives.js`. Systems still mutate properties on the shared `state` object.
 
 ### Rendering system
+- Building-kit layout derives the roof's lower trim edge first, then places wall, window and door geometry inside the wall band. Three-tile-deep buildings use a shorter 18px window; deeper façades keep the existing 22px window. Recipes cannot override windowY.
+
 
 - The building kit also serves the six named closed Floodline shells through explicit closed-building archetypes and recipe-selected dark palettes; stable building IDs choose repeatable roof-vent offsets. Their generated lot IDs, coordinates, south-facing doors and hidden labels remain unchanged.
 - North Power Kiosk and North Market Hall are specialized building-kit archetypes. Their shopfront and motel recipes define dark sealed glazing and fittings plus exactly one neon sign apiece; the kiosk keeps cyan OPEN, and the motel keeps magenta MOTEL. Recipe frontage data is rendered by the shared fittings part, not by per-building branches. Both lots retain their original IDs, footprints and south doors.

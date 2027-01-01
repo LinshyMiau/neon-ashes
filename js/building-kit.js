@@ -28,13 +28,40 @@ function seededVariant(building,recipe){
  return variants[(hash>>>0)%variants.length];
 }
 
-function drawWindow(x,y,lit,assemblyWidth=25,materials=DEFAULT_MATERIALS){
+function drawWindow(x,y,lit,assemblyWidth=25,materials=DEFAULT_MATERIALS,windowHeight=22){
  const {streetscape:S,houseDetails:H}=materials;
- // Keep the window's height and stepped depth fixed; narrow only its width when needed.
  const glassWidth=assemblyWidth-8;
  const innerWidth=glassWidth-2;
  const curtainWidth=Math.min(3,Math.max(1,Math.floor((glassWidth-1)/3)));
  const centreX=x+Math.floor(glassWidth/2);
+ if(windowHeight===18){
+  // Compact buildings use a shorter, still pixel-aligned window assembly.
+  rect(x-4,y-3,assemblyWidth,18,H.windowRecess);
+  rect(x-2,y-2,assemblyWidth-4,14,S.trim);
+  rect(x-1,y-1,assemblyWidth-6,12,S.frame);
+  rect(x,y,glassWidth,10,S.glassDark);
+  if(lit){
+   rect(x+1,y+1,innerWidth,8,S.glassLit);
+   glowRect(x+2,y+2,Math.max(1,glassWidth-4),6,S.glassLit,8,0.28);
+   rect(x+2,y+2,4,1,H.windowGlint);
+   rect(x+glassWidth-6,y+3,3,1,H.windowGlint);
+   rect(x+1,y+5,innerWidth,1,S.frame);
+   rect(centreX,y+1,1,8,S.frame);
+   rect(x,y,curtainWidth,10,S.curtainLit);
+   rect(x+glassWidth-curtainWidth,y,curtainWidth,10,S.curtainLit);
+  }else{
+   rect(x,y,glassWidth,10,S.curtainDark);
+   rect(x+3,y+2,1,6,H.curtainFold);
+   rect(x+glassWidth-5,y+2,1,6,H.curtainFold);
+   rect(centreX,y,1,10,H.windowRecess);
+  }
+  rect(centreX,y,1,10,S.frame);
+  rect(x-3,y+10,assemblyWidth-2,2,H.windowSillShadow);
+  rect(x-4,y+12,assemblyWidth,2,H.windowSill);
+  rect(x-2,y+14,assemblyWidth-4,1,S.trim);
+  return;
+ }
+ // Full-height windows keep the established 5×4 artwork unchanged.
  rect(x-4,y-4,assemblyWidth,22,H.windowRecess);
  rect(x-2,y-2,assemblyWidth-4,18,S.trim);
  rect(x-1,y-1,assemblyWidth-6,16,S.frame);
@@ -516,8 +543,8 @@ function drawRecipeFrontage(px,py,frontage,materials,layout,building){
 }
 
 function drawWindowsPart(px,py,lit,layout,recipe){
- const materials=materialsFor(recipe),{assemblies,y}=layout.parts.windows;
- for(const window of assemblies)drawWindow(px+window.originX,py+y,lit,window.width,materials);
+ const materials=materialsFor(recipe),{assemblies,y,height}=layout.parts.windows;
+ for(const window of assemblies)drawWindow(px+window.originX,py+y,lit,window.width,materials,height);
 }
 function drawRoofPart(px,py,lit,layout,recipe){
  const materials=materialsFor(recipe);
@@ -595,8 +622,8 @@ export const BUILDING_RECIPES=Object.freeze({
    Object.freeze({kind:'antenna',x:0.84,y:0.02,w:0.05,h:0.94})
   ]),
   wallDetails:Object.freeze([
-   Object.freeze({kind:'pilaster',x:0.035,y:0.08,w:0.045,h:0.84}),
-   Object.freeze({kind:'pipe',x:0.91,y:0.12,w:0.035,h:0.76})
+   Object.freeze({kind:'pilaster',x:0.02,y:0.08,w:0.045,h:0.84}),
+   Object.freeze({kind:'pipe',x:0.96,y:0.12,w:0.035,h:0.76})
   ])
  }),
  residentialBlock:Object.freeze({
@@ -645,7 +672,7 @@ export const BUILDING_RECIPES=Object.freeze({
   parts:STANDARD_PARTS,
   fittings:'frontage',
   hideVent:true,
-  layout:Object.freeze({windowY:15,windowAssemblyWidth:13,windowGap:1,maxWindowsPerSegment:2}),
+  layout:Object.freeze({windowAssemblyWidth:13,windowGap:1,maxWindowsPerSegment:2}),
   roofDetails:Object.freeze([
    Object.freeze({kind:'skylight',x:0.13,y:0.12,w:0.28,h:0.72}),
    Object.freeze({kind:'vent',x:0.64,y:0.08,w:0.18,h:0.78})
@@ -662,14 +689,14 @@ export const BUILDING_RECIPES=Object.freeze({
   palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits.archive}),
   parts:STANDARD_PARTS,
   fittings:'frontage',
-  layout:Object.freeze({windowY:15,windowAssemblyWidth:13,windowGap:1,maxWindowsPerSegment:2}),
+  layout:Object.freeze({windowAssemblyWidth:13,windowGap:1,maxWindowsPerSegment:1}),
   roofDetails:Object.freeze([
    Object.freeze({kind:'solar',x:0.12,y:0.1,w:0.43,h:0.8}),
    Object.freeze({kind:'duct',x:0.68,y:0.24,w:0.2,h:0.5})
   ]),
   wallDetails:Object.freeze([
-   Object.freeze({kind:'pilaster',x:0.055,y:0.08,w:0.045,h:0.84}),
-   Object.freeze({kind:'pilaster',x:0.9,y:0.08,w:0.045,h:0.84})
+   Object.freeze({kind:'pilaster',x:0.02,y:0.08,w:0.045,h:0.84}),
+   Object.freeze({kind:'pilaster',x:0.955,y:0.08,w:0.04,h:0.84})
   ]),
   frontage:Object.freeze({
    plaque:Object.freeze({width:54,height:7,offsetY:4}),
@@ -682,7 +709,7 @@ export const BUILDING_RECIPES=Object.freeze({
   parts:STANDARD_PARTS,
   fittings:'frontage',
   hideVent:true,
-  layout:Object.freeze({windowY:15,maxWindowsPerSegment:1}),
+  layout:Object.freeze({maxWindowsPerSegment:1}),
   roofDetails:Object.freeze([
    Object.freeze({kind:'vent',x:0.12,y:0.08,w:0.2,h:0.78}),
    Object.freeze({kind:'duct',x:0.42,y:0.22,w:0.31,h:0.52}),

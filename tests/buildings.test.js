@@ -27,6 +27,79 @@ async function openGame(){
  return {context,page,errors};
 }
 
+test('building zones keep every district window and door clear of the roof',async()=>{
+ const {context,page,errors}=await openGame();
+ const result=await page.evaluate(async()=>{
+  const [{getCurrentDistrict},{BUILDING_ARCHETYPES},{BUILDING_RECIPES},{createTerraceHouseLayout}]=await Promise.all([
+   import('/js/districts.js'),import('/js/environment-archetypes.js'),
+   import('/js/building-kit.js'),import('/js/terrace-house-layout.js')
+  ]);
+  const district=getCurrentDistrict(),issues=[];
+  const inspect=(label,widthTiles,depthTiles,column,variant,options)=>{
+   const layout=createTerraceHouseLayout(widthTiles*16,depthTiles*16,column,variant,options);
+   const roof=layout.parts.roof.geometry;
+   // The roof's lower trim extends below its shingle body: y=23 for 3-deep,
+   // y=35 for 4-deep buildings. This is the edge the wall band starts at.
+   const roofBottom=roof.bottom;
+   const windows=layout.parts.windows.assemblies.map(window=>({
+    left:window.left,right:window.left+window.width,
+    top:layout.parts.windows.y-layout.parts.windows.topInset,
+    bottom:layout.parts.windows.y+layout.parts.windows.bottomExtent
+   }));
+   const door=layout.parts.door;
+   const wall=layout.parts.wall;
+   const doorBox={left:door.frame.start,right:door.frame.end,top:door.frameY,bottom:door.frameY+door.frameHeight};
+   const check=(part,box)=>{
+    if(box.top<roofBottom)issues.push({label,footprint:widthTiles+'x'+depthTiles,part,issue:'overlaps roof',top:box.top,roofBottom});
+    if(box.bottom>layout.height)issues.push({label,footprint:widthTiles+'x'+depthTiles,part,issue:'extends below ground',bottom:box.bottom,ground:layout.height});
+    if(box.left<0||box.right>layout.width)issues.push({label,footprint:widthTiles+'x'+depthTiles,part,issue:'extends beyond side walls',left:box.left,right:box.right,width:layout.width});
+   };
+   // The approved 5x4 street house intentionally keeps its original wall pixels.
+   if(!layout.approvedFiveByFour&&wall.top!==roofBottom){
+    issues.push({label,footprint:widthTiles+'x'+depthTiles,part:'wall',issue:'wall band does not start at roof bottom',top:wall.top,roofBottom});
+   }
+   if(!layout.approvedFiveByFour&&(wall.top+wall.height!==wall.brickTop||wall.brickTop+wall.brickHeight>wall.bottom)){
+    issues.push({label,footprint:widthTiles+'x'+depthTiles,part:'wall',issue:'wall band exceeds ground or brick boundary'});
+   }
+   if(!layout.approvedFiveByFour&&windows.some(box=>box.left<doorBox.right&&doorBox.left<box.right)){
+    issues.push({label,footprint:widthTiles+'x'+depthTiles,part:'window/door',issue:'horizontal overlap'});
+   }
+   windows.forEach((box,index)=>check('window-'+index,box));
+   check('door',doorBox);
+  };
+  const buildings=district.buildings;
+  for(const building of buildings){
+   const archetype=BUILDING_ARCHETYPES[building.archetype];
+   const recipe=BUILDING_RECIPES[archetype.kitRecipe];
+   const options=archetype.form==='street-house'?{}:{...(recipe.layout||{}),mode:'building-kit'};
+   inspect('building:'+building.id,building.w,building.h,
+    building.door.threshold.x-building.x,building.houseVariant||'standard',options);
+  }
+  const footprints=[...new Map(buildings.map(building=>[
+   building.w+'x'+building.h,{w:building.w,h:building.h}
+  ])).values()];
+  for(const [recipeName,recipe] of Object.entries(BUILDING_RECIPES)){
+   for(const footprint of footprints){
+    const column=footprint.w===3?0:Math.floor(footprint.w/2);
+    inspect('recipe:'+recipeName,footprint.w,footprint.h,column,'standard',
+     {...(recipe.layout||{}),mode:'building-kit'});
+   }
+  }
+  const recipeWindowYOverrides=Object.entries(BUILDING_RECIPES)
+   .filter(([,recipe])=>Object.hasOwn(recipe.layout||{},'windowY')).map(([name])=>name);
+  let rejectsWindowY=false;
+  try{createTerraceHouseLayout(48,48,0,'standard',{mode:'building-kit',windowY:0});}
+  catch(error){rejectsWindowY=error instanceof RangeError;}
+  return {buildingCount:buildings.length,recipeCount:Object.keys(BUILDING_RECIPES).length,
+   footprintCount:footprints.length,recipeWindowYOverrides,rejectsWindowY,issues};
+ });
+ assert.deepEqual(errors,[],'zone inspection should not raise browser errors');
+ assert.deepEqual(result.recipeWindowYOverrides,[],'recipes must not supply pixel window positions');
+ assert.equal(result.rejectsWindowY,true,'the layout must reject recipe-supplied window positions');
+ assert.deepEqual(result.issues,[],`all ${result.buildingCount} district buildings, ${result.recipeCount} recipes and ${result.footprintCount} footprints must fit: ${JSON.stringify(result.issues)}`);
+ await context.close();
+});
+
 test('modular terrace houses keep fixed windows, tile-aligned doors and contained steps',async()=>{
  const {context,page,errors}=await openGame();
  const result=await page.evaluate(async()=>{
@@ -268,7 +341,7 @@ test('Records Annex uses a lit archive building-kit recipe and keeps its south-f
  assert.deepEqual(result.recipe.roofDetails,['solar','duct']);
  assert.deepEqual(result.recipe.wallDetails,['pilaster','pilaster']);
  assert.deepEqual(result.recipe.frontage,['plaque','wallLamp']);
- assert.deepEqual(result.layout,{doorColumn:2,doorCenterX:40,windowCount:4,windowY:15,windowWidths:[13,13,13,13]});
+ assert.deepEqual(result.layout,{doorColumn:2,doorCenterX:40,windowCount:2,windowY:39,windowWidths:[13,13]});
  assert.equal(result.room.style,'recordsArchive');
  assert.equal(result.room.loot.id,'room3');
  assert.equal(result.room.encounter.enemy,'husk');
@@ -355,7 +428,7 @@ test('Shuttered Clinic uses a lit medical building-kit recipe and keeps its room
  assert.deepEqual(result.recipe.roofDetails,['skylight','vent']);
  assert.deepEqual(result.recipe.wallDetails,[]);
  assert.deepEqual(result.recipe.frontage,['awning','lightbox','wallLamp']);
- assert.deepEqual(result.layout,{doorColumn:3,doorCenterX:56,windowCount:4,windowY:15,windowWidths:[13,13,13,13]});
+ assert.deepEqual(result.layout,{doorColumn:3,doorCenterX:56,windowCount:4,windowY:26,windowWidths:[13,13,13,13]});
  await context.close();
 });
 
@@ -390,7 +463,7 @@ test('rail station is rebuilt on the kit and keeps its canopy, clock, board, pla
    clock:sample(px+56,py+16),
    timetable:sample(px+74,py+36),
    doorPanel:sample(px+56,py+30),
-   window:sample(px+22,py+20),
+   window:sample(px+layout.parts.windows.assemblies[0].originX+4,py+layout.parts.windows.y+4),
    plaque:sample(px+22,py-8),
    label:station.exteriorLabel,
    mapLabel:station.mapLabel,
@@ -430,7 +503,7 @@ test('rail station is rebuilt on the kit and keeps its canopy, clock, board, pla
  assert.equal(result.recipe.id,'rail-station');
  assert.deepEqual(result.recipe.parts,['roof','wall','windows','door','fittings','steps']);
  assert.deepEqual(Object.keys(result.recipe.frontage).sort(),['departureBoard','plaque','platformCanopy','stationClock']);
- assert.deepEqual(result.layout,{doorColumn:3,doorCenterX:56,windowCount:2,windowY:15,windowWidths:[18,18]});
+ assert.deepEqual(result.layout,{doorColumn:3,doorCenterX:56,windowCount:2,windowY:26,windowWidths:[18,18]});
  await context.close();
 });
 

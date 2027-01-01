@@ -18,6 +18,7 @@ export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='s
   throw new RangeError('Terrace-house dimensions must be whole-tile sizes of at least 3 tiles.');
  }
  const columns=widthPx/TILE;
+ const compact=heightPx===48;
  const column=doorColumn===undefined?Math.floor(columns/2):Number(doorColumn);
  if(!integer(column)||column<0||column>=columns){
   throw new RangeError('Terrace-house door column must be a zero-based column inside its width.');
@@ -37,9 +38,21 @@ export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='s
  const frame={start:doorCenterX-frameWidth/2,end:doorCenterX+frameWidth/2};
  const outerWallReveal=column===0?frame.start-2:column===columns-1?widthPx-2-frame.end:0;
  const approvedFiveByFour=!kitMode&&widthPx===80&&heightPx===64&&column===2;
+ // The roof zone ends after the lower trim, not at the shingle body's edge.
+ const roofTop=compact?-8:-10;
+ const roofHeight=compact?29:41;
+ const roofTrimTop=compact?20:32;
+ const roofBottom=roofTrimTop+3;
+ const roof={top:roofTop,height:roofHeight,bottom:roofBottom};
+ if(Object.hasOwn(options,'windowY')){
+  throw new RangeError('Window positions are derived from the roof zone; recipes cannot set windowY.');
+ }
  const windowAssemblyWidth=kitMode?(Number.isSafeInteger(options.windowAssemblyWidth)?Math.max(9,options.windowAssemblyWidth):(columns===3?14:18)):(columns===3?21:WINDOW_ASSEMBLY_WIDTH);
  const windowGap=kitMode&&Number.isSafeInteger(options.windowGap)?Math.max(0,options.windowGap):WINDOW_GAP;
  const windows=[];
+ const windowHeight=compact&&!approvedFiveByFour?18:22;
+ const windowTopInset=windowHeight===18?3:4;
+ const windowBottomExtent=windowHeight===18?15:18;
 
  if(approvedFiveByFour){
   // Preserve the approved 5×4 façade exactly, including its slight overlap
@@ -89,7 +102,6 @@ export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='s
   }
  }
 
- const compact=heightPx===48;
  const stairWidth=kitMode?Math.min(22,sideClearance*2):(columns===3?16:Math.min(30,sideClearance*2));
  const stairLeft=doorCenterX-stairWidth/2;
  const rails=[];
@@ -134,29 +146,39 @@ export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='s
    !windows.some(window=>overlaps({start:x,end:x+2},{start:window.left,end:window.left+window.width})))??null;
  }
 
+ const baseDoorFrameY=kitMode?(compact?22:34):(compact?24:36);
+ const doorFrameY=approvedFiveByFour?baseDoorFrameY:Math.max(baseDoorFrameY,roofBottom);
+ const doorLeafY=approvedFiveByFour?(kitMode?(compact?25:37):(compact?27:39)):doorFrameY+3;
+ const nominalBrickTop=kitMode?(compact?38:52):(compact?44:60);
+ const brickHeight=compact?7:9;
+ const brickTop=approvedFiveByFour?nominalBrickTop:Math.min(nominalBrickTop,heightPx-brickHeight-3);
+ const wallTop=approvedFiveByFour?(compact?22:30):roofBottom;
+ const wallHeight=approvedFiveByFour?(compact?22:30):Math.max(0,brickTop-wallTop);
+ const windowY=approvedFiveByFour?40:roofBottom+windowTopInset;
+
  const layout={
   width:widthPx,height:heightPx,columns,doorColumn:column,doorCenterX,houseVariant,kitMode,
   compact,approvedFiveByFour,kitMode,windows,
-  wall:{x:2,width:widthPx-4,top:kitMode?(compact?18:24):(compact?22:30),height:kitMode?(compact?20:28):(compact?22:30),
-   brickTop:kitMode?(compact?38:52):(compact?44:60),brickHeight:compact?7:9},
-  door:{frame,frameY:kitMode?(compact?22:34):(compact?24:36),frameWidth,frameHeight:kitMode?(compact?20:24):(compact?24:28),
+  wall:{x:2,width:widthPx-4,top:wallTop,height:wallHeight,bottom:heightPx,
+   brickTop,brickHeight},
+  door:{frame,frameY:doorFrameY,frameWidth,frameHeight:kitMode?(compact?20:24):(compact?24:28),
    outerWallReveal,trimWidth:Math.min(18,frameWidth-2),leafWidth,
    leaf:{start:doorCenterX-leafWidth/2,end:doorCenterX+leafWidth/2},panelInset:kitMode?2:(columns===3?2:4),
-   leafY:kitMode?(compact?25:37):(compact?27:39),leafHeight:kitMode?(compact?17:20):(compact?20:24)},
+   leafY:doorLeafY,leafHeight:kitMode?(compact?17:20):(compact?20:24)},
   plaque:{width:kitMode?0:Math.min(20,frameWidth-2),y:compact?19:33},
-  windowY:kitMode?(Number.isSafeInteger(options.windowY)?options.windowY:(compact?11:25)):(compact?26:40),
+  windowY,
   stair:{left:stairLeft,width:stairWidth,landingY:kitMode?(compact?42:58):(compact?48:63),
    stepY:kitMode?(compact?47:63):(compact?54:69),count:kitMode?(compact?2:3):(compact?3:4),depth:kitMode?3:(compact?3:4),
    rails,railY:kitMode?(compact?47:63):(compact?54:69),railHeight:compact?8:10},
   chimneyCenters,ventCenterX,downpipes,porchLampX,
-  roof:{top:compact?-8:-10,height:compact?29:41}
+  roof
  };
  // Independent pixel geometry for the six reusable building-kit parts.
  // Top-level aliases remain for existing layout inspection and regression tests.
  layout.parts=Object.freeze({
   roof:Object.freeze({geometry:layout.roof,chimneyCenters:layout.chimneyCenters,ventCenterX:layout.ventCenterX}),
   wall:layout.wall,
-  windows:Object.freeze({assemblies:layout.windows,y:layout.windowY}),
+  windows:Object.freeze({assemblies:layout.windows,y:layout.windowY,height:windowHeight,topInset:windowTopInset,bottomExtent:windowBottomExtent}),
   door:layout.door,
   steps:layout.stair,
   fittings:Object.freeze({plaque:layout.plaque,downpipes:layout.downpipes,porchLampX:layout.porchLampX,approvedFiveByFour})
