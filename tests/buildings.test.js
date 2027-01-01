@@ -227,7 +227,7 @@ test('Records Annex uses a lit archive building-kit recipe and keeps its south-f
     windowWidths:layout.parts.windows.assemblies.map(window=>window.width)},
    pixels:{
     plaque:sample(80+15,80+6),
-    lampArea:Array.from({length:10},(_,row)=>Array.from({length:12},(_,column)=>sample(80+6+column,80+29+row))).flat(),
+    lampArea:Array.from({length:10},(_,row)=>Array.from({length:12},(_,column)=>sample(80+17+column,80+38+row))).flat(),
     ductArea:Array.from({length:8},(_,row)=>Array.from({length:20},(_,column)=>sample(80+50+column,80-8+row))).flat(),
     pilasterArea:Array.from({length:30},(_,row)=>Array.from({length:9},(_,column)=>sample(80+4+column,80+24+row))).flat(),
     window:sample(80+firstWindow.originX+3,80+layout.parts.windows.y+4),
@@ -315,8 +315,8 @@ test('Shuttered Clinic uses a lit medical building-kit recipe and keeps its room
    pixels:{
     skylight:sample(80+17,80-6),
     ventArea:Array.from({length:7},(_,row)=>Array.from({length:20},(_,column)=>sample(80+58+column,80-8+row))).flat(),
-    awning:sample(80+24,80+28),
-    wallLampArea:Array.from({length:12},(_,row)=>Array.from({length:16},(_,column)=>sample(80+78+column,80+27+row))).flat(),
+    awning:sample(80+47,80+19),
+    wallLampArea:Array.from({length:12},(_,row)=>Array.from({length:16},(_,column)=>sample(80+37+column,80+26+row))).flat(),
     lightbox:sample(80+26,80-9),
     window:sample(80+firstWindow.originX+1,80+layout.parts.windows.y+4),
     doorArea:Array.from({length:26},(_,row)=>Array.from({length:18},(_,column)=>sample(80+layout.doorCenterX-9+column,80+22+row))).flat()
@@ -385,10 +385,10 @@ test('rail station is rebuilt on the kit and keeps its canopy, clock, board, pla
   drawBuilding(station,{lit:true});
   const output={
    canopy:sample(px+50,py+8),
-   support:sample(px+8,py+20),
-   supportFoot:sample(px+8,py+43),
-   clock:sample(px+50,py+19),
-   timetable:sample(px+72,py+30),
+   support:sample(px+3,py+20),
+   supportFoot:sample(px+3,py+43),
+   clock:sample(px+56,py+16),
+   timetable:sample(px+74,py+36),
    doorPanel:sample(px+56,py+30),
    window:sample(px+22,py+20),
    plaque:sample(px+22,py-8),

@@ -1104,7 +1104,7 @@ test('Kiosk and Market Hall use dark building-kit shopfront and motel recipes wi
     const motelLayout = drawBuildingKit(motel.x*16,motel.y*16,motel,motelRecipe);
     const shopSign = shopRecipe.frontage.neonSign;
     const motelSign = motelRecipe.frontage.neonSign;
-    const shopDisplay = shopRecipe.frontage.displayWindow;
+    const shopWindow = shopLayout.parts.windows.assemblies[0];
     const motelWindow = motelLayout.parts.windows.assemblies[0];
     const frontage = {
       shopNeonSign:sample(kiosk.x*16+shopSign.x,kiosk.y*16+shopSign.y),
@@ -1112,7 +1112,7 @@ test('Kiosk and Market Hall use dark building-kit shopfront and motel recipes wi
       motelNeonSign:sample(motel.x*16+motelSign.x,motel.y*16+motelSign.y),
       motelRemovedSecondSign:sample(motel.x*16+67,motel.y*16+23),
       motelUnlitWindow:sample(motel.x*16+motelWindow.originX+2,motel.y*16+motelLayout.parts.windows.y+6),
-      kioskDisplayWindow:sample(kiosk.x*16+shopDisplay.x+3,kiosk.y*16+shopDisplay.y+3)
+      kioskUnlitWindow:sample(kiosk.x*16+shopWindow.originX+2,kiosk.y*16+shopLayout.parts.windows.y+6)
     };
     renderWindow(256);
     frontage.cyanMachine = sample(20*16+7-256,6*16+4);
@@ -1123,7 +1123,7 @@ test('Kiosk and Market Hall use dark building-kit shopfront and motel recipes wi
       expected:{
         cyan:PALETTE.neonCyan,
         magenta:PALETTE.neonMagenta,
-        kioskDisplay:PALETTE.exterior.buildingKits.shopfront.displayGlass,
+        kioskCurtain:PALETTE.exterior.buildingKits.shopfront.curtainDark,
         motelCurtain:PALETTE.exterior.buildingKits.motel.curtainDark
       },
       recipes:{
@@ -1144,12 +1144,12 @@ test('Kiosk and Market Hall use dark building-kit shopfront and motel recipes wi
     };
   });
   const rgb=hex=>hex.slice(1).match(/.{2}/g).map(value=>parseInt(value,16));
-  assert.deepEqual(result.frontage.shopNeonSign,rgb(result.expected.cyan),'the kiosk keeps one cyan OPEN sign');
+  assert.deepEqual(result.frontage.shopNeonSign,rgb(result.expected.cyan),'the kiosk keeps one cyan POWER sign');
   assert.deepEqual(result.frontage.motelNeonSign,rgb(result.expected.magenta),'the motel keeps one magenta MOTEL sign');
   assert.notDeepEqual(result.frontage.shopRemovedSecondSign,rgb(result.expected.magenta),'the kiosk no longer draws a second magenta sign');
   assert.notDeepEqual(result.frontage.motelRemovedSecondSign,rgb(result.expected.cyan),'the motel no longer draws a second cyan sign');
   assert.deepEqual(result.frontage.motelUnlitWindow,rgb(result.expected.motelCurtain),'the motel windows stay opaque and dark');
-  assert.deepEqual(result.frontage.kioskDisplayWindow,rgb(result.expected.kioskDisplay),'the kiosk display glazing stays dark');
+  assert.deepEqual(result.frontage.kioskUnlitWindow,rgb(result.expected.kioskCurtain),'the kiosk windows stay dark');
   assert.deepEqual(result.frontage.cyanMachine,rgb(result.expected.cyan),'the existing cyan vending machine is unchanged');
   assert.deepEqual(result.frontage.magentaMachine,rgb(result.expected.magenta),'the existing magenta vending machine is unchanged');
   assert.deepEqual(result.recipes.shop.parts,['roof','wall','windows','door','fittings','steps']);
