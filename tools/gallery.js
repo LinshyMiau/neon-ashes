@@ -1,34 +1,37 @@
 import {T,ctx} from '/js/config.js';
 import {drawBuilding} from '/js/draw-environment.js';
-import {BUILDING_RECIPES,resolveBuildingKitRoofEquipment,resolveBuildingKitFittings,resolveBuildingKitFrontage} from '/js/building-kit.js';
+import {BUILDING_RECIPES,BUILDING_THEMES,resolveBuildingKitRoofEquipment,resolveBuildingKitFittings,resolveBuildingKitFrontage} from '/js/building-kit.js';
 import {BUILDING_ARCHETYPES} from '/js/environment-archetypes.js';
 import {createTerraceHouseLayout} from '/js/terrace-house-layout.js';
 import {DISTRICTS,DISTRICT_GENERATION_PLANS} from '/js/district-data.js';
 import {PALETTE} from '/js/render-theme.js';
+import {BUILDING_PALETTES,DISTRICT_STYLE_PRESETS,DISTRICT_ZONES,resolveDistrictStyle} from '/js/district-styles.js';
+import {drawDistrictEnvironmentPreview} from '/tools/district-environment-preview.js';
 
 const RECIPE_NAMES={
- terraceHouse:'Floodline terrace house',civicOffice:'Civic office',residentialBlock:'Residential block',
- closedResidential:'Closed residential',closedWorkshop:'Closed workshop',closedSubstation:'Closed substation',
- closedMarket:'Closed market',closedStorage:'Closed storage',shopfront:'Power kiosk',motel:'Market Hall / motel',
+ terraceHouse:'Terraced house',civicOffice:'Civic office',residentialBlock:'Apartment block',
+ closedResidential:'Sealed row house',closedWorkshop:'Workshop',closedSubstation:'Substation',
+ closedMarket:'Sealed market',closedStorage:'Warehouse',shopfront:'Corner shop',motel:'Motel / market hall',
  clinic:'Medical clinic',archive:'Records annex',station:'Rail station'
 };
-const TYPE_NAMES={
+const FORM_NAMES={
  'rail-station':'Rail station','kit-civic-office':'Civic office','medical-clinic':'Medical clinic',
- 'kit-residential-block':'Residential block','closed-residential':'Closed residential',
- 'closed-workshop':'Closed workshop','closed-substation':'Closed substation','closed-market':'Closed market',
- 'closed-storage':'Closed storage','neon-shopfront':'Power kiosk','neon-motel':'Market Hall / motel',
- 'records-annex':'Records annex','floodline-street-house':'Terrace house'
+ 'kit-residential-block':'Apartment block','closed-residential':'Sealed row house',
+ 'closed-workshop':'Workshop','closed-substation':'Substation','closed-market':'Sealed market',
+ 'closed-storage':'Warehouse','neon-shopfront':'Corner shop','neon-motel':'Motel / market hall',
+ 'records-annex':'Records annex','floodline-street-house':'Terraced house'
 };
-const THEME_NAMES={
- terraceHouse:'Terrace house',civicOffice:'Civic / administrative',residentialBlock:'Residential block',
- closedResidential:'Closed residential',closedWorkshop:'Industrial workshop',closedSubstation:'Electrical substation',
- closedMarket:'Sealed market',closedStorage:'Storage',shopfront:'Neon shopfront',motel:'Motel',
- clinic:'Clinic',archive:'Archive',station:'Station'
-};
+const ARCHITECTURE_NAMES=Object.fromEntries(
+ ['residential','civic','industrial','commercial','transit'].map(id=>[id,BUILDING_THEMES[id].label])
+);
 const PAD_X=9,PAD_TOP=14,PAD_BOTTOM=26,PNG_SCALE=8;
 const gallery=document.getElementById('gallery-grid');
-const themeFilter=document.getElementById('theme-filter');
-const typeFilter=document.getElementById('type-filter');
+const stylePresetFilter=document.getElementById('style-preset');
+const architectureFilter=document.getElementById('architecture-filter');
+const paletteFilter=document.getElementById('palette-filter');
+const zoneFilter=document.getElementById('zone-filter');
+const formFilter=document.getElementById('form-filter');
+const environmentCanvas=document.getElementById('environment-preview');
 const summary=document.getElementById('gallery-summary');
 const failureList=document.getElementById('failure-list');
 const failureCount=document.getElementById('failure-count');
@@ -37,6 +40,10 @@ const zoomCanvas=document.getElementById('zoom-canvas');
 const zoomPrevButton=document.getElementById('zoom-prev');
 const zoomNextButton=document.getElementById('zoom-next');
 const downloadButton=document.getElementById('download-png');
+const environmentTitle=document.getElementById('environment-title');
+const environmentDescription=document.getElementById('environment-description');
+const environmentChip=document.getElementById('environment-chip');
+const styleDescription=document.getElementById('style-description');
 let selectedEntry=null;
 const entries=[],failureRows=[];
 
@@ -46,6 +53,14 @@ function humanize(value){
 }
 function slug(value){return String(value).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
 function footprintKey(w,h){return w+'x'+h;}
+function currentStyleSelection(){
+ return resolveDistrictStyle({
+  presetId:stylePresetFilter.value||'old-quarter',
+  architectureId:architectureFilter.value==='preset'?null:architectureFilter.value,
+  paletteId:paletteFilter.value==='preset'?null:paletteFilter.value,
+  zoneId:zoneFilter.value==='preset'?null:zoneFilter.value
+ });
+}
 function getSupportedFootprints(){
  const dimensions=new Map();
  const add=(w,h,source)=>{
@@ -101,7 +116,7 @@ function paintPlaceholder(width,height,message){
  ctx.fillStyle='#9babb0';ctx.font='7px monospace';
  ctx.fillText(message.slice(0,28),width/2,height/2+9);ctx.textAlign='left';
 }
-function renderPreview(entry){
+function renderPreview(entry,visualStyle=currentStyleSelection()){
  const width=entry.building.w*T+PAD_X*2;
  const height=entry.building.h*T+PAD_TOP+PAD_BOTTOM;
  const surface=ctx.canvas;
@@ -113,7 +128,7 @@ function renderPreview(entry){
   ctx.save();
   try{
    ctx.translate(PAD_X,PAD_TOP);
-   drawBuilding(entry.building,{district:{rendering:{buildingThemes:{}}}});
+   drawBuilding(entry.building,{district:{rendering:{visualStyle}}});
   }catch(error){
    entry.renderError=error?.message||String(error);
    if(!entry.issues.length)entry.issues.push('Renderer rejected preview: '+entry.renderError);
@@ -134,13 +149,14 @@ function makeCard(entry){
  const card=document.createElement('article');
  card.className='gallery-card'+(entry.issues.length?' fit-fail':'');
  card.dataset.recipe=entry.recipeKey;card.dataset.theme=entry.themeId;
- card.dataset.type=entry.archetypeId;card.dataset.footprint=entry.building.w+'x'+entry.building.h;
+ card.dataset.type=entry.archetypeId;card.dataset.form=entry.archetypeId;card.dataset.footprint=entry.building.w+'x'+entry.building.h;
  card.dataset.doorColumn=String(entry.doorColumn);card.dataset.fit=entry.issues.length?'fail':'ok';
  const head=document.createElement('div');head.className='card-head';
  const titleWrap=document.createElement('div');
  const title=document.createElement('h2');title.className='card-title';title.textContent=entry.recipeName;
  const theme=document.createElement('span');theme.className='card-theme';
- theme.textContent='THEME · '+(THEME_NAMES[entry.themeId]||entry.themeId);
+ const activeStyle=currentStyleSelection();
+ theme.textContent='ARCHITECTURE · '+(ARCHITECTURE_NAMES[activeStyle.architectureId]||activeStyle.architectureId);
  titleWrap.append(title,theme);
  const badge=document.createElement('span');badge.className='fit-badge';
  badge.textContent=entry.issues.length?'FIT FAIL':'FITS';head.append(titleWrap,badge);
@@ -161,47 +177,74 @@ function makeCard(entry){
 }
 function makeFailureRow(entry){
  const item=document.createElement('li');item.className='failure-item';
- item.dataset.theme=entry.themeId;item.dataset.type=entry.archetypeId;
+ item.dataset.form=entry.archetypeId;
  const title=document.createElement('strong');
  title.textContent=entry.recipeName+' · '+entry.building.w+'x'+entry.building.h+' · '+doorLabel(entry.doorColumn,entry.building.w);
  const reasons=document.createElement('span');reasons.textContent=entry.issues.join(' / ');
  item.append(title,reasons);return item;
 }
 
-function populateFilters(){
- const themeIds=[...new Set(Object.values(BUILDING_RECIPES).map(recipe=>recipe.theme))];
- for(const id of themeIds){
+function addOptions(select,records){
+ for(const record of records){
   const option=document.createElement('option');
-  option.value=id;option.textContent=THEME_NAMES[id]||id;themeFilter.append(option);
- }
- const typeIds=[...new Set(Object.keys(BUILDING_RECIPES).map(key=>archetypeForRecipe(key).id))];
- for(const id of typeIds){
-  const option=document.createElement('option');
-  option.value=id;option.textContent=TYPE_NAMES[id]||id;typeFilter.append(option);
+  option.value=record.id;option.textContent=record.label;
+  select.append(option);
  }
 }
+function populateFilters(){
+ addOptions(stylePresetFilter,Object.values(DISTRICT_STYLE_PRESETS));
+ addOptions(architectureFilter,Object.entries(ARCHITECTURE_NAMES).map(([id,label])=>({id,label})));
+ addOptions(paletteFilter,Object.values(BUILDING_PALETTES).map(item=>({id:item.id,label:item.label})));
+ addOptions(zoneFilter,Object.values(DISTRICT_ZONES));
+ const forms=[...new Set(Object.keys(BUILDING_RECIPES).map(key=>archetypeForRecipe(key).id))]
+  .map(id=>({id,label:FORM_NAMES[id]||humanize(id)}));
+ addOptions(formFilter,forms);
+ stylePresetFilter.value='old-quarter';
+ architectureFilter.value='preset';paletteFilter.value='preset';zoneFilter.value='preset';
+}
+function drawEnvironmentPreview(entry){
+ const style=currentStyleSelection();
+ drawDistrictEnvironmentPreview(environmentCanvas,style,entry);
+ environmentTitle.textContent=style.label;
+ environmentDescription.textContent=style.description;
+ environmentChip.textContent=style.architectureId.toUpperCase()+' / '+style.paletteId.toUpperCase()+' / '+style.zoneId.toUpperCase();
+}
+function visibleEntries(){
+ const activeForm=formFilter.value;
+ return entries.filter(entry=>activeForm==='all'||entry.archetypeId===activeForm);
+}
 function applyFilters(){
- const activeTheme=themeFilter.value,activeType=typeFilter.value;
+ const activeForm=formFilter.value;
  let visible=0,visibleFailures=0;
  for(const card of gallery.children){
-  const show=(activeTheme==='all'||card.dataset.theme===activeTheme)&&
-   (activeType==='all'||card.dataset.type===activeType);
+  const show=activeForm==='all'||card.dataset.form===activeForm;
   card.hidden=!show;if(show)visible++;
  }
  for(const item of failureList.querySelectorAll('.failure-item')){
-  const show=(activeTheme==='all'||item.dataset.theme===activeTheme)&&
-   (activeType==='all'||item.dataset.type===activeType);
+  const show=activeForm==='all'||item.dataset.form===activeForm;
   item.hidden=!show;if(show)visibleFailures++;
  }
  failureCount.textContent=String(visibleFailures);
- summary.textContent=visible+' / '+entries.length+' combinations shown · '+visibleFailures+' visible fit failures';
+ summary.textContent=visible+' / '+entries.length+' configurations shown · '+visibleFailures+' visible fit failures';
+ styleDescription.textContent=currentStyleSelection().description;
+ drawEnvironmentPreview(visibleEntries()[0]||entries[0]);
 }
-function visibleEntries(){
- const activeTheme=themeFilter.value,activeType=typeFilter.value;
- return entries.filter(entry=>
-  (activeTheme==='all'||entry.themeId===activeTheme)&&
-  (activeType==='all'||entry.archetypeId===activeType)
- );
+function refreshVisuals(){
+ const style=currentStyleSelection();
+ for(const entry of entries){
+  entry.image=renderPreview(entry,style);
+  const trigger=entry.card?.querySelector('.preview-trigger');
+  if(trigger)trigger.replaceChildren(entry.image);
+  const label=entry.card?.querySelector('.card-theme');
+  if(label)label.textContent='ARCHITECTURE · '+(ARCHITECTURE_NAMES[style.architectureId]||style.architectureId);
+ }
+ styleDescription.textContent=style.description;
+ drawEnvironmentPreview(visibleEntries()[0]||entries[0]);
+ if(selectedEntry&&zoomDialog.open)renderZoomEntry(selectedEntry);
+}
+function resetStyleOverrides(){
+ architectureFilter.value='preset';paletteFilter.value='preset';zoneFilter.value='preset';
+ refreshVisuals();
 }
 function resizeZoomCanvas(){
  if(!selectedEntry||!zoomDialog.open)return;
@@ -224,9 +267,12 @@ function renderZoomEntry(entry){
  zoomDialog.dataset.entryKey=entry.recipeKey+':'+footprintKey(entry.building.w,entry.building.h)+':'+entry.doorColumn;
  zoomPrevButton.disabled=visible.length<2;zoomNextButton.disabled=visible.length<2;
  document.getElementById('zoom-title').textContent=entry.recipeName;
+ const visualStyle=currentStyleSelection();
  document.getElementById('zoom-meta').textContent=
   entry.building.w+'×'+entry.building.h+' tiles · '+doorLabel(entry.doorColumn,entry.building.w)+
-  ' · Theme: '+(THEME_NAMES[entry.themeId]||entry.themeId);
+  ' · '+(ARCHITECTURE_NAMES[visualStyle.architectureId]||visualStyle.architectureId)+
+  ' · '+BUILDING_PALETTES[visualStyle.paletteId].label+
+  ' · '+DISTRICT_ZONES[visualStyle.zoneId].label;
  const fitStatus=entry.issues.length?'FIT FAIL · '+entry.issues.join(' / '):
   'FIT CHECK PASSED · Native pixel preview';
  document.getElementById('zoom-status').textContent=fitStatus+
@@ -281,7 +327,8 @@ function buildGallery(){
      entry.issues.push('Layout rejected: '+(error?.message||String(error)));
     }
     entry.image=renderPreview(entry);
-    entries.push(entry);fragment.append(makeCard(entry));
+    const card=makeCard(entry);entry.card=card;
+    entries.push(entry);fragment.append(card);
     if(entry.issues.length)failureRows.push(makeFailureRow(entry));
    }
   }
@@ -305,8 +352,11 @@ zoomDialog.addEventListener('keydown',event=>{
 });
 zoomDialog.addEventListener('close',()=>{selectedEntry=null;zoomDialog.dataset.entryKey='';});
 window.addEventListener('resize',resizeZoomCanvas);
-themeFilter.addEventListener('change',applyFilters);
-typeFilter.addEventListener('change',applyFilters);
+stylePresetFilter.addEventListener('change',resetStyleOverrides);
+architectureFilter.addEventListener('change',refreshVisuals);
+paletteFilter.addEventListener('change',refreshVisuals);
+zoneFilter.addEventListener('change',refreshVisuals);
+formFilter.addEventListener('change',applyFilters);
 downloadButton.addEventListener('click',downloadSelectedPng);
 try{buildGallery();}
 catch(error){

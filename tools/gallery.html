@@ -11,28 +11,54 @@
 <header class="topbar">
  <a class="brand" href="/" aria-label="Return to Neon Ashes">
   <span class="brand-mark">NA</span>
-  <span><strong>NEON ASHES</strong><small>WORLD TOOLS / BUILDING GALLERY</small></span>
+  <span><strong>NEON ASHES</strong><small>WORLD TOOLS / DISTRICT STYLE WORKBENCH</small></span>
  </a>
  <div class="topbar-meta"><span class="live-dot"></span> DEVELOPMENT TOOL <span class="version">DEV ONLY</span></div>
 </header>
 <main class="workspace">
  <section class="intro">
-  <div class="eyebrow">PROCEDURAL ARCHITECTURE / RECIPE MATRIX</div>
-  <h1>Building gallery</h1>
-  <p>Every registered recipe across the footprints used by authored buildings and procedural lots. Each door tile is tested independently with the game's shared layout and drawing code.</p>
+  <div class="eyebrow">PROCEDURAL ARCHITECTURE / DISTRICT STYLE WORKBENCH</div>
+  <h1>Building &amp; district styles</h1>
+  <p>Choose a district style, then override architecture, material palette or environment zone independently. Every building uses the game's shared measured renderer; the companion street block previews the same palette and zone.</p>
  </section>
 
- <section class="filter-panel" aria-label="Gallery filters">
-  <label>THEME
-   <select id="theme-filter"><option value="all">All themes</option></select>
-  </label>
-  <label>BUILDING TYPE
-   <select id="type-filter"><option value="all">All building types</option></select>
-  </label>
+ <section class="style-workbench style-preset-panel" aria-label="District style preset">
+  <div class="style-preset-row">
+   <label>DISTRICT STYLE
+    <select id="style-preset"></select>
+   </label>
+   <p id="style-description">One coordinated architecture, palette and street zone.</p>
+  </div>
+ </section>
+
+ <section class="environment-panel" aria-labelledby="environment-title">
+  <div class="environment-heading">
+   <div><div class="eyebrow">SHARED PROCEDURAL PREVIEW</div><h2 id="environment-title">Old Quarter</h2><p id="environment-description">Buildings and street surfaces draw from the same style selection.</p></div>
+   <div class="environment-chip" id="environment-chip">OLD QUARTER / EMBER BRICK</div>
+  </div>
+  <canvas id="environment-preview" width="960" height="420" aria-label="Procedural street environment preview"></canvas>
+  <p class="environment-caption">This is a development test block, not a playable district. The selected building, ground treatment, pavement, road markings and street props all use the active style data.</p>
+ </section>
+
+ <section class="style-workbench style-overrides" aria-label="Independent style overrides and building filters">
+  <div class="style-controls">
+   <label>ARCHITECTURE
+    <select id="architecture-filter"><option value="preset">Follow district style</option></select>
+   </label>
+   <label>MATERIAL PALETTE
+    <select id="palette-filter"><option value="preset">Follow district style</option></select>
+   </label>
+   <label>ENVIRONMENT ZONE
+    <select id="zone-filter"><option value="preset">Follow district style</option></select>
+   </label>
+   <label>BUILDING FORM
+    <select id="form-filter"><option value="all">All building forms</option></select>
+   </label>
+  </div>
   <div class="filter-summary" id="gallery-summary" aria-live="polite">Building recipe matrix loading…</div>
  </section>
 
- <section class="gallery-grid" id="gallery-grid" aria-label="Building recipe variations"></section>
+ <section class="gallery-grid" id="gallery-grid" aria-label="Building form and footprint variations"></section>
 
  <section class="failure-panel" id="failure-panel">
   <details id="failure-details">

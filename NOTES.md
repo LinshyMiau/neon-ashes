@@ -24,6 +24,14 @@
 - resolveBuildingKitRoofEquipment(recipe, layout) converts normalized component anchors and measured pixel dimensions into roof-zone bounds, rejecting unknown parts, out-of-zone placements, equipment overlaps and platform-canopy collisions.
 - Reusable roof equipment is registered in ROOF_EQUIPMENT_RENDERERS; components draw their own bases, mounts, shadows, casing, glazing, grills or service details. ROOF_EQUIPMENT_MATRIX exposes the per-recipe selection.
 - Wall-mounted condensers use the wallLow frontage slot. The resolver searches free wall rectangles around windows, doors, downpipes, lamps and previously placed parts; a required AC must resolve or rendering fails loudly.
+
+## Shared district visual styles and environment workbench
+
+- js/district-styles.js is the pure-data source for five coordinated district styles (Old Quarter, Civic Spine, Industrial Basin, Night Market and Transit Edge), five material palettes, five environment zones and their independent resolver.
+- A district may opt into rendering.visualStyle with {presetId, architectureId, paletteId, zoneId}. A preset supplies all three defaults; architecture, palette and zone can then be overridden independently. drawBuilding() passes that selection through the same measured kit and terrace-house renderers.
+- Architecture is not a recipe/form: architecture selects roof profile, roof finish, facade surface and reusable structural grammar; each recipe still owns its form, measured layout, equipment and frontage.
+- Legacy per-recipe palette/surface defaults remain the game default until a district explicitly selects rendering.visualStyle. The development gallery selects styles explicitly to compare the new materials and structure without silently changing Floodline.
+- The gallery environment test block is development-only. Its paving seams, ground, road marking and prop grammar are generated from the selected zone; material colours come from the same selected palette as its sample building. It does not mutate districts, gameplay or saves.
 - When shipped rendering assets change, increment CACHE in sw.js, then run npm test and npm run validate:assets.
 
 ## Current presentation and repository identity
@@ -59,6 +67,7 @@
 | `styles.css` | Layout, responsive sizing, touch controls, dialogs |
 | `js/config.js` | Logical canvas/viewport dimensions, fixed world bounds and DOM lookup helper `$` |
 | `js/render-theme.js` | Shared neon-noir palette, app-shell colour tokens, material ramps and pure colour helpers |
+| `js/district-styles.js` | Pure data for coordinated district styles, independent architecture/palette/zone selectors and environment material profiles |
 | `js/render-theme-dom.js` | Explicit adapter that applies core palette tokens to CSS custom properties during startup |
 | `js/render-math.js` | Pure clamping/interpolation and seeded procedural noise helpers |
 | `js/render-camera.js` | Pixel-aware world bounds, screen-anchor framing and directional actor-follow camera conversion |
@@ -88,7 +97,7 @@
 | `js/draw-environment.js` | Palette-driven terrain and street fixtures, kit-only building dispatch, copyOf terrace-house twin, props, street lamps, manholes, hydrants, utility poles/wires, hazard stripes and rain |
 | `js/draw-actors.js` | Kira/enemy sprites, relay markers and configured exits |
 | `js/draw-house.js` | Terrace-house recipe compositor; selects pixel-sized building-kit parts and restores the caller canvas state |
-| `js/building-kit.js` | Pixel-sized roof, wall, window, door, fittings and step renderers, with immutable part recipes and palette selections |
+| `js/building-kit.js` | Pixel-sized roof, facade, window, door, fittings and step renderers; measured recipes, material surfaces and structural profiles |
 | `js/terrace-house-layout.js` | Pure width/height/door-column layout for terrace houses; defines fixed-size windows, door/frame, stair/rail bounds and roof/fitting positions |
 | `js/draw-interiors.js` | Data-driven room palette styles, shell geometry, layout accents and named furniture fixtures; separate interactable/actor passes |
 | `js/draw-world.js` | Field scene composition; dispatches named, coordinate-aware render layers |
@@ -111,12 +120,13 @@
 | `tests/render-foundation.test.js` | Camera bounds, coordinate transforms and deterministic procedural-math tests |
 | `tests/buildings.test.js` | Playwright fit checks for every district building, kit recipe, configured footprint and named sign/fitting slot; modular terrace-house and visual regressions |
 | `tests/browser.test.js` | Playwright browser tests for startup, tabs, interaction, combat, save/reload, offline startup, and street-scene roof/rain/prop/street-furniture pixel contracts |
-| `tests/gallery.test.js` | Playwright coverage for the full building recipe/footprint/door matrix, filters, aspect-safe zoom navigation and high-resolution PNG export |
+| `tests/gallery.test.js` | Playwright coverage for the full building recipe/footprint/door matrix, district style presets/overrides, environment preview, zoom navigation and high-resolution PNG export |
 | `tests/helpers/game-harness.js` | VM harness loading real gameplay scripts with browser/render boundaries stubbed |
 | `tests/helpers/static-server.js` | Minimal HTTP server used only by browser tests |
 | `scripts/validate-assets.js` | Follows module imports/re-exports/literal dynamic imports and checks the service-worker precache |
+| `tools/district-environment-preview.js` | Development-only deterministic street-block generator driven by shared district palette and zone data |
 | `tools/screenshot.mjs` | Development-only Playwright screenshot capture; positions Kira and writes a 412×892 image at 2× scale |
-| `tools/gallery.html`, `tools/gallery.css`, `tools/gallery.js` | Dev-only recipe/footprint/door gallery with aspect-safe zoom and left/right image navigation; draws through the shared building renderer and fit resolvers; excluded from the game service-worker precache |
+| `tools/gallery.html`, `tools/gallery.css`, `tools/gallery.js` | Dev-only building workbench with coherent district styles, independent architecture/palette/zone controls, generated environment preview, fit matrix and aspect-safe zoom; excluded from game service-worker precache |
 | `package.json` | Pinned development-only Playwright and ES-module lexer dependencies/scripts |
 | `.github/workflows/validate.yml` | JS syntax, gameplay/browser regression, import-graph and offline-cache validation |
 

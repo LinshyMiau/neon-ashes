@@ -2,8 +2,9 @@ import {H,T,W,WORLD_COLS,WORLD_ROWS,ctx} from './config.js';
 import {getCurrentDistrict} from './districts.js';
 import {animationTime,noise,poly,rect,text,glowRect} from './draw-primitives.js';
 import {drawTerraceHouse} from './draw-house.js';
-import {drawBuildingKit,BUILDING_RECIPES,resolveBuildingKitTheme} from './building-kit.js';
+import {drawBuildingKit,BUILDING_RECIPES,BUILDING_THEMES,resolveBuildingKitTheme} from './building-kit.js';
 import {PALETTE,paletteColor} from './render-theme.js';
+import {resolveDistrictStyle} from './district-styles.js';
 import {drawMaterialSurface} from './draw-textures.js';
 import {resolveBuildingArchetype,validateBuildingArchitecture,PROP_ARCHETYPES,PROP_KINDS} from './environment-archetypes.js';
 
@@ -338,7 +339,12 @@ export function drawBuilding(building,options={}){
  const {archetype,recipe}=resolveBuildingKitRecipe(building);
  validateBuildingArchitecture(building);
  const district=options.district??getCurrentDistrict();
- const themeOverride=district?.rendering?.buildingThemes?.[recipe.id]??null;
+ const districtStyle=district?.rendering?.visualStyle
+  ?resolveDistrictStyle(district.rendering.visualStyle):null;
+ const architecture=districtStyle?BUILDING_THEMES[districtStyle.architectureId]:null;
+ const styleOverride=architecture
+  ?{...architecture,palette:districtStyle.palette.material}:null;
+ const themeOverride=district?.rendering?.buildingThemes?.[recipe.id]??styleOverride;
  const {x,y,w,h}=building,px=x*T,py=y*T;
  if(archetype.form==='street-house'){
   drawTerraceHouse(px,py,options.lit??building.access!=='sealed',w*T,h*T,

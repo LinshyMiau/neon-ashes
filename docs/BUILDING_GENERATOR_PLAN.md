@@ -152,3 +152,20 @@ The screenshot set is an authored visual review of the current district state, n
 ## Not covered
 
 docs/Glitch_1.png to docs/Glitch_4.png show Kira drawn on top of roofs, a sign and a fence. That is draw order, not building layout, and needs its own fix.
+
+
+## 2 January 2027 — Shared district visual language and environment test block
+
+The development gallery now treats architecture, material palette and environment zone as separate but composable inputs. Five district presets provide coherent starting combinations:
+
+- **Old Quarter:** residential masonry, ember brick and irregular cobble/pavement.
+- **Civic Spine:** civic stone, limestone and formal slabs/bollards.
+- **Industrial Basin:** industrial steel, oxide tones and service-yard concrete/hazard markings.
+- **Night Market:** commercial tiled facades, plum enamel and offset pedestrian paving/crosswalks.
+- **Transit Edge:** transit engineering, harbor teal and long-banded platform concrete.
+
+js/district-styles.js owns the shared palette, zone and preset data. drawBuilding() accepts the optional district.rendering.visualStyle descriptor; recipe form, measured layout, equipment and frontage remain independent. The generator adds roof profiles (ridge/parapet/sawtooth/monitor/mansard), roof finishes (shingle/slate/parapet/corrugated/standing seam), facade surfaces (masonry/ashlar/metal/glazed panel/tile) and recipe-selected structural profiles (rowhouse/apartment/civic/factory/utility/warehouse/storefront/motel/clinic/archive/station).
+
+The gallery pairs each selected building with a generated development streetscape. Palette colours, zone ground/paving seams, road markings, lighting and zone prop grammar all derive from the same active style selection. Presets are independently overridable for architecture, palette and zone to make mismatches easy to inspect.
+
+Existing authored game districts retain their previous per-recipe visual defaults unless they explicitly opt into district.rendering.visualStyle. The shared measured fit/layout system and all gameplay/save coordinates remain unchanged. The gallery and environment block are development-only.

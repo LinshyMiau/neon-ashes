@@ -3,6 +3,8 @@
 import {ctx,T} from './config.js';
 import {glowRect,rect,text} from './draw-primitives.js';
 import {PALETTE,paletteColor} from './render-theme.js';
+import {BUILDING_PALETTES} from './district-styles.js';
+import {hash2D} from './render-math.js';
 import {createTerraceHouseLayout} from './terrace-house-layout.js';
 
 const S=PALETTE.exterior.streetscape;
@@ -54,19 +56,15 @@ function drawWindow(x,y,lit,assemblyWidth=25,materials=DEFAULT_MATERIALS){
  rect(x-2,y+18,assemblyWidth-4,1,S.trim);
 }
 
-function drawRoof(px,py,layout,materials=DEFAULT_MATERIALS,surface={family:'shingle'}){
+function drawRoof(px,py,layout,materials=DEFAULT_MATERIALS,surface={family:'shingle'},profile={family:'ridge'}){
  const {streetscape:S,houseDetails:H}=materials;
- const {width,compact}=layout;
- const roof=layout.parts.roof.geometry;
+ const {width}=layout,roof=layout.parts.roof.geometry;
  const left=px-4,top=py+roof.top,roofWidth=width+8,right=left+roofWidth-2;
  rect(left-2,top-2,roofWidth+4,roof.height+4,H.roofShadow);
  rect(left,top,roofWidth,roof.height,S.roof);
 
- // Surface appearance belongs to the selected building theme, not the recipe.
- // All courses, ribs and wear marks stay clipped to the measured roof rectangle.
  if(surface.family==='shingle'){
-  const courseHeight=surface.courseHeight??6,tabPitch=surface.tabPitch??20;
-  const tabWidth=surface.tabWidth??13;
+  const courseHeight=surface.courseHeight??6,tabPitch=surface.tabPitch??15,tabWidth=surface.tabWidth??12;
   for(let row=0,y=top+2;y+courseHeight<top+roof.height;row++,y+=courseHeight){
    rect(left+2,y+courseHeight-1,roofWidth-4,1,H.roofSeam);
    const stagger=row%2?Math.floor(tabPitch/2):0;
@@ -78,46 +76,87 @@ function drawRoof(px,py,layout,materials=DEFAULT_MATERIALS,surface={family:'shin
     }
    }
   }
+ }else if(surface.family==='slate'){
+  const course=surface.courseHeight??6,pitch=surface.tilePitch??12,tileWidth=surface.tileWidth??10;
+  for(let row=0,y=top+2;y<top+roof.height-2;row++,y+=course){
+   const stagger=row%2?Math.floor(pitch/2):0;
+   rect(left+2,y+course-1,roofWidth-4,1,H.roofSeam);
+   for(let x=left+2+stagger;x<right-2;x+=pitch){
+    const tile=Math.min(tileWidth,right-x);
+    rect(x,y+1,tile,1,H.roofHighlight);
+    rect(x+tile-1,y+2,1,Math.max(1,course-3),S.roofLine);
+   }
+  }
  }else if(surface.family==='parapet'){
+  rect(left+1,top+1,roofWidth-2,2,S.roofEdge);
   rect(left+3,top+3,roofWidth-6,1,H.roofHighlight);
   rect(left+3,top+roof.height-4,roofWidth-6,1,H.roofSeam);
-  const seamStep=surface.seamStep??11,panelPitch=surface.panelPitch??18;
+  const seamStep=surface.seamStep??10,panelPitch=surface.panelPitch??22;
   for(let row=0,y=top+seamStep;y<top+roof.height-4;row++,y+=seamStep){
    rect(left+2,y,roofWidth-4,1,H.roofSeam);
    const offset=row%2?Math.floor(panelPitch/2):0;
-   for(let x=left+8+offset;x<right-4;x+=panelPitch){
-    rect(x,y-3,1,4,S.roofDetailShadow);
-   }
+   for(let x=left+8+offset;x<right-4;x+=panelPitch)rect(x,y-3,1,4,S.roofDetailShadow);
   }
- }else if(surface.family==='corrugated'){
-  const ribPitch=surface.ribPitch??5;
+ }else if(surface.family==='corrugated'||surface.family==='standing-seam'){
+  const ribPitch=surface.ribPitch??7;
   for(let x=left+3;x<right-1;x+=ribPitch){
    rect(x,top+3,1,Math.max(1,roof.height-7),H.roofSeam);
    rect(x+1,top+3,1,Math.max(1,roof.height-7),H.roofHighlight);
+   if(surface.family==='standing-seam'&&x+2<right-1)rect(x+2,top+3,1,Math.max(1,roof.height-7),S.roofEdge);
   }
   const seamY=top+Math.floor(roof.height/2);
-  if(seamY<top+roof.height-3)rect(left+2,seamY,roofWidth-4,1,S.roofLine);
+  if(surface.family==='corrugated'&&seamY<top+roof.height-3)rect(left+2,seamY,roofWidth-4,1,S.roofLine);
  }else{
-  throw new Error('Unknown roof surface family: '+surface.family);
+  rect(left+2,top+2,roofWidth-4,1,H.roofHighlight);
  }
 
- // Low-frequency, deterministic wear keeps large dark surfaces from reading
- // as a flat fill without introducing random or frame-dependent noise.
- const wearMarks=surface.wearMarks??4;
- const usableWidth=Math.max(1,roofWidth-10),usableHeight=Math.max(1,roof.height-10);
- for(let index=0;index<wearMarks;index++){
-  const x=left+5+((index*17+layout.width*3)%usableWidth);
-  const y=top+5+((index*7+layout.height*5)%usableHeight);
-  rect(x,y,index%2?3:2,1,index%2?H.roofShadow:S.roofDetailHighlight);
+ // Silhouette details are independent of the selected surface material.
+ if(profile.family==='ridge'){
+  const ridgeY=top+Math.floor(roof.height/2);
+  rect(left+3,ridgeY-1,roofWidth-6,1,S.roofLine);
+  rect(left+3,ridgeY,roofWidth-6,2,H.roofHighlight);
+  rect(left+3,ridgeY+2,roofWidth-6,1,S.roofEdge);
+  rect(left+1,ridgeY-1,3,4,S.roofEdge);
+  rect(right-2,ridgeY-1,3,4,S.roofEdge);
+ }else if(profile.family==='parapet'){
+  const edge=profile.edgeHeight??3,corner=profile.cornerWidth??5;
+  rect(left,top,roofWidth,edge,S.roofEdge);
+  rect(left+corner,top+edge,roofWidth-corner*2,1,H.roofHighlight);
+  rect(left,top+roof.height-edge,roofWidth,edge,S.roofLine);
+  rect(left,top,corner,roof.height,S.roofEdge);
+  rect(right-corner,top,corner,roof.height,S.roofEdge);
+ }else if(profile.family==='sawtooth'){
+  const pitch=profile.bayPitch??24,step=profile.stepHeight??4;
+  for(let x=left+4;x<right-6;x+=pitch){
+   rect(x,top+2,Math.min(3,right-x-2),step,S.roofEdge);
+   rect(x+3,top+2,Math.min(pitch-5,right-x-5),1,H.roofHighlight);
+   rect(x+3,top+3,1,Math.max(1,roof.height-6),S.roofLine);
+  }
+ }else if(profile.family==='monitor'){
+  const ridgeY=top+Math.floor(roof.height/2)-2;
+  rect(left+4,ridgeY-2,roofWidth-8,5,S.roofEdge);
+  rect(left+5,ridgeY-1,roofWidth-10,1,H.roofHighlight);
+  const pitch=profile.windowPitch??18;
+  for(let x=left+8;x<right-8;x+=pitch){
+   rect(x,ridgeY,Math.min(8,right-x-6),2,S.glassDark);
+   rect(x,ridgeY,Math.min(7,right-x-6),1,H.roofHighlight);
+  }
+ }else if(profile.family==='mansard'){
+  const inset=profile.edgeDepth??4;
+  rect(left+2,top+2,roofWidth-4,inset,S.roofEdge);
+  rect(left+2,top+2,3,roof.height-4,S.roofEdge);
+  rect(right-4,top+2,3,roof.height-4,S.roofEdge);
+  rect(left+5,top+inset+2,roofWidth-10,1,H.roofHighlight);
  }
 
- rect(left,top,roofWidth,2,S.roofEdge);
- rect(left,top,2,roof.height,S.roofEdge);
- rect(left+roofWidth-2,top,2,roof.height,S.roofEdge);
- rect(left,py+(compact?16:26),roofWidth,2,S.trim);
- rect(px,py+(compact?18:28),width,3,S.roofLine);
+ // Stable wear flecks keep large roofs from reading as flat colour blocks.
+ const wearCount=surface.wearMarks??4,seed=layout.width*41+layout.height*17;
+ for(let index=0;index<wearCount;index++){
+  const x=left+4+Math.floor(hash2D(index,3,seed)*Math.max(1,roofWidth-9));
+  const y=top+4+Math.floor(hash2D(index,7,seed+1)*Math.max(1,roof.height-9));
+  rect(x,y,1+(index%2),1,index%3===0?H.roofHighlight:S.roofDetailShadow);
+ }
 }
-
 function drawDownpipe(x,py,height=38,materials=DEFAULT_MATERIALS){
  const {streetscape:S,houseDetails:H}=materials;
  rect(x-1,py+31,4,height,H.fittingShadow);
@@ -196,24 +235,135 @@ function drawAdaptiveFittings(px,py,layout,cx,materials=DEFAULT_MATERIALS){
  for(const center of downpipes)drawDownpipe(px+center,py,compact?24:38,materials);
 }
 
-function drawWall(px,py,layout,materials=DEFAULT_MATERIALS){
+function drawWall(px,py,layout,materials=DEFAULT_MATERIALS,surface={family:'masonry'},structure={}){
  const {streetscape:S}=materials;
- const {width,compact}=layout;
- const wall=layout.parts.wall;
- rect(px+wall.x,py+wall.top,wall.width,wall.height,S.siding);
- const lineStep=compact?4:4;
- for(let y=py+wall.top+5;y<py+wall.brickTop;y+=lineStep){
-  rect(px+2,y,wall.width,1,S.sidingLine);
-  if((y-py)%8===3)rect(px+3,y+1,Math.max(0,wall.width-2),1,S.sidingHighlight);
+ const {width}=layout,wall=layout.parts.wall;
+ const left=px+wall.x,top=py+wall.top,right=left+wall.width;
+ const baseTop=py+wall.brickTop;
+ rect(left,top,wall.width,wall.height,S.siding);
+
+ const family=surface.family??'masonry';
+ if(family==='legacy'){
+  for(let y=py+wall.top+5;y<py+wall.brickTop;y+=4){
+   rect(px+2,y,wall.width,1,S.sidingLine);
+   if((y-py)%8===3)rect(px+3,y+1,Math.max(0,wall.width-2),1,S.sidingHighlight);
+  }
+  rect(px+2,py+wall.brickTop,wall.width,wall.brickHeight,S.brick);
+  const rows=layout.compact?2:3;
+  for(let row=0;row<rows;row++){
+   rect(px+2,py+wall.brickTop+2+row*3,wall.width,1,S.brickLine);
+   for(let x=px+5+row%2*3;x<px+width-4;x+=7)rect(x,py+wall.brickTop+row*3,1,2,S.brickLine);
+  }
+  return;
  }
- rect(px+2,py+wall.brickTop,wall.width,wall.brickHeight,S.brick);
- const rows=compact?2:3;
- for(let row=0;row<rows;row++){
-  rect(px+2,py+wall.brickTop+2+row*3,wall.width,1,S.brickLine);
-  for(let x=px+5+row%2*3;x<px+width-4;x+=7)rect(x,py+wall.brickTop+row*3,1,2,S.brickLine);
+ if(family==='masonry'){
+  const course=surface.courseHeight??8,pitch=surface.jointPitch??13;
+  for(let row=0,y=top+4;y<baseTop;row++,y+=course){
+   rect(left+2,y,wall.width-4,1,S.sidingLine);
+   const offset=row%2?Math.floor(pitch/2):0;
+   for(let x=left+5+offset;x<right-3;x+=pitch)rect(x,y-2,1,3,S.sidingHighlight);
+  }
+ }else if(family==='ashlar'){
+  const course=surface.courseHeight??11,pitch=surface.jointPitch??22;
+  for(let row=0,y=top+3;y<baseTop;row++,y+=course){
+   rect(left+2,y,wall.width-4,1,S.sidingLine);
+   const offset=row%2?Math.floor(pitch/2):0;
+   for(let x=left+4+offset;x<right-4;x+=pitch){
+    rect(x,y-3,1,course-2,S.sidingLine);
+    rect(x+1,y-2,1,course-4,S.sidingHighlight);
+   }
+  }
+ }else if(family==='standing-seam'){
+  const pitch=surface.ribPitch??8,rail=surface.railStep??18;
+  for(let x=left+4;x<right-3;x+=pitch){
+   rect(x,top+2,1,Math.max(1,wall.height-7),S.sidingLine);
+   rect(x+1,top+2,1,Math.max(1,wall.height-7),S.sidingHighlight);
+  }
+  for(let y=top+rail;y<baseTop;y+=rail){
+   rect(left+2,y,wall.width-4,1,S.trim);
+   rect(left+2,y+1,wall.width-4,1,S.sidingLine);
+  }
+ }else if(family==='glazed-panel'){
+  const pitch=surface.bayPitch??18,rail=surface.railStep??14;
+  for(let x=left+4;x<right-3;x+=pitch){
+   rect(x,top+3,Math.min(2,right-x-2),Math.max(1,wall.height-8),S.frame);
+   rect(x+2,top+3,1,Math.max(1,wall.height-8),S.sidingHighlight);
+  }
+  for(let y=top+rail;y<baseTop;y+=rail)rect(left+2,y,wall.width-4,1,S.trim);
+ }else if(family==='tile'){
+  const course=surface.courseHeight??7,pitch=surface.tilePitch??15;
+  for(let row=0,y=top+3;y<baseTop;row++,y+=course){
+   rect(left+2,y,wall.width-4,1,S.sidingLine);
+   const offset=row%2?Math.floor(pitch/2):0;
+   for(let x=left+3+offset;x<right-3;x+=pitch)rect(x,y-2,1,course-2,S.sidingHighlight);
+  }
+ }
+
+ const baseHeight=Math.max(wall.brickHeight,structure.baseBand??0);
+ rect(left,baseTop,wall.width,baseHeight,S.brick);
+ const baseRows=Math.max(2,Math.floor(baseHeight/3));
+ for(let row=0;row<baseRows;row++){
+  const y=baseTop+1+row*3;
+  rect(left+1,y,wall.width-2,1,S.brickLine);
+  const offset=row%2?4:0;
+  for(let x=left+4+offset;x<right-3;x+=7)rect(x,y-1,1,2,S.brickLine);
+ }
+
+ // Shared structural grammar: cornices, piers, floor slabs and service rails.
+ if(structure.cornice){
+  const tone=structure.cornice==='metal'?S.metal:structure.cornice==='stone'?S.trim:S.sidingHighlight;
+  rect(left,top,wall.width,2,S.sidingLine);
+  rect(left,top+2,wall.width,1,tone);
+  if(structure.cornice==='stepped')rect(left+3,top+3,wall.width-6,1,S.trim);
+  if(structure.cornice==='sign-band'){
+   rect(left+3,top+4,wall.width-6,3,S.trim);
+   rect(left+4,top+4,wall.width-8,1,S.sidingHighlight);
+  }
+ }
+ if(structure.cornerQuoins||structure.pilasters||structure.verticalPiers){
+  const positions=structure.cornerQuoins?[left+3,right-6]:
+   structure.pilasters?[left+7,right-10]:[left+5,right-8];
+  for(const x of positions){
+   rect(x-1,top+4,4,Math.max(1,wall.height-9),S.sidingLine);
+   rect(x,top+4,2,Math.max(1,wall.height-10),S.trim);
+   if(structure.cornerQuoins){
+    for(let y=top+6,row=0;y<baseTop-3;y+=8,row++)rect(x-1,y,4,2,row%2?S.sidingHighlight:S.brick);
+   }
+  }
+ }
+ if(structure.floorBand){
+  for(let y=top+structure.floorBand;y<baseTop-2;y+=structure.floorBand){
+   rect(left+2,y,wall.width-4,2,S.sidingLine);
+   rect(left+2,y,wall.width-4,1,S.trim);
+  }
+ }
+ if(structure.balconyLine){
+  const y=top+Math.floor((baseTop-top)*0.64);
+  rect(left+5,y,wall.width-10,2,S.metal);
+  rect(left+6,y-3,1,3,S.sidingHighlight);
+  rect(right-7,y-3,1,3,S.sidingHighlight);
+ }
+ if(structure.serviceBand||structure.storefrontBand){
+  const y=baseTop-7,bandHeight=structure.storefrontBand?5:3;
+  rect(left+4,y,wall.width-8,bandHeight,S.trim);
+  rect(left+5,y+1,wall.width-10,1,S.sidingHighlight);
+  if(structure.serviceBand)for(let x=left+8;x<right-7;x+=5)rect(x,y+1,2,1,S.glassDark);
+ }
+ if(structure.loadingBay){
+  const bayWidth=Math.min(30,Math.max(14,wall.width-32)),bayX=left+Math.floor((wall.width-bayWidth)/2);
+  const bayY=baseTop-14;
+  rect(bayX-2,bayY-2,bayWidth+4,13,S.sidingLine);
+  rect(bayX,bayY,bayWidth,9,S.unitDark);
+  for(let y=bayY+2;y<bayY+8;y+=2)rect(bayX+1,y,bayWidth-2,1,S.metal);
+ }
+ const wearCount=surface.wearMarks??4,seed=layout.width*29+layout.height*13;
+ for(let index=0;index<wearCount;index++){
+  const x=left+4+Math.floor(hash2D(index,11,seed)*Math.max(1,wall.width-8));
+  const y=top+5+Math.floor(hash2D(index,19,seed+1)*Math.max(1,wall.height-13));
+  if(y>=baseTop-4)continue;
+  rect(x,y,1,1,index%2?S.sidingHighlight:S.sidingLine);
  }
 }
-
 function drawDoor(px,py,layout,cx,materials=DEFAULT_MATERIALS,sealed=false){
  const {streetscape:S,houseDetails:H}=materials;
  const door=layout.parts.door,frameLeft=px+door.frame.start;
@@ -829,12 +979,14 @@ function drawWindowsPart(px,py,lit,layout,recipe,building,theme){
 }
 function drawRoofPart(px,py,lit,layout,recipe,building,theme){
  const active=selectedTheme(recipe,theme),materials=materialsFor(active);
- drawRoof(px,py,layout,materials,active.roofSurface);
+ drawRoof(px,py,layout,materials,active.roofSurface,active.roofProfile);
  drawRecipeRoofEquipment(recipe,px,py,layout,materials);
 }
 function drawWallPart(px,py,lit,layout,recipe,building,theme){
- const materials=materialsFor(selectedTheme(recipe,theme));
- drawWall(px,py,layout,materials);
+ const active=selectedTheme(recipe,theme),materials=materialsFor(active);
+ const legacy=active.facadeSurface.family==='legacy';
+ drawWall(px,py,layout,materials,active.facadeSurface,legacy?
+  LEGACY_STRUCTURE_PROFILE:(BUILDING_STRUCTURE_PROFILES[recipe?.structure]||STRUCTURAL_PROFILES.rowhouse));
  drawRecipeWallDetails(recipe?.wallDetails,px,py,layout,materials);
 }
 function drawDoorPart(px,py,lit,layout,recipe,building,theme){
@@ -921,36 +1073,92 @@ export const BUILDING_KIT_PARTS=Object.freeze(Object.fromEntries(
  Object.entries(BUILDING_PART_REGISTRY).map(([name,part])=>[name,part.draw])
 ));
 const STANDARD_PARTS=Object.freeze(Object.keys(BUILDING_PART_REGISTRY));
-
-const ROOF_SURFACE_STYLES=Object.freeze({
- shingle:Object.freeze({family:'shingle',courseHeight:6,tabPitch:20,tabWidth:13,wearMarks:5}),
- parapet:Object.freeze({family:'parapet',seamStep:11,panelPitch:18,wearMarks:5}),
- corrugated:Object.freeze({family:'corrugated',ribPitch:5,wearMarks:4})
+const KIT_PALETTES=PALETTE.exterior.buildingKits;
+const LEGACY_ROOF_SURFACE_STYLES=Object.freeze({
+ shingle:Object.freeze({family:'shingle',courseHeight:6,tabPitch:20,tabWidth:13,wearMarks:0}),
+ parapet:Object.freeze({family:'parapet',seamStep:11,panelPitch:18,wearMarks:0}),
+ corrugated:Object.freeze({family:'corrugated',ribPitch:5,wearMarks:0})
 });
-function createBuildingTheme(id,palette,surface){
+const LEGACY_FACADE_SURFACE=Object.freeze({family:'legacy',wearMarks:0});
+const LEGACY_ROOF_PROFILE=Object.freeze({family:'legacy'});
+const LEGACY_STRUCTURE_PROFILE=Object.freeze({});
+function createLegacyBuildingTheme(id,palette,surface){
  const selectedPalette=palette?.streetscape?palette:{streetscape:palette};
  return Object.freeze({
   id,parts:STANDARD_PARTS,palette:Object.freeze({...selectedPalette}),
-  roofSurface:ROOF_SURFACE_STYLES[surface]
+  roofSurface:LEGACY_ROOF_SURFACE_STYLES[surface],
+  facadeSurface:LEGACY_FACADE_SURFACE,roofProfile:LEGACY_ROOF_PROFILE
  });
 }
-const KIT_PALETTES=PALETTE.exterior.buildingKits;
-export const BUILDING_THEMES=Object.freeze({
- terraceHouse:createBuildingTheme('terrace-house',DEFAULT_MATERIALS,'shingle'),
- civicOffice:createBuildingTheme('civic-office',{streetscape:KIT_PALETTES.station},'parapet'),
- residentialBlock:createBuildingTheme('residential-block',{streetscape:KIT_PALETTES.residential},'shingle'),
- closedResidential:createBuildingTheme('closed-residential',{streetscape:KIT_PALETTES.residential},'shingle'),
- closedWorkshop:createBuildingTheme('closed-workshop',{streetscape:KIT_PALETTES.workshop},'corrugated'),
- closedSubstation:createBuildingTheme('closed-substation',{streetscape:KIT_PALETTES.substation},'corrugated'),
- closedMarket:createBuildingTheme('closed-market',{streetscape:KIT_PALETTES.market},'parapet'),
- closedStorage:createBuildingTheme('closed-storage',{streetscape:KIT_PALETTES.storage},'corrugated'),
- shopfront:createBuildingTheme('shopfront',{streetscape:KIT_PALETTES.shopfront},'parapet'),
- motel:createBuildingTheme('motel',{streetscape:KIT_PALETTES.motel},'parapet'),
- clinic:createBuildingTheme('clinic',{streetscape:KIT_PALETTES.clinic},'parapet'),
- archive:createBuildingTheme('archive',{streetscape:KIT_PALETTES.archive},'parapet'),
- station:createBuildingTheme('station',{streetscape:KIT_PALETTES.station},'parapet')
-});
 
+const ROOF_SURFACE_STYLES=Object.freeze({
+ shingle:Object.freeze({family:'shingle',courseHeight:6,tabPitch:15,tabWidth:12,wearMarks:8}),
+ slate:Object.freeze({family:'slate',courseHeight:6,tilePitch:12,tileWidth:10,wearMarks:7}),
+ parapet:Object.freeze({family:'parapet',seamStep:10,panelPitch:22,wearMarks:5}),
+ corrugated:Object.freeze({family:'corrugated',ribPitch:7,wearMarks:5}),
+ standingSeam:Object.freeze({family:'standing-seam',ribPitch:12,wearMarks:4})
+});
+const FACADE_SURFACE_STYLES=Object.freeze({
+ masonry:Object.freeze({family:'masonry',courseHeight:8,jointPitch:13,wearMarks:8}),
+ ashlar:Object.freeze({family:'ashlar',courseHeight:11,jointPitch:22,wearMarks:6}),
+ standingSeam:Object.freeze({family:'standing-seam',ribPitch:8,railStep:18,wearMarks:4}),
+ glazedPanel:Object.freeze({family:'glazed-panel',bayPitch:18,railStep:14,wearMarks:3}),
+ tile:Object.freeze({family:'tile',courseHeight:7,tilePitch:15,wearMarks:6})
+});
+const ROOF_PROFILES=Object.freeze({
+ ridge:Object.freeze({family:'ridge',ridgeHeight:3}),
+ parapet:Object.freeze({family:'parapet',edgeHeight:3,cornerWidth:5}),
+ sawtooth:Object.freeze({family:'sawtooth',bayPitch:24,stepHeight:4}),
+ monitor:Object.freeze({family:'monitor',ridgeHeight:5,windowPitch:18}),
+ mansard:Object.freeze({family:'mansard',edgeDepth:4})
+});
+function createBuildingTheme(id,label,paletteId,roofSurface,facadeSurface,roofProfile){
+ const palette=BUILDING_PALETTES[paletteId];
+ if(!palette)throw new TypeError('Unknown default building palette: '+paletteId);
+ return Object.freeze({
+  id,label,parts:STANDARD_PARTS,defaultPaletteId:paletteId,
+  palette:palette.material,
+  roofSurface:ROOF_SURFACE_STYLES[roofSurface],
+  facadeSurface:FACADE_SURFACE_STYLES[facadeSurface],
+  roofProfile:ROOF_PROFILES[roofProfile]
+ });
+}
+const ARCHITECTURE_THEMES=Object.freeze({
+ residential:createBuildingTheme('residential','Residential masonry','ember-brick','shingle','masonry','ridge'),
+ civic:createBuildingTheme('civic','Civic stone','limestone','parapet','ashlar','parapet'),
+ industrial:createBuildingTheme('industrial','Industrial steel','oxide-steel','corrugated','standingSeam','sawtooth'),
+ commercial:createBuildingTheme('commercial','Night commercial','plum-neon','slate','tile','mansard'),
+ transit:createBuildingTheme('transit','Transit engineering','harbor-teal','standingSeam','glazedPanel','monitor')
+});
+export const BUILDING_THEMES=Object.freeze({
+ ...ARCHITECTURE_THEMES,
+ terraceHouse:createLegacyBuildingTheme('terrace-house',DEFAULT_MATERIALS,'shingle'),
+ civicOffice:createLegacyBuildingTheme('civic-office',KIT_PALETTES.station,'parapet'),
+ residentialBlock:createLegacyBuildingTheme('residential-block',KIT_PALETTES.residential,'shingle'),
+ closedResidential:createLegacyBuildingTheme('closed-residential',KIT_PALETTES.residential,'shingle'),
+ closedWorkshop:createLegacyBuildingTheme('closed-workshop',KIT_PALETTES.workshop,'corrugated'),
+ closedSubstation:createLegacyBuildingTheme('closed-substation',KIT_PALETTES.substation,'corrugated'),
+ closedMarket:createLegacyBuildingTheme('closed-market',KIT_PALETTES.market,'parapet'),
+ closedStorage:createLegacyBuildingTheme('closed-storage',KIT_PALETTES.storage,'corrugated'),
+ shopfront:createLegacyBuildingTheme('shopfront',KIT_PALETTES.shopfront,'parapet'),
+ motel:createLegacyBuildingTheme('motel',KIT_PALETTES.motel,'parapet'),
+ clinic:createLegacyBuildingTheme('clinic',KIT_PALETTES.clinic,'parapet'),
+ archive:createLegacyBuildingTheme('archive',KIT_PALETTES.archive,'parapet'),
+ station:createLegacyBuildingTheme('station',KIT_PALETTES.station,'parapet')
+});
+export const BUILDING_STRUCTURE_PROFILES=Object.freeze({
+ rowhouse:Object.freeze({cornice:'stepped',cornerQuoins:true,baseBand:5}),
+ apartment:Object.freeze({cornice:'flat',floorBand:18,verticalPiers:true,baseBand:6}),
+ civic:Object.freeze({cornice:'stone',pilasters:true,floorBand:24,baseBand:7}),
+ factory:Object.freeze({cornice:'metal',verticalPiers:true,floorBand:21,serviceBand:true,baseBand:6}),
+ utility:Object.freeze({cornice:'metal',verticalPiers:true,serviceBand:true,baseBand:8}),
+ warehouse:Object.freeze({cornice:'metal',verticalPiers:true,loadingBay:true,baseBand:7}),
+ storefront:Object.freeze({cornice:'sign-band',storefrontBand:true,baseBand:5}),
+ motel:Object.freeze({cornice:'sign-band',verticalPiers:true,balconyLine:true,baseBand:5}),
+ clinic:Object.freeze({cornice:'stone',pilasters:true,serviceBand:true,baseBand:7}),
+ archive:Object.freeze({cornice:'stone',pilasters:true,floorBand:20,baseBand:7}),
+ station:Object.freeze({cornice:'metal',verticalPiers:true,floorBand:24,serviceBand:true,baseBand:7})
+});
 export function resolveBuildingKitTheme(recipe,override=null){
  const requested=override??recipe?.theme??'terraceHouse';
  const theme=typeof requested==='string'?BUILDING_THEMES[requested]:requested;
@@ -969,22 +1177,22 @@ function equipment(kind,width,height,x,y,name){
 
 const EMPTY_ROOF_EQUIPMENT=Object.freeze([]);
 
-function closedRecipe(id,themeId,roofParts=EMPTY_ROOF_EQUIPMENT){
+function closedRecipe(id,themeId,roofParts=EMPTY_ROOF_EQUIPMENT,structure='warehouse'){
  return Object.freeze({
-  id,theme:themeId,fittings:'utility-only',sealed:true,roofEquipment:roofParts
+  id,theme:themeId,structure,fittings:'utility-only',sealed:true,roofEquipment:roofParts
  });
 }
 
 export const BUILDING_RECIPES=Object.freeze({
  terraceHouse:Object.freeze({
-  id:'terrace-house',theme:'terraceHouse',
+  id:'terrace-house',theme:'terraceHouse',structure:'rowhouse',
   roofEquipment:roofEquipment(equipment('masonry-chimney',10,15,0.18,0.12,'single-masonry-flue')),
   frontage:Object.freeze({
    airConditioner:Object.freeze({slot:'wallLow',width:18,height:11,vents:4,ventSpacing:3,required:true,requiredAtWidth:80})
   })
  }),
  civicOffice:Object.freeze({
-  id:'civic-office',theme:'civicOffice',
+  id:'civic-office',theme:'civicOffice',structure:'civic',
   fittings:'utility-only',sealed:true,
   roofEquipment:roofEquipment(
    equipment('rooftop-exhaust',16,12,0.1,0.16,'office-exhaust'),
@@ -997,26 +1205,26 @@ export const BUILDING_RECIPES=Object.freeze({
   ])
  }),
  residentialBlock:Object.freeze({
-  id:'residential-block',theme:'residentialBlock',
+  id:'residential-block',theme:'residentialBlock',structure:'apartment',
   fittings:'utility-only',sealed:true,
   roofEquipment:roofEquipment(equipment('vent-stack',8,12,0.72,0.22,'residential-vent-stack'))
  }),
  closedResidential:closedRecipe('closed-residential','closedResidential',
-  roofEquipment(equipment('masonry-chimney',10,15,0.2,0.14,'residential-masonry-flue'))),
+  roofEquipment(equipment('masonry-chimney',10,15,0.2,0.14,'residential-masonry-flue')),'rowhouse'),
  closedWorkshop:Object.freeze({...closedRecipe('closed-workshop','closedWorkshop',
   roofEquipment(
    equipment('rooftop-exhaust',16,13,0.12,0.16,'workshop-extractor'),
    equipment('service-duct',18,7,0.58,1,'workshop-duct')
-  )),fittings:'service-panel'}),
+  ),'factory'),fittings:'service-panel'}),
  closedSubstation:Object.freeze({...closedRecipe('closed-substation','closedSubstation',
   roofEquipment(
    equipment('electrical-service',14,12,0.14,0.18,'substation-service-cabinet'),
    equipment('access-hatch',10,8,0.72,0.72,'substation-access-hatch')
-  )),fittings:'service-panel'}),
- closedMarket:closedRecipe('closed-market','closedMarket'),
- closedStorage:closedRecipe('closed-storage','closedStorage'),
+  ),'utility'),fittings:'service-panel'}),
+ closedMarket:closedRecipe('closed-market','closedMarket',EMPTY_ROOF_EQUIPMENT,'storefront'),
+ closedStorage:closedRecipe('closed-storage','closedStorage',EMPTY_ROOF_EQUIPMENT,'warehouse'),
  shopfront:Object.freeze({
-  id:'kiosk-shopfront',theme:'shopfront',fittings:'frontage',sealed:true,
+  id:'kiosk-shopfront',theme:'shopfront',structure:'storefront',fittings:'frontage',sealed:true,
   roofEquipment:roofEquipment(),
   frontage:Object.freeze({
    awning:Object.freeze({slot:'doorAwning',width:14,height:4,stripeWidth:4}),
@@ -1024,7 +1232,7 @@ export const BUILDING_RECIPES=Object.freeze({
   })
  }),
  motel:Object.freeze({
-  id:'market-hall-motel',theme:'motel',fittings:'frontage',sealed:true,
+  id:'market-hall-motel',theme:'motel',structure:'motel',fittings:'frontage',sealed:true,
   roofEquipment:roofEquipment(equipment('hvac-condenser',16,12,0.45,0,'motel-rooftop-hvac')),
   layout:Object.freeze({windowAssemblyWidth:11,windowGap:2,maxWindowsPerSegment:1}),
   frontage:Object.freeze({
@@ -1034,7 +1242,7 @@ export const BUILDING_RECIPES=Object.freeze({
   })
  }),
  clinic:Object.freeze({
-  id:'medical-clinic',theme:'clinic',fittings:'frontage',
+  id:'medical-clinic',theme:'clinic',structure:'clinic',fittings:'frontage',
   roofEquipment:roofEquipment(
    equipment('skylight',18,13,0,0,'clinic-skylight'),
    equipment('rooftop-exhaust',14,12,1,0,'clinic-ventilation-unit')
@@ -1048,7 +1256,7 @@ export const BUILDING_RECIPES=Object.freeze({
   })
  }),
  archive:Object.freeze({
-  id:'records-annex',theme:'archive',fittings:'frontage',
+  id:'records-annex',theme:'archive',structure:'archive',fittings:'frontage',
   roofEquipment:roofEquipment(
    equipment('solar-array',27,14,0,0,'archive-solar-array'),
    equipment('service-duct',16,7,1,1,'archive-service-duct')
@@ -1064,7 +1272,7 @@ export const BUILDING_RECIPES=Object.freeze({
   })
  }),
  station:Object.freeze({
-  id:'rail-station',theme:'station',fittings:'frontage',
+  id:'rail-station',theme:'station',structure:'station',fittings:'frontage',
   roofEquipment:roofEquipment(
    equipment('rooftop-exhaust',14,12,0,0,'station-ventilation-unit'),
    equipment('antenna',8,12,1,0,'station-antenna')

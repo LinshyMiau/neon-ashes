@@ -294,9 +294,9 @@ test('registered building parts measure their footprints and theme swaps preserv
   };
  });
  assert.deepEqual(errors,[],'theme rendering should not raise browser errors');
- assert.equal(result.themeCount,Object.keys(result.registry).length+7);
+ assert.equal(result.themeCount,Object.keys(result.registry).length+12);
  assert.deepEqual(result.registry,['door','fittings','roof','steps','wall','windows']);
- assert.deepEqual(result.themeFamilies,['corrugated','parapet','shingle']);
+ assert.deepEqual(result.themeFamilies,['corrugated','parapet','shingle','slate','standing-seam']);
  assert.ok(result.measured.every(part=>Array.isArray(part.boxes)&&
   part.boxes.every(box=>[box.x,box.y,box.width,box.height].every(Number.isFinite)&&
    box.width>0&&box.height>0)), 'every registered part must expose positive measured pixel bounds');
