@@ -105,7 +105,7 @@ All five Step 3 phases were reviewed and merged in PR #91 from `step-3-roofscape
 - **Phase 4 — wall-mounted HVAC and exterior fittings:** the shared wall-low slot searches free measured wall rectangles around windows, doors, downpipes, lamps and other fittings. The condenser is a visible casing/fan/grille unit with mounts and linework. Required house and Motel condensers resolve without a footprint-specific drawing branch.
 - **Phase 5 — regression and visual review:** old 5×4 pixel identity lock replaced with shared-layout, recipe, bounds and rendered-pixel assertions. Generated-house curtain and south-door regressions remain covered. Portrait captures include all 14 configured buildings plus a separate 5×4 house/twin composition in `docs/building-roofscape-step3/README.md`.
 
-**Step 3 validation:** PR #91 merged after visual review. The Step 4 branch starts from merge commit 4b53eff; validation and portrait captures below refer to this separate, unmerged Step 4 change.
+**Step 3 validation:** PR #91 merged after visual review. Step 4 was then completed and merged in PR #92; this plan records the post-merge corrections and additional review evidence below.
 
 ### 4. General building-part registry and themes — complete (PR #92)
 
@@ -139,3 +139,16 @@ This follow-up corrects issues found during a second visual/code review; it does
 - **Cache:** the service-worker cache version is incremented so deployed clients request the corrected renderer.
 
 The screenshot set is an authored visual review of the current district state, not a claim of real-device verification. The PR remains unmerged pending Gamemaker review.
+
+## Rules
+
+- **No protected 5×4 baseline:** the Gamemaker explicitly removed the old pixel-identical restriction on 1 January 2027. The authored 5×4 house and its copy-only twin may be redesigned and must receive the same procedural improvements as other buildings.
+- Use the same shared rules for authored and generated buildings. Do not add special-case drawing paths for the baseline house or its duplicate.
+- Keep gameplay building IDs, lot positions, footprints, door/entrance positions, room data, encounters, exits and loot unchanged unless the Gamemaker separately approves a gameplay change.
+- Keep the portrait-first art direction and use the repository and Gamemaker-supplied reference images for visual review. If the art drifts, correct it against the references rather than preserving an accidental intermediate design.
+- Raise the cache number in sw.js whenever shipped runtime assets change. Run npm test and npm run validate:assets.
+- For each step, show portrait screenshots of every affected building and obtain Gamemaker approval before merging. Do not start a later step without a separate explicit task.
+
+## Not covered
+
+docs/Glitch_1.png to docs/Glitch_4.png show Kira drawn on top of roofs, a sign and a fence. That is draw order, not building layout, and needs its own fix.
