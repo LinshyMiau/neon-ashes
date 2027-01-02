@@ -2,13 +2,23 @@
 
 **Use:** compact project context for AI coders. Start at `AGENTS.md`, then read this file and inspect only task-relevant source. Source code wins if docs drift. Keep this file concise; update it with changes to architecture/contracts.
 
-## Current status (1 January 2027)
+## Current status (2 January 2027)
 
-- The modular building-generator plan Steps 1 (roof-derived zones and fit test, PR #88) and 2 (named fitting slots, PR #89) are merged. Step 3 is the next task: a five-phase roofscape and exterior-equipment redesign. It has not started; the former general parts-and-themes step is now Step 4.
+- The modular building-generator plan Steps 1 (roof-derived zones and fit test, PR #88) and 2 (named fitting slots, PR #89) are merged. Step 3 (five-phase roofscape and exterior-equipment redesign) is implemented on step-3-roofscape-equipment and awaiting review; it is not merged or approved. Step 4 (general parts and themes) has not started.
 - The 5×4 terrace-house baseline and its copy-only twin are no longer pixel-locked. Shared procedural changes may and should apply to them as well as every other authored or generated building.
 - Old building art cleanup steps 1 (kit), 2 (closed houses), 3 (Kiosk and Market Hall), 4 (Station), 5 (Clinic) and 6 (Archive) are merged. Step 7 (legacy shell removal) is implemented as a separate review PR.
 - D-pad settings: 14px dead zone, 43px radius, 120ms first-step delay, 235ms repeat and 8px direction hysteresis. Hold, drag, release and pointer capture remain supported.
 - The demo currently has one playable district.
+
+## Procedural roofscape and exterior equipment
+
+- js/terrace-house-layout.js owns shared measured roof, wall, window, door, steps and fittings geometry for authored and generated houses. The 5×4 house and its twin use these same paths; there is no pixel-locked footprint branch.
+- BUILDING_RECIPES in js/building-kit.js explicitly declares roofEquipment for every recipe. An empty array is an intentionally bare roof. Width alone never creates chimneys or vents.
+- Roof surface painting is a neutral base from the current palette; Step 3 recipes do not choose its texture. Step 4's theme owns roof materials and patterns.
+- resolveBuildingKitRoofEquipment(recipe, layout) converts normalized component anchors and measured pixel dimensions into roof-zone bounds, rejecting unknown parts, out-of-zone placements, equipment overlaps and platform-canopy collisions.
+- Reusable roof equipment is registered in ROOF_EQUIPMENT_RENDERERS; components draw their own bases, mounts, shadows, casing, glazing, grills or service details. ROOF_EQUIPMENT_MATRIX exposes the per-recipe selection.
+- Wall-mounted condensers use the wallLow frontage slot. The resolver searches free wall rectangles around windows, doors, downpipes, lamps and previously placed parts; a required AC must resolve or rendering fails loudly.
+- When shipped rendering assets change, increment CACHE in sw.js, then run npm test and npm run validate:assets.
 
 ## Current presentation and repository identity
 

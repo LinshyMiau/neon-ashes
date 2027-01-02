@@ -1,5 +1,39 @@
 # Session handover
 
+## 2 January 2027 — Step 3 roofscape and exterior-equipment implementation (awaiting review)
+
+### Scope
+
+- Implements the five phases in docs/BUILDING_GENERATOR_PLAN.md as one scoped Step 3 change. Step 4 has not started.
+- Preserves building IDs, lot positions, footprints, entrances, room data, encounters, exits and loot.
+- The authored 5×4 terrace house and its copy-only twin now use the shared layout and equipment rules; no pixel-identity baseline remains.
+
+### Implementation
+
+- Roof surface rendering is a neutral base from the current palette. Step 3 does not select shingle/parapet/industrial textures; Step 4's theme owns all roof surface materials and patterns.
+- Every building recipe declares an explicit roofEquipment list. Empty arrays are intentional bare roofs.
+- A measured roof-zone resolver validates component registration, dimensions, placement, containment, equipment overlap and platform-canopy collision. Width no longer creates default chimneys or a central vent.
+- Reusable measured equipment renderers cover masonry flues, vent stacks, extractors, skylights, solar arrays, antennas, ducts, access hatches, electrical cabinets and rooftop HVAC.
+- Station roof group is reduced to one ventilation unit plus an antenna; both clear the canopy, leaving the plaque/canopy zones unobstructed.
+- Solar arrays use a visible photovoltaic cell grid. Shared roof-equipment materials define metal, shadow and highlight fallbacks so workshop/substation components remain visible on all palette variants.
+- Shared wall condenser is drawn with casing, fan grille, depth/shadow, brackets and pipework. wallLow searches around required wall obstructions; the Motel's required condenser now resolves.
+- Common roof-equipment metal/shadow/highlight tokens are defined in the base material palette so workshop/substation equipment never inherits undefined draw colours.
+- sw.js cache incremented to v55 for the final visual-audit renderer changes.
+
+### Validation
+
+- `npm test`: 137/137 passing after the visual-audit changes.
+- `npm run validate:assets`: 39 runtime assets validated against 43 offline precache entries.
+- `git diff --check`: clean.
+- All 15 portrait captures (14 configured buildings plus the house/twin composition) were regenerated after the visual changes and reviewed at both scene and enlarged façade scale. Gallery: `docs/building-roofscape-step3/README.md`.
+
+### Review gate
+
+- This work must remain unmerged until the Gamemaker reviews the full Step 3 implementation and portrait screenshots.
+- Do not start Step 4 until the complete Step 3 has been approved.
+
+---
+
 ## 29 December 2026 — Step 1.1: Screenshot tool
 
 ### Changed

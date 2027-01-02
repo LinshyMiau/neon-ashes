@@ -74,12 +74,14 @@ test('Step 3.2 houses keep their footprints and use sealed south-door house reco
  await context.close();
 });
 
-test('Step 3.2 houses render opaque curtains and distinct small roof-vent offsets',async()=>{
+test('generated houses keep opaque curtains and use one shared recipe-declared flue',async()=>{
  const {context,page,errors,consoleErrors}=await openGame();
  const result=await page.evaluate(async()=>{
-  const [{getDistrictById},{drawBuilding},{ctx},{PALETTE},{createTerraceHouseLayout}]=await Promise.all([
+  const [{getDistrictById},{drawBuilding},{ctx},{PALETTE},{BUILDING_RECIPES,resolveBuildingKitRoofEquipment},
+   {createTerraceHouseLayout}]=await Promise.all([
    import('/js/district-data.js'),import('/js/draw-environment.js'),
-   import('/js/config.js'),import('/js/render-theme.js'),import('/js/terrace-house-layout.js')
+   import('/js/config.js'),import('/js/render-theme.js'),import('/js/building-kit.js'),
+   import('/js/terrace-house-layout.js')
   ]);
   const district=getDistrictById('floodline-09');
   const sources=[
@@ -110,13 +112,12 @@ test('Step 3.2 houses render opaque curtains and distinct small roof-vent offset
     size:house.w+'x'+house.h,
     curtain:sample(px+layout.windows[0].originX+4,py+layout.windowY+6),
     door:sample(px+layout.doorCenterX,py+layout.door.leafY+5),
-    vent:sample(px+layout.ventCenterX,py+16),
-    ventCenterX:layout.ventCenterX
+    roofEquipment:resolveBuildingKitRoofEquipment(BUILDING_RECIPES.terraceHouse,layout).items.map(item=>item.kind)
    };
   });
   ctx.restore();
   return {measurements,curtain:rgb(PALETTE.exterior.streetscape.curtainDark),
-   doorPanel:rgb(PALETTE.exterior.streetscape.doorPanel),vent:rgb(PALETTE.exterior.streetscape.metal)};
+   doorPanel:rgb(PALETTE.exterior.streetscape.doorPanel)};
  });
  assert.deepEqual(errors,[],'page should not raise module/runtime errors');
  assert.deepEqual(consoleErrors,[],'page should not log browser console errors');
@@ -124,9 +125,8 @@ test('Step 3.2 houses render opaque curtains and distinct small roof-vent offset
  for(const item of result.measurements){
   assert.equal(item.curtain,result.curtain,item.size+' sealed house windows should be opaque and dark');
   assert.equal(item.door,result.doorPanel,item.size+' entrance should remain a closed south-facing house door');
-  assert.equal(item.vent,result.vent,item.size+' roof vent should use the configured metal colour');
-  assert.ok(item.ventCenterX>0&&item.ventCenterX<Number(item.size.split('x')[0])*16,
-   item.size+' roof vent should remain inside the footprint');
+  assert.deepEqual(item.roofEquipment,['masonry-chimney'],
+   item.size+' authored house uses one recipe-declared masonry flue, not width-driven vents');
  }
  await context.close();
 });
@@ -168,12 +168,12 @@ test('the game field canvas paints in a real Chromium browser',async()=>{
 });
 
 
-test('Step 2 named closed buildings render through dark pixel-sized kit recipes',async()=>{
+test('closed shells use only their recipe-declared roof equipment',async()=>{
  const {context,page,errors,consoleErrors}=await openGame();
  const result=await page.evaluate(async()=>{
   const [{getDistrictById,DISTRICT_GENERATION_PLANS},
    {resolveBuildingArchetype},
-   {BUILDING_KIT_PARTS,BUILDING_RECIPES,drawBuildingKit},
+   {BUILDING_KIT_PARTS,BUILDING_RECIPES,drawBuildingKit,resolveBuildingKitRoofEquipment},
    {createTerraceHouseLayout},
    {drawBuilding},
    {ctx},
@@ -189,12 +189,12 @@ test('Step 2 named closed buildings render through dark pixel-sized kit recipes'
   const district=getDistrictById('floodline-09');
   const plan=DISTRICT_GENERATION_PLANS['floodline-09'];
   const targets=[
-   {lot:'mid-west-housing',recipe:'closedResidential',x:1,y:11,w:3,h:4,palette:'residential'},
-   {lot:'lower-west-housing',recipe:'closedResidential',x:8,y:37,w:5,h:4,palette:'residential'},
-   {lot:'mid-west-workshop',recipe:'closedWorkshop',x:8,y:11,w:5,h:4,palette:'workshop'},
-   {lot:'lower-west-substation',recipe:'closedSubstation',x:1,y:37,w:3,h:4,palette:'substation'},
-   {lot:'lower-east-market',recipe:'closedMarket',x:28,y:37,w:3,h:4,palette:'market'},
-   {lot:'south-east-storage',recipe:'closedStorage',x:28,y:30,w:3,h:3,palette:'storage'}
+   {lot:'mid-west-housing',recipe:'closedResidential',x:1,y:11,w:3,h:4,palette:'residential',equipment:['masonry-chimney']},
+   {lot:'lower-west-housing',recipe:'closedResidential',x:8,y:37,w:5,h:4,palette:'residential',equipment:['masonry-chimney']},
+   {lot:'mid-west-workshop',recipe:'closedWorkshop',x:8,y:11,w:5,h:4,palette:'workshop',equipment:['rooftop-exhaust','service-duct']},
+   {lot:'lower-west-substation',recipe:'closedSubstation',x:1,y:37,w:3,h:4,palette:'substation',equipment:['electrical-service','access-hatch']},
+   {lot:'lower-east-market',recipe:'closedMarket',x:28,y:37,w:3,h:4,palette:'market',equipment:[]},
+   {lot:'south-east-storage',recipe:'closedStorage',x:28,y:30,w:3,h:3,palette:'storage',equipment:[]}
   ];
   const recipeById=Object.fromEntries(Object.entries(BUILDING_RECIPES).map(([key,value])=>[value.id,key]));
   const output=[];
@@ -214,6 +214,7 @@ test('Step 2 named closed buildings render through dark pixel-sized kit recipes'
     ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
     ctx.setTransform(2,0,0,2,0,0);
     const layout=drawBuildingKit(16,16,building,recipe);
+    const roof=resolveBuildingKitRoofEquipment(recipe,layout);
     const sample=(x,y)=>Array.from(ctx.getImageData(Math.round(x*2),Math.round(y*2),1,1).data.slice(0,3)).join(',');
     const rgb=color=>{
      const canvas=document.createElement('canvas'),c=canvas.getContext('2d');
@@ -222,20 +223,20 @@ test('Step 2 named closed buildings render through dark pixel-sized kit recipes'
     };
     rendered.push({
      variant:layout.houseVariant,
+     roofEquipment:roof.items.map(item=>item.kind),
+     roofIssues:roof.issues,
      wall:(()=>{
       const leftWindows=layout.parts.windows.assemblies.filter(window=>window.left+window.width<=layout.parts.door.frame.start);
       const rightEdge=leftWindows.length?Math.max(...leftWindows.map(window=>window.left+window.width)):layout.parts.wall.x;
       const x=Math.round((rightEdge+layout.parts.door.frame.start)/2);
       return sample(16+x,16+layout.parts.wall.top+1);
      })(),
-     darkWindow:sample(16+layout.parts.windows.assemblies.at(-1).originX+
-      (layout.parts.windows.assemblies.at(-1).width-8-Math.min(3,Math.max(1,Math.floor((layout.parts.windows.assemblies.at(-1).width-9)/3)))),
+     darkWindow:sample(16+layout.parts.windows.assemblies.at(-1).originX,
       16+layout.parts.windows.y+6),
      expectedWall:rgb(expectedPalette.siding),
      expectedCurtain:rgb(expectedPalette.curtainDark),
      doorColumn:layout.doorColumn,
      doorCenterX:layout.doorCenterX,
-     ventCenterX:layout.parts.roof.ventCenterX,
      windowCount:layout.parts.windows.assemblies.length,
      windowWidths:layout.parts.windows.assemblies.map(item=>item.width)
     });
@@ -255,7 +256,8 @@ test('Step 2 named closed buildings render through dark pixel-sized kit recipes'
      showLabel:building.showLabel,hasExteriorLabel:Object.hasOwn(building,'exteriorLabel'),
      hasMapLabel:Object.hasOwn(building,'mapLabel')},
     archetype:{id:archetype.id,form:archetype.form,entranceSide:archetype.entranceSide,hasLegacySignField:Object.hasOwn(archetype,'sign'),kitRecipe:archetype.kitRecipe},
-    recipe:{parts:recipe.parts,sealed:recipe.sealed,hasDistinctPalette:recipe.palette.streetscape!==PALETTE.exterior.streetscape},
+    recipe:{parts:recipe.parts,sealed:recipe.sealed,hasRoofLanguage:Object.hasOwn(recipe,'roofLanguage'),
+     hasDistinctPalette:recipe.palette.streetscape!==PALETTE.exterior.streetscape},
     expectedParts:Object.keys(BUILDING_KIT_PARTS).sort(),
     layoutDoor:geometry.doorColumn,
     rendered
@@ -266,8 +268,8 @@ test('Step 2 named closed buildings render through dark pixel-sized kit recipes'
  assert.deepEqual(errors,[],'closed building render should not raise page errors');
  assert.deepEqual(consoleErrors,[],'closed building render should not log console errors');
  assert.deepEqual(result.plannedIds,['mid-west-housing','mid-west-workshop','south-east-storage','lower-west-substation','lower-west-housing','lower-east-market']);
- assert.ok(new Set(result.output.map(item=>item.rendered[0].variant)).size>=2,
-  'the stable IDs should select more than one small roof-vent variation');
+ assert.ok(result.output.every(item=>item.rendered[0].variant==='standard'),
+  'roof equipment must come from recipe data, not random width-based variants');
  assert.deepEqual(result.output.map(item=>[item.building.x,item.building.y,item.building.w,item.building.h]),
   [[1,11,3,4],[8,37,5,4],[8,11,5,4],[1,37,3,4],[28,37,3,4],[28,30,3,3]]);
  for(const item of result.output){
@@ -286,7 +288,10 @@ test('Step 2 named closed buildings render through dark pixel-sized kit recipes'
   assert.deepEqual(item.expectedParts,['door','fittings','roof','steps','wall','windows']);
   assert.equal(item.rendered.length,2);
   assert.equal(item.rendered[0].variant,item.rendered[1].variant,'roof variation is deterministic per stable building ID');
-  assert.ok(['vent-east','vent-west'].includes(item.rendered[0].variant));
+  assert.deepEqual(item.rendered[0].roofEquipment,item.equipment,item.lot+' uses only its declared equipment');
+  assert.deepEqual(item.rendered[0].roofIssues,[]);
+  assert.equal(item.recipe.hasRoofLanguage,false,
+   item.lot+' leaves roof surface treatment to the Step 4 theme');
   assert.equal(item.rendered[0].wall,item.rendered[0].expectedWall,item.lot+' uses its recipe wall palette');
   assert.equal(item.rendered[0].darkWindow,item.rendered[0].expectedCurtain,item.lot+' curtains stay opaque and dark');
   assert.equal(item.rendered[0].doorColumn,item.building.threshold.x-item.building.x);

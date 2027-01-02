@@ -17,15 +17,10 @@ function materialsFor(recipe){
  };
 }
 
-function seededVariant(building,recipe){
- const variants=recipe.variants??['standard'];
- let hash=2166136261;
- const source=String(building.id??building.name??(building.x+':'+building.y));
- for(let index=0;index<source.length;index++){
-  hash^=source.charCodeAt(index);
-  hash=Math.imul(hash,16777619);
- }
- return variants[(hash>>>0)%variants.length];
+// Legacy houseVariant data is retained on building records, but roof equipment
+// selection now belongs exclusively to the recipe, never to a seeded variant.
+function seededVariant(){
+ return 'standard';
 }
 
 function drawWindow(x,y,lit,assemblyWidth=25,materials=DEFAULT_MATERIALS){
@@ -59,66 +54,18 @@ function drawWindow(x,y,lit,assemblyWidth=25,materials=DEFAULT_MATERIALS){
  rect(x-2,y+18,assemblyWidth-4,1,S.trim);
 }
 
-function drawRoof(px,py,layout,materials=DEFAULT_MATERIALS,hideVent=false){
+function drawRoof(px,py,layout,materials=DEFAULT_MATERIALS){
  const {streetscape:S,houseDetails:H}=materials;
  const {width,compact}=layout;
- const {geometry:roof,chimneyCenters,ventCenterX}=layout.parts.roof;
+ const roof=layout.parts.roof.geometry;
  const left=px-4,top=py+roof.top,roofWidth=width+8;
- if(!layout.kitMode&&!compact&&width===80){
-  // Keep the established 5-wide terrace-house roof geometry unchanged.
-  rect(left-2,top-2,92,45,H.roofShadow);
-  rect(left,top,88,41,S.roof);
-  for(let row=0;row<6;row++){
-   const courseY=py-8+row*6,stagger=row%2?9:0;
-   rect(left+1,courseY+5,86,1,H.roofSeam);
-   for(let x=left+3+stagger;x<left+84;x+=20){
-    rect(x,courseY+2,13,1,H.roofHighlight);
-    rect(x+12,courseY+3,1,2,S.roofLine);
-   }
-  }
-  rect(left,top,88,2,S.roofEdge);
-  rect(left,top,2,41,S.roofEdge);
-  rect(left+86,top,2,41,S.roofEdge);
-  rect(left,py+30,88,2,S.trim);
-  rect(px,py+32,80,3,S.roofLine);
- }else{
-  rect(left-2,top-2,roofWidth+4,roof.height+4,H.roofShadow);
-  rect(left,top,roofWidth,roof.height,S.roof);
-  const rows=compact?4:6,courseHeight=compact?5:6;
-  for(let row=0;row<rows;row++){
-   const courseY=py+(compact?-6:-8)+row*courseHeight;
-   const stagger=row%2?9:0;
-   rect(left+1,courseY+courseHeight-1,roofWidth-2,1,H.roofSeam);
-   for(let x=left+3+stagger;x+13<=left+roofWidth-2;x+=20){
-    rect(x,courseY+2,13,1,H.roofHighlight);
-    rect(x+12,courseY+3,1,2,S.roofLine);
-   }
-  }
-  rect(left,top,roofWidth,2,S.roofEdge);
-  rect(left,top,2,roof.height,S.roofEdge);
-  rect(left+roofWidth-2,top,2,roof.height,S.roofEdge);
-  rect(left,py+(compact?14:30),roofWidth,2,S.trim);
-  rect(px,py+(compact?16:32),width,3,S.roofLine);
- }
- for(const center of chimneyCenters){
-  const x=px+center;
-  if(layout.approvedFiveByFour){
-   rect(x-1,py-8,5,9,H.roofShadow);
-   rect(x,py-7,3,7,S.metal);
-  }else{
-   const chimneyHeight=compact?7:9;
-   rect(x-1,py-8,5,chimneyHeight,H.roofShadow);
-   rect(x,py-7,3,Math.max(5,chimneyHeight-2),S.metal);
-  }
-  rect(x-1,py-8,5,1,H.metalHighlight);
-  rect(x+1,py-5,1,4,S.unitDark);
- }
- if(hideVent)return;
- const ventY=py+(compact?8:11);
- rect(px+ventCenterX-8,ventY,16,12,H.roofShadow);
- rect(px+ventCenterX-7,ventY+1,14,10,S.metal);
- rect(px+ventCenterX-6,ventY+2,12,2,H.metalHighlight);
- for(let y=ventY+4;y<ventY+10;y+=2)rect(px+ventCenterX-5,y,10,1,H.roofSeam);
+ rect(left-2,top-2,roofWidth+4,roof.height+4,H.roofShadow);
+ rect(left,top,roofWidth,roof.height,S.roof);
+ rect(left,top,roofWidth,2,S.roofEdge);
+ rect(left,top,2,roof.height,S.roofEdge);
+ rect(left+roofWidth-2,top,2,roof.height,S.roofEdge);
+ rect(left,py+(compact?16:26),roofWidth,2,S.trim);
+ rect(px,py+(compact?18:28),width,3,S.roofLine);
 }
 
 function drawDownpipe(x,py,height=38,materials=DEFAULT_MATERIALS){
@@ -128,20 +75,6 @@ function drawDownpipe(x,py,height=38,materials=DEFAULT_MATERIALS){
  rect(x+1,py+33,1,height-5,H.pipeHighlight);
  for(const y of [py+42,py+58])if(y<py+31+height-2)rect(x-1,y,4,1,S.unitDark);
  rect(x-1,py+31+height-2,4,2,S.metal);
-}
-
-function drawAirConditioner(px,py,materials=DEFAULT_MATERIALS){
- const {streetscape:S,houseDetails:H}=materials;
- rect(px+7,py+55,18,13,H.fittingShadow);
- rect(px+8,py+56,16,11,S.unit);
- rect(px+9,py+57,14,9,S.unitDark);
- rect(px+10,py+58,12,1,H.acGrille);
- for(let x=px+11;x<px+21;x+=2)rect(x,py+59,1,5,H.acGrille);
- rect(px+10,py+65,12,1,S.unit);
- rect(px+24,py+54,3,12,H.fittingShadow);
- rect(px+25,py+55,1,10,S.metal);
- rect(px+22,py+56,4,2,S.metal);
- rect(px+25,py+56,1,1,H.pipeHighlight);
 }
 
 function drawMeterBox(px,py,materials=DEFAULT_MATERIALS){
@@ -174,26 +107,6 @@ function drawBin(x,y,height,materials=DEFAULT_MATERIALS){
  rect(x+1,y+5,1,height-7,H.binHighlight);
  rect(x+1,y+height-1,2,2,H.binShadow);
  rect(x+4,y+height-1,2,2,H.binShadow);
-}
-
-function drawApprovedFiveByFourFittings(px,py,cx,materials=DEFAULT_MATERIALS){
- const {streetscape:S,houseDetails:H}=materials;
- const center=px+cx;
- rect(center-10,py+33,20,4,H.signEdge);
- rect(center-9,py+34,18,2,H.signFace);
- rect(center-5,py+34,2,1,S.brass);
- rect(center+3,py+34,2,1,S.brass);
- rect(center-14,py+40,4,7,S.metal);
- rect(center-13,py+42,2,3,S.brass);
- glowRect(center-13,py+42,2,3,S.brass,9,0.45);
- rect(center+11,py+46,3,5,S.metal);
- rect(center+12,py+47,1,2,S.brass);
- for(const x of [px+3,px+75])drawDownpipe(x,py,38,materials);
- drawAirConditioner(px,py,materials);
- drawMailbox(px,py,materials);
- drawMeterBox(px,py,materials);
- drawBin(px+63,py+70,13,materials);
- drawBin(px+72,py+73,10,materials);
 }
 
 function drawAdaptiveFittings(px,py,layout,cx,materials=DEFAULT_MATERIALS){
@@ -235,19 +148,6 @@ function drawWall(px,py,layout,materials=DEFAULT_MATERIALS){
 
 function drawDoor(px,py,layout,cx,materials=DEFAULT_MATERIALS,sealed=false){
  const {streetscape:S,houseDetails:H}=materials;
- if(layout.approvedFiveByFour){
-  rect(px+cx-11,py+36,22,28,H.doorShadow);
-  rect(px+cx-9,py+37,18,26,S.trim);
-  rect(px+cx-7,py+39,14,24,S.door);
-  rect(px+cx-5,py+42,10,7,H.doorShadow);
-  rect(px+cx-4,py+43,8,5,S.doorPanel);
-  rect(px+cx-5,py+52,10,8,H.doorShadow);
-  rect(px+cx-4,py+53,8,6,S.doorPanel);
-  rect(px+cx-4,py+42,1,7,H.doorHighlight);
-  rect(px+cx-4,py+52,1,8,H.doorHighlight);
-  rect(px+cx+3,py+50,2,2,S.brass);
-  return;
- }
  const door=layout.parts.door,frameLeft=px+door.frame.start;
  rect(frameLeft,py+door.frameY,door.frameWidth,door.frameHeight,H.doorShadow);
  rect(px+cx-door.trimWidth/2,py+door.frameY+1,door.trimWidth,door.frameHeight-2,S.trim);
@@ -269,23 +169,7 @@ function drawDoor(px,py,layout,cx,materials=DEFAULT_MATERIALS,sealed=false){
 }
 
 function drawSteps(px,py,layout,cx,materials=DEFAULT_MATERIALS){
- const {streetscape:S}=materials;
- if(layout.approvedFiveByFour){
-  rect(px+cx-15,py+63,30,6,S.step);
-  rect(px+cx-6,py+63,12,3,S.doorMat);
-  for(let i=0;i<4;i++){
-   const y=py+69+i*4;
-   rect(px+cx-11,y,22,4,S.step);
-   rect(px+cx-11,y+3,22,1,S.stepEdge);
-  }
-  for(const x of [cx-15,cx+11]){
-   rect(px+x,py+69,4,10,S.step);
-   rect(px+x,py+79,4,6,S.brick);
-   rect(px+x+1,py+59,2,20,S.metal);
-  }
-  return;
- }
- const stair=layout.parts.steps;
+ const {streetscape:S}=materials,stair=layout.parts.steps;
  rect(px+stair.left,py+stair.landingY,stair.width,5,S.step);
  const matWidth=Math.min(12,stair.width-4);
  rect(px+cx-matWidth/2,py+stair.landingY,matWidth,3,S.doorMat);
@@ -312,44 +196,175 @@ function recipeFeatureBounds(feature,bounds){
  };
 }
 
-function drawRecipeRoofDetails(features,px,py,width,materials){
- const {streetscape:S}=materials;
- const bounds={x:px+4,y:py-8,w:width-8,h:7};
- for(const feature of features||[]){
-  const {x,y,w,h}=recipeFeatureBounds(feature,bounds);
-  switch(feature.kind){
-   case 'vent':
-    rect(x-1,y-1,w+2,h+2,S.roofDetailShadow);
-    rect(x,y,w,h,S.roofDetailMetal);
-    rect(x+1,y+1,Math.max(1,w-2),1,S.roofDetailHighlight);
-    for(let sx=x+2;sx<x+w-1;sx+=3)rect(sx,y+2,1,Math.max(1,h-3),S.roofDetailShadow);
-    break;
-   case 'duct':
-    rect(x,y,w,h,S.roofDetailMetal);
-    rect(x,y,w,1,S.roofDetailHighlight);
-    rect(x+w-2,y+1,2,Math.max(1,h-1),S.roofDetailShadow);
-    break;
-   case 'antenna':
-    rect(x,y,w,h,S.roofDetailShadow);
-    rect(x+Math.floor(w/2),y,Math.max(1,Math.floor(w/2)),h,S.roofDetailHighlight);
-    rect(x-3,y+Math.max(1,Math.floor(h/3)),w+6,1,S.roofDetailMetal);
-    break;
-   case 'skylight':
-    rect(x-1,y-1,w+2,h+2,S.skylightShadow);
-    rect(x,y,w,h,S.skylightGlass);
-    rect(x+1,y+1,Math.max(1,w-2),1,S.skylightHighlight);
-    rect(x+1,y+Math.floor(h/2),Math.max(1,w-2),1,S.skylightMullion);
-    rect(x+Math.floor(w/2),y+1,1,Math.max(1,h-2),S.skylightMullion);
-    break;
-   case 'solar':
-    rect(x-1,y-1,w+2,h+2,S.solarPanelShadow);
-    rect(x,y,w,h,S.solarPanel);
-    rect(x+1,y+1,Math.max(1,w-2),1,S.solarPanelHighlight);
-    for(let sx=x+4;sx<x+w-2;sx+=6)rect(sx,y+1,1,Math.max(1,h-2),S.solarPanelCell);
-    rect(x+1,y+h-2,Math.max(1,w-2),1,S.solarPanelCell);
-    break;
-   default: throw new RangeError('Unknown building-kit roof detail: '+String(feature.kind));
+const ROOF_EQUIPMENT_RENDERERS=Object.freeze({
+ 'masonry-chimney':(x,y,w,h,S,H)=>{
+  rect(x-1,y+h-3,w+2,4,H.roofDetailShadow);
+  rect(x,y+2,w,h-5,S.brick);
+  rect(x+1,y+4,Math.max(1,w-2),1,S.brickLine);
+  rect(x+1,y+Math.floor(h/2),Math.max(1,w-2),1,S.brickLine);
+  rect(x+Math.floor(w/2),y+3,1,h-7,S.roofDetailShadow);
+  rect(x-1,y,w+2,3,S.brick);
+  rect(x,y+1,w,1,S.brickLine);
+ },
+ 'vent-stack':(x,y,w,h,S,H)=>{
+  rect(x-1,y+h-3,w+2,3,H.roofDetailShadow);
+  rect(x+2,y+3,w-4,h-6,S.roofDetailMetal);
+  rect(x+3,y+4,1,h-8,S.roofDetailHighlight);
+  rect(x,y+1,w,3,S.roofDetailShadow);
+  rect(x+1,y+1,w-2,1,S.roofDetailMetal);
+  rect(x+2,y+2,w-4,1,S.roofDetailHighlight);
+  for(let sx=x+3;sx<x+w-2;sx+=3)rect(sx,y+5,1,Math.max(1,h-9),S.roofDetailShadow);
+ },
+ 'rooftop-exhaust':(x,y,w,h,S,H)=>{
+  const bodyH=h-4;
+  rect(x-1,y+h-3,w+2,4,H.roofDetailShadow);
+  rect(x+1,y+3,w-2,bodyH-2,S.roofDetailMetal);
+  rect(x+2,y+4,w-4,bodyH-4,S.roofDetailShadow);
+  rect(x,y+1,w,3,S.roofDetailShadow);
+  rect(x+1,y+2,w-2,1,S.roofDetailHighlight);
+  for(let sx=x+3;sx<x+w-2;sx+=3)rect(sx,y+5,1,bodyH-5,S.roofDetailHighlight);
+  rect(x+2,y+bodyH-1,w-4,1,S.roofDetailMetal);
+ },
+ 'skylight':(x,y,w,h,S,H)=>{
+  rect(x-1,y-1,w+2,h+2,S.skylightShadow);
+  rect(x,y,w,h,S.skylightGlass);
+  rect(x+1,y+1,w-2,1,S.skylightHighlight);
+  rect(x+1,y+Math.floor(h/2),w-2,1,S.skylightMullion);
+  rect(x+Math.floor(w/2),y+1,1,h-2,S.skylightMullion);
+  rect(x+1,y+h-2,w-2,1,S.skylightShadow);
+ },
+ 'solar-array':(x,y,w,h,S,H)=>{
+  rect(x-2,y+h-2,w+4,4,H.roofDetailShadow);
+  rect(x+3,y+h-4,2,3,S.roofDetailMetal);
+  rect(x+w-5,y+h-4,2,3,S.roofDetailMetal);
+  rect(x-1,y-1,w+2,h-3,S.roofDetailMetal);
+  rect(x,y,w,h-4,S.solarPanelShadow);
+  rect(x+1,y+1,w-2,h-6,S.solarPanel);
+  const panelLeft=x+2,panelTop=y+2,panelWidth=w-4,panelHeight=h-8;
+  rect(panelLeft,panelTop,panelWidth,1,S.solarPanelHighlight);
+  rect(panelLeft,panelTop+panelHeight-1,panelWidth,1,S.solarPanelCell);
+  for(let column=1;column<3;column++){
+   const divider=panelLeft+Math.floor(panelWidth*column/3);
+   rect(divider,panelTop,1,panelHeight,S.solarPanelCell);
   }
+  rect(panelLeft,panelTop+Math.floor(panelHeight/2),panelWidth,1,S.solarPanelCell);
+  rect(panelLeft+1,panelTop+1,4,1,S.solarPanelHighlight);
+  rect(x+2,y+h-3,w-4,1,H.roofDetailShadow);
+ },
+ antenna:(x,y,w,h,S,H)=>{
+  rect(x-1,y+h-3,w+2,3,H.roofDetailShadow);
+  rect(x+Math.floor(w/2)-1,y+2,3,h-4,S.roofDetailMetal);
+  rect(x+Math.floor(w/2),y+2,1,h-5,S.roofDetailHighlight);
+  rect(x,y+Math.floor(h/3),w,1,S.roofDetailMetal);
+  rect(x+1,y+Math.floor(h/3)-2,w-2,1,S.roofDetailMetal);
+  rect(x+1,y+Math.floor(h*2/3),w-2,1,S.roofDetailMetal);
+ },
+ 'service-duct':(x,y,w,h,S,H)=>{
+  rect(x-1,y+2,w+2,h-1,H.roofDetailShadow);
+  rect(x,y+1,w,h-2,S.roofDetailMetal);
+  rect(x+1,y+2,w-2,1,S.roofDetailHighlight);
+  rect(x+1,y+h-2,w-2,1,S.roofDetailShadow);
+  rect(x+Math.floor(w/2)-1,y,2,h,S.roofDetailShadow);
+  rect(x+Math.floor(w/2),y+1,1,h-2,S.roofDetailHighlight);
+ },
+ 'access-hatch':(x,y,w,h,S,H)=>{
+  rect(x-1,y-1,w+2,h+2,H.roofDetailShadow);
+  rect(x,y,w,h,S.roofDetailMetal);
+  rect(x+2,y+2,w-4,h-4,S.roofDetailShadow);
+  rect(x+3,y+3,w-6,1,S.roofDetailHighlight);
+  rect(x+Math.floor(w/2),y+2,1,h-4,S.roofDetailMetal);
+  rect(x+w-4,y+Math.floor(h/2),2,1,S.roofDetailHighlight);
+ },
+ 'electrical-service':(x,y,w,h,S,H)=>{
+  rect(x-2,y+h-2,w+4,4,H.roofDetailShadow);
+  rect(x,y+1,w,h-3,S.roofDetailMetal);
+  rect(x+1,y+2,w-2,h-5,S.roofDetailShadow);
+  rect(x+2,y+3,w-4,1,S.roofDetailHighlight);
+  rect(x+2,y+5,w-4,1,S.roofDetailMetal);
+  rect(x+3,y+6,Math.max(2,w-6),2,S.unitDark);
+  rect(x+3,y+7,3,1,S.brass);
+  rect(x+4,y+6,1,3,H.roofDetailHighlight);
+  rect(x+w-4,y+5,1,h-8,S.roofDetailHighlight);
+  rect(x+2,y+h-4,w-4,1,S.roofDetailShadow);
+ },
+ 'hvac-condenser':(x,y,w,h,S,H)=>{
+  rect(x-1,y+h-2,w+2,3,H.roofDetailShadow);
+  rect(x+1,y+2,w-2,h-4,S.unit);
+  rect(x+2,y+3,w-4,h-6,S.unitDark);
+  rect(x,y,w,3,S.roofDetailMetal);
+  rect(x+1,y+1,w-2,1,S.roofDetailHighlight);
+  const cx=x+Math.floor(w/2),cy=y+Math.floor((h-3)/2);
+  rect(cx-3,cy,6,1,S.acGrille);
+  rect(cx,cy-3,1,6,S.acGrille);
+  rect(cx-2,cy-2,1,1,S.acGrille);rect(cx+2,cy+2,1,1,S.acGrille);
+  for(let sx=x+3;sx<x+w-2;sx+=4)rect(sx,y+h-5,1,2,S.acGrille);
+ }
+});
+
+function recipePlatformCanopyBounds(recipe,layout){
+ const canopy=recipe?.frontage?.platformCanopy;
+ if(!canopy)return null;
+ const overhang=canopy.overhang??4,left=-overhang;
+ const top=layout.parts.roof.geometry.bottom-canopy.height-7;
+ const width=layout.width+overhang*2;
+ return {left:left-1,top:top-1,right:left+width+1,bottom:top+canopy.height+1};
+}
+
+function roofEquipmentZone(layout){
+ const roof=layout.parts.roof.geometry;
+ return {left:4,top:roof.top+2,right:layout.width-4,bottom:roof.bottom-2};
+}
+
+export function resolveBuildingKitRoofEquipment(recipe,layout){
+ const zone=roofEquipmentZone(layout),items=[],issues=[],omitted=[];
+ if(!Array.isArray(recipe?.roofEquipment)){
+  return {zone,items,issues:[{issue:'recipe must explicitly declare roofEquipment (use [] for a bare roof)'}],omitted};
+ }
+ for(const [index,part] of recipe.roofEquipment.entries()){
+  const renderer=ROOF_EQUIPMENT_RENDERERS[part.kind];
+  const name=part.name||part.kind+'-'+index;
+  if(!renderer||!Number.isSafeInteger(part.width)||!Number.isSafeInteger(part.height)||
+     part.width<4||part.height<4||!Number.isFinite(part.x)||!Number.isFinite(part.y)||
+     part.x<0||part.x>1||part.y<0||part.y>1){
+   const reason='invalid or unregistered roof component declaration';
+   if(part.required!==false)issues.push({part:name,issue:reason});
+   else omitted.push({part:name,reason});
+   continue;
+  }
+  const x=zone.left+Math.round(part.x*(zone.right-zone.left-part.width));
+  const y=zone.top+Math.round(part.y*(zone.bottom-zone.top-part.height));
+  const bounds={left:x,top:y,right:x+part.width,bottom:y+part.height};
+  const canopyBounds=recipePlatformCanopyBounds(recipe,layout);
+  if(canopyBounds&&overlapsBox(bounds,canopyBounds)){
+   const reason='component overlaps platform canopy';
+   if(part.required!==false)issues.push({part:name,issue:reason,bounds,canopyBounds});
+   else omitted.push({part:name,reason,bounds,canopyBounds});
+   continue;
+  }
+  if(bounds.left<zone.left||bounds.top<zone.top||bounds.right>zone.right||bounds.bottom>zone.bottom){
+   const reason='component does not fit inside measured roof equipment zone';
+   if(part.required!==false)issues.push({part:name,issue:reason,bounds,zone});
+   else omitted.push({part:name,reason,bounds});
+   continue;
+  }
+  const collision=items.find(item=>overlapsBox(bounds,item.bounds));
+  if(collision){
+   const reason='component overlaps '+collision.name;
+   if(part.required!==false)issues.push({part:name,issue:reason,bounds,collision:collision.name});
+   else omitted.push({part:name,reason,bounds});
+   continue;
+  }
+  items.push({...part,name,bounds,x,y});
+ }
+ return {zone,items,issues,omitted};
+}
+
+function drawRecipeRoofEquipment(recipe,px,py,layout,materials){
+ const resolved=resolveBuildingKitRoofEquipment(recipe,layout);
+ if(resolved.issues.length)throw new RangeError('Building roof equipment does not fit: '+JSON.stringify(resolved.issues));
+ const {streetscape:S,houseDetails:H}=materials;
+ for(const part of resolved.items){
+  ROOF_EQUIPMENT_RENDERERS[part.kind](px+part.x,py+part.y,part.width,part.height,S,H);
  }
 }
 
@@ -470,16 +485,23 @@ function drawRecipeAwning(awning,px,py,S){
 }
 
 function drawRecipeAirConditioner(unit,px,py,S){
- const x=px+unit.x,y=py+unit.y,w=unit.width,h=unit.height,bodyHeight=h-4;
- rect(x-1,y-1,w+2,h+1,S.acShadow);
- rect(x,y,w,bodyHeight,S.acFrame);
- rect(x+1,y+1,w-2,bodyHeight-2,S.acFace);
- for(let vent=0;vent<unit.vents;vent++){
-  const ventX=x+3+vent*unit.ventSpacing;
-  rect(ventX,y+2,1,bodyHeight-4,S.acVent);
- }
- rect(x+2,y+bodyHeight-2,w-4,1,S.acSill);
- rect(x+w-4,y+bodyHeight,2,4,S.metal);
+ const x=px+unit.x,y=py+unit.y,w=unit.width,h=unit.height,faceHeight=h-3;
+ rect(x-2,y+2,w+4,h-1,S.acShadow);
+ rect(x,y,w,faceHeight,S.acFrame);
+ rect(x+1,y+1,w-2,faceHeight-2,S.acFace);
+ const fanX=x+Math.floor(w/2),fanY=y+Math.floor(faceHeight/2);
+ rect(fanX-3,fanY-3,7,7,S.acVent);
+ rect(fanX-2,fanY-2,5,5,S.acFace);
+ rect(fanX,fanY-3,1,7,S.acVent);
+ rect(fanX-3,fanY,7,1,S.acVent);
+ rect(fanX-2,fanY-2,1,1,S.acVent);
+ rect(fanX+2,fanY+2,1,1,S.acVent);
+ rect(x+2,y+faceHeight-2,w-4,1,S.acSill);
+ rect(x+2,y+faceHeight,w-4,2,S.metal);
+ rect(x+3,y+h-1,3,2,S.acShadow);
+ rect(x+w-6,y+h-1,3,2,S.acShadow);
+ rect(x+w-3,y+Math.floor(h/2),4,2,S.metal);
+ rect(x+w,y+Math.floor(h/2)-1,1,5,S.acVent);
 }
 
 function drawRecipeNeonSign(sign,px,py,S){
@@ -521,29 +543,10 @@ function fittingInsets(name){
 }
 
 function recipeRoofObstacles(recipe,layout){
- const obstacles=[],featureBounds={x:4,y:-8,w:layout.width-8,h:7};
- for(const feature of recipe?.roofDetails||[]){
-  const {x,y,w,h}=recipeFeatureBounds(feature,featureBounds);
-  let box={left:x,top:y,right:x+w,bottom:y+h};
-  if(['vent','skylight','solar'].includes(feature.kind)){
-   box={left:x-1,top:y-1,right:x+w+1,bottom:y+h+1};
-  }else if(feature.kind==='antenna'){
-   box={left:x-3,top:y,right:x+w+3,bottom:y+h};
-  }
-  obstacles.push({name:'roof-'+feature.kind,box});
- }
- if(recipe?.hideVent!==true){
-  const y=layout.compact?8:11,center=layout.parts.roof.ventCenterX;
-  obstacles.push({name:'roof-vent',box:{left:center-8,top:y,right:center+8,bottom:y+12}});
- }
- const canopy=recipe?.frontage?.platformCanopy;
- if(canopy){
-  const overhang=canopy.overhang??4,left=-overhang,top=layout.parts.roof.geometry.bottom-canopy.height-7;
-  const canopyWidth=layout.width+overhang*2;
-  obstacles.push({name:'platform-canopy',box:{
-   left:left-1,top:top-1,right:left+canopyWidth+1,bottom:top+canopy.height+1
-  }});
- }
+ const resolved=resolveBuildingKitRoofEquipment(recipe,layout);
+ const obstacles=resolved.items.map(part=>({name:'roof-'+part.name,box:part.bounds}));
+ const canopyBounds=recipePlatformCanopyBounds(recipe,layout);
+ if(canopyBounds)obstacles.push({name:'platform-canopy',box:canopyBounds});
  return obstacles;
 }
 
@@ -620,10 +623,31 @@ export function resolveBuildingKitFrontage(frontage,layout,recipe={}){
    if(outerWidth>slotBox.right-slotBox.left||bounds.bottom>slotBox.bottom||bounds.top<slotBox.top)bounds=null;
    else sideCursors[slot]=bounds.bottom;
   }else if(slot==='wallLow'){
-   slotBox={left:wall.x,top:lowTop,right:wall.x+wall.width,bottom:wall.bottom};
-   x=wall.x+Math.floor((wall.width-outerWidth)/2)+lp;y=lowCursor+tp;
-   bounds={left:x-lp,top:y-tp,right:x+width+rp,bottom:y+height+bp};
-   if(outerWidth>wall.width||bounds.bottom>wall.bottom)bounds=null;
+   slotBox={left:wall.x,top:wall.top,right:wall.x+wall.width,bottom:wall.bottom};
+   const candidates=[];
+   for(let candidateY=wall.bottom-outerHeight;candidateY>=wall.top;candidateY--){
+    for(let candidateX=wall.x;candidateX+outerWidth<=wall.x+wall.width;candidateX++){
+     const candidate={left:candidateX,top:candidateY,right:candidateX+outerWidth,bottom:candidateY+outerHeight};
+     const fixedFittings=[
+      ...layout.parts.fittings.downpipes.map((center,index)=>({name:'downpipe-'+index,
+       box:{left:center-1,top:31,right:center+3,bottom:layout.compact?55:69}})),
+      ...(layout.parts.fittings.porchLampX===null?[]:[{name:'porch-lamp',
+       box:{left:layout.parts.fittings.porchLampX,top:layout.compact?27:40,
+        right:layout.parts.fittings.porchLampX+3,bottom:layout.compact?33:46}}])
+     ];
+     const structural=[...windows.map((box,index)=>({name:'window-'+index,box})),
+      {name:'door',box:doorBox},...wallObstacles,...fixedFittings,
+      ...occupied.map(item=>({name:item.name,box:item.bounds}))];
+     if(structural.some(obstacle=>overlapsBox(candidate,obstacle.box)))continue;
+     candidates.push(candidate);
+    }
+    if(candidates.length)break;
+   }
+   if(candidates.length){
+    const chosen=candidates[Math.floor((candidates.length-1)/2)];
+    x=chosen.left+lp;y=chosen.top+tp;
+    bounds={left:x-lp,top:y-tp,right:x+width+rp,bottom:y+height+bp};
+   }
   }else{
    issues.push({part:name,issue:'unknown fitting slot: '+String(slot)});continue;
   }
@@ -685,27 +709,14 @@ export function resolveBuildingKitFittings(layout,recipe={},building={}){
   }
   return {items,issues,omitted:frontage.omitted};
  }
- if(layout.approvedFiveByFour){
-  const center=layout.doorCenterX;
-  add('house-sign',center-10,33,center+10,37,'wall-sign',['door','window-0','window-1']);
-  add('porch-lamp',center-14,40,center-10,47,'utility',['door','window-0']);
-  add('door-side-lamp',center+11,46,center+14,51,'utility',['window-1']);
-  addDownpipes();
-  add('air-conditioner',7,54,27,68,'utility',['window-0']);
-  add('mailbox',52,58,63,66);
-  add('meter-box',63,60,75,69,'utility',['downpipe-1']);
-  add('bin-0',62,70,71,84);
-  add('bin-1',71,73,80,85);
- }else{
-  const {plaque,porchLampX}=fittings,center=layout.doorCenterX;
-  if(plaque.width>0)add('house-plaque',center-plaque.width/2,plaque.y,
-   center+plaque.width/2,plaque.y+4,'wall-sign',['door']);
-  if(porchLampX!==null){
-   const y=layout.compact?27:40;
-   add('porch-lamp',porchLampX,y,porchLampX+3,y+6);
-  }
-  addDownpipes();
+ const {plaque,porchLampX}=fittings,center=layout.doorCenterX;
+ if(plaque.width>0)add('house-plaque',center-plaque.width/2,plaque.y,
+  center+plaque.width/2,plaque.y+4,'wall-sign',['door']);
+ if(porchLampX!==null){
+  const y=layout.compact?27:40;
+  add('porch-lamp',porchLampX,y,porchLampX+3,y+6);
  }
+ addDownpipes();
  return {items,issues,omitted:frontage.omitted};
 }
 
@@ -733,8 +744,8 @@ function drawWindowsPart(px,py,lit,layout,recipe){
 }
 function drawRoofPart(px,py,lit,layout,recipe){
  const materials=materialsFor(recipe);
- drawRoof(px,py,layout,materials,recipe?.hideVent===true);
- drawRecipeRoofDetails(recipe?.roofDetails,px,py,layout.width,materials);
+ drawRoof(px,py,layout,materials);
+ drawRecipeRoofEquipment(recipe,px,py,layout,materials);
 }
 function drawWallPart(px,py,lit,layout,recipe){
  const materials=materialsFor(recipe);
@@ -769,8 +780,7 @@ function drawFittingsPart(px,py,lit,layout,recipe,building){
   }
   return;
  }
- if(layout.approvedFiveByFour)drawApprovedFiveByFourFittings(px,py,layout.doorCenterX,materials);
- else drawAdaptiveFittings(px,py,layout,layout.doorCenterX,materials);
+ drawAdaptiveFittings(px,py,layout,layout.doorCenterX,materials);
 }
 function drawStepsPart(px,py,lit,layout,recipe){drawSteps(px,py,layout,layout.doorCenterX,materialsFor(recipe));}
 // Independent pixel-space parts; recipes choose their order and palette.
@@ -783,14 +793,21 @@ export const BUILDING_KIT_PARTS=Object.freeze({
  steps:drawStepsPart
 });
 const STANDARD_PARTS=Object.freeze(['roof','wall','windows','door','fittings','steps']);
-function closedRecipe(id,paletteKey){
+const roofEquipment=(...parts)=>Object.freeze(parts.map(part=>Object.freeze(part)));
+function equipment(kind,width,height,x,y,name){
+ return {kind,width,height,x,y,name,required:true};
+}
+
+const EMPTY_ROOF_EQUIPMENT=Object.freeze([]);
+
+function closedRecipe(id,paletteKey,roofParts=EMPTY_ROOF_EQUIPMENT){
  return Object.freeze({
   id,
   palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits[paletteKey]}),
   parts:STANDARD_PARTS,
   fittings:'utility-only',
   sealed:true,
-  variants:Object.freeze(['vent-east','vent-west'])
+  roofEquipment:roofParts
  });
 }
 
@@ -798,7 +815,11 @@ export const BUILDING_RECIPES=Object.freeze({
  terraceHouse:Object.freeze({
   id:'terrace-house',
   palette:DEFAULT_MATERIALS,
-  parts:STANDARD_PARTS
+  parts:STANDARD_PARTS,
+  roofEquipment:roofEquipment(equipment('masonry-chimney',10,15,0.18,0.12,'single-masonry-flue')),
+  frontage:Object.freeze({
+   airConditioner:Object.freeze({slot:'wallLow',width:18,height:12,vents:4,ventSpacing:3,required:true,requiredAtWidth:80})
+  })
  }),
  civicOffice:Object.freeze({
   id:'civic-office',
@@ -806,11 +827,11 @@ export const BUILDING_RECIPES=Object.freeze({
   parts:STANDARD_PARTS,
   fittings:'utility-only',
   sealed:true,
-  roofDetails:Object.freeze([
-   Object.freeze({kind:'vent',x:0.12,y:0.08,w:0.2,h:0.78}),
-   Object.freeze({kind:'duct',x:0.42,y:0.22,w:0.31,h:0.52}),
-   Object.freeze({kind:'antenna',x:0.84,y:0.02,w:0.05,h:0.94})
-  ]),
+  roofEquipment:roofEquipment(
+   equipment('rooftop-exhaust',16,12,0.1,0.16,'office-exhaust'),
+   equipment('service-duct',18,7,0.48,1,'office-service-duct'),
+   equipment('antenna',8,18,1,0,'office-antenna')
+  ),
   wallDetails:Object.freeze([
    Object.freeze({kind:'pilaster',x:0.02,y:0.08,w:0.045,h:0.84}),
    Object.freeze({kind:'pipe',x:0.96,y:0.12,w:0.035,h:0.76})
@@ -822,11 +843,20 @@ export const BUILDING_RECIPES=Object.freeze({
   parts:STANDARD_PARTS,
   fittings:'utility-only',
   sealed:true,
-  variants:Object.freeze(['vent-east','vent-west'])
+  roofEquipment:roofEquipment(equipment('vent-stack',8,12,0.72,0.22,'residential-vent-stack'))
  }),
- closedResidential:closedRecipe('closed-residential','residential'),
- closedWorkshop:Object.freeze({...closedRecipe('closed-workshop','workshop'),fittings:'service-panel'}),
- closedSubstation:Object.freeze({...closedRecipe('closed-substation','substation'),fittings:'service-panel'}),
+ closedResidential:closedRecipe('closed-residential','residential',
+  roofEquipment(equipment('masonry-chimney',10,15,0.2,0.14,'residential-masonry-flue'))),
+ closedWorkshop:Object.freeze({...closedRecipe('closed-workshop','workshop',
+  roofEquipment(
+   equipment('rooftop-exhaust',16,13,0.12,0.16,'workshop-extractor'),
+   equipment('service-duct',18,7,0.58,1,'workshop-duct')
+  )),fittings:'service-panel'}),
+ closedSubstation:Object.freeze({...closedRecipe('closed-substation','substation',
+  roofEquipment(
+   equipment('electrical-service',14,12,0.14,0.18,'substation-service-cabinet'),
+   equipment('access-hatch',10,8,0.72,0.72,'substation-access-hatch')
+  )),fittings:'service-panel'}),
  closedMarket:closedRecipe('closed-market','market'),
  closedStorage:closedRecipe('closed-storage','storage'),
  shopfront:Object.freeze({
@@ -835,8 +865,7 @@ export const BUILDING_RECIPES=Object.freeze({
   parts:STANDARD_PARTS,
   fittings:'frontage',
   sealed:true,
-  hideVent:true,
-  variants:Object.freeze(['standard','vent-west']),
+  roofEquipment:roofEquipment(),
   frontage:Object.freeze({
    awning:Object.freeze({slot:'doorAwning',width:14,height:4,stripeWidth:4}),
    neonSign:Object.freeze({slot:'roofSign',orientation:'horizontal',width:36,height:10,letters:'POWER',color:'neonCyan'})
@@ -848,12 +877,12 @@ export const BUILDING_RECIPES=Object.freeze({
   parts:STANDARD_PARTS,
   fittings:'frontage',
   sealed:true,
-  hideVent:true,
-  variants:Object.freeze(['standard','vent-east']),
+  roofEquipment:roofEquipment(equipment('hvac-condenser',16,12,0.45,0,'motel-rooftop-hvac')),
+  layout:Object.freeze({windowAssemblyWidth:11,windowGap:2,maxWindowsPerSegment:1}),
   frontage:Object.freeze({
    neonSign:Object.freeze({slot:'roofSign',orientation:'horizontal',width:44,height:10,letters:'MOTEL',color:'neonMagenta'}),
    awning:Object.freeze({slot:'doorAwning',width:22,height:4,stripeWidth:4}),
-   airConditioner:Object.freeze({slot:'wallLow',width:16,height:14,vents:4,ventSpacing:3,required:false})
+   airConditioner:Object.freeze({slot:'wallLow',width:12,height:10,vents:3,ventSpacing:2,required:true,requiredAtWidth:80})
   })
  }),
  clinic:Object.freeze({
@@ -861,12 +890,11 @@ export const BUILDING_RECIPES=Object.freeze({
   palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits.clinic}),
   parts:STANDARD_PARTS,
   fittings:'frontage',
-  hideVent:true,
+  roofEquipment:roofEquipment(
+   equipment('skylight',18,13,0,0,'clinic-skylight'),
+   equipment('rooftop-exhaust',14,12,1,0,'clinic-ventilation-unit')
+  ),
   layout:Object.freeze({windowAssemblyWidth:13,windowGap:1,maxWindowsPerSegment:2}),
-  roofDetails:Object.freeze([
-   Object.freeze({kind:'skylight',x:0.13,y:0.12,w:0.28,h:0.72}),
-   Object.freeze({kind:'vent',x:0.64,y:0.08,w:0.18,h:0.78})
-  ]),
   wallDetails:Object.freeze([]),
   frontage:Object.freeze({
    lightbox:Object.freeze({slot:'roofSign',width:50,height:7}),
@@ -879,11 +907,11 @@ export const BUILDING_RECIPES=Object.freeze({
   palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits.archive}),
   parts:STANDARD_PARTS,
   fittings:'frontage',
+  roofEquipment:roofEquipment(
+   equipment('solar-array',27,14,0,0,'archive-solar-array'),
+   equipment('service-duct',16,7,1,1,'archive-service-duct')
+  ),
   layout:Object.freeze({windowAssemblyWidth:13,windowGap:1,maxWindowsPerSegment:1}),
-  roofDetails:Object.freeze([
-   Object.freeze({kind:'solar',x:0.12,y:0.1,w:0.43,h:0.8}),
-   Object.freeze({kind:'duct',x:0.68,y:0.24,w:0.2,h:0.5})
-  ]),
   wallDetails:Object.freeze([
    Object.freeze({kind:'pilaster',x:0.02,y:0.08,w:0.045,h:0.84}),
    Object.freeze({kind:'pilaster',x:0.955,y:0.08,w:0.04,h:0.84})
@@ -898,22 +926,26 @@ export const BUILDING_RECIPES=Object.freeze({
   palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits.station}),
   parts:STANDARD_PARTS,
   fittings:'frontage',
-  hideVent:true,
+  roofEquipment:roofEquipment(
+   equipment('rooftop-exhaust',14,12,0,0,'station-ventilation-unit'),
+   equipment('antenna',8,12,1,0,'station-antenna')
+  ),
   layout:Object.freeze({maxWindowsPerSegment:1}),
-  roofDetails:Object.freeze([
-   Object.freeze({kind:'vent',x:0.12,y:0.08,w:0.2,h:0.78}),
-   Object.freeze({kind:'duct',x:0.42,y:0.22,w:0.31,h:0.52}),
-   Object.freeze({kind:'antenna',x:0.84,y:0.02,w:0.05,h:0.94})
-  ]),
   wallDetails:Object.freeze([]),
   frontage:Object.freeze({
    platformCanopy:Object.freeze({slot:'platformCanopy',overhang:4,height:4,supportInset:2}),
    stationClock:Object.freeze({slot:'besideDoorLeft',width:10,height:8,requiredAtWidth:96}),
    departureBoard:Object.freeze({slot:'besideDoorLeft',width:12,height:7,requiredAtWidth:96}),
-   plaque:Object.freeze({slot:'roofSign',width:54,height:7})
+   plaque:Object.freeze({slot:'roofSign',width:52,height:7})
   })
  })
 });
+
+export const ROOF_EQUIPMENT_MATRIX=Object.freeze(Object.fromEntries(
+ Object.entries(BUILDING_RECIPES).map(([key,recipe])=>[key,Object.freeze({
+  equipment:Object.freeze(recipe.roofEquipment.map(part=>part.kind))
+ })])
+));
 
 export function drawBuildingKit(px,py,building,recipe){
  if(!Number.isFinite(px)||!Number.isFinite(py)){

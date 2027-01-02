@@ -1,6 +1,6 @@
 # Modular building generator plan
 
-**Status (1 January 2027):** Steps 1 and 2 are complete and merged (PRs #88 and #89). Step 3 is the next task and has not started. Step 4 has not started.
+**Status (2 January 2027):** Steps 1 and 2 are complete and merged (PRs #88 and #89). Step 3 implementation is in review preparation on step-3-roofscape-equipment; it is not merged or approved. Step 4 has not started.
 
 ## Problem
 
@@ -47,20 +47,16 @@ docs/reference.png remains the repository's visual comparison. The Gamemaker als
 
 This step replaces the current width-driven roof clutter with a coherent procedural equipment system. Complete all five phases below as one scoped Step 3 change; do not move on to Step 4 until the complete step has been reviewed and approved.
 
-**Phase 1 — establish roof languages and an equipment matrix**
+**Phase 1 — establish the attachment matrix**
 
-Define three coherent roof languages:
+Declare only the roof equipment each archetype genuinely needs. A roof recipe must not choose shingle, parapet, corrugated, ribbed or other surface textures. Step 3 leaves a neutral roof base; Step 4's theme/material system will own the complete roof-surface appearance. The equipment matrix is independent of that surface treatment.
 
-- **Residential:** pitched/shingled roofs with restrained, believable details.
-- **Commercial/civic:** flat or parapet roofs with organised service areas and deliberate equipment groupings.
-- **Industrial/utility:** functional extraction, ducts, access and electrical/service hardware.
-
-Map each current archetype to the equipment it genuinely needs. Starting direction:
+Starting direction:
 
 - Floodline houses: one well-proportioned masonry chimney/flue or a discreet vent, not an automatic pair of thin metal stubs.
 - Kiosk: generally a clean roof; add an extractor only if the shop recipe needs one.
 - Motel: no decorative chimney; a purposeful HVAC solution.
-- Station: antenna plus one coherent ventilation/HVAC assembly.
+- Station: antenna plus one coherent ventilation/extraction assembly (do not add a separate duct that competes with the platform canopy).
 - Clinic: skylight plus a ventilation unit.
 - Archive: solar array plus a service duct.
 - Workshop: extraction fan/duct.
@@ -99,7 +95,21 @@ The Motel currently declares an optional low-wall AC fitting that the resolver o
 
 **Step 3 invariants:** preserve gameplay IDs, lot positions, footprints, entrance positions/orientations, rooms, encounter data, exits and loot. This is a visual/component-system redesign, not permission to alter gameplay or district generation seeds.
 
+### Step 3 implementation status — complete, awaiting Gamemaker review
+
+All five Step 3 phases are implemented together on `step-3-roofscape-equipment`. This does **not** mark Step 3 approved or merged; Step 4 remains blocked until the Gamemaker reviews the PR and the portrait gallery.
+
+- **Phase 1 — attachment matrix:** explicit `roofEquipment` for every recipe. Empty lists keep the kiosk and storage roofs bare; the motel uses HVAC; civic/industrial recipes select only their needed equipment. The roof base remains neutral in Step 3: roof surface texture/material is not attachment data and is deferred to the Step 4 theme.
+- **Phase 2 — reusable equipment:** registered measured renderers for masonry flues, vent stacks, extractors, HVAC condensers, skylights, solar arrays, antennas, ducts, access hatches and electrical service units. Components include bases/mounts, casing or masonry, depth/shadows and visible face details.
+- **Phase 3 — measured roof placement:** equipment is positioned within a roof zone derived from the shared layout. Required parts fail loudly when unknown, out of bounds or overlapping another component. Roof obstacles are reused by frontage fitting so signs/canopies do not silently cover roof equipment. No width-driven chimney or default central vent remains.
+- **Phase 4 — wall-mounted HVAC and exterior fittings:** the shared wall-low slot searches free measured wall rectangles around windows, doors, downpipes, lamps and other fittings. The condenser is a visible casing/fan/grille unit with mounts and linework. Required house and Motel condensers resolve without a footprint-specific drawing branch.
+- **Phase 5 — regression and visual review:** old 5×4 pixel identity lock replaced with shared-layout, recipe, bounds and rendered-pixel assertions. Generated-house curtain and south-door regressions remain covered. Portrait captures include all 14 configured buildings plus a separate 5×4 house/twin composition in `docs/building-roofscape-step3/README.md`.
+
+**Validation on 2 January 2027:** `npm test` — 137/137 passed before the subsequent visual-review corrections. The revised validation now also checks roof-equipment/platform-canopy intersections. `npm run validate:assets` validates 39 runtime assets against 43 offline precache entries. All 15 portrait PNGs were reviewed against `docs/reference.png`; they are being refreshed for this correction. The screenshots are presented for art-direction approval; no production merge or Step 4 work has occurred.
+
 ### 4. General building-part registry and themes — formerly Step 3
+
+Step 4 owns the roof-surface system: material family, colour treatment, shingles/courses, parapet finish, corrugation, seams, wear and other theme-driven surface texture. It should apply the selected theme consistently beneath Step 3 equipment without making equipment choice determine the roof material.
 
 - Add the general registry for roof, wall, window, door, steps and fittings. Each registered part has a measured size and a draw function such as (ctx, box, materials).
 - Keep reusable component definitions separate from recipe placement. Recipes select registered parts and named slots; they do not contain custom drawing branches or hard-coded coordinates.
