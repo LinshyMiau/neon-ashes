@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neon Ashes city generator</title>
+<style>
+ body{margin:0 auto;padding:12px;max-width:640px;background:#07131b;color:#d8e8e8;font:15px system-ui,sans-serif}
+ .bar{display:flex;gap:8px}
+ input,button{font:inherit;padding:11px 13px;background:#10232e;color:inherit;border:1px solid #385661;border-radius:4px}
+ input{flex:1;min-width:0}
+ #screen{display:block;width:100%;height:auto;image-rendering:pixelated}
+</style>
+</head>
+<body>
+<div class="bar"><input id="seed" value="city-1" aria-label="City seed"><button id="next">New city</button></div>
+<p id="status" aria-live="polite">Loading city…</p>
+<div id="stageWrap" hidden></div>
+<canvas id="screen" aria-label="Map of the generated city"></canvas>
+<script type="module">
+const status=document.getElementById('status'),seed=document.getElementById('seed');
+const COLOR={grass:'#24382c',park:'#2c4834',yard:'#33432f',road:'#131c25',pavement:'#4b4b50',
+ path:'#7b6a59',patio:'#66594f',pool:'#3aa0b3',pond:'#276b7e',building:'#24382c'};
+const fail=error=>{status.textContent='Could not draw the city: '+error.message;};
+try{
+ const [{T,ctx},{drawBuilding},{generateDistrictLayout},{generateCity}]=await Promise.all([
+  import('/js/config.js'),import('/js/draw-environment.js'),
+  import('/js/district-generation.js'),import('/js/city-generator.js')
+ ]);
+ const dot=(color,x,y,r)=>{ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();};
+ function draw(){
+  const city=generateCity({seed:seed.value});
+  const {cols,rows}=city;
+  ctx.canvas.width=cols*T*2;ctx.canvas.height=rows*T*2;
+  ctx.setTransform(2,0,0,2,0,0);ctx.imageSmoothingEnabled=false;
+  city.tiles.forEach((line,y)=>line.forEach((kind,x)=>{
+   const px=x*T,py=y*T;
+   ctx.fillStyle=COLOR[kind]||COLOR.grass;ctx.fillRect(px,py,T,T);
+   if(kind==='tree'){dot('#16251d',px+9,py+10,7);dot('#466b45',px+8,py+7,7);dot('#65905a',px+6,py+5,3);}
+   if(kind==='bush'){dot('#4d7048',px+6,py+10,4);dot('#5d8051',px+11,py+9,4);}
+  }));
+  ctx.fillStyle='#b18b64';
+  for(const r of city.roads){
+   if(r.axis==='horizontal')for(let x=r.x*T+4;x<(r.x+r.w)*T;x+=24)ctx.fillRect(x,(r.y+1)*T,10,1);
+   else for(let y=r.y*T+4;y<(r.y+r.h)*T;y+=24)ctx.fillRect((r.x+1)*T,y,1,10);
+  }
+  // The game's own safety check and building renderer.
+  const district={id:'city-preview',entry:city.entry,map:{roads:city.roads},buildings:[],
+   world:{cols,rows,movementBounds:{x:1,y:1,width:cols-2,height:rows-2}}};
+  const {buildings}=generateDistrictLayout(district,{seed:city.seed,buildingLots:city.lots});
+  buildings.sort((a,b)=>a.y-b.y).forEach(b=>drawBuilding(b,{district:{rendering:{}}}));
+  status.textContent=buildings.length+' of '+city.lots.length+' buildings passed the layout check.';
+ }
+ const run=()=>{try{draw();}catch(error){fail(error);}};
+ let number=1;
+ document.getElementById('next').onclick=()=>{seed.value='city-'+(++number);run();};
+ seed.onchange=run;
+ run();
+}catch(error){fail(error);}
+</script>
+</body>
+</html>
