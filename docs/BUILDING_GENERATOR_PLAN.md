@@ -1,6 +1,6 @@
 # Modular building generator plan
 
-**Status (2 January 2027):** Steps 1–3 are complete and merged (PRs #88, #89 and #91). Step 4 is in progress on build/building-parts-themes-step4; its review PR will remain unmerged pending Gamemaker approval.
+**Status (2 January 2027):** Steps 1–4 are complete and merged (PRs #88, #89, #91 and #92). This PR contains post-merge visual/rendering corrections to the shared generator; it must remain unmerged pending Gamemaker approval.
 
 ## Problem
 
@@ -105,9 +105,9 @@ All five Step 3 phases were reviewed and merged in PR #91 from `step-3-roofscape
 - **Phase 4 — wall-mounted HVAC and exterior fittings:** the shared wall-low slot searches free measured wall rectangles around windows, doors, downpipes, lamps and other fittings. The condenser is a visible casing/fan/grille unit with mounts and linework. Required house and Motel condensers resolve without a footprint-specific drawing branch.
 - **Phase 5 — regression and visual review:** old 5×4 pixel identity lock replaced with shared-layout, recipe, bounds and rendered-pixel assertions. Generated-house curtain and south-door regressions remain covered. Portrait captures include all 14 configured buildings plus a separate 5×4 house/twin composition in `docs/building-roofscape-step3/README.md`.
 
-**Step 3 validation:** PR #91 merged after visual review. The Step 4 branch starts from merge commit 4b53eff; validation and portrait captures below refer to this separate, unmerged Step 4 change.
+**Step 3 validation:** PR #91 merged after visual review. Step 4 was then completed and merged in PR #92; this plan records the post-merge corrections and additional review evidence below.
 
-### 4. General building-part registry and themes — in progress
+### 4. General building-part registry and themes — complete (PR #92)
 
 Step 4 owns the roof-surface system: material family, colour treatment, shingles/courses, parapet finish, corrugation, seams, wear and other theme-driven surface texture. It should apply the selected theme consistently beneath Step 3 equipment without making equipment choice determine the roof material.
 
@@ -117,16 +117,28 @@ Step 4 owns the roof-surface system: material family, colour treatment, shingles
 - Move the coherent designs completed in Step 3 into the default theme rather than treating the current ad-hoc roof details as the target.
 - Prove theme swapping with one small test theme. The same recipe, fit rules and geometry must work under both themes.
 
-### Step 4 implementation status — in progress
+### Step 4 implementation status — complete and merged (PR #92)
 
-The implementation is underway on build/building-parts-themes-step4, based directly on the Step 3 merge.
+Step 4 was reviewed and merged in PR #92 on 2 January 2027, based on the Step 3 merge. Its implementation established the shared registry and theme system described above.
 
-- BUILDING_PART_REGISTRY now registers roof, wall, windows, door, fittings and steps with both a measured-bounds function and a draw function.
-- BUILDING_THEMES selects the registered parts, palette and roof surface independently of recipe geometry. Residential roofs use shingle courses, civic/commercial roofs use parapet panel seams, and industrial roofs use corrugation.
-- Recipes now select a theme and retain only their equipment, frontage, fitting and layout data. The authored 5×4 house and its twin resolve the same shared theme and renderer.
-- An alternate corrugated test theme proves that visible materials can change while measured layout, roof equipment and fitting geometry remain unchanged.
-- Portrait review captures are being generated in docs/building-themes-step4/README.md. No district/gameplay data or building footprints are intentionally changed.
-- Validation on 2 January 2027: `npm test` passes 138/138; `npm run validate:assets` passes (39 runtime assets, 43 offline precache entries); `git diff --check` is clean.
+- BUILDING_PART_REGISTRY registers roof, wall, windows, door, fittings and steps with measured bounds and draw functions.
+- BUILDING_THEMES selects registered parts, palette and roof surface independently of recipe geometry. Residential roofs use shingle courses, civic/commercial roofs use parapet panel seams, and industrial roofs use corrugation.
+- Recipes select a theme and retain equipment, frontage, fitting and layout data. The authored 5×4 house and its twin use the same shared renderer.
+- An alternate corrugated test theme proves visible material changes without changing measured layout, equipment or fitting geometry.
+- Step 4 validation at merge: npm test passed 138/138; npm run validate:assets passed (39 runtime assets, 43 offline precache entries).
+
+### Post-merge visual corrections and evidence — 2 January 2027
+
+This follow-up corrects issues found during a second visual/code review; it does not add a roadmap step or change gameplay, building footprints, district placement or room data.
+
+- **Canvas palette ownership:** roof-equipment shadows/highlights now read from the streetscape palette; the HVAC grille reads from house details; the default streetscape palette declares the AC shell/face/vent/sill colours. A Canvas fillStyle setter regression test exercises every district building, the twin façade and a test-theme draw.
+- **Porch fit:** the fitting resolver now treats the porch landing, step treads, rail bodies and raised rail posts as obstacles. Required AC units remain in the recipes and are moved/resized to a clear wall position. Tests reject any AC/porch intersection.
+- **District theme selection:** district.rendering.buildingThemes may map a recipe ID to a theme name or theme object. The selected override reaches both the street-house and building-kit renderers, including the copy-only twin. An absent/empty map retains the previous default output.
+- **House roof/wall details:** the masonry chimney is a narrow capped flue with shading. Full-size street-house layouts reserve the outer corners for the existing shared downpipe renderer and fit those pipes outside window assemblies.
+- **Visual-review correction:** earlier Step 3/Step 4 review evidence did not include the enlarged roof and AC crops requested for component inspection. This follow-up adds full-scene images for all 14 configured Floodline buildings (each 412×892 physical pixels), 14 enlarged roof crops, all four AC closeups, four wider AC/porch clearance views and three downpipe detail crops. See docs/building-generator-fixes/README.md.
+- **Cache:** the service-worker cache version is incremented so deployed clients request the corrected renderer.
+
+The screenshot set is an authored visual review of the current district state, not a claim of real-device verification. The PR remains unmerged pending Gamemaker review.
 
 ## Rules
 

@@ -4,7 +4,7 @@
 
 ## Current status (2 January 2027)
 
-- Modular building-generator Steps 1–3 are merged (PRs #88, #89 and #91). Step 4 is in progress on build/building-parts-themes-step4; do not merge its review PR without Gamemaker approval.
+- Modular building-generator Steps 1–4 are merged (PRs #88, #89, #91 and #92). Post-merge visual corrections are isolated in build/building-generator-fixes; do not merge its PR without Gamemaker approval.
 - The 5×4 terrace-house baseline and its copy-only twin are no longer pixel-locked. Shared procedural changes may and should apply to them as well as every other authored or generated building.
 - Old building art cleanup steps 1 (kit), 2 (closed houses), 3 (Kiosk and Market Hall), 4 (Station), 5 (Clinic) and 6 (Archive) are merged. Step 7 (legacy shell removal) is implemented as a separate review PR.
 - D-pad settings: 14px dead zone, 43px radius, 120ms first-step delay, 235ms repeat and 8px direction hysteresis. Hold, drag, release and pointer capture remain supported.
@@ -16,6 +16,9 @@
 - BUILDING_RECIPES in js/building-kit.js explicitly declares roofEquipment for every recipe. An empty array is an intentionally bare roof. Width alone never creates chimneys or vents.
 - BUILDING_PART_REGISTRY in js/building-kit.js owns measured bounds and draw functions for roof, wall, windows, door, fittings and steps. BUILDING_KIT_PARTS remains a draw-only compatibility export.
 - BUILDING_THEMES owns ordered registered parts, palette and roof-surface style; recipes select a theme while retaining roof equipment, frontage, fitting and layout data. resolveBuildingKitTheme() validates theme selection.
+- Optional district theme overrides live at district.rendering.buildingThemes[recipe.id] and accept a registered theme name or theme object; the dispatcher passes the same override to street-house and building-kit renderers. Missing/empty maps preserve the recipe default.
+- resolveBuildingKitFrontage() includes the porch landing, treads, rails and raised rail posts as fitting obstacles. Required wall AC units must remain placed and clear those obstacles.
+- Full-size street-house layouts reserve the two outside wall channels for shared downpipes; the common window layout keeps both pipes outside the window assemblies.
 - Roof finish families are theme-driven: shingles/courses for residential, parapet seams for civic/commercial roofs, corrugation for industrial roofs. Deterministic wear is derived from layout dimensions, never frame-time randomness.
 - The authored 5×4 house and copy-only twin use the same selected theme and shared measured parts.
 - resolveBuildingKitRoofEquipment(recipe, layout) converts normalized component anchors and measured pixel dimensions into roof-zone bounds, rejecting unknown parts, out-of-zone placements, equipment overlaps and platform-canopy collisions.

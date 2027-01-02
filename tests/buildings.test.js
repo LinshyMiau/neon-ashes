@@ -27,6 +27,151 @@ async function openGame(){
  return {context,page,errors};
 }
 
+
+test('building renderers never assign undefined canvas colours across districts, twin facade and test theme',async()=>{
+ const {context,page,errors}=await openGame();
+ const result=await page.evaluate(async()=>{
+  const [{DISTRICTS},{drawBuilding,drawStreetComposition,resolveBuildingKitRecipe},
+   {BUILDING_THEMES}]=await Promise.all([
+   import('/js/district-data.js'),import('/js/draw-environment.js'),import('/js/building-kit.js')
+  ]);
+  const target=CanvasRenderingContext2D.prototype;
+  let owner=target,descriptor;
+  while(owner&&!descriptor){
+   descriptor=Object.getOwnPropertyDescriptor(owner,'fillStyle');
+   if(!descriptor)owner=Object.getPrototypeOf(owner);
+  }
+  if(!descriptor?.set)throw new Error('Canvas fillStyle setter could not be located');
+  const undefinedAssignments=[];
+  Object.defineProperty(target,'fillStyle',{
+   configurable:true,enumerable:descriptor.enumerable,
+   get(){return descriptor.get?.call(this);},
+   set(value){
+    if(value===undefined)undefinedAssignments.push(new Error().stack?.split('\n').slice(2,5));
+    descriptor.set.call(this,value);
+   }
+  });
+  let buildingDraws=0,themeDraws=0,twinDraws=0;
+  try{
+   for(const district of DISTRICTS){
+    for(const building of district.buildings){
+     drawBuilding(building,{district});
+     buildingDraws++;
+    }
+    drawStreetComposition(district);
+    twinDraws++;
+    const house=district.buildings.find(building=>
+     resolveBuildingKitRecipe(building).recipe.id==='terrace-house');
+    if(house){
+     const testTheme={...BUILDING_THEMES.terraceHouse,id:'fill-style-test',
+      roofSurface:BUILDING_THEMES.closedWorkshop.roofSurface};
+     const testDistrict={...district,rendering:{...district.rendering,
+      buildingThemes:{'terrace-house':testTheme}}};
+     drawBuilding(house,{district:testDistrict});
+     themeDraws++;
+     drawStreetComposition(testDistrict);
+     twinDraws++;
+    }
+   }
+  }finally{
+   if(owner===target)Object.defineProperty(target,'fillStyle',descriptor);
+   else delete target.fillStyle;
+  }
+  return {undefinedAssignments,buildingDraws,themeDraws,twinDraws};
+ });
+ assert.deepEqual(errors,[],'district buildings must draw without runtime errors');
+ assert.ok(result.buildingDraws>0);
+ assert.ok(result.themeDraws>0,'the alternate test theme must be rendered');
+ assert.ok(result.twinDraws>0,'the authored twin facade must be rendered in both theme modes');
+ assert.deepEqual(result.undefinedAssignments,[],'no renderer may assign undefined to CanvasRenderingContext2D.fillStyle');
+ await context.close();
+});
+
+test('drawBuilding routes optional district recipe themes through both house renderers without changing defaults',async()=>{
+ const {context,page,errors}=await openGame();
+ const result=await page.evaluate(async()=>{
+  const [{getCurrentDistrict},{drawBuilding,resolveBuildingKitRecipe},
+   {BUILDING_ARCHETYPES},{ctx}]=await Promise.all([
+   import('/js/districts.js'),import('/js/draw-environment.js'),
+   import('/js/environment-archetypes.js'),import('/js/config.js')
+  ]);
+  const district=getCurrentDistrict();
+  const samples=[
+   district.buildings.find(building=>BUILDING_ARCHETYPES[building.archetype].form==='street-house'),
+   district.buildings.find(building=>BUILDING_ARCHETYPES[building.archetype].form==='building-kit')
+  ].filter(Boolean);
+  function signature(building,activeDistrict){
+   ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+   drawBuilding(building,{district:activeDistrict});
+   const pixels=ctx.getImageData(0,0,ctx.canvas.width,ctx.canvas.height).data;
+   let hash=2166136261;
+   for(let index=0;index<pixels.length;index++)hash=Math.imul(hash^pixels[index],16777619);
+   return hash>>>0;
+  }
+  return samples.map(building=>{
+   const {recipe}=resolveBuildingKitRecipe(building);
+   const noMap={...district,rendering:{...district.rendering}};
+   const emptyMap={...district,rendering:{...district.rendering,buildingThemes:{}}};
+   const themed={...district,rendering:{...district.rendering,buildingThemes:{[recipe.id]:'closedWorkshop'}}};
+   const baseline=signature(building,noMap);
+   return {recipe:recipe.id,defaultUnchanged:baseline===signature(building,emptyMap),
+    overrideChangesPixels:baseline!==signature(building,themed)};
+  });
+ });
+ assert.deepEqual(errors,[],'both renderers should accept district theme routing');
+ assert.equal(result.length,2,'the test needs one street-house and one building-kit example');
+ for(const sample of result){
+  assert.equal(sample.defaultUnchanged,true,sample.recipe+' with no theme map must render as before');
+  assert.equal(sample.overrideChangesPixels,true,sample.recipe+' should use its district recipe theme');
+ }
+ await context.close();
+});
+
+test('required wall condensers fit clear of porch steps and upright rail posts',async()=>{
+ const {context,page,errors}=await openGame();
+ const result=await page.evaluate(async()=>{
+  const [{DISTRICTS},{BUILDING_ARCHETYPES},{BUILDING_RECIPES,resolveBuildingKitFittings,
+   resolveBuildingKitFrontage},{createTerraceHouseLayout}]=await Promise.all([
+   import('/js/district-data.js'),import('/js/environment-archetypes.js'),
+   import('/js/building-kit.js'),import('/js/terrace-house-layout.js')
+  ]);
+  const boxesOverlap=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;
+  const output=[];
+  for(const district of DISTRICTS){
+   for(const building of district.buildings){
+    const archetype=BUILDING_ARCHETYPES[building.archetype];
+    const recipe=BUILDING_RECIPES[archetype.kitRecipe],unit=recipe.frontage?.airConditioner;
+    if(!unit)continue;
+    const options={...(recipe.layout||{})};
+    if(archetype.form!=='street-house')options.mode='building-kit';
+    const layout=createTerraceHouseLayout(building.w*16,building.h*16,
+     building.door.threshold.x-building.x,building.houseVariant||'standard',options);
+    const fittings=resolveBuildingKitFittings(layout,recipe,building);
+    const frontage=resolveBuildingKitFrontage(recipe.frontage,layout,recipe);
+    const airConditioner=fittings.items.find(item=>item.name==='airConditioner');
+    const porchObstacles=frontage.obstacles.filter(item=>item.name.startsWith('porch-'));
+    const collisions=airConditioner?porchObstacles.filter(item=>boxesOverlap(airConditioner.bounds,item.box)).map(item=>item.name):[];
+    output.push({id:building.id,required:unit.required!==false&&layout.width>=(unit.requiredAtWidth??0),
+     hasAirConditioner:Boolean(airConditioner),collisions,issues:[...fittings.issues,...frontage.issues],
+     obstacleNames:porchObstacles.map(item=>item.name)});
+   }
+  }
+  const house=output.find(item=>item.id===2);
+  return {output,house};
+ });
+ assert.deepEqual(errors,[],'fitting resolution should complete without runtime errors');
+ assert.ok(result.output.length>0);
+ for(const building of result.output){
+  assert.deepEqual(building.collisions,[],building.id+' AC must clear every step and rail obstacle');
+  assert.deepEqual(building.issues,[],building.id+' required fittings must remain placeable');
+  if(building.required)assert.equal(building.hasAirConditioner,true,building.id+' must retain its required AC');
+ }
+ assert.ok(result.house.obstacleNames.includes('porch-landing'));
+ assert.ok(result.house.obstacleNames.includes('porch-rail-post-left'));
+ assert.ok(result.house.obstacleNames.includes('porch-rail-post-right'));
+ await context.close();
+});
+
 test('theme-independent roof equipment and measured components fit every recipe and current building',async()=>{
  const {context,page,errors}=await openGame();
  const result=await page.evaluate(async()=>{
@@ -224,7 +369,7 @@ test('modular terrace houses keep fixed windows, tile-aligned doors and containe
  for(const item of result.measurements){
   assert.equal(item.doorPanel,result.expected.doorPanel,`${item.size} door remains centred on its configured entrance tile`);
   assert.equal(item.step,result.expected.step,`${item.size} steps align with the door`);
-  assert.equal(item.windowWidth,item.size.startsWith('3x')?21:25,`${item.size} window width matches its footprint`);
+  assert.equal(item.windowWidth,item.size.startsWith('3x')?21:20,`${item.size} window width matches its footprint`);
   if(item.size.startsWith('3x')){
    assert.equal(item.doorLeafWidth,10,'3-wide door is visibly wider');
    const tileStart=item.doorColumn*16;

@@ -49,17 +49,19 @@ export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='s
   throw new RangeError('Window positions are derived from the roof zone; recipes cannot set windowY.');
  }
 
+ const cornerDownpipes=!compact&&!kitMode;
  const windowAssemblyWidth=kitMode
   ?(Number.isSafeInteger(options.windowAssemblyWidth)?Math.max(9,options.windowAssemblyWidth):(columns===3?10:18))
-  :(columns===3?21:WINDOW_ASSEMBLY_WIDTH);
+  :(columns===3?21:(cornerDownpipes?20:WINDOW_ASSEMBLY_WIDTH));
  const windowGap=kitMode&&Number.isSafeInteger(options.windowGap)?Math.max(0,options.windowGap):WINDOW_GAP;
  const maxWindowsPerSegment=Number.isSafeInteger(options.maxWindowsPerSegment)
   ?Math.max(0,options.maxWindowsPerSegment):2;
  const windows=[];
  const windowHeight=22,windowTopInset=4,windowBottomExtent=18;
+ const cornerClearance=cornerDownpipes?7:2;
  const segments=[
-  {start:2,end:Math.floor(frame.start-2)},
-  {start:Math.ceil(frame.end+2),end:widthPx-2}
+  {start:cornerClearance,end:Math.floor(frame.start-2)},
+  {start:Math.ceil(frame.end+2),end:widthPx-cornerClearance}
  ];
  for(const segment of segments){
   const available=segment.end-segment.start;
@@ -88,7 +90,7 @@ export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='s
  }
 
  const downpipes=[];
- if(!compact&&!kitMode){
+ if(cornerDownpipes){
   for(const center of [3,widthPx-5]){
    const pipe={start:center-1,end:center+3};
    if(pipe.start<0||pipe.end>widthPx)continue;
