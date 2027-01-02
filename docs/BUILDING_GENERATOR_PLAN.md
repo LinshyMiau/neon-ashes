@@ -1,6 +1,6 @@
 # Modular building generator plan
 
-**Status (2 January 2027):** Steps 1 and 2 are complete and merged (PRs #88 and #89). Step 3 implementation is in review preparation on step-3-roofscape-equipment; it is not merged or approved. Step 4 has not started.
+**Status (2 January 2027):** Steps 1–3 are complete and merged (PRs #88, #89 and #91). Step 4 is in progress on build/building-parts-themes-step4; its review PR will remain unmerged pending Gamemaker approval.
 
 ## Problem
 
@@ -43,7 +43,7 @@ docs/reference.png remains the repository's visual comparison. The Gamemaker als
 
 ## Steps (one PR per top-level step)
 
-### 3. Roofscape and exterior-equipment redesign — next
+### 3. Roofscape and exterior-equipment redesign — complete (PR #91)
 
 This step replaces the current width-driven roof clutter with a coherent procedural equipment system. Complete all five phases below as one scoped Step 3 change; do not move on to Step 4 until the complete step has been reviewed and approved.
 
@@ -95,9 +95,9 @@ The Motel currently declares an optional low-wall AC fitting that the resolver o
 
 **Step 3 invariants:** preserve gameplay IDs, lot positions, footprints, entrance positions/orientations, rooms, encounter data, exits and loot. This is a visual/component-system redesign, not permission to alter gameplay or district generation seeds.
 
-### Step 3 implementation status — complete, awaiting Gamemaker review
+### Step 3 implementation status — complete and merged (PR #91)
 
-All five Step 3 phases are implemented together on `step-3-roofscape-equipment`. This does **not** mark Step 3 approved or merged; Step 4 remains blocked until the Gamemaker reviews the PR and the portrait gallery.
+All five Step 3 phases were reviewed and merged in PR #91 from `step-3-roofscape-equipment`. Its portrait gallery remains at `docs/building-roofscape-step3/README.md`. Step 3 intentionally left roof surfaces neutral so this Step 4 theme system could own material and texture.
 
 - **Phase 1 — attachment matrix:** explicit `roofEquipment` for every recipe. Empty lists keep the kiosk and storage roofs bare; the motel uses HVAC; civic/industrial recipes select only their needed equipment. The roof base remains neutral in Step 3: roof surface texture/material is not attachment data and is deferred to the Step 4 theme.
 - **Phase 2 — reusable equipment:** registered measured renderers for masonry flues, vent stacks, extractors, HVAC condensers, skylights, solar arrays, antennas, ducts, access hatches and electrical service units. Components include bases/mounts, casing or masonry, depth/shadows and visible face details.
@@ -105,9 +105,9 @@ All five Step 3 phases are implemented together on `step-3-roofscape-equipment`.
 - **Phase 4 — wall-mounted HVAC and exterior fittings:** the shared wall-low slot searches free measured wall rectangles around windows, doors, downpipes, lamps and other fittings. The condenser is a visible casing/fan/grille unit with mounts and linework. Required house and Motel condensers resolve without a footprint-specific drawing branch.
 - **Phase 5 — regression and visual review:** old 5×4 pixel identity lock replaced with shared-layout, recipe, bounds and rendered-pixel assertions. Generated-house curtain and south-door regressions remain covered. Portrait captures include all 14 configured buildings plus a separate 5×4 house/twin composition in `docs/building-roofscape-step3/README.md`.
 
-**Validation on 2 January 2027:** `npm test` — 137/137 passed before the subsequent visual-review corrections. The revised validation now also checks roof-equipment/platform-canopy intersections. `npm run validate:assets` validates 39 runtime assets against 43 offline precache entries. All 15 portrait PNGs were reviewed against `docs/reference.png`; they are being refreshed for this correction. The screenshots are presented for art-direction approval; no production merge or Step 4 work has occurred.
+**Step 3 validation:** PR #91 merged after visual review. The Step 4 branch starts from merge commit 4b53eff; validation and portrait captures below refer to this separate, unmerged Step 4 change.
 
-### 4. General building-part registry and themes — formerly Step 3
+### 4. General building-part registry and themes — in progress
 
 Step 4 owns the roof-surface system: material family, colour treatment, shingles/courses, parapet finish, corrugation, seams, wear and other theme-driven surface texture. It should apply the selected theme consistently beneath Step 3 equipment without making equipment choice determine the roof material.
 
@@ -116,6 +116,17 @@ Step 4 owns the roof-surface system: material family, colour treatment, shingles
 - Make a theme data-driven: it selects registered parts and a palette without changing geometry or placement rules.
 - Move the coherent designs completed in Step 3 into the default theme rather than treating the current ad-hoc roof details as the target.
 - Prove theme swapping with one small test theme. The same recipe, fit rules and geometry must work under both themes.
+
+### Step 4 implementation status — in progress
+
+The implementation is underway on build/building-parts-themes-step4, based directly on the Step 3 merge.
+
+- BUILDING_PART_REGISTRY now registers roof, wall, windows, door, fittings and steps with both a measured-bounds function and a draw function.
+- BUILDING_THEMES selects the registered parts, palette and roof surface independently of recipe geometry. Residential roofs use shingle courses, civic/commercial roofs use parapet panel seams, and industrial roofs use corrugation.
+- Recipes now select a theme and retain only their equipment, frontage, fitting and layout data. The authored 5×4 house and its twin resolve the same shared theme and renderer.
+- An alternate corrugated test theme proves that visible materials can change while measured layout, roof equipment and fitting geometry remain unchanged.
+- Portrait review captures are being generated in docs/building-themes-step4/README.md. No district/gameplay data or building footprints are intentionally changed.
+- Validation on 2 January 2027: `npm test` passes 138/138; `npm run validate:assets` passes (39 runtime assets, 43 offline precache entries); `git diff --check` is clean.
 
 ## Rules
 

@@ -4,7 +4,7 @@
 
 ## Current status (2 January 2027)
 
-- The modular building-generator plan Steps 1 (roof-derived zones and fit test, PR #88) and 2 (named fitting slots, PR #89) are merged. Step 3 (five-phase roofscape and exterior-equipment redesign) is implemented on step-3-roofscape-equipment and awaiting review; it is not merged or approved. Step 4 (general parts and themes) has not started.
+- Modular building-generator Steps 1–3 are merged (PRs #88, #89 and #91). Step 4 is in progress on build/building-parts-themes-step4; do not merge its review PR without Gamemaker approval.
 - The 5×4 terrace-house baseline and its copy-only twin are no longer pixel-locked. Shared procedural changes may and should apply to them as well as every other authored or generated building.
 - Old building art cleanup steps 1 (kit), 2 (closed houses), 3 (Kiosk and Market Hall), 4 (Station), 5 (Clinic) and 6 (Archive) are merged. Step 7 (legacy shell removal) is implemented as a separate review PR.
 - D-pad settings: 14px dead zone, 43px radius, 120ms first-step delay, 235ms repeat and 8px direction hysteresis. Hold, drag, release and pointer capture remain supported.
@@ -14,7 +14,10 @@
 
 - js/terrace-house-layout.js owns shared measured roof, wall, window, door, steps and fittings geometry for authored and generated houses. The 5×4 house and its twin use these same paths; there is no pixel-locked footprint branch.
 - BUILDING_RECIPES in js/building-kit.js explicitly declares roofEquipment for every recipe. An empty array is an intentionally bare roof. Width alone never creates chimneys or vents.
-- Roof surface painting is a neutral base from the current palette; Step 3 recipes do not choose its texture. Step 4's theme owns roof materials and patterns.
+- BUILDING_PART_REGISTRY in js/building-kit.js owns measured bounds and draw functions for roof, wall, windows, door, fittings and steps. BUILDING_KIT_PARTS remains a draw-only compatibility export.
+- BUILDING_THEMES owns ordered registered parts, palette and roof-surface style; recipes select a theme while retaining roof equipment, frontage, fitting and layout data. resolveBuildingKitTheme() validates theme selection.
+- Roof finish families are theme-driven: shingles/courses for residential, parapet seams for civic/commercial roofs, corrugation for industrial roofs. Deterministic wear is derived from layout dimensions, never frame-time randomness.
+- The authored 5×4 house and copy-only twin use the same selected theme and shared measured parts.
 - resolveBuildingKitRoofEquipment(recipe, layout) converts normalized component anchors and measured pixel dimensions into roof-zone bounds, rejecting unknown parts, out-of-zone placements, equipment overlaps and platform-canopy collisions.
 - Reusable roof equipment is registered in ROOF_EQUIPMENT_RENDERERS; components draw their own bases, mounts, shadows, casing, glazing, grills or service details. ROOF_EQUIPMENT_MATRIX exposes the per-recipe selection.
 - Wall-mounted condensers use the wallLow frontage slot. The resolver searches free wall rectangles around windows, doors, downpipes, lamps and previously placed parts; a required AC must resolve or rendering fails loudly.

@@ -9,8 +9,8 @@ const S=PALETTE.exterior.streetscape;
 const H=S.houseDetails;
 const DEFAULT_MATERIALS=Object.freeze({streetscape:S,houseDetails:H});
 
-function materialsFor(recipe){
- const palette=recipe?.palette??{};
+function materialsFor(theme){
+ const palette=theme?.palette??DEFAULT_MATERIALS;
  return {
   streetscape:palette.streetscape===S?S:{...S,...palette.streetscape},
   houseDetails:palette.houseDetails===H?H:{...H,...palette.houseDetails}
@@ -54,13 +54,63 @@ function drawWindow(x,y,lit,assemblyWidth=25,materials=DEFAULT_MATERIALS){
  rect(x-2,y+18,assemblyWidth-4,1,S.trim);
 }
 
-function drawRoof(px,py,layout,materials=DEFAULT_MATERIALS){
+function drawRoof(px,py,layout,materials=DEFAULT_MATERIALS,surface={family:'shingle'}){
  const {streetscape:S,houseDetails:H}=materials;
  const {width,compact}=layout;
  const roof=layout.parts.roof.geometry;
- const left=px-4,top=py+roof.top,roofWidth=width+8;
+ const left=px-4,top=py+roof.top,roofWidth=width+8,right=left+roofWidth-2;
  rect(left-2,top-2,roofWidth+4,roof.height+4,H.roofShadow);
  rect(left,top,roofWidth,roof.height,S.roof);
+
+ // Surface appearance belongs to the selected building theme, not the recipe.
+ // All courses, ribs and wear marks stay clipped to the measured roof rectangle.
+ if(surface.family==='shingle'){
+  const courseHeight=surface.courseHeight??6,tabPitch=surface.tabPitch??20;
+  const tabWidth=surface.tabWidth??13;
+  for(let row=0,y=top+2;y+courseHeight<top+roof.height;row++,y+=courseHeight){
+   rect(left+2,y+courseHeight-1,roofWidth-4,1,H.roofSeam);
+   const stagger=row%2?Math.floor(tabPitch/2):0;
+   for(let x=left+2+stagger;x<right;x+=tabPitch){
+    const visibleWidth=Math.min(tabWidth,right-x);
+    if(visibleWidth>1){
+     rect(x,y+1,visibleWidth-1,1,H.roofHighlight);
+     rect(x+visibleWidth-1,y+2,1,Math.max(1,courseHeight-3),S.roofLine);
+    }
+   }
+  }
+ }else if(surface.family==='parapet'){
+  rect(left+3,top+3,roofWidth-6,1,H.roofHighlight);
+  rect(left+3,top+roof.height-4,roofWidth-6,1,H.roofSeam);
+  const seamStep=surface.seamStep??11,panelPitch=surface.panelPitch??18;
+  for(let row=0,y=top+seamStep;y<top+roof.height-4;row++,y+=seamStep){
+   rect(left+2,y,roofWidth-4,1,H.roofSeam);
+   const offset=row%2?Math.floor(panelPitch/2):0;
+   for(let x=left+8+offset;x<right-4;x+=panelPitch){
+    rect(x,y-3,1,4,S.roofDetailShadow);
+   }
+  }
+ }else if(surface.family==='corrugated'){
+  const ribPitch=surface.ribPitch??5;
+  for(let x=left+3;x<right-1;x+=ribPitch){
+   rect(x,top+3,1,Math.max(1,roof.height-7),H.roofSeam);
+   rect(x+1,top+3,1,Math.max(1,roof.height-7),H.roofHighlight);
+  }
+  const seamY=top+Math.floor(roof.height/2);
+  if(seamY<top+roof.height-3)rect(left+2,seamY,roofWidth-4,1,S.roofLine);
+ }else{
+  throw new Error('Unknown roof surface family: '+surface.family);
+ }
+
+ // Low-frequency, deterministic wear keeps large dark surfaces from reading
+ // as a flat fill without introducing random or frame-dependent noise.
+ const wearMarks=surface.wearMarks??4;
+ const usableWidth=Math.max(1,roofWidth-10),usableHeight=Math.max(1,roof.height-10);
+ for(let index=0;index<wearMarks;index++){
+  const x=left+5+((index*17+layout.width*3)%usableWidth);
+  const y=top+5+((index*7+layout.height*5)%usableHeight);
+  rect(x,y,index%2?3:2,1,index%2?H.roofShadow:S.roofDetailHighlight);
+ }
+
  rect(left,top,roofWidth,2,S.roofEdge);
  rect(left,top,2,roof.height,S.roofEdge);
  rect(left+roofWidth-2,top,2,roof.height,S.roofEdge);
@@ -738,22 +788,23 @@ function drawRecipeFrontage(px,py,frontage,materials,layout,building,recipe){
  if(parts.neonSign)drawRecipeNeonSign(parts.neonSign,px,py,S);
 }
 
-function drawWindowsPart(px,py,lit,layout,recipe){
- const materials=materialsFor(recipe),{assemblies,y}=layout.parts.windows;
+function selectedTheme(recipe,theme){return theme??resolveBuildingKitTheme(recipe);}
+function drawWindowsPart(px,py,lit,layout,recipe,building,theme){
+ const materials=materialsFor(selectedTheme(recipe,theme)),{assemblies,y}=layout.parts.windows;
  for(const window of assemblies)drawWindow(px+window.originX,py+y,lit,window.width,materials);
 }
-function drawRoofPart(px,py,lit,layout,recipe){
- const materials=materialsFor(recipe);
- drawRoof(px,py,layout,materials);
+function drawRoofPart(px,py,lit,layout,recipe,building,theme){
+ const active=selectedTheme(recipe,theme),materials=materialsFor(active);
+ drawRoof(px,py,layout,materials,active.roofSurface);
  drawRecipeRoofEquipment(recipe,px,py,layout,materials);
 }
-function drawWallPart(px,py,lit,layout,recipe){
- const materials=materialsFor(recipe);
+function drawWallPart(px,py,lit,layout,recipe,building,theme){
+ const materials=materialsFor(selectedTheme(recipe,theme));
  drawWall(px,py,layout,materials);
  drawRecipeWallDetails(recipe?.wallDetails,px,py,layout,materials);
 }
-function drawDoorPart(px,py,lit,layout,recipe){
- drawDoor(px,py,layout,layout.doorCenterX,materialsFor(recipe),recipe?.sealed===true);
+function drawDoorPart(px,py,lit,layout,recipe,building,theme){
+ drawDoor(px,py,layout,layout.doorCenterX,materialsFor(selectedTheme(recipe,theme)),recipe?.sealed===true);
 }
 function servicePanelGeometry(layout){
  const wall=layout.parts.wall,door=layout.parts.door.frame,panelWidth=10;
@@ -762,8 +813,8 @@ function servicePanelGeometry(layout){
  return {x,y:wall.bottom-6,width:panelWidth,height:6};
 }
 
-function drawFittingsPart(px,py,lit,layout,recipe,building){
- const materials=materialsFor(recipe);
+function drawFittingsPart(px,py,lit,layout,recipe,building,theme){
+ const materials=materialsFor(selectedTheme(recipe,theme));
  if(recipe?.frontage)drawRecipeFrontage(px,py,recipe.frontage,materials,layout,building,recipe);
  if(recipe?.fittings==='frontage')return;
  if(recipe?.fittings==='utility-only'||recipe?.fittings==='service-panel'){
@@ -782,17 +833,97 @@ function drawFittingsPart(px,py,lit,layout,recipe,building){
  }
  drawAdaptiveFittings(px,py,layout,layout.doorCenterX,materials);
 }
-function drawStepsPart(px,py,lit,layout,recipe){drawSteps(px,py,layout,layout.doorCenterX,materialsFor(recipe));}
-// Independent pixel-space parts; recipes choose their order and palette.
-export const BUILDING_KIT_PARTS=Object.freeze({
- roof:drawRoofPart,
- wall:drawWallPart,
- windows:drawWindowsPart,
- door:drawDoorPart,
- fittings:drawFittingsPart,
- steps:drawStepsPart
+function drawStepsPart(px,py,lit,layout,recipe,building,theme){
+ drawSteps(px,py,layout,layout.doorCenterX,materialsFor(selectedTheme(recipe,theme)));
+}
+
+function measuredBox(x,y,width,height){
+ return {x,y,width,height};
+}
+function measureRoofPart(layout){
+ const roof=layout.parts.roof.geometry;
+ return [measuredBox(-4,roof.top,layout.width+8,roof.height)];
+}
+function measureWallPart(layout){
+ const wall=layout.parts.wall;
+ return [measuredBox(wall.x,wall.top,wall.width,wall.brickTop+wall.brickHeight-wall.top)];
+}
+function measureWindowsPart(layout){
+ const windows=layout.parts.windows;
+ return windows.assemblies.map(window=>measuredBox(window.originX-4,windows.y-4,window.width,22));
+}
+function measureDoorPart(layout){
+ const door=layout.parts.door;
+ return [measuredBox(door.frame.start,door.frameY,door.frameWidth,door.frameHeight)];
+}
+function measureFittingsPart(layout,recipe={},building={}){
+ return resolveBuildingKitFittings(layout,recipe,building).items.map(item=>{
+  const box=item.bounds;
+  return measuredBox(box.left,box.top,box.right-box.left,box.bottom-box.top);
+ });
+}
+function measureStepsPart(layout){
+ const stair=layout.parts.steps;
+ const bottom=Math.max(stair.landingY+5,stair.stepY+(stair.count-1)*stair.depth+stair.depth,
+  stair.railY+stair.railHeight+5);
+ return [measuredBox(stair.left,stair.landingY,stair.width,bottom-stair.landingY)];
+}
+
+// A registered part owns both its measurable footprint and its renderer.
+// Geometry is supplied by the shared layout; theme data supplies appearance.
+export const BUILDING_PART_REGISTRY=Object.freeze({
+ roof:Object.freeze({id:'roof',measure:measureRoofPart,draw:drawRoofPart}),
+ wall:Object.freeze({id:'wall',measure:measureWallPart,draw:drawWallPart}),
+ windows:Object.freeze({id:'windows',measure:measureWindowsPart,draw:drawWindowsPart}),
+ door:Object.freeze({id:'door',measure:measureDoorPart,draw:drawDoorPart}),
+ fittings:Object.freeze({id:'fittings',measure:measureFittingsPart,draw:drawFittingsPart}),
+ steps:Object.freeze({id:'steps',measure:measureStepsPart,draw:drawStepsPart})
 });
-const STANDARD_PARTS=Object.freeze(['roof','wall','windows','door','fittings','steps']);
+export const BUILDING_KIT_PARTS=Object.freeze(Object.fromEntries(
+ Object.entries(BUILDING_PART_REGISTRY).map(([name,part])=>[name,part.draw])
+));
+const STANDARD_PARTS=Object.freeze(Object.keys(BUILDING_PART_REGISTRY));
+
+const ROOF_SURFACE_STYLES=Object.freeze({
+ shingle:Object.freeze({family:'shingle',courseHeight:6,tabPitch:20,tabWidth:13,wearMarks:5}),
+ parapet:Object.freeze({family:'parapet',seamStep:11,panelPitch:18,wearMarks:5}),
+ corrugated:Object.freeze({family:'corrugated',ribPitch:5,wearMarks:4})
+});
+function createBuildingTheme(id,palette,surface){
+ const selectedPalette=palette?.streetscape?palette:{streetscape:palette};
+ return Object.freeze({
+  id,parts:STANDARD_PARTS,palette:Object.freeze({...selectedPalette}),
+  roofSurface:ROOF_SURFACE_STYLES[surface]
+ });
+}
+const KIT_PALETTES=PALETTE.exterior.buildingKits;
+export const BUILDING_THEMES=Object.freeze({
+ terraceHouse:createBuildingTheme('terrace-house',DEFAULT_MATERIALS,'shingle'),
+ civicOffice:createBuildingTheme('civic-office',{streetscape:KIT_PALETTES.station},'parapet'),
+ residentialBlock:createBuildingTheme('residential-block',{streetscape:KIT_PALETTES.residential},'shingle'),
+ closedResidential:createBuildingTheme('closed-residential',{streetscape:KIT_PALETTES.residential},'shingle'),
+ closedWorkshop:createBuildingTheme('closed-workshop',{streetscape:KIT_PALETTES.workshop},'corrugated'),
+ closedSubstation:createBuildingTheme('closed-substation',{streetscape:KIT_PALETTES.substation},'corrugated'),
+ closedMarket:createBuildingTheme('closed-market',{streetscape:KIT_PALETTES.market},'parapet'),
+ closedStorage:createBuildingTheme('closed-storage',{streetscape:KIT_PALETTES.storage},'corrugated'),
+ shopfront:createBuildingTheme('shopfront',{streetscape:KIT_PALETTES.shopfront},'parapet'),
+ motel:createBuildingTheme('motel',{streetscape:KIT_PALETTES.motel},'parapet'),
+ clinic:createBuildingTheme('clinic',{streetscape:KIT_PALETTES.clinic},'parapet'),
+ archive:createBuildingTheme('archive',{streetscape:KIT_PALETTES.archive},'parapet'),
+ station:createBuildingTheme('station',{streetscape:KIT_PALETTES.station},'parapet')
+});
+
+export function resolveBuildingKitTheme(recipe,override=null){
+ const requested=override??recipe?.theme??'terraceHouse';
+ const theme=typeof requested==='string'?BUILDING_THEMES[requested]:requested;
+ if(!theme||!Array.isArray(theme.parts)||!theme.palette?.streetscape||!theme.roofSurface){
+  throw new TypeError('Building recipe must select a registered theme with parts, palette and roof surface.');
+ }
+ for(const partName of theme.parts){
+  if(!BUILDING_PART_REGISTRY[partName])throw new Error('Unknown building theme part: '+partName);
+ }
+ return theme;
+}
 const roofEquipment=(...parts)=>Object.freeze(parts.map(part=>Object.freeze(part)));
 function equipment(kind,width,height,x,y,name){
  return {kind,width,height,x,y,name,required:true};
@@ -800,33 +931,23 @@ function equipment(kind,width,height,x,y,name){
 
 const EMPTY_ROOF_EQUIPMENT=Object.freeze([]);
 
-function closedRecipe(id,paletteKey,roofParts=EMPTY_ROOF_EQUIPMENT){
+function closedRecipe(id,themeId,roofParts=EMPTY_ROOF_EQUIPMENT){
  return Object.freeze({
-  id,
-  palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits[paletteKey]}),
-  parts:STANDARD_PARTS,
-  fittings:'utility-only',
-  sealed:true,
-  roofEquipment:roofParts
+  id,theme:themeId,fittings:'utility-only',sealed:true,roofEquipment:roofParts
  });
 }
 
 export const BUILDING_RECIPES=Object.freeze({
  terraceHouse:Object.freeze({
-  id:'terrace-house',
-  palette:DEFAULT_MATERIALS,
-  parts:STANDARD_PARTS,
+  id:'terrace-house',theme:'terraceHouse',
   roofEquipment:roofEquipment(equipment('masonry-chimney',10,15,0.18,0.12,'single-masonry-flue')),
   frontage:Object.freeze({
    airConditioner:Object.freeze({slot:'wallLow',width:18,height:12,vents:4,ventSpacing:3,required:true,requiredAtWidth:80})
   })
  }),
  civicOffice:Object.freeze({
-  id:'civic-office',
-  palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits.station}),
-  parts:STANDARD_PARTS,
-  fittings:'utility-only',
-  sealed:true,
+  id:'civic-office',theme:'civicOffice',
+  fittings:'utility-only',sealed:true,
   roofEquipment:roofEquipment(
    equipment('rooftop-exhaust',16,12,0.1,0.16,'office-exhaust'),
    equipment('service-duct',18,7,0.48,1,'office-service-duct'),
@@ -838,33 +959,26 @@ export const BUILDING_RECIPES=Object.freeze({
   ])
  }),
  residentialBlock:Object.freeze({
-  id:'residential-block',
-  palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits.residential}),
-  parts:STANDARD_PARTS,
-  fittings:'utility-only',
-  sealed:true,
+  id:'residential-block',theme:'residentialBlock',
+  fittings:'utility-only',sealed:true,
   roofEquipment:roofEquipment(equipment('vent-stack',8,12,0.72,0.22,'residential-vent-stack'))
  }),
- closedResidential:closedRecipe('closed-residential','residential',
+ closedResidential:closedRecipe('closed-residential','closedResidential',
   roofEquipment(equipment('masonry-chimney',10,15,0.2,0.14,'residential-masonry-flue'))),
- closedWorkshop:Object.freeze({...closedRecipe('closed-workshop','workshop',
+ closedWorkshop:Object.freeze({...closedRecipe('closed-workshop','closedWorkshop',
   roofEquipment(
    equipment('rooftop-exhaust',16,13,0.12,0.16,'workshop-extractor'),
    equipment('service-duct',18,7,0.58,1,'workshop-duct')
   )),fittings:'service-panel'}),
- closedSubstation:Object.freeze({...closedRecipe('closed-substation','substation',
+ closedSubstation:Object.freeze({...closedRecipe('closed-substation','closedSubstation',
   roofEquipment(
    equipment('electrical-service',14,12,0.14,0.18,'substation-service-cabinet'),
    equipment('access-hatch',10,8,0.72,0.72,'substation-access-hatch')
   )),fittings:'service-panel'}),
- closedMarket:closedRecipe('closed-market','market'),
- closedStorage:closedRecipe('closed-storage','storage'),
+ closedMarket:closedRecipe('closed-market','closedMarket'),
+ closedStorage:closedRecipe('closed-storage','closedStorage'),
  shopfront:Object.freeze({
-  id:'kiosk-shopfront',
-  palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits.shopfront}),
-  parts:STANDARD_PARTS,
-  fittings:'frontage',
-  sealed:true,
+  id:'kiosk-shopfront',theme:'shopfront',fittings:'frontage',sealed:true,
   roofEquipment:roofEquipment(),
   frontage:Object.freeze({
    awning:Object.freeze({slot:'doorAwning',width:14,height:4,stripeWidth:4}),
@@ -872,11 +986,7 @@ export const BUILDING_RECIPES=Object.freeze({
   })
  }),
  motel:Object.freeze({
-  id:'market-hall-motel',
-  palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits.motel}),
-  parts:STANDARD_PARTS,
-  fittings:'frontage',
-  sealed:true,
+  id:'market-hall-motel',theme:'motel',fittings:'frontage',sealed:true,
   roofEquipment:roofEquipment(equipment('hvac-condenser',16,12,0.45,0,'motel-rooftop-hvac')),
   layout:Object.freeze({windowAssemblyWidth:11,windowGap:2,maxWindowsPerSegment:1}),
   frontage:Object.freeze({
@@ -886,10 +996,7 @@ export const BUILDING_RECIPES=Object.freeze({
   })
  }),
  clinic:Object.freeze({
-  id:'medical-clinic',
-  palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits.clinic}),
-  parts:STANDARD_PARTS,
-  fittings:'frontage',
+  id:'medical-clinic',theme:'clinic',fittings:'frontage',
   roofEquipment:roofEquipment(
    equipment('skylight',18,13,0,0,'clinic-skylight'),
    equipment('rooftop-exhaust',14,12,1,0,'clinic-ventilation-unit')
@@ -903,10 +1010,7 @@ export const BUILDING_RECIPES=Object.freeze({
   })
  }),
  archive:Object.freeze({
-  id:'records-annex',
-  palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits.archive}),
-  parts:STANDARD_PARTS,
-  fittings:'frontage',
+  id:'records-annex',theme:'archive',fittings:'frontage',
   roofEquipment:roofEquipment(
    equipment('solar-array',27,14,0,0,'archive-solar-array'),
    equipment('service-duct',16,7,1,1,'archive-service-duct')
@@ -922,10 +1026,7 @@ export const BUILDING_RECIPES=Object.freeze({
   })
  }),
  station:Object.freeze({
-  id:'rail-station',
-  palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits.station}),
-  parts:STANDARD_PARTS,
-  fittings:'frontage',
+  id:'rail-station',theme:'station',fittings:'frontage',
   roofEquipment:roofEquipment(
    equipment('rooftop-exhaust',14,12,0,0,'station-ventilation-unit'),
    equipment('antenna',8,12,1,0,'station-antenna')
@@ -947,21 +1048,22 @@ export const ROOF_EQUIPMENT_MATRIX=Object.freeze(Object.fromEntries(
  })])
 ));
 
-export function drawBuildingKit(px,py,building,recipe){
+export function drawBuildingKit(px,py,building,recipe,themeOverride=null){
  if(!Number.isFinite(px)||!Number.isFinite(py)){
   throw new RangeError('Building-kit position must use finite logical-pixel coordinates.');
  }
- if(!recipe||!Array.isArray(recipe.parts))throw new TypeError('Building-kit recipe must define ordered parts.');
+ if(!recipe||!Array.isArray(recipe.roofEquipment))throw new TypeError('Building-kit recipe must declare roofEquipment.');
+ const theme=resolveBuildingKitTheme(recipe,themeOverride);
  const doorColumn=building.door.threshold.x-building.x;
  const variant=seededVariant(building,recipe);
  const layout=createTerraceHouseLayout(building.w*T,building.h*T,doorColumn,variant,{...(recipe.layout||{}),mode:'building-kit'});
  const lit=building.access!=='sealed';
  ctx.save();
  try{
-  for(const partName of recipe.parts){
-   const drawPart=BUILDING_KIT_PARTS[partName];
-   if(typeof drawPart!=='function')throw new Error('Unknown building-kit part: '+partName);
-   drawPart(px,py,lit,layout,recipe,building);
+  for(const partName of theme.parts){
+   const part=BUILDING_PART_REGISTRY[partName];
+   if(!part||typeof part.draw!=='function')throw new Error('Unknown building-kit part: '+partName);
+   part.draw(px,py,lit,layout,recipe,building,theme);
   }
  }finally{
   ctx.restore();

@@ -30,7 +30,8 @@ async function openGame(){
 test('theme-independent roof equipment and measured components fit every recipe and current building',async()=>{
  const {context,page,errors}=await openGame();
  const result=await page.evaluate(async()=>{
-  const [{getCurrentDistrict},{BUILDING_ARCHETYPES},{BUILDING_RECIPES,ROOF_EQUIPMENT_MATRIX,
+  const [{getCurrentDistrict},{BUILDING_ARCHETYPES},{BUILDING_RECIPES,BUILDING_PART_REGISTRY,
+   BUILDING_THEMES,ROOF_EQUIPMENT_MATRIX,resolveBuildingKitTheme,
    resolveBuildingKitRoofEquipment,resolveBuildingKitFittings},{createTerraceHouseLayout}]=await Promise.all([
    import('/js/districts.js'),import('/js/environment-archetypes.js'),import('/js/building-kit.js'),
    import('/js/terrace-house-layout.js')
@@ -99,6 +100,66 @@ test('theme-independent roof equipment and measured components fit every recipe 
  assert.deepEqual(result.issues,[]);
  const house=result.actual.find(item=>item.recipe==='terrace-house');
  assert.ok(house?.fittings.includes('airConditioner'),'authored house recipe must resolve a wall condenser');
+ await context.close();
+});
+
+test('registered building parts measure their footprints and theme swaps preserve layout and fit',async()=>{
+ const {context,page,errors}=await openGame();
+ const result=await page.evaluate(async()=>{
+  const [{BUILDING_PART_REGISTRY,BUILDING_THEMES,BUILDING_RECIPES,resolveBuildingKitTheme,
+   resolveBuildingKitRoofEquipment,resolveBuildingKitFittings,drawBuildingKit},
+   {getCurrentDistrict},{ctx},{PALETTE}]=await Promise.all([
+   import('/js/building-kit.js'),import('/js/districts.js'),import('/js/config.js'),import('/js/render-theme.js')
+  ]);
+  const building=getCurrentDistrict().buildings.find(item=>item.archetype==='floodline-street-house');
+  const recipe=BUILDING_RECIPES.terraceHouse,theme=resolveBuildingKitTheme(recipe);
+  const layoutOptions={...(recipe.layout||{}),mode:'building-kit'};
+  const {createTerraceHouseLayout}=await import('/js/terrace-house-layout.js');
+  const layout=createTerraceHouseLayout(building.w*16,building.h*16,
+   building.door.threshold.x-building.x,'standard',layoutOptions);
+  const measured=Object.entries(BUILDING_PART_REGISTRY).map(([name,part])=>{
+   const boxes=part.measure(layout,recipe,building);
+   return {name,boxes};
+  });
+  const alternate={
+   ...theme,id:'step4-test-corrugated',
+   palette:{...theme.palette,streetscape:{...PALETTE.exterior.buildingKits.workshop}},
+   roofSurface:{family:'corrugated',ribPitch:3,wearMarks:8}
+  };
+  const roof=resolveBuildingKitRoofEquipment(recipe,layout);
+  const fittings=resolveBuildingKitFittings(layout,recipe,building);
+  const width=ctx.canvas.width,height=ctx.canvas.height;
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,width,height);
+  const firstLayout=drawBuildingKit(40,40,building,recipe,theme);
+  const first=ctx.getImageData(20,20,140,120).data;
+  ctx.clearRect(0,0,width,height);
+  const secondLayout=drawBuildingKit(40,40,building,recipe,alternate);
+  const second=ctx.getImageData(20,20,140,120).data;
+  ctx.restore();
+  let pixelDifferences=0;
+  for(let i=0;i<first.length;i++)if(first[i]!==second[i])pixelDifferences++;
+  return {
+   themeCount:Object.keys(BUILDING_THEMES).length,
+   themeFamilies:[...new Set(Object.values(BUILDING_THEMES).map(item=>item.roofSurface.family))].sort(),
+   registry:Object.keys(BUILDING_PART_REGISTRY).sort(),
+   measured,firstLayout,secondLayout,
+   roofEquipment:roof.items.map(item=>item.kind),roofIssues:roof.issues,
+   fittingItems:fittings.items.map(item=>({name:item.name,bounds:item.bounds})),
+   fittingIssues:fittings.issues,pixelDifferences
+  };
+ });
+ assert.deepEqual(errors,[],'theme rendering should not raise browser errors');
+ assert.equal(result.themeCount,Object.keys(result.registry).length+7);
+ assert.deepEqual(result.registry,['door','fittings','roof','steps','wall','windows']);
+ assert.deepEqual(result.themeFamilies,['corrugated','parapet','shingle']);
+ assert.ok(result.measured.every(part=>Array.isArray(part.boxes)&&
+  part.boxes.every(box=>[box.x,box.y,box.width,box.height].every(Number.isFinite)&&
+   box.width>0&&box.height>0)), 'every registered part must expose positive measured pixel bounds');
+ assert.deepEqual(result.roofIssues,[]);
+ assert.deepEqual(result.fittingIssues,[]);
+ assert.deepEqual(result.roofEquipment,['masonry-chimney']);
+ assert.deepEqual(result.firstLayout,result.secondLayout,'theme changes must not change layout geometry');
+ assert.ok(result.pixelDifferences>0,'alternate roof material and palette must visibly change rendered pixels');
  await context.close();
 });
 
