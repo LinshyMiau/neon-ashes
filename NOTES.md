@@ -59,6 +59,7 @@
 | `styles.css` | Layout, responsive sizing, touch controls, dialogs |
 | `js/config.js` | Logical canvas/viewport dimensions, fixed world bounds and DOM lookup helper `$` |
 | `js/render-theme.js` | Shared neon-noir palette, app-shell colour tokens, material ramps and pure colour helpers |
+| `js/district-styles.js` | Five optional building colour palettes and the rejecting `resolveBuildingPalette()` lookup |
 | `js/render-theme-dom.js` | Explicit adapter that applies core palette tokens to CSS custom properties during startup |
 | `js/render-math.js` | Pure clamping/interpolation and seeded procedural noise helpers |
 | `js/render-camera.js` | Pixel-aware world bounds, screen-anchor framing and directional actor-follow camera conversion |
@@ -111,7 +112,7 @@
 | `tests/render-foundation.test.js` | Camera bounds, coordinate transforms and deterministic procedural-math tests |
 | `tests/buildings.test.js` | Playwright fit checks for every district building, kit recipe, configured footprint and named sign/fitting slot; modular terrace-house and visual regressions |
 | `tests/browser.test.js` | Playwright browser tests for startup, tabs, interaction, combat, save/reload, offline startup, and street-scene roof/rain/prop/street-furniture pixel contracts |
-| `tests/gallery.test.js` | Playwright coverage for the full building recipe/footprint/door matrix, filters, aspect-safe zoom navigation and high-resolution PNG export |
+| `tests/gallery.test.js` | Playwright coverage for all 286 recipe/footprint/door pixels, reversible palettes, filters, zoom navigation and PNG export |
 | `tests/helpers/game-harness.js` | VM harness loading real gameplay scripts with browser/render boundaries stubbed |
 | `tests/helpers/static-server.js` | Minimal HTTP server used only by browser tests |
 | `scripts/validate-assets.js` | Follows module imports/re-exports/literal dynamic imports and checks the service-worker precache |
@@ -128,6 +129,8 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 
 ### Rendering system
 - Building-kit layout derives the roof's lower trim edge first, then places wall, window and door geometry inside the wall band. Three-tile-deep buildings use a shallower roof and keep the standard 22px window. Recipes cannot override windowY.
+- js/district-styles.js owns five optional building colour palettes. A district may opt into rendering.visualStyle.paletteId; this changes material colours only, while rendering.buildingThemes[recipe.id] remains the higher-priority recipe override. Missing paletteId preserves the current recipe pixels.
+- tests/fixtures/building-gallery-main-pixels.json records raw RGBA hashes for all 286 gallery recipe/footprint/door combinations from the main-branch baseline; gallery tests lock Current to those pixels and verify every palette can be switched back.
 - Step 3 roof-equipment debt is resolved in PR #91: every recipe declares its equipment, placements are measured against the roof zone, and the default width-driven chimney/vent stubs are gone. Step 4 themes own the underlying shingle, parapet or corrugated surface independently of those attachments.
 
 - Clinic/archive wall lamps use the shared outlined wall-sconce renderer; keep the small warm lens inside a visible housing rather than drawing a flat yellow glow block. Ground relay markers are separate objective cues.
