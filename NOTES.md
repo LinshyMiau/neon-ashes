@@ -29,7 +29,7 @@
 ## Current presentation and repository identity
 
 - Public play URL: `https://neon-ashes-game.vercel.app`. The Vercel project is `neon-ashes`; the older `prompt-game-test.vercel.app` alias remains attached.
-- The README gameplay capture is `docs/readme-screenshot.jpg`, captured at 412×892 with 2× device scale.
+- The README gameplay capture is `docs/readme-screenshot.jpg`, captured 2 January 2027 at tile (7,33): 412×892 portrait viewport, 2× device scale (824×1784 image).
 
 ## Visual constraints
 
