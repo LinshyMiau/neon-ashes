@@ -111,12 +111,12 @@
 | `tests/render-foundation.test.js` | Camera bounds, coordinate transforms and deterministic procedural-math tests |
 | `tests/buildings.test.js` | Playwright fit checks for every district building, kit recipe, configured footprint and named sign/fitting slot; modular terrace-house and visual regressions |
 | `tests/browser.test.js` | Playwright browser tests for startup, tabs, interaction, combat, save/reload, offline startup, and street-scene roof/rain/prop/street-furniture pixel contracts |
-| `tests/gallery.test.js` | Playwright coverage for the full building recipe/footprint/door matrix, filters, zoom and high-resolution PNG export |
+| `tests/gallery.test.js` | Playwright coverage for the full building recipe/footprint/door matrix, filters, aspect-safe zoom navigation and high-resolution PNG export |
 | `tests/helpers/game-harness.js` | VM harness loading real gameplay scripts with browser/render boundaries stubbed |
 | `tests/helpers/static-server.js` | Minimal HTTP server used only by browser tests |
 | `scripts/validate-assets.js` | Follows module imports/re-exports/literal dynamic imports and checks the service-worker precache |
 | `tools/screenshot.mjs` | Development-only Playwright screenshot capture; positions Kira and writes a 412×892 image at 2× scale |
-| `tools/gallery.html`, `tools/gallery.css`, `tools/gallery.js` | Dev-only recipe/footprint/door gallery; draws through the shared building renderer and fit resolvers; excluded from the game service-worker precache |
+| `tools/gallery.html`, `tools/gallery.css`, `tools/gallery.js` | Dev-only recipe/footprint/door gallery with aspect-safe zoom and left/right image navigation; draws through the shared building renderer and fit resolvers; excluded from the game service-worker precache |
 | `package.json` | Pinned development-only Playwright and ES-module lexer dependencies/scripts |
 | `.github/workflows/validate.yml` | JS syntax, gameplay/browser regression, import-graph and offline-cache validation |
 
