@@ -175,7 +175,7 @@ function drawStreetFacade(facade,district){
  drawBuilding({
   ...source,x:facade.x,y:facade.y,
   door:{...door,threshold:shift(door.threshold),outsideSpawn:shift(door.outsideSpawn)}
- },{lit:false});
+ },{lit:false,district});
 }
 
 function drawStreetCrossing(crossing){
@@ -337,16 +337,18 @@ export function resolveBuildingKitRecipe(building){
 export function drawBuilding(building,options={}){
  const {archetype,recipe}=resolveBuildingKitRecipe(building);
  validateBuildingArchitecture(building);
+ const district=options.district??getCurrentDistrict();
+ const themeOverride=district?.rendering?.buildingThemes?.[recipe.id]??null;
  const {x,y,w,h}=building,px=x*T,py=y*T;
  if(archetype.form==='street-house'){
   drawTerraceHouse(px,py,options.lit??building.access!=='sealed',w*T,h*T,
-   building.door.threshold.x-building.x,building.houseVariant);
+   building.door.threshold.x-building.x,building.houseVariant,themeOverride);
   return;
  }
  if(archetype.form!=='building-kit'){
   throw new RangeError('Unsupported building form "'+String(archetype.form)+'".');
  }
- drawBuildingKit(px,py,building,recipe);
+ drawBuildingKit(px,py,building,recipe,themeOverride);
 }
 
 function drawProp(prop){

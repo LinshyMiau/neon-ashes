@@ -32,6 +32,19 @@ test('terrace-house layouts keep windows, entrances, walls and steps inside widt
  }
 });
 
+test('full-size street houses reserve both exterior corners for shared downpipes',()=>{
+ const layout=createTerraceHouseLayout(80,64,2);
+ assert.deepEqual(layout.parts.fittings.downpipes,[3,75]);
+ assert.equal(layout.parts.windows.assemblies.length,2);
+ for(const center of layout.parts.fittings.downpipes){
+  const pipe={left:center-1,right:center+3};
+  for(const window of layout.parts.windows.assemblies){
+   assert.ok(pipe.right<=window.left||pipe.left>=window.left+window.width,
+    'corner downpipes must not overlap window assemblies');
+  }
+ }
+});
+
 test('the 5×4 authored house uses shared geometry rather than a protected footprint exception',()=>{
  const house=createTerraceHouseLayout(80,64,2);
  const adjacent=createTerraceHouseLayout(96,64,2);
