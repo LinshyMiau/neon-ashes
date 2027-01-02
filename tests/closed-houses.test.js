@@ -168,7 +168,7 @@ test('the game field canvas paints in a real Chromium browser',async()=>{
 });
 
 
-test('closed shells use their declared roof language and recipe-specific equipment',async()=>{
+test('closed shells use only their recipe-declared roof equipment',async()=>{
  const {context,page,errors,consoleErrors}=await openGame();
  const result=await page.evaluate(async()=>{
   const [{getDistrictById,DISTRICT_GENERATION_PLANS},
@@ -223,7 +223,6 @@ test('closed shells use their declared roof language and recipe-specific equipme
     };
     rendered.push({
      variant:layout.houseVariant,
-     roofLanguage:recipe.roofLanguage,
      roofEquipment:roof.items.map(item=>item.kind),
      roofIssues:roof.issues,
      wall:(()=>{
@@ -257,7 +256,7 @@ test('closed shells use their declared roof language and recipe-specific equipme
      showLabel:building.showLabel,hasExteriorLabel:Object.hasOwn(building,'exteriorLabel'),
      hasMapLabel:Object.hasOwn(building,'mapLabel')},
     archetype:{id:archetype.id,form:archetype.form,entranceSide:archetype.entranceSide,hasLegacySignField:Object.hasOwn(archetype,'sign'),kitRecipe:archetype.kitRecipe},
-    recipe:{parts:recipe.parts,sealed:recipe.sealed,roofLanguage:recipe.roofLanguage,
+    recipe:{parts:recipe.parts,sealed:recipe.sealed,hasRoofLanguage:Object.hasOwn(recipe,'roofLanguage'),
      hasDistinctPalette:recipe.palette.streetscape!==PALETTE.exterior.streetscape},
     expectedParts:Object.keys(BUILDING_KIT_PARTS).sort(),
     layoutDoor:geometry.doorColumn,
@@ -291,8 +290,8 @@ test('closed shells use their declared roof language and recipe-specific equipme
   assert.equal(item.rendered[0].variant,item.rendered[1].variant,'roof variation is deterministic per stable building ID');
   assert.deepEqual(item.rendered[0].roofEquipment,item.equipment,item.lot+' uses only its declared equipment');
   assert.deepEqual(item.rendered[0].roofIssues,[]);
-  assert.equal(item.rendered[0].roofLanguage,item.recipe.roofLanguage,
-   item.lot+' uses its explicitly selected roof language');
+  assert.equal(item.recipe.hasRoofLanguage,false,
+   item.lot+' leaves roof surface treatment to the Step 4 theme');
   assert.equal(item.rendered[0].wall,item.rendered[0].expectedWall,item.lot+' uses its recipe wall palette');
   assert.equal(item.rendered[0].darkWindow,item.rendered[0].expectedCurtain,item.lot+' curtains stay opaque and dark');
   assert.equal(item.rendered[0].doorColumn,item.building.threshold.x-item.building.x);

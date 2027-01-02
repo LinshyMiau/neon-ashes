@@ -27,20 +27,23 @@ async function openGame(){
  return {context,page,errors};
 }
 
-test('roof equipment languages and measured components fit every recipe and current building',async()=>{
+test('theme-independent roof equipment and measured components fit every recipe and current building',async()=>{
  const {context,page,errors}=await openGame();
  const result=await page.evaluate(async()=>{
-  const [{getCurrentDistrict},{BUILDING_ARCHETYPES},{BUILDING_RECIPES,ROOF_LANGUAGES,ROOF_EQUIPMENT_MATRIX,
+  const [{getCurrentDistrict},{BUILDING_ARCHETYPES},{BUILDING_RECIPES,ROOF_EQUIPMENT_MATRIX,
    resolveBuildingKitRoofEquipment,resolveBuildingKitFittings},{createTerraceHouseLayout}]=await Promise.all([
    import('/js/districts.js'),import('/js/environment-archetypes.js'),import('/js/building-kit.js'),
    import('/js/terrace-house-layout.js')
   ]);
+  const {PALETTE}=await import('/js/render-theme.js');
+  const equipmentPalette=['roofDetailShadow','roofDetailMetal','roofDetailHighlight']
+   .every(token=>typeof PALETTE.exterior.streetscape[token]==='string');
   const district=getCurrentDistrict(),issues=[],footprints=[...new Map(district.buildings.map(building=>[
    building.w+'x'+building.h,{w:building.w,h:building.h}
   ])).values()];
   for(const [name,recipe] of Object.entries(BUILDING_RECIPES)){
-   if(!Array.isArray(recipe.roofEquipment)||!Object.hasOwn(ROOF_LANGUAGES,recipe.roofLanguage)){
-    issues.push({recipe:name,issue:'missing explicit roof language or equipment list'});
+   if(!Array.isArray(recipe.roofEquipment)||Object.hasOwn(recipe,'roofLanguage')){
+    issues.push({recipe:name,issue:'recipe must declare equipment only; roof surface belongs to the theme'});
     continue;
    }
    for(const footprint of footprints){
@@ -78,7 +81,9 @@ test('roof equipment languages and measured components fit every recipe and curr
   }
   return {
    recipeCount:Object.keys(BUILDING_RECIPES).length,
-   roofLanguages:[...new Set(Object.values(BUILDING_RECIPES).map(recipe=>recipe.roofLanguage))],
+   matrixHasOnlyEquipment:Object.values(ROOF_EQUIPMENT_MATRIX).every(entry=>
+    Array.isArray(entry.equipment)&&!Object.hasOwn(entry,'language')),
+   equipmentPalette,
    emptyRoofs:Object.entries(BUILDING_RECIPES).filter(([,recipe])=>recipe.roofEquipment.length===0).map(([name])=>name),
    recipeMatrix:ROOF_EQUIPMENT_MATRIX,
    footprintCount:footprints.length,actual,issues
@@ -86,7 +91,8 @@ test('roof equipment languages and measured components fit every recipe and curr
  });
  assert.deepEqual(errors,[],'page should not raise module/runtime errors');
  assert.equal(result.recipeCount,13);
- assert.deepEqual(result.roofLanguages.sort(),['commercialCivic','industrialUtility','residential']);
+ assert.equal(result.matrixHasOnlyEquipment,true,'the recipe matrix must select attachments, never roof texture');
+ assert.equal(result.equipmentPalette,true,'all shared equipment renderers need defined base metal/shadow/highlight colours');
  assert.ok(result.emptyRoofs.includes('shopfront'),'the kiosk roof remains deliberately bare');
  assert.ok(result.emptyRoofs.includes('closedStorage'),'the storage-shell roof remains deliberately bare');
  assert.ok(result.footprintCount>=2);
@@ -238,8 +244,12 @@ test('roof component resolver reports empty, required, optional and colliding pl
    {kind:'access-hatch',width:12,height:8,x:0.2,y:0.2,name:'first',required:true},
    {kind:'vent-stack',width:8,height:8,x:0.2,y:0.2,name:'second',required:true}
   ]);
-  const missing=resolveBuildingKitRoofEquipment({roofLanguage:'residential'},layout);
-  return {empty,required,optional,collision,missing};
+  const canopyCollision=resolveBuildingKitRoofEquipment({
+   roofEquipment:[{kind:'service-duct',width:18,height:7,x:0.2,y:1,name:'duct-under-canopy',required:true}],
+   frontage:{platformCanopy:{height:4,overhang:4}}
+  },layout);
+  const missing=resolveBuildingKitRoofEquipment({},layout);
+  return {empty,required,optional,collision,canopyCollision,missing};
  });
  assert.deepEqual(errors,[]);
  assert.deepEqual(result.empty.items,[]);
@@ -248,6 +258,8 @@ test('roof component resolver reports empty, required, optional and colliding pl
  assert.equal(result.optional.issues.length,0);
  assert.equal(result.optional.omitted.length,1);
  assert.equal(result.collision.issues.length,1);
+ assert.equal(result.canopyCollision.issues.length,1);
+ assert.match(result.canopyCollision.issues[0].issue,/platform canopy/);
  assert.equal(result.missing.issues.length,1);
  assert.match(result.missing.issues[0].issue,/explicitly declare roofEquipment/);
  await context.close();
@@ -264,7 +276,7 @@ test('Archive, Clinic and Station use measured roof systems without changing roo
   const district=getCurrentDistrict(),targets=[
    {id:3,key:'archive',expected:['solar-array','service-duct'],fittings:['plaque']},
    {id:1,key:'clinic',expected:['skylight','rooftop-exhaust'],fittings:['lightbox','awning']},
-   {id:0,key:'station',expected:['rooftop-exhaust','service-duct','antenna'],
+   {id:0,key:'station',expected:['rooftop-exhaust','antenna'],
     fittings:['platformCanopy','stationClock','departureBoard','plaque']}
   ];
   const output=[];

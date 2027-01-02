@@ -13,8 +13,9 @@
 ## Procedural roofscape and exterior equipment
 
 - js/terrace-house-layout.js owns shared measured roof, wall, window, door, steps and fittings geometry for authored and generated houses. The 5×4 house and its twin use these same paths; there is no pixel-locked footprint branch.
-- BUILDING_RECIPES in js/building-kit.js explicitly declares roofLanguage and roofEquipment for every recipe. An empty array is an intentionally bare roof. Width alone never creates chimneys or vents.
-- Roof languages: residential, commercialCivic, industrialUtility. resolveBuildingKitRoofEquipment(recipe, layout) converts normalized component anchors and measured pixel dimensions into roof-zone bounds, rejecting unknown parts, out-of-zone placements and overlaps.
+- BUILDING_RECIPES in js/building-kit.js explicitly declares roofEquipment for every recipe. An empty array is an intentionally bare roof. Width alone never creates chimneys or vents.
+- Roof surface painting is a neutral base from the current palette; Step 3 recipes do not choose its texture. Step 4's theme owns roof materials and patterns.
+- resolveBuildingKitRoofEquipment(recipe, layout) converts normalized component anchors and measured pixel dimensions into roof-zone bounds, rejecting unknown parts, out-of-zone placements, equipment overlaps and platform-canopy collisions.
 - Reusable roof equipment is registered in ROOF_EQUIPMENT_RENDERERS; components draw their own bases, mounts, shadows, casing, glazing, grills or service details. ROOF_EQUIPMENT_MATRIX exposes the per-recipe selection.
 - Wall-mounted condensers use the wallLow frontage slot. The resolver searches free wall rectangles around windows, doors, downpipes, lamps and previously placed parts; a required AC must resolve or rendering fails loudly.
 - When shipped rendering assets change, increment CACHE in sw.js, then run npm test and npm run validate:assets.

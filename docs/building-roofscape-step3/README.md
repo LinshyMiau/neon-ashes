@@ -56,8 +56,7 @@ These are full-resolution captures from the Playwright screenshot utility. Each 
 
 ## Review notes
 
-- Residential roofs use restrained shingle detailing and recipe-declared flues or vents.
-- Commercial/civic roofs use parapet/service-surface detailing with equipment grouped by recipe.
-- Industrial/utility roofs use functional ribbed surfaces and recipe-declared service equipment.
-- Kiosk and storage roofs are intentionally bare.
+- Step 3 selects equipment only. Roof surface texture is a neutral palette-coloured base and is deliberately left for the Step 4 theme.
+- Kiosk, market shell and storage roofs are intentionally bare where their recipes declare empty equipment lists.
+- The Station uses one ventilation unit and one antenna, both fitted clear of the platform canopy; a regression check rejects canopy intersections.
 - The authored 5×4 house and the twin façade are no longer pixel-locked; both use the shared geometry and equipment rules.

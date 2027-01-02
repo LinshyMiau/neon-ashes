@@ -54,49 +54,16 @@ function drawWindow(x,y,lit,assemblyWidth=25,materials=DEFAULT_MATERIALS){
  rect(x-2,y+18,assemblyWidth-4,1,S.trim);
 }
 
-function drawRoof(px,py,layout,materials=DEFAULT_MATERIALS,recipe={}){
+function drawRoof(px,py,layout,materials=DEFAULT_MATERIALS){
  const {streetscape:S,houseDetails:H}=materials;
  const {width,compact}=layout;
  const roof=layout.parts.roof.geometry;
  const left=px-4,top=py+roof.top,roofWidth=width+8;
- const language=recipe.roofLanguage??'residential';
  rect(left-2,top-2,roofWidth+4,roof.height+4,H.roofShadow);
- if(language==='residential'){
-  rect(left,top,roofWidth,roof.height,S.roof);
-  const rows=compact?4:6,courseHeight=compact?5:6;
-  for(let row=0;row<rows;row++){
-   const courseY=py+(compact?-6:-8)+row*courseHeight;
-   const stagger=row%2?9:0;
-   rect(left+1,courseY+courseHeight-1,roofWidth-2,1,H.roofSeam);
-   for(let x=left+3+stagger;x+13<=left+roofWidth-2;x+=20){
-    rect(x,courseY+2,13,1,H.roofHighlight);
-    rect(x+12,courseY+3,1,2,S.roofLine);
-   }
-  }
-  rect(left,top,roofWidth,2,S.roofEdge);
-  rect(left,top,2,roof.height,S.roofEdge);
-  rect(left+roofWidth-2,top,2,roof.height,S.roofEdge);
- }else if(language==='commercialCivic'){
-  rect(left,top,roofWidth,roof.height,S.roofDetailMetal);
-  rect(left+3,top+3,roofWidth-6,roof.height-6,S.roof);
-  rect(left+1,top+1,roofWidth-2,2,S.roofDetailHighlight);
-  rect(left+1,top+1,2,roof.height-2,S.roofDetailHighlight);
-  rect(left+roofWidth-3,top+1,2,roof.height-2,S.roofDetailShadow);
-  rect(left+1,top+roof.height-3,roofWidth-2,2,S.roofDetailShadow);
-  for(let x=left+8;x<left+roofWidth-6;x+=16)rect(x,top+5,1,roof.height-10,S.roofSeam);
- }else if(language==='industrialUtility'){
-  rect(left,top,roofWidth,roof.height,S.roofDetailMetal);
-  rect(left+1,top+1,roofWidth-2,roof.height-2,S.roofDetailShadow);
-  for(let x=left+4;x<left+roofWidth-3;x+=8){
-   rect(x,top+2,1,roof.height-4,S.roofDetailHighlight);
-   rect(x+1,top+2,1,roof.height-4,S.roofDetailShadow);
-  }
-  rect(left,top,roofWidth,2,S.roofEdge);
-  rect(left,top,2,roof.height,S.roofEdge);
-  rect(left+roofWidth-2,top,2,roof.height,S.roofEdge);
- }else{
-  throw new RangeError('Unknown building roof language: '+String(language));
- }
+ rect(left,top,roofWidth,roof.height,S.roof);
+ rect(left,top,roofWidth,2,S.roofEdge);
+ rect(left,top,2,roof.height,S.roofEdge);
+ rect(left+roofWidth-2,top,2,roof.height,S.roofEdge);
  rect(left,py+(compact?16:26),roofWidth,2,S.trim);
  rect(px,py+(compact?18:28),width,3,S.roofLine);
 }
@@ -229,12 +196,6 @@ function recipeFeatureBounds(feature,bounds){
  };
 }
 
-export const ROOF_LANGUAGES=Object.freeze({
- residential:'Residential pitched and shingled roofs with restrained service details.',
- commercialCivic:'Commercial and civic parapet roofs with organised service groupings.',
- industrialUtility:'Industrial and utility roofs with functional extraction, access and electrical hardware.'
-});
-
 const ROOF_EQUIPMENT_RENDERERS=Object.freeze({
  'masonry-chimney':(x,y,w,h,S,H)=>{
   rect(x-1,y+h-3,w+2,4,H.roofDetailShadow);
@@ -273,14 +234,22 @@ const ROOF_EQUIPMENT_RENDERERS=Object.freeze({
   rect(x+1,y+h-2,w-2,1,S.skylightShadow);
  },
  'solar-array':(x,y,w,h,S,H)=>{
-  rect(x+2,y+h-2,w-4,3,H.roofDetailShadow);
+  rect(x-2,y+h-2,w+4,4,H.roofDetailShadow);
   rect(x+3,y+h-4,2,3,S.roofDetailMetal);
   rect(x+w-5,y+h-4,2,3,S.roofDetailMetal);
-  rect(x-1,y-1,w+2,h-2,S.solarPanelShadow);
-  rect(x,y,w,h-3,S.solarPanel);
-  rect(x+1,y+1,w-2,1,S.solarPanelHighlight);
-  for(let sx=x+4;sx<x+w-2;sx+=6)rect(sx,y+1,1,h-5,S.solarPanelCell);
-  rect(x+1,y+h-5,w-2,1,S.solarPanelCell);
+  rect(x-1,y-1,w+2,h-3,S.roofDetailMetal);
+  rect(x,y,w,h-4,S.solarPanelShadow);
+  rect(x+1,y+1,w-2,h-6,S.solarPanel);
+  const panelLeft=x+2,panelTop=y+2,panelWidth=w-4,panelHeight=h-8;
+  rect(panelLeft,panelTop,panelWidth,1,S.solarPanelHighlight);
+  rect(panelLeft,panelTop+panelHeight-1,panelWidth,1,S.solarPanelCell);
+  for(let column=1;column<3;column++){
+   const divider=panelLeft+Math.floor(panelWidth*column/3);
+   rect(divider,panelTop,1,panelHeight,S.solarPanelCell);
+  }
+  rect(panelLeft,panelTop+Math.floor(panelHeight/2),panelWidth,1,S.solarPanelCell);
+  rect(panelLeft+1,panelTop+1,4,1,S.solarPanelHighlight);
+  rect(x+2,y+h-3,w-4,1,H.roofDetailShadow);
  },
  antenna:(x,y,w,h,S,H)=>{
   rect(x-1,y+h-3,w+2,3,H.roofDetailShadow);
@@ -307,13 +276,16 @@ const ROOF_EQUIPMENT_RENDERERS=Object.freeze({
   rect(x+w-4,y+Math.floor(h/2),2,1,S.roofDetailHighlight);
  },
  'electrical-service':(x,y,w,h,S,H)=>{
-  rect(x-1,y+h-2,w+2,3,H.roofDetailShadow);
+  rect(x-2,y+h-2,w+4,4,H.roofDetailShadow);
   rect(x,y+1,w,h-3,S.roofDetailMetal);
   rect(x+1,y+2,w-2,h-5,S.roofDetailShadow);
   rect(x+2,y+3,w-4,1,S.roofDetailHighlight);
-  rect(x+2,y+5,1,h-8,S.roofDetailHighlight);
-  rect(x+w-4,y+5,1,h-8,S.roofDetailShadow);
-  rect(x+Math.floor(w/2)-1,y+Math.floor(h/2),3,2,S.roofDetailMetal);
+  rect(x+2,y+5,w-4,1,S.roofDetailMetal);
+  rect(x+3,y+6,Math.max(2,w-6),2,S.unitDark);
+  rect(x+3,y+7,3,1,S.brass);
+  rect(x+4,y+6,1,3,H.roofDetailHighlight);
+  rect(x+w-4,y+5,1,h-8,S.roofDetailHighlight);
+  rect(x+2,y+h-4,w-4,1,S.roofDetailShadow);
  },
  'hvac-condenser':(x,y,w,h,S,H)=>{
   rect(x-1,y+h-2,w+2,3,H.roofDetailShadow);
@@ -328,6 +300,15 @@ const ROOF_EQUIPMENT_RENDERERS=Object.freeze({
   for(let sx=x+3;sx<x+w-2;sx+=4)rect(sx,y+h-5,1,2,S.acGrille);
  }
 });
+
+function recipePlatformCanopyBounds(recipe,layout){
+ const canopy=recipe?.frontage?.platformCanopy;
+ if(!canopy)return null;
+ const overhang=canopy.overhang??4,left=-overhang;
+ const top=layout.parts.roof.geometry.bottom-canopy.height-7;
+ const width=layout.width+overhang*2;
+ return {left:left-1,top:top-1,right:left+width+1,bottom:top+canopy.height+1};
+}
 
 function roofEquipmentZone(layout){
  const roof=layout.parts.roof.geometry;
@@ -353,6 +334,13 @@ export function resolveBuildingKitRoofEquipment(recipe,layout){
   const x=zone.left+Math.round(part.x*(zone.right-zone.left-part.width));
   const y=zone.top+Math.round(part.y*(zone.bottom-zone.top-part.height));
   const bounds={left:x,top:y,right:x+part.width,bottom:y+part.height};
+  const canopyBounds=recipePlatformCanopyBounds(recipe,layout);
+  if(canopyBounds&&overlapsBox(bounds,canopyBounds)){
+   const reason='component overlaps platform canopy';
+   if(part.required!==false)issues.push({part:name,issue:reason,bounds,canopyBounds});
+   else omitted.push({part:name,reason,bounds,canopyBounds});
+   continue;
+  }
   if(bounds.left<zone.left||bounds.top<zone.top||bounds.right>zone.right||bounds.bottom>zone.bottom){
    const reason='component does not fit inside measured roof equipment zone';
    if(part.required!==false)issues.push({part:name,issue:reason,bounds,zone});
@@ -557,14 +545,8 @@ function fittingInsets(name){
 function recipeRoofObstacles(recipe,layout){
  const resolved=resolveBuildingKitRoofEquipment(recipe,layout);
  const obstacles=resolved.items.map(part=>({name:'roof-'+part.name,box:part.bounds}));
- const canopy=recipe?.frontage?.platformCanopy;
- if(canopy){
-  const overhang=canopy.overhang??4,left=-overhang,top=layout.parts.roof.geometry.bottom-canopy.height-7;
-  const canopyWidth=layout.width+overhang*2;
-  obstacles.push({name:'platform-canopy',box:{
-   left:left-1,top:top-1,right:left+canopyWidth+1,bottom:top+canopy.height+1
-  }});
- }
+ const canopyBounds=recipePlatformCanopyBounds(recipe,layout);
+ if(canopyBounds)obstacles.push({name:'platform-canopy',box:canopyBounds});
  return obstacles;
 }
 
@@ -762,7 +744,7 @@ function drawWindowsPart(px,py,lit,layout,recipe){
 }
 function drawRoofPart(px,py,lit,layout,recipe){
  const materials=materialsFor(recipe);
- drawRoof(px,py,layout,materials,recipe);
+ drawRoof(px,py,layout,materials);
  drawRecipeRoofEquipment(recipe,px,py,layout,materials);
 }
 function drawWallPart(px,py,lit,layout,recipe){
@@ -818,14 +800,13 @@ function equipment(kind,width,height,x,y,name){
 
 const EMPTY_ROOF_EQUIPMENT=Object.freeze([]);
 
-function closedRecipe(id,paletteKey,roofLanguage,roofParts=EMPTY_ROOF_EQUIPMENT){
+function closedRecipe(id,paletteKey,roofParts=EMPTY_ROOF_EQUIPMENT){
  return Object.freeze({
   id,
   palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits[paletteKey]}),
   parts:STANDARD_PARTS,
   fittings:'utility-only',
   sealed:true,
-  roofLanguage,
   roofEquipment:roofParts
  });
 }
@@ -835,7 +816,6 @@ export const BUILDING_RECIPES=Object.freeze({
   id:'terrace-house',
   palette:DEFAULT_MATERIALS,
   parts:STANDARD_PARTS,
-  roofLanguage:'residential',
   roofEquipment:roofEquipment(equipment('masonry-chimney',10,15,0.18,0.12,'single-masonry-flue')),
   frontage:Object.freeze({
    airConditioner:Object.freeze({slot:'wallLow',width:18,height:12,vents:4,ventSpacing:3,required:true,requiredAtWidth:80})
@@ -847,7 +827,6 @@ export const BUILDING_RECIPES=Object.freeze({
   parts:STANDARD_PARTS,
   fittings:'utility-only',
   sealed:true,
-  roofLanguage:'commercialCivic',
   roofEquipment:roofEquipment(
    equipment('rooftop-exhaust',16,12,0.1,0.16,'office-exhaust'),
    equipment('service-duct',18,7,0.48,1,'office-service-duct'),
@@ -864,30 +843,28 @@ export const BUILDING_RECIPES=Object.freeze({
   parts:STANDARD_PARTS,
   fittings:'utility-only',
   sealed:true,
-  roofLanguage:'residential',
   roofEquipment:roofEquipment(equipment('vent-stack',8,12,0.72,0.22,'residential-vent-stack'))
  }),
- closedResidential:closedRecipe('closed-residential','residential','residential',
+ closedResidential:closedRecipe('closed-residential','residential',
   roofEquipment(equipment('masonry-chimney',10,15,0.2,0.14,'residential-masonry-flue'))),
- closedWorkshop:Object.freeze({...closedRecipe('closed-workshop','workshop','industrialUtility',
+ closedWorkshop:Object.freeze({...closedRecipe('closed-workshop','workshop',
   roofEquipment(
    equipment('rooftop-exhaust',16,13,0.12,0.16,'workshop-extractor'),
    equipment('service-duct',18,7,0.58,1,'workshop-duct')
   )),fittings:'service-panel'}),
- closedSubstation:Object.freeze({...closedRecipe('closed-substation','substation','industrialUtility',
+ closedSubstation:Object.freeze({...closedRecipe('closed-substation','substation',
   roofEquipment(
    equipment('electrical-service',14,12,0.14,0.18,'substation-service-cabinet'),
    equipment('access-hatch',10,8,0.72,0.72,'substation-access-hatch')
   )),fittings:'service-panel'}),
- closedMarket:closedRecipe('closed-market','market','commercialCivic'),
- closedStorage:closedRecipe('closed-storage','storage','industrialUtility'),
+ closedMarket:closedRecipe('closed-market','market'),
+ closedStorage:closedRecipe('closed-storage','storage'),
  shopfront:Object.freeze({
   id:'kiosk-shopfront',
   palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits.shopfront}),
   parts:STANDARD_PARTS,
   fittings:'frontage',
   sealed:true,
-  roofLanguage:'commercialCivic',
   roofEquipment:roofEquipment(),
   frontage:Object.freeze({
    awning:Object.freeze({slot:'doorAwning',width:14,height:4,stripeWidth:4}),
@@ -900,7 +877,6 @@ export const BUILDING_RECIPES=Object.freeze({
   parts:STANDARD_PARTS,
   fittings:'frontage',
   sealed:true,
-  roofLanguage:'commercialCivic',
   roofEquipment:roofEquipment(equipment('hvac-condenser',16,12,0.45,0,'motel-rooftop-hvac')),
   layout:Object.freeze({windowAssemblyWidth:11,windowGap:2,maxWindowsPerSegment:1}),
   frontage:Object.freeze({
@@ -914,7 +890,6 @@ export const BUILDING_RECIPES=Object.freeze({
   palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits.clinic}),
   parts:STANDARD_PARTS,
   fittings:'frontage',
-  roofLanguage:'commercialCivic',
   roofEquipment:roofEquipment(
    equipment('skylight',18,13,0,0,'clinic-skylight'),
    equipment('rooftop-exhaust',14,12,1,0,'clinic-ventilation-unit')
@@ -932,7 +907,6 @@ export const BUILDING_RECIPES=Object.freeze({
   palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits.archive}),
   parts:STANDARD_PARTS,
   fittings:'frontage',
-  roofLanguage:'commercialCivic',
   roofEquipment:roofEquipment(
    equipment('solar-array',27,14,0,0,'archive-solar-array'),
    equipment('service-duct',16,7,1,1,'archive-service-duct')
@@ -952,11 +926,9 @@ export const BUILDING_RECIPES=Object.freeze({
   palette:Object.freeze({streetscape:PALETTE.exterior.buildingKits.station}),
   parts:STANDARD_PARTS,
   fittings:'frontage',
-  roofLanguage:'commercialCivic',
   roofEquipment:roofEquipment(
    equipment('rooftop-exhaust',14,12,0,0,'station-ventilation-unit'),
-   equipment('service-duct',18,7,0,1,'station-service-duct'),
-   equipment('antenna',8,18,1,0,'station-antenna')
+   equipment('antenna',8,12,1,0,'station-antenna')
   ),
   layout:Object.freeze({maxWindowsPerSegment:1}),
   wallDetails:Object.freeze([]),
@@ -971,7 +943,7 @@ export const BUILDING_RECIPES=Object.freeze({
 
 export const ROOF_EQUIPMENT_MATRIX=Object.freeze(Object.fromEntries(
  Object.entries(BUILDING_RECIPES).map(([key,recipe])=>[key,Object.freeze({
-  language:recipe.roofLanguage,equipment:Object.freeze(recipe.roofEquipment.map(part=>part.kind))
+  equipment:Object.freeze(recipe.roofEquipment.map(part=>part.kind))
  })])
 ));
 
