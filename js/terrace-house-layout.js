@@ -76,18 +76,40 @@ export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='s
   }
  }
 
- const stairWidth=kitMode?Math.min(22,sideClearance*2):(columns===3?16:Math.min(30,sideClearance*2));
+ const baseDoorFrameY=kitMode?(compact?22:34):(compact?24:36);
+ const doorFrameY=Math.max(baseDoorFrameY,roofBottom);
+ const doorLeafY=doorFrameY+3;
+ const frameHeight=kitMode?(compact?20:24):(compact?24:28);
+
+ // Generated buildings: porch size follows building size, with a few styles.
+ // [width, steps]. Authored houses keep their original porch.
+ let porch=[columns===3?16:30,4];
+ if(kitMode){
+  const styles=columns===3?[[frameWidth+4,0],[frameWidth+6,1]]
+   :columns<6?[[20,1],[24,2],[30,compact?2:3]]
+   :[[30,3],[40,4]];
+  const key=columns+heightPx/TILE+(options.windowAssemblyWidth||0)+(options.windowGap||0)+(houseVariant==='standard'?0:1);
+  porch=styles[key%styles.length];
+ }
+ const stairWidth=Math.min(porch[0],sideClearance*2);
+ const stairCount=porch[1];
+ // Start the landing at the foot of the door so there is no gap.
+ const landingY=kitMode?Math.min(heightPx-1,doorFrameY+frameHeight):heightPx-1;
+ const stepY=landingY+(kitMode?5:6);
+ const railHeight=kitMode?Math.max(0,stairCount*4-5):10;
  const stairLeft=doorCenterX-stairWidth/2;
  const rails=[];
- if(stairWidth<30){
-  const railWidth=2;
-  rails.push({x:stairLeft,width:railWidth,side:'left'});
-  rails.push({x:stairLeft+stairWidth-railWidth,width:railWidth,side:'right'});
- }else{
-  for(const x of [doorCenterX-15,doorCenterX+11]){
-   if(x>=0&&x+4<=widthPx)rails.push({x,width:4,side:x<doorCenterX?'left':'right'});
+ if(stairCount>=2){
+  if(stairWidth<30){
+   rails.push({x:stairLeft,width:2,side:'left'});
+   rails.push({x:stairLeft+stairWidth-2,width:2,side:'right'});
+  }else{
+   for(const x of [stairLeft,stairLeft+stairWidth-4]){
+    if(x>=0&&x+4<=widthPx)rails.push({x,width:4,side:x<doorCenterX?'left':'right'});
+   }
   }
  }
+ const stair={left:stairLeft,width:stairWidth,landingY,stepY,count:stairCount,depth:4,rails,railY:stepY,railHeight};
 
  const downpipes=[];
  if(cornerDownpipes){
@@ -112,38 +134,33 @@ export function createTerraceHouseLayout(width,height,doorColumn,houseVariant='s
    !windows.some(window=>overlaps({start:x,end:x+2},{start:window.left,end:window.left+window.width})))??null;
  }
 
- const baseDoorFrameY=kitMode?(compact?22:34):(compact?24:36);
- const doorFrameY=Math.max(baseDoorFrameY,roofBottom);
- const doorLeafY=doorFrameY+3;
  const nominalBrickTop=kitMode?(compact?38:52):(compact?44:60);
  const brickHeight=compact?7:9;
  const brickTop=Math.min(nominalBrickTop,heightPx-brickHeight-3);
  const wallTop=roofBottom;
  const wallHeight=Math.max(0,brickTop-wallTop);
  const windowY=roofBottom+windowTopInset;
+ const door={frame,frameY:doorFrameY,frameWidth,frameHeight,
+  outerWallReveal,trimWidth:Math.min(18,frameWidth-2),leafWidth,
+  leaf:{start:doorCenterX-leafWidth/2,end:doorCenterX+leafWidth/2},panelInset:kitMode?2:(columns===3?2:4),
+  leafY:doorLeafY,leafHeight:kitMode?(compact?17:20):(compact?20:24)};
 
  const layout={
   width:widthPx,height:heightPx,columns,doorColumn:column,doorCenterX,
   houseVariant,kitMode,compact,windows,
   wall:{x:2,width:widthPx-4,top:wallTop,height:wallHeight,bottom:heightPx,
    brickTop,brickHeight},
-  door:{frame,frameY:doorFrameY,frameWidth,frameHeight:kitMode?(compact?20:24):(compact?24:28),
-   outerWallReveal,trimWidth:Math.min(18,frameWidth-2),leafWidth,
-   leaf:{start:doorCenterX-leafWidth/2,end:doorCenterX+leafWidth/2},panelInset:kitMode?2:(columns===3?2:4),
-   leafY:doorLeafY,leafHeight:kitMode?(compact?17:20):(compact?20:24)},
+  door,
   plaque:{width:kitMode?0:Math.min(20,frameWidth-2),y:compact?19:33},
   windowY,
-  stair:{left:stairLeft,width:stairWidth,landingY:heightPx-1,stepY:heightPx+5,count:4,depth:4,rails,railY:heightPx+5,railHeight:10},
+  stair,
   roof,
   parts:{
    roof:Object.freeze({geometry:roof}),
    wall:Object.freeze({x:2,width:widthPx-4,top:wallTop,height:wallHeight,bottom:heightPx,brickTop,brickHeight}),
    windows:Object.freeze({assemblies:windows,y:windowY,height:windowHeight,topInset:windowTopInset,bottomExtent:windowBottomExtent}),
-   door:Object.freeze({frame,frameY:doorFrameY,frameWidth,frameHeight:kitMode?(compact?20:24):(compact?24:28),
-    outerWallReveal,trimWidth:Math.min(18,frameWidth-2),leafWidth,
-    leaf:{start:doorCenterX-leafWidth/2,end:doorCenterX+leafWidth/2},panelInset:kitMode?2:(columns===3?2:4),
-    leafY:doorLeafY,leafHeight:kitMode?(compact?17:20):(compact?20:24)}),
-   steps:Object.freeze({left:stairLeft,width:stairWidth,landingY:heightPx-1,stepY:heightPx+5,count:4,depth:4,rails,railY:heightPx+5,railHeight:10}),
+   door:Object.freeze({...door}),
+   steps:Object.freeze({...stair}),
    fittings:Object.freeze({plaque:layoutPlaque(widthPx,kitMode,frameWidth,compact),downpipes,porchLampX})
   }
  };
