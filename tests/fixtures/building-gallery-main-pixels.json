@@ -1,0 +1,2585 @@
+{
+  "baseCommit": "9f1c6562343bdcb324170d979eee04f2d4a95420",
+  "viewport": {
+    "width": 1365,
+    "height": 950
+  },
+  "deviceScaleFactor": 1,
+  "count": 286,
+  "entries": [
+    {
+      "key": "terraceHouse:3x3:0",
+      "recipe": "terraceHouse",
+      "footprint": "3x3",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "454baad0dc93ec9e3fa0c404411f03bf1dca3cc6c389e352bcebb87fa5680180"
+    },
+    {
+      "key": "terraceHouse:3x3:1",
+      "recipe": "terraceHouse",
+      "footprint": "3x3",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "a47fc53150a1503b0bb2b37df108b6203cbbb7ffb5f7efab83c94b2591e83b63"
+    },
+    {
+      "key": "terraceHouse:3x3:2",
+      "recipe": "terraceHouse",
+      "footprint": "3x3",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "d99a6fc99ad1ab8a5a38598495ae0f8d855e27794fd684e9d6ef6c157dd77c00"
+    },
+    {
+      "key": "terraceHouse:3x4:0",
+      "recipe": "terraceHouse",
+      "footprint": "3x4",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "4be06b1bf58a2abfedc61f74f2e134f2de01c1d3cb3068380498bee07f61d743"
+    },
+    {
+      "key": "terraceHouse:3x4:1",
+      "recipe": "terraceHouse",
+      "footprint": "3x4",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "9f2cc824fbee415193c2a9ea2c84cd639c8031f5a689ce6015cd33fcfe0534e3"
+    },
+    {
+      "key": "terraceHouse:3x4:2",
+      "recipe": "terraceHouse",
+      "footprint": "3x4",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "5957132430569a5bf4660e1a20cf696254a6e6ecec337c5d310b94b9e679c6a7"
+    },
+    {
+      "key": "terraceHouse:5x3:0",
+      "recipe": "terraceHouse",
+      "footprint": "5x3",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "55472d23f623ddcb701f29dfe014925d83e79f380579963d4468a8a01db813bb"
+    },
+    {
+      "key": "terraceHouse:5x3:1",
+      "recipe": "terraceHouse",
+      "footprint": "5x3",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "4179d8e0969a317239e5b4031945a1ac196a311d83d79110a6325140f82123db"
+    },
+    {
+      "key": "terraceHouse:5x3:2",
+      "recipe": "terraceHouse",
+      "footprint": "5x3",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "d96def8c8347b1d09b99e8fc9cc66e7388fd9ae8cd4d4d63dc54b38aaeab5c8c"
+    },
+    {
+      "key": "terraceHouse:5x3:3",
+      "recipe": "terraceHouse",
+      "footprint": "5x3",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "4f32fd6210cd83eba7b96506ca0c8914da79e0954ad081f0da87a05c56dd19a5"
+    },
+    {
+      "key": "terraceHouse:5x3:4",
+      "recipe": "terraceHouse",
+      "footprint": "5x3",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "798b8957b3cebc190cf17263c3f302db186a846db17212edfacd7403a3f08398"
+    },
+    {
+      "key": "terraceHouse:5x4:0",
+      "recipe": "terraceHouse",
+      "footprint": "5x4",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "57100ce3fcd9543f6efd8b8968d4a6ca8ef7181cb33fbb6e3a7a16c3c6fa7eed"
+    },
+    {
+      "key": "terraceHouse:5x4:1",
+      "recipe": "terraceHouse",
+      "footprint": "5x4",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "da53656606ff2f1cb2a68c6eb557c33490aae811ebdb2ec7cacdbf31b55d1a9d"
+    },
+    {
+      "key": "terraceHouse:5x4:2",
+      "recipe": "terraceHouse",
+      "footprint": "5x4",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "16100e4d3a3aa95cd720f73b4c65d8dee8b5ae0ce549fe90ad546ebc74bcc29f"
+    },
+    {
+      "key": "terraceHouse:5x4:3",
+      "recipe": "terraceHouse",
+      "footprint": "5x4",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "5ceab5b055d47ae31a61b5cd7a10ad59e7f499ebca090827bf59521f17c75174"
+    },
+    {
+      "key": "terraceHouse:5x4:4",
+      "recipe": "terraceHouse",
+      "footprint": "5x4",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "e64cf13e38c5a273a39ec7c71fc4b10dde7f89dbca5ce33a1e38dfbeecf4376f"
+    },
+    {
+      "key": "terraceHouse:6x3:0",
+      "recipe": "terraceHouse",
+      "footprint": "6x3",
+      "doorColumn": 0,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "e37dc2603d6c2ac6f674c6801058de38b22b9445bb37c490c66b573b51a368bd"
+    },
+    {
+      "key": "terraceHouse:6x3:1",
+      "recipe": "terraceHouse",
+      "footprint": "6x3",
+      "doorColumn": 1,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "19765b826603fb933452e831163e18aa011d0d05b52553339d41329e5ab172ad"
+    },
+    {
+      "key": "terraceHouse:6x3:2",
+      "recipe": "terraceHouse",
+      "footprint": "6x3",
+      "doorColumn": 2,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "85024752bef5f637d890a54fbd57ea7db2de20eaaf4947f58e7249f84cebed0e"
+    },
+    {
+      "key": "terraceHouse:6x3:3",
+      "recipe": "terraceHouse",
+      "footprint": "6x3",
+      "doorColumn": 3,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "e81edbb196841b1ec7b86263db64c978a0b61749bdb40c94ed6c08d4da830757"
+    },
+    {
+      "key": "terraceHouse:6x3:4",
+      "recipe": "terraceHouse",
+      "footprint": "6x3",
+      "doorColumn": 4,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "990451338bc9557ac2f03da1724b28f399541c44250f177d66e2bfdf392495fd"
+    },
+    {
+      "key": "terraceHouse:6x3:5",
+      "recipe": "terraceHouse",
+      "footprint": "6x3",
+      "doorColumn": 5,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "e70e428d55b8ee5e6712ed1f1dd563e7be40a0a84d68def5fe319789bea7ee09"
+    },
+    {
+      "key": "civicOffice:3x3:0",
+      "recipe": "civicOffice",
+      "footprint": "3x3",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "2ee0774823f00f0337883ca6f2029f398a2ba3c732a9b404ba7172c39dcae298"
+    },
+    {
+      "key": "civicOffice:3x3:1",
+      "recipe": "civicOffice",
+      "footprint": "3x3",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "a6f42506e84c5a62a763bb86ab4f3dab3a075e093a9f26b77f5fb9e47db381e3"
+    },
+    {
+      "key": "civicOffice:3x3:2",
+      "recipe": "civicOffice",
+      "footprint": "3x3",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "8de368d0dc0d738ce1ba6d2cd4c308a0f5cbc4c2c23511a8cdf0f55a3839f759"
+    },
+    {
+      "key": "civicOffice:3x4:0",
+      "recipe": "civicOffice",
+      "footprint": "3x4",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "00197a6a2b777de418b9f9ac526d602429e696b99003b3aa73534c40292be0a9"
+    },
+    {
+      "key": "civicOffice:3x4:1",
+      "recipe": "civicOffice",
+      "footprint": "3x4",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "765a396c8c99209021d52f1204cecd5d0caada367bedf17cb6be06d07f51feee"
+    },
+    {
+      "key": "civicOffice:3x4:2",
+      "recipe": "civicOffice",
+      "footprint": "3x4",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "eb25df761a5dc6943c438521d6b55482f6120146a9ab90f8191b3cba7883f455"
+    },
+    {
+      "key": "civicOffice:5x3:0",
+      "recipe": "civicOffice",
+      "footprint": "5x3",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "66a301fc7602e171043939dac5df84005e79be45eea4c0c09e416e6cc72feaee"
+    },
+    {
+      "key": "civicOffice:5x3:1",
+      "recipe": "civicOffice",
+      "footprint": "5x3",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "283ab08dee4907124447489a49b536782cd11cd035d26a91f7f880f0a4c8efaa"
+    },
+    {
+      "key": "civicOffice:5x3:2",
+      "recipe": "civicOffice",
+      "footprint": "5x3",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "c61e0a9a6b73ebf965dc6fc274a8a03f70452b17350d547bac9a5325d4e7a544"
+    },
+    {
+      "key": "civicOffice:5x3:3",
+      "recipe": "civicOffice",
+      "footprint": "5x3",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "ea67982f9fd99022ddffd411699a84d84c71b1a23e887743fc0dc0f1e1bc8641"
+    },
+    {
+      "key": "civicOffice:5x3:4",
+      "recipe": "civicOffice",
+      "footprint": "5x3",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "d7276dcb5462c59468871f430e33546144c514631b9a888a3cb5249dcc6be100"
+    },
+    {
+      "key": "civicOffice:5x4:0",
+      "recipe": "civicOffice",
+      "footprint": "5x4",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "80ad1ecff89fa72bbb5cbb83fa057066a3ccf5016302d70ab8af981563e1ab08"
+    },
+    {
+      "key": "civicOffice:5x4:1",
+      "recipe": "civicOffice",
+      "footprint": "5x4",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "399eec074bb67d295edb2a211666eda9a9a9f317486bcb7e535cb52e73d9b51c"
+    },
+    {
+      "key": "civicOffice:5x4:2",
+      "recipe": "civicOffice",
+      "footprint": "5x4",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "6d39344e1e84593d1d85d30af9f2a78424b6f86bdbbec2c01f4c3110da95a7d5"
+    },
+    {
+      "key": "civicOffice:5x4:3",
+      "recipe": "civicOffice",
+      "footprint": "5x4",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "ded0e5a8b31593a249660f27b720e54b951453efbcda3b15c493578a3dd60171"
+    },
+    {
+      "key": "civicOffice:5x4:4",
+      "recipe": "civicOffice",
+      "footprint": "5x4",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "d3c00aeccae275a065909c31ee58732dc44eb60c984c86b4150b9fa966e52c8a"
+    },
+    {
+      "key": "civicOffice:6x3:0",
+      "recipe": "civicOffice",
+      "footprint": "6x3",
+      "doorColumn": 0,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "7da5642903316275230ead344c4bda9dc01d24a3a037ac8c24d6fd227a534871"
+    },
+    {
+      "key": "civicOffice:6x3:1",
+      "recipe": "civicOffice",
+      "footprint": "6x3",
+      "doorColumn": 1,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "fd41d95ab60980b33528548c4d04f3e7d1b6aecdb29fea8d7adac96bac53b9b4"
+    },
+    {
+      "key": "civicOffice:6x3:2",
+      "recipe": "civicOffice",
+      "footprint": "6x3",
+      "doorColumn": 2,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "613638e68f25fbde3ddf9bdd76de7c23c26a20534e1b7e006a31b92cabc77116"
+    },
+    {
+      "key": "civicOffice:6x3:3",
+      "recipe": "civicOffice",
+      "footprint": "6x3",
+      "doorColumn": 3,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "9abe1f097fb144e73f7f228d2716b860a8491aa323f0d2e1b7d7708ea98596da"
+    },
+    {
+      "key": "civicOffice:6x3:4",
+      "recipe": "civicOffice",
+      "footprint": "6x3",
+      "doorColumn": 4,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "923fffead1df3817786782c8304bc2b0077e3af9d9bc81b93eef12397e9c213c"
+    },
+    {
+      "key": "civicOffice:6x3:5",
+      "recipe": "civicOffice",
+      "footprint": "6x3",
+      "doorColumn": 5,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "0e1ad9c92d49eef023fcef5f400d7008928c619549289085d6e849b2e93514ae"
+    },
+    {
+      "key": "residentialBlock:3x3:0",
+      "recipe": "residentialBlock",
+      "footprint": "3x3",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "71373ed4bb3577f03a5b121fcd35e9b4e16c2a1679cf7cb0714782c4f6f36c29"
+    },
+    {
+      "key": "residentialBlock:3x3:1",
+      "recipe": "residentialBlock",
+      "footprint": "3x3",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "ac240e62398a2ae94ec497fa8a8cbd95ab8341067f9fb7c76d8e664561ba631d"
+    },
+    {
+      "key": "residentialBlock:3x3:2",
+      "recipe": "residentialBlock",
+      "footprint": "3x3",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "b72b8bdf5e46c026eb1435237bcfa319d737cd8a979af17eab022149d1eba6d2"
+    },
+    {
+      "key": "residentialBlock:3x4:0",
+      "recipe": "residentialBlock",
+      "footprint": "3x4",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "39595d06940877c3c1bf2b71fae220d7c18d51fc9c22a575957f2e4662616824"
+    },
+    {
+      "key": "residentialBlock:3x4:1",
+      "recipe": "residentialBlock",
+      "footprint": "3x4",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "c793803d76790b7a6b9229c04f83cea7e6add440fd178123bebff67678c85a16"
+    },
+    {
+      "key": "residentialBlock:3x4:2",
+      "recipe": "residentialBlock",
+      "footprint": "3x4",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "bd1144ef9d3ddba130879fbe1c0011c48cbec2272ff3050230ff99bd08bb850f"
+    },
+    {
+      "key": "residentialBlock:5x3:0",
+      "recipe": "residentialBlock",
+      "footprint": "5x3",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "52fc47ada8ba373c9c492da299eb661c97fa5a8d157089c07f7d10e3d0ae4f76"
+    },
+    {
+      "key": "residentialBlock:5x3:1",
+      "recipe": "residentialBlock",
+      "footprint": "5x3",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "3b3ab793513c60461bc048859b88903f67fb2604ec12a0bde02cdeb516e86bbd"
+    },
+    {
+      "key": "residentialBlock:5x3:2",
+      "recipe": "residentialBlock",
+      "footprint": "5x3",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "4b4f0762526eb7b5c56f02be7b05a99dfa5e1f834156187d1a41ef40b2515682"
+    },
+    {
+      "key": "residentialBlock:5x3:3",
+      "recipe": "residentialBlock",
+      "footprint": "5x3",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "d6f6f75232a1f2b2e362646da15b17951c3b92e0851786146fb7101cc97d7895"
+    },
+    {
+      "key": "residentialBlock:5x3:4",
+      "recipe": "residentialBlock",
+      "footprint": "5x3",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "c6d77f15565eefd98c71a3258d9396f77fc4d6730b566c399257616c733beb90"
+    },
+    {
+      "key": "residentialBlock:5x4:0",
+      "recipe": "residentialBlock",
+      "footprint": "5x4",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "20021e7e0dfd8b72acdc2141223bdfad38b94d4f24ac2925b9ca83ad15e7ba71"
+    },
+    {
+      "key": "residentialBlock:5x4:1",
+      "recipe": "residentialBlock",
+      "footprint": "5x4",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "ad8ec9c6a7ea0988be349c10d23536c8999cdc23259ae7c62986521f8111cf09"
+    },
+    {
+      "key": "residentialBlock:5x4:2",
+      "recipe": "residentialBlock",
+      "footprint": "5x4",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "b1100e24249ec8825050c8abdf93aa2c1e6fe5e5142a93a5b13f7491bcbfa8d5"
+    },
+    {
+      "key": "residentialBlock:5x4:3",
+      "recipe": "residentialBlock",
+      "footprint": "5x4",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "284ef20934398e0b9d9eea0cb8f3e7c6ceaf9a3f4c3572e191f9e15cfa4bff36"
+    },
+    {
+      "key": "residentialBlock:5x4:4",
+      "recipe": "residentialBlock",
+      "footprint": "5x4",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "57ad3cab90c0ea9564846a77a4306b75d659b2a9b11b67a5151fed86ae47bfce"
+    },
+    {
+      "key": "residentialBlock:6x3:0",
+      "recipe": "residentialBlock",
+      "footprint": "6x3",
+      "doorColumn": 0,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "0998af6543f72d8686c50e047991b5e19c925a0c094ce5b1ad14fca8fb617fb1"
+    },
+    {
+      "key": "residentialBlock:6x3:1",
+      "recipe": "residentialBlock",
+      "footprint": "6x3",
+      "doorColumn": 1,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "b15498158a1e0c260d97a7af54e4790513b9a8fc185a133d92fa1e98a5c67c01"
+    },
+    {
+      "key": "residentialBlock:6x3:2",
+      "recipe": "residentialBlock",
+      "footprint": "6x3",
+      "doorColumn": 2,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "f64a1243cf77c42b4d9a0e2817ecff519af887365651ac6ad624f98a33da763a"
+    },
+    {
+      "key": "residentialBlock:6x3:3",
+      "recipe": "residentialBlock",
+      "footprint": "6x3",
+      "doorColumn": 3,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "4473fd7d53e548392d26b03a803f777da3fd133554ab456583574dcd45430bdb"
+    },
+    {
+      "key": "residentialBlock:6x3:4",
+      "recipe": "residentialBlock",
+      "footprint": "6x3",
+      "doorColumn": 4,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "e0df12ebe3ff178bb36d15f48093fc75ffb05c4ab4c4d57f7039615240321792"
+    },
+    {
+      "key": "residentialBlock:6x3:5",
+      "recipe": "residentialBlock",
+      "footprint": "6x3",
+      "doorColumn": 5,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "c9603416ecbc655cc2a26cd323eda78865c65279813b681e448ddc5ba90b3cd0"
+    },
+    {
+      "key": "closedResidential:3x3:0",
+      "recipe": "closedResidential",
+      "footprint": "3x3",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "99bf0d89588bb9114e14abcd2e69139922f74c6538c2b9d9bb10e31606ff2d1e"
+    },
+    {
+      "key": "closedResidential:3x3:1",
+      "recipe": "closedResidential",
+      "footprint": "3x3",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "620d22a71cf39f369b0928988dee2fdc13819e1d4621e979b80dd0387588a187"
+    },
+    {
+      "key": "closedResidential:3x3:2",
+      "recipe": "closedResidential",
+      "footprint": "3x3",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "bf13774084689863471018766cc4ccf1144951a29cca6435776cffc040ba4ae4"
+    },
+    {
+      "key": "closedResidential:3x4:0",
+      "recipe": "closedResidential",
+      "footprint": "3x4",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "dda4a2ba9f9df19472817a658911ecc65cd7a5801ba1cadbcca40633306439ec"
+    },
+    {
+      "key": "closedResidential:3x4:1",
+      "recipe": "closedResidential",
+      "footprint": "3x4",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "14cf643f5234906994fec49d97e3e9b9fb9061176085f2a2ff732d3fb20600fb"
+    },
+    {
+      "key": "closedResidential:3x4:2",
+      "recipe": "closedResidential",
+      "footprint": "3x4",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "52879544997871633758edb0a6dccad3c95abff056fb4b1e8f170254e79e49a2"
+    },
+    {
+      "key": "closedResidential:5x3:0",
+      "recipe": "closedResidential",
+      "footprint": "5x3",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "af1e7cd4bcc47734bb064c9eefcedfb51470e0be6f04b1ddf3ae10dd39d664cd"
+    },
+    {
+      "key": "closedResidential:5x3:1",
+      "recipe": "closedResidential",
+      "footprint": "5x3",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "20d5789a378dc31341701d2b59c7753cac20ee6e9f3a66930e979d14e44defd3"
+    },
+    {
+      "key": "closedResidential:5x3:2",
+      "recipe": "closedResidential",
+      "footprint": "5x3",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "ce5e8b5b715dd1620a864f0e4885af21cd74d0c74875e4f05ed6685a6c557d85"
+    },
+    {
+      "key": "closedResidential:5x3:3",
+      "recipe": "closedResidential",
+      "footprint": "5x3",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "00b475b700f6bba5592d3366fc6e9a4b894db5732e6e9e4b31edd64c7a77b000"
+    },
+    {
+      "key": "closedResidential:5x3:4",
+      "recipe": "closedResidential",
+      "footprint": "5x3",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "2717d94d020da369e11adc9f9bc6d0112f6282f166af9daa100a949034fa87d5"
+    },
+    {
+      "key": "closedResidential:5x4:0",
+      "recipe": "closedResidential",
+      "footprint": "5x4",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "3c1e6586dd4e209b7200e1c9a4b7c392728e1e42e8064aa2643e3b88e6e5f708"
+    },
+    {
+      "key": "closedResidential:5x4:1",
+      "recipe": "closedResidential",
+      "footprint": "5x4",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "9eb8ccab87ec1f97d3aa5faadbd51a6281990ba4664fffe8f27fc5730524a6bf"
+    },
+    {
+      "key": "closedResidential:5x4:2",
+      "recipe": "closedResidential",
+      "footprint": "5x4",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "a749a43494824e60f104da19fe9b580fb617634d6ccfcc2f95572306008b5f6e"
+    },
+    {
+      "key": "closedResidential:5x4:3",
+      "recipe": "closedResidential",
+      "footprint": "5x4",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "320a2e9a2240caf96e17fcff336e16ee572448ba0c19ef92c03d0d6c9bb457ef"
+    },
+    {
+      "key": "closedResidential:5x4:4",
+      "recipe": "closedResidential",
+      "footprint": "5x4",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "4290b94ea86c5928538f2711789b7abec8cb2821f12864e13aa348473486db6e"
+    },
+    {
+      "key": "closedResidential:6x3:0",
+      "recipe": "closedResidential",
+      "footprint": "6x3",
+      "doorColumn": 0,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "05d8ef26942546b411713c173b5a794c043a710186f17b63718128de20bf5834"
+    },
+    {
+      "key": "closedResidential:6x3:1",
+      "recipe": "closedResidential",
+      "footprint": "6x3",
+      "doorColumn": 1,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "b5e4293517ce05d9067efbba16cfc56ebd9a9c28fa1323395ea6bd2f712f0ec9"
+    },
+    {
+      "key": "closedResidential:6x3:2",
+      "recipe": "closedResidential",
+      "footprint": "6x3",
+      "doorColumn": 2,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "40f08e742fba5da29195e556287c773bce12058406bbe6f8ecc440404766893c"
+    },
+    {
+      "key": "closedResidential:6x3:3",
+      "recipe": "closedResidential",
+      "footprint": "6x3",
+      "doorColumn": 3,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "b38f8eafa79688a37e76903b2b5f19377d582d5ff5329c7a5b5937c08085221a"
+    },
+    {
+      "key": "closedResidential:6x3:4",
+      "recipe": "closedResidential",
+      "footprint": "6x3",
+      "doorColumn": 4,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "aa9f5dfaa91b3a6df88fc084e7648de9088861387e76da8c32d4d399532e8a62"
+    },
+    {
+      "key": "closedResidential:6x3:5",
+      "recipe": "closedResidential",
+      "footprint": "6x3",
+      "doorColumn": 5,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "1bc7cbaefba3f264af3f1a4eef18d0286915eead6b1766563e12ee7ce953a55e"
+    },
+    {
+      "key": "closedWorkshop:3x3:0",
+      "recipe": "closedWorkshop",
+      "footprint": "3x3",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "87c8df087690317e3303cf5301717ead80fbdddae7e4905c16788f59fdf3e5ed"
+    },
+    {
+      "key": "closedWorkshop:3x3:1",
+      "recipe": "closedWorkshop",
+      "footprint": "3x3",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "d8cea47aea843b3e7e98cd459c3ba10e3d302f92f8f2b01908d84bfece3be5a8"
+    },
+    {
+      "key": "closedWorkshop:3x3:2",
+      "recipe": "closedWorkshop",
+      "footprint": "3x3",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "1e9f49995261408258e1778c959eb126a62974fee066f81209735c1239d56143"
+    },
+    {
+      "key": "closedWorkshop:3x4:0",
+      "recipe": "closedWorkshop",
+      "footprint": "3x4",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "4f39b5bb4b60a424058870bc4726f8c7ed51544eab0ca7fe3ad736d7228d2b1b"
+    },
+    {
+      "key": "closedWorkshop:3x4:1",
+      "recipe": "closedWorkshop",
+      "footprint": "3x4",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "b3744be804f26b55ca65e2e090dcd62c8869a98afab18a57bce00723ff2875e9"
+    },
+    {
+      "key": "closedWorkshop:3x4:2",
+      "recipe": "closedWorkshop",
+      "footprint": "3x4",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "4cf3fde9d3d61015bc0548fc416a90de0dfb242c2d8d13635f281b5037fd3537"
+    },
+    {
+      "key": "closedWorkshop:5x3:0",
+      "recipe": "closedWorkshop",
+      "footprint": "5x3",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "562e9f7f0bce69b56e1ee68088e789e8960e72cca44ff3c6044940b5fcfe40d9"
+    },
+    {
+      "key": "closedWorkshop:5x3:1",
+      "recipe": "closedWorkshop",
+      "footprint": "5x3",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "0beac01494eee12f948081b67c4036caf32739f893cd32844ae9c9278e40995b"
+    },
+    {
+      "key": "closedWorkshop:5x3:2",
+      "recipe": "closedWorkshop",
+      "footprint": "5x3",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "d435b86d04a7ace6b43c193eac5302fb49967c9f6c2dafcc1ececa783c09b0f2"
+    },
+    {
+      "key": "closedWorkshop:5x3:3",
+      "recipe": "closedWorkshop",
+      "footprint": "5x3",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "59d4f5b899640be0bb9c9d85d3a350533044bb57f4cc2175d514e8c847e2ff1a"
+    },
+    {
+      "key": "closedWorkshop:5x3:4",
+      "recipe": "closedWorkshop",
+      "footprint": "5x3",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "ed4bce2d47cc4407f1dfae8c1b2f9f6c0d170842b7ea7c6d86d8c76dc45e9f1f"
+    },
+    {
+      "key": "closedWorkshop:5x4:0",
+      "recipe": "closedWorkshop",
+      "footprint": "5x4",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "6d2f9b2f60fbdaf3deb1e5753ad99887358bfe436a5f3a2f06307f01ecc45e32"
+    },
+    {
+      "key": "closedWorkshop:5x4:1",
+      "recipe": "closedWorkshop",
+      "footprint": "5x4",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "dc08fe6897f5809942b99fdfa4a52448eac8bebe2780fcd9f6067ab00146cb13"
+    },
+    {
+      "key": "closedWorkshop:5x4:2",
+      "recipe": "closedWorkshop",
+      "footprint": "5x4",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "c3c44b09393d7c7d03cc4e4f1b0cf2ab0f79e825b25c28fb93e98103ba78acd7"
+    },
+    {
+      "key": "closedWorkshop:5x4:3",
+      "recipe": "closedWorkshop",
+      "footprint": "5x4",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "74d88972e383183b90316053e838c027981b59e78fca65333efe52ff735a4591"
+    },
+    {
+      "key": "closedWorkshop:5x4:4",
+      "recipe": "closedWorkshop",
+      "footprint": "5x4",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "92950102749cba1f58fff3b1c1280df427163f802fa10e8a3b35e715fe099574"
+    },
+    {
+      "key": "closedWorkshop:6x3:0",
+      "recipe": "closedWorkshop",
+      "footprint": "6x3",
+      "doorColumn": 0,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "929de45f4cf5e12132bb7a91033bae68fdd4a1aa2013c376c5c1cf8338a314c1"
+    },
+    {
+      "key": "closedWorkshop:6x3:1",
+      "recipe": "closedWorkshop",
+      "footprint": "6x3",
+      "doorColumn": 1,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "904ab04e41d947a95f49593b392bba64ef3ec373ecb93c12d86feba42b221087"
+    },
+    {
+      "key": "closedWorkshop:6x3:2",
+      "recipe": "closedWorkshop",
+      "footprint": "6x3",
+      "doorColumn": 2,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "aa789147e87a06c0a90b2dca93a4a3227ba88701f9b2db4d40326701f7dcdada"
+    },
+    {
+      "key": "closedWorkshop:6x3:3",
+      "recipe": "closedWorkshop",
+      "footprint": "6x3",
+      "doorColumn": 3,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "7d80859bda0b8ddfa86d71a3c5f78335c48c1c29e62ca3f167c80ed88e0922c4"
+    },
+    {
+      "key": "closedWorkshop:6x3:4",
+      "recipe": "closedWorkshop",
+      "footprint": "6x3",
+      "doorColumn": 4,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "1c1fece3fdc2937c631401a78cae4c9a75394ce3f83c1a711b992f00a30afa4f"
+    },
+    {
+      "key": "closedWorkshop:6x3:5",
+      "recipe": "closedWorkshop",
+      "footprint": "6x3",
+      "doorColumn": 5,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "18b07d8675ae9a7e27cc47c5ac1da8356cde89715f484a5ac8fc67931731fa40"
+    },
+    {
+      "key": "closedSubstation:3x3:0",
+      "recipe": "closedSubstation",
+      "footprint": "3x3",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "1e95a0ed8e66676f84cc916ca00a62db112949ac5c6bcd5f28d8e7ab832d5d02"
+    },
+    {
+      "key": "closedSubstation:3x3:1",
+      "recipe": "closedSubstation",
+      "footprint": "3x3",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "a779462bbcbdb9e71433999846b8a32fbac3a97eaf21e369f1629d8a10481dd8"
+    },
+    {
+      "key": "closedSubstation:3x3:2",
+      "recipe": "closedSubstation",
+      "footprint": "3x3",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "8cfaf615f6efcba08f6182d9d6cac543431cad27954fee2a5f4e69d15deaceae"
+    },
+    {
+      "key": "closedSubstation:3x4:0",
+      "recipe": "closedSubstation",
+      "footprint": "3x4",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "d3048693e12770cc1eb35f56e32c99091b4b27f6f5da2367db5f23082a985ea5"
+    },
+    {
+      "key": "closedSubstation:3x4:1",
+      "recipe": "closedSubstation",
+      "footprint": "3x4",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "a8e74e96619862708112ea83ef547ab8fd63cc6d421ae8f065eeb9027252c83b"
+    },
+    {
+      "key": "closedSubstation:3x4:2",
+      "recipe": "closedSubstation",
+      "footprint": "3x4",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "152fcced8a8d31728cd062ddd7bf32f2b8c8f7cb5318a9b6445cce7b29b0c0a0"
+    },
+    {
+      "key": "closedSubstation:5x3:0",
+      "recipe": "closedSubstation",
+      "footprint": "5x3",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "bb87ea881aad60483e4d34f29009c3b496d0b2dc28773e0c347b5e4ef27f6ef1"
+    },
+    {
+      "key": "closedSubstation:5x3:1",
+      "recipe": "closedSubstation",
+      "footprint": "5x3",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "87ae697dac39ac70fdd4307bb3dec383fb033cf4941d0b643f0551695fff3402"
+    },
+    {
+      "key": "closedSubstation:5x3:2",
+      "recipe": "closedSubstation",
+      "footprint": "5x3",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "58237956ce20fd91fa94ca695bb1636302b300fbf14ef28ddf2a307299dd4962"
+    },
+    {
+      "key": "closedSubstation:5x3:3",
+      "recipe": "closedSubstation",
+      "footprint": "5x3",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "9d10c471012c00fd38b352b52474aaab566d0315f1b795fd3dab64711858e6a5"
+    },
+    {
+      "key": "closedSubstation:5x3:4",
+      "recipe": "closedSubstation",
+      "footprint": "5x3",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "1a54387824d5a2081b0c70e3a548ca129c5cb46d67f2f9f75b028e7c77df7595"
+    },
+    {
+      "key": "closedSubstation:5x4:0",
+      "recipe": "closedSubstation",
+      "footprint": "5x4",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "16a99ab142b37d0858c8458f43da741f819d9efa76f3cf03820f2361ad182d78"
+    },
+    {
+      "key": "closedSubstation:5x4:1",
+      "recipe": "closedSubstation",
+      "footprint": "5x4",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "66feb7d18fc12aa5155b2894eb561938e4b5210ab80780c0766c94e13b73b812"
+    },
+    {
+      "key": "closedSubstation:5x4:2",
+      "recipe": "closedSubstation",
+      "footprint": "5x4",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "7a239502a9fe8d4ac8bafa1b847bd848e51084490ee852c16482061ca42ef0c7"
+    },
+    {
+      "key": "closedSubstation:5x4:3",
+      "recipe": "closedSubstation",
+      "footprint": "5x4",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "0458fcd9a2472d9cf289caf7c255e809db1e02e634f7f39c3c7af66e4f207b23"
+    },
+    {
+      "key": "closedSubstation:5x4:4",
+      "recipe": "closedSubstation",
+      "footprint": "5x4",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "766c039c3fe963acb7eccf89e41b508bd25c7705e4247c0c4c692bfca5beae7b"
+    },
+    {
+      "key": "closedSubstation:6x3:0",
+      "recipe": "closedSubstation",
+      "footprint": "6x3",
+      "doorColumn": 0,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "6cc54079a1ae02d37dd3e9e6366648af965d1954627608f5c298a82d7a656034"
+    },
+    {
+      "key": "closedSubstation:6x3:1",
+      "recipe": "closedSubstation",
+      "footprint": "6x3",
+      "doorColumn": 1,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "e7700940f93ed31669c2e28ca8f9cb1e9d568ac1e5bc59ce70b9dfb760deba30"
+    },
+    {
+      "key": "closedSubstation:6x3:2",
+      "recipe": "closedSubstation",
+      "footprint": "6x3",
+      "doorColumn": 2,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "60bf0e783310313a80c2501aa88cd3676a949156fe2cb6e01ae2815d9f304daf"
+    },
+    {
+      "key": "closedSubstation:6x3:3",
+      "recipe": "closedSubstation",
+      "footprint": "6x3",
+      "doorColumn": 3,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "0b7abda925f1dc6d56d2fe3f39b2c21c325a467d6cade40efa3ff1fd34940d4b"
+    },
+    {
+      "key": "closedSubstation:6x3:4",
+      "recipe": "closedSubstation",
+      "footprint": "6x3",
+      "doorColumn": 4,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "c12cb3ce418e3e5ea59ea0057e95f9b01d5069f2b6a1f0aece78396fc17c3534"
+    },
+    {
+      "key": "closedSubstation:6x3:5",
+      "recipe": "closedSubstation",
+      "footprint": "6x3",
+      "doorColumn": 5,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "9a125c8b19c5a0e8e43f0c17803049e9ff1e139ff7cb6207f6b28ca79d2f2228"
+    },
+    {
+      "key": "closedMarket:3x3:0",
+      "recipe": "closedMarket",
+      "footprint": "3x3",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "d826a4a34ba910c237bc13c0e9e0046a235e89dd58aff3cdd67f8b4b785562cc"
+    },
+    {
+      "key": "closedMarket:3x3:1",
+      "recipe": "closedMarket",
+      "footprint": "3x3",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "20e81f6a84a7b05063be0f3498485bbe75c87541af644afd8fe3014619d691f9"
+    },
+    {
+      "key": "closedMarket:3x3:2",
+      "recipe": "closedMarket",
+      "footprint": "3x3",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "d24bee2980f7fb1d85a7cccd2e07dda62474787c51b00dde60b37e921c068051"
+    },
+    {
+      "key": "closedMarket:3x4:0",
+      "recipe": "closedMarket",
+      "footprint": "3x4",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "2f636f3ff71ce6f6bf116dc318dc7255cd61b734438e1db86ace09bc437c4166"
+    },
+    {
+      "key": "closedMarket:3x4:1",
+      "recipe": "closedMarket",
+      "footprint": "3x4",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "30d4fc8cfdeb0a772212dbed9e5b9ec06c98815b60d59db35b854fc82f6d8410"
+    },
+    {
+      "key": "closedMarket:3x4:2",
+      "recipe": "closedMarket",
+      "footprint": "3x4",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "599a3d4e9e88a1c59e5208921dea9743e9a2fb3de53811b88cee343270fb0b36"
+    },
+    {
+      "key": "closedMarket:5x3:0",
+      "recipe": "closedMarket",
+      "footprint": "5x3",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "ade282a14fa97909b2ed3bd5989722893df9811dad2c143ab1a270c63f7a8ce0"
+    },
+    {
+      "key": "closedMarket:5x3:1",
+      "recipe": "closedMarket",
+      "footprint": "5x3",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "2b908161961a714292598cb216f2e8753877d08dc5cf3d30f85bc307f9012179"
+    },
+    {
+      "key": "closedMarket:5x3:2",
+      "recipe": "closedMarket",
+      "footprint": "5x3",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "88fb39263e6c863675dea4e3b64a7151cbdf1a69d3d034b78b2e853d7a514ca2"
+    },
+    {
+      "key": "closedMarket:5x3:3",
+      "recipe": "closedMarket",
+      "footprint": "5x3",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "c09fc2203535be0d614bb46fea973b63daf7998500859b6716ef46ccc5033758"
+    },
+    {
+      "key": "closedMarket:5x3:4",
+      "recipe": "closedMarket",
+      "footprint": "5x3",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "99c7cbbfaa2c06b6823b60411238d89e82b948db41bcb7702e7a040fb43234b2"
+    },
+    {
+      "key": "closedMarket:5x4:0",
+      "recipe": "closedMarket",
+      "footprint": "5x4",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "cbc44a1b5b348377dec8387bcbcde8e37c85625be820a1edf326832e0096bc18"
+    },
+    {
+      "key": "closedMarket:5x4:1",
+      "recipe": "closedMarket",
+      "footprint": "5x4",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "8a125b5b44a4a4f49516929569a4ee4d3446498baa145c3f4f4c8fe98f8fd655"
+    },
+    {
+      "key": "closedMarket:5x4:2",
+      "recipe": "closedMarket",
+      "footprint": "5x4",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "4364f7fd9bca723555f653e8b10aaea7524e888088108c210035b3db5a2e4d01"
+    },
+    {
+      "key": "closedMarket:5x4:3",
+      "recipe": "closedMarket",
+      "footprint": "5x4",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "31706065a722d22fa6fb6fcba48395930ecdd01e3ded18665787e46c0c00299c"
+    },
+    {
+      "key": "closedMarket:5x4:4",
+      "recipe": "closedMarket",
+      "footprint": "5x4",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "d9ba3c65d4a9b29ec0c164a520abe780439c28fdc48449079ea3fd7eb565d93a"
+    },
+    {
+      "key": "closedMarket:6x3:0",
+      "recipe": "closedMarket",
+      "footprint": "6x3",
+      "doorColumn": 0,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "505bad548363832ae89e54f93631bdaa0c397178d3f67fd2b0811347d67728b1"
+    },
+    {
+      "key": "closedMarket:6x3:1",
+      "recipe": "closedMarket",
+      "footprint": "6x3",
+      "doorColumn": 1,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "592de4340c2e4b77a2377a276d748c568a721d471f01c98fac7fcf7a07c97ca5"
+    },
+    {
+      "key": "closedMarket:6x3:2",
+      "recipe": "closedMarket",
+      "footprint": "6x3",
+      "doorColumn": 2,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "6921faf8f72af96a173200d63036cf0189525116a3e3902c54529633062ec28c"
+    },
+    {
+      "key": "closedMarket:6x3:3",
+      "recipe": "closedMarket",
+      "footprint": "6x3",
+      "doorColumn": 3,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "35c2dd26076f3ad5e6884207a28de99c738fc512a0cf7e884a79eea8fbbe6528"
+    },
+    {
+      "key": "closedMarket:6x3:4",
+      "recipe": "closedMarket",
+      "footprint": "6x3",
+      "doorColumn": 4,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "856ae3494e8409e372b99ff7c28315494ea5b60a823f1e2a122f76443d2b77f6"
+    },
+    {
+      "key": "closedMarket:6x3:5",
+      "recipe": "closedMarket",
+      "footprint": "6x3",
+      "doorColumn": 5,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "5c9ee02e405936705c81d20aa421674d9913e4131d8cc51e301b4de445cd68fe"
+    },
+    {
+      "key": "closedStorage:3x3:0",
+      "recipe": "closedStorage",
+      "footprint": "3x3",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "fdeb3772000247a3da303cdc9c3b3135762f3b8d67f30dc8c4cc97e7cb12e7cc"
+    },
+    {
+      "key": "closedStorage:3x3:1",
+      "recipe": "closedStorage",
+      "footprint": "3x3",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "e25308718facbe83c99ddb0813045731e03c58665ca893e4ec591270c07c6750"
+    },
+    {
+      "key": "closedStorage:3x3:2",
+      "recipe": "closedStorage",
+      "footprint": "3x3",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "3ee0666ee94fccb3ab0eec3cc3b585168a40dc6ec1ed277bf43915a851eb3b37"
+    },
+    {
+      "key": "closedStorage:3x4:0",
+      "recipe": "closedStorage",
+      "footprint": "3x4",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "7a96c9f1087f8be199256c8df89cb3ed5c589e24080ca65da924a7d93ebc660d"
+    },
+    {
+      "key": "closedStorage:3x4:1",
+      "recipe": "closedStorage",
+      "footprint": "3x4",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "fc81e5b9edabe633968e455881d4317c011f0c1d652e70f37dc5160409de27ac"
+    },
+    {
+      "key": "closedStorage:3x4:2",
+      "recipe": "closedStorage",
+      "footprint": "3x4",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "d922776f6aac6fa7c7baf8cbf9236dc1ea4514fc1160689a55fdbd7a190e1b89"
+    },
+    {
+      "key": "closedStorage:5x3:0",
+      "recipe": "closedStorage",
+      "footprint": "5x3",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "c32f600bcf2976254892d4854f4d9676c33496ddd31350d8225ca859c893796d"
+    },
+    {
+      "key": "closedStorage:5x3:1",
+      "recipe": "closedStorage",
+      "footprint": "5x3",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "50f03932c334479b48f3e188666acb49dce966a153c4799357d963259fd02fb2"
+    },
+    {
+      "key": "closedStorage:5x3:2",
+      "recipe": "closedStorage",
+      "footprint": "5x3",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "9e5ba95ea80fc1ff4e673bff85f0929737a86cada6997bd0ba33f05b272d3d26"
+    },
+    {
+      "key": "closedStorage:5x3:3",
+      "recipe": "closedStorage",
+      "footprint": "5x3",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "c60605593eac813c3af79c74f2f53822d546050d56d30477ca42f7a015cd3ed3"
+    },
+    {
+      "key": "closedStorage:5x3:4",
+      "recipe": "closedStorage",
+      "footprint": "5x3",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "bdc2ada894a515dbc7320f4e19e78c8ec5e212770c18b5a1935da364263bfdc8"
+    },
+    {
+      "key": "closedStorage:5x4:0",
+      "recipe": "closedStorage",
+      "footprint": "5x4",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "dff16822ff95184f8f6cb4496ce3be9ad2b800186090b854049a2e851b8edd99"
+    },
+    {
+      "key": "closedStorage:5x4:1",
+      "recipe": "closedStorage",
+      "footprint": "5x4",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "1b0f897ae02ae4831081372f60e7216347d179768901bec42c2815b2409d622a"
+    },
+    {
+      "key": "closedStorage:5x4:2",
+      "recipe": "closedStorage",
+      "footprint": "5x4",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "be16d9e8897c201e689781698281ee611b896810a809b776ed1c36ed0c7a704c"
+    },
+    {
+      "key": "closedStorage:5x4:3",
+      "recipe": "closedStorage",
+      "footprint": "5x4",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "4772885c309b064868cf7447cca64ff69b00dd00c5f64a3ba91c70c6286fdbe1"
+    },
+    {
+      "key": "closedStorage:5x4:4",
+      "recipe": "closedStorage",
+      "footprint": "5x4",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "fcc931f61c7fbe6bdf3d5e3fb43f0ed6427a52bafcead56b80afaf2f26b25666"
+    },
+    {
+      "key": "closedStorage:6x3:0",
+      "recipe": "closedStorage",
+      "footprint": "6x3",
+      "doorColumn": 0,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "fba42b9efa7f96f96fcf838db4c2291b9f5c7fe3c8bf5ca4d4434a00522915dc"
+    },
+    {
+      "key": "closedStorage:6x3:1",
+      "recipe": "closedStorage",
+      "footprint": "6x3",
+      "doorColumn": 1,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "c31d3c70de5b6e43610f60e39819ccc0357f7b9f8a06949e681827487407caca"
+    },
+    {
+      "key": "closedStorage:6x3:2",
+      "recipe": "closedStorage",
+      "footprint": "6x3",
+      "doorColumn": 2,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "188f3d277bfecb073fc146b0c0c20aa971e320c1ce8aa507bb1c61f273bc65a4"
+    },
+    {
+      "key": "closedStorage:6x3:3",
+      "recipe": "closedStorage",
+      "footprint": "6x3",
+      "doorColumn": 3,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "1ed934eaab9afb528c6aa59537139f7e03e0c90a9f36113b6b12765ced06e0d3"
+    },
+    {
+      "key": "closedStorage:6x3:4",
+      "recipe": "closedStorage",
+      "footprint": "6x3",
+      "doorColumn": 4,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "a8fb2cfde247dde0a3735ae2ce9320ca53a23c56fb5e676639259a3f46a76192"
+    },
+    {
+      "key": "closedStorage:6x3:5",
+      "recipe": "closedStorage",
+      "footprint": "6x3",
+      "doorColumn": 5,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "824e33e43090626ecef3f176ded51f29196752a7daab81c2c0b643776e691aaf"
+    },
+    {
+      "key": "shopfront:3x3:0",
+      "recipe": "shopfront",
+      "footprint": "3x3",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "0bedcf03d87f2a4bff7fea7f56aa42d5d3f53d72d10d7e505d5d3476d37c9d69"
+    },
+    {
+      "key": "shopfront:3x3:1",
+      "recipe": "shopfront",
+      "footprint": "3x3",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "c9e298a6f5a7d99d0a4cf7196e0cc032979b00efd9ada80c4a80617fd5dcfa89"
+    },
+    {
+      "key": "shopfront:3x3:2",
+      "recipe": "shopfront",
+      "footprint": "3x3",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "bb2ff2131bcafb66b6a3081642a809eb576bc07afad4f933e109869c56885338"
+    },
+    {
+      "key": "shopfront:3x4:0",
+      "recipe": "shopfront",
+      "footprint": "3x4",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "6ed1482d8fbff6f98b2e6306764c8a5658df269b4816ef1c5a25e12e9f2c26e3"
+    },
+    {
+      "key": "shopfront:3x4:1",
+      "recipe": "shopfront",
+      "footprint": "3x4",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "b1b3a52ad3b87df1d716d11fc2b031719f4148381ef28638c79b08dac595c9d7"
+    },
+    {
+      "key": "shopfront:3x4:2",
+      "recipe": "shopfront",
+      "footprint": "3x4",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "ae904c2fbb2ab6edea5db5986538c78ea2ffccae1b366cbb66a83e34083c33aa"
+    },
+    {
+      "key": "shopfront:5x3:0",
+      "recipe": "shopfront",
+      "footprint": "5x3",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "43241f802b950b8c233b0bdfb944afbd9bf89e589e03fa7a14484fda33a47a03"
+    },
+    {
+      "key": "shopfront:5x3:1",
+      "recipe": "shopfront",
+      "footprint": "5x3",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "44ad76e3baec3e138a9e2ccb784b919084311b00ef2c822650f9025a92d4fc4a"
+    },
+    {
+      "key": "shopfront:5x3:2",
+      "recipe": "shopfront",
+      "footprint": "5x3",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "b4eb7db10837b5e20574ebf9a5024d46207ed8b9dee295610e88b051d8801ca1"
+    },
+    {
+      "key": "shopfront:5x3:3",
+      "recipe": "shopfront",
+      "footprint": "5x3",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "59dccda2a0d35c45a0675976da81239cbe9e4b322fc2210bf9bdfa48a126ed18"
+    },
+    {
+      "key": "shopfront:5x3:4",
+      "recipe": "shopfront",
+      "footprint": "5x3",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "a2c6e8e5996e3b055c2ce5e300bdccade5694373a86fa2bd3cbaf853340a73d9"
+    },
+    {
+      "key": "shopfront:5x4:0",
+      "recipe": "shopfront",
+      "footprint": "5x4",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "eee54153222a3e67ff011cd402030a5e0fb288c664d1ad27e9350dfe52dcc53a"
+    },
+    {
+      "key": "shopfront:5x4:1",
+      "recipe": "shopfront",
+      "footprint": "5x4",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "2e73b7d31e9ab29a7245386268a682a95e5a0a83d359c90b7496161901901708"
+    },
+    {
+      "key": "shopfront:5x4:2",
+      "recipe": "shopfront",
+      "footprint": "5x4",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "acb8f796bec1e078389a725a9da8c13c43e1bb499a3fbdd933fbb67feee6458e"
+    },
+    {
+      "key": "shopfront:5x4:3",
+      "recipe": "shopfront",
+      "footprint": "5x4",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "194fcf6d75bb16e64f2eb806ec9205eebc0a8a71f9abc9fbe01df00fbb226039"
+    },
+    {
+      "key": "shopfront:5x4:4",
+      "recipe": "shopfront",
+      "footprint": "5x4",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "866e96029f92314274d4180f28ce3ec7151e5988f15b919f0d5d1fd2cc9d3b50"
+    },
+    {
+      "key": "shopfront:6x3:0",
+      "recipe": "shopfront",
+      "footprint": "6x3",
+      "doorColumn": 0,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "6be033b5b2ca855a225149514570b48b44eae46cf7b5709e923198d0e87b7986"
+    },
+    {
+      "key": "shopfront:6x3:1",
+      "recipe": "shopfront",
+      "footprint": "6x3",
+      "doorColumn": 1,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "0d9c84a444837418619c65c2831dc0080d45d2f3d4a59f2d9a04342771d78e1a"
+    },
+    {
+      "key": "shopfront:6x3:2",
+      "recipe": "shopfront",
+      "footprint": "6x3",
+      "doorColumn": 2,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "d1ed89dee1da6ce46a2d3b97ef3d08cfd1d94de546d7fadfa46e000f8b91918d"
+    },
+    {
+      "key": "shopfront:6x3:3",
+      "recipe": "shopfront",
+      "footprint": "6x3",
+      "doorColumn": 3,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "70a5cecc0f7800a5142f56224b0c37113a85472a998edc56144e392170816c1c"
+    },
+    {
+      "key": "shopfront:6x3:4",
+      "recipe": "shopfront",
+      "footprint": "6x3",
+      "doorColumn": 4,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "c9870dacc393ac407e4e479dee325861d9a20d8b3a320bc2cbe2ea8adad71712"
+    },
+    {
+      "key": "shopfront:6x3:5",
+      "recipe": "shopfront",
+      "footprint": "6x3",
+      "doorColumn": 5,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "8807c4e1a8c308612531d2ce1158af43ac257c93cf0182a81343c809c0e08f5b"
+    },
+    {
+      "key": "motel:3x3:0",
+      "recipe": "motel",
+      "footprint": "3x3",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "fae89df86044eea5094e7f296a5f6f191de2665e48db3bcc1ef3f32aed229546"
+    },
+    {
+      "key": "motel:3x3:1",
+      "recipe": "motel",
+      "footprint": "3x3",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "5de12aab556ab7b8dd8f8291a8ed4e61b737834dea73f053409f33d8cd1a2c80"
+    },
+    {
+      "key": "motel:3x3:2",
+      "recipe": "motel",
+      "footprint": "3x3",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "f5b5e9196a61401b99e5c9c02250c88a5323fb4aa6bd686d7e0cb5cf90b57f05"
+    },
+    {
+      "key": "motel:3x4:0",
+      "recipe": "motel",
+      "footprint": "3x4",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "71b72672f7e0da24033249bee6dbf0743861de08539aaf121de6d4fa8a4cf220"
+    },
+    {
+      "key": "motel:3x4:1",
+      "recipe": "motel",
+      "footprint": "3x4",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "95173c5d9b3c0e8a33dbe5e4deb5175c11403ea986eece5b9fe4f806ff308ffd"
+    },
+    {
+      "key": "motel:3x4:2",
+      "recipe": "motel",
+      "footprint": "3x4",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "fdc9ce6159be109cb576049eaf73144a18db4962165910897d8a3ff394221c7a"
+    },
+    {
+      "key": "motel:5x3:0",
+      "recipe": "motel",
+      "footprint": "5x3",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "f3106f30a8c57d9263e860a0039311a1c2c5ae979d4482b620c7a87e2c6626d1"
+    },
+    {
+      "key": "motel:5x3:1",
+      "recipe": "motel",
+      "footprint": "5x3",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "b4482367021a7630e23af39e88e75d2eafc4cfe465b6d18033b422cd44874bd4"
+    },
+    {
+      "key": "motel:5x3:2",
+      "recipe": "motel",
+      "footprint": "5x3",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "5485e295e0d389e9ce1e293b2e5c86cce3ccc9e1352ce0af1bff3b61ba9eaaf3"
+    },
+    {
+      "key": "motel:5x3:3",
+      "recipe": "motel",
+      "footprint": "5x3",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "f0cce5d6f90f7d7303653918acb690776d0113dced574dfad8221f810e6cd4a6"
+    },
+    {
+      "key": "motel:5x3:4",
+      "recipe": "motel",
+      "footprint": "5x3",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "29cd4f8485b262f3b9822f485c88788ad15d0ef001101129ecca41ec2f90c929"
+    },
+    {
+      "key": "motel:5x4:0",
+      "recipe": "motel",
+      "footprint": "5x4",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "f8dec20a47c3d42e8df17a489aa12bf90725caea1f9d8bba18f2b54022be8841"
+    },
+    {
+      "key": "motel:5x4:1",
+      "recipe": "motel",
+      "footprint": "5x4",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "6cb619a2307798e90df67c87d8b6b75d8007f1d4b3564aa158cd299216d55651"
+    },
+    {
+      "key": "motel:5x4:2",
+      "recipe": "motel",
+      "footprint": "5x4",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "668bc0115f631f4c68b9f0e22cc3836cca1ee7d3ec8641828c732416d1e3b579"
+    },
+    {
+      "key": "motel:5x4:3",
+      "recipe": "motel",
+      "footprint": "5x4",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "d400587a8ca993a8f84999c774ffa03388e548973a4cf77d47b0d9ad9e925976"
+    },
+    {
+      "key": "motel:5x4:4",
+      "recipe": "motel",
+      "footprint": "5x4",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "fa50e76800fa76b321324423b188c624dcb98324848e7021870acc9477d9950f"
+    },
+    {
+      "key": "motel:6x3:0",
+      "recipe": "motel",
+      "footprint": "6x3",
+      "doorColumn": 0,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "52682cd42a88c9f2c5a018b1e1e670edd76aa430f6927ca59cb5445a51ecc3c4"
+    },
+    {
+      "key": "motel:6x3:1",
+      "recipe": "motel",
+      "footprint": "6x3",
+      "doorColumn": 1,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "ec5fd5c11c8559a46b169020e3a72c1bea360556afda44d5c34cc89139e69cfe"
+    },
+    {
+      "key": "motel:6x3:2",
+      "recipe": "motel",
+      "footprint": "6x3",
+      "doorColumn": 2,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "68c6a05019da118d2f348b0e4083dda325f07fe80cfe385988bfbe5f42c7be7c"
+    },
+    {
+      "key": "motel:6x3:3",
+      "recipe": "motel",
+      "footprint": "6x3",
+      "doorColumn": 3,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "6328570210c9697321ae9d381408632d3a5c5ffa17a113ab644d94f14f709ad9"
+    },
+    {
+      "key": "motel:6x3:4",
+      "recipe": "motel",
+      "footprint": "6x3",
+      "doorColumn": 4,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "72bfc9720672059117b1d5afcae765707b3b74c91ba5a0783feceede81a67d07"
+    },
+    {
+      "key": "motel:6x3:5",
+      "recipe": "motel",
+      "footprint": "6x3",
+      "doorColumn": 5,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "c2181da86e078d228ec6240ce27d512556da414004d7d1bafc83de76cfe99ef4"
+    },
+    {
+      "key": "clinic:3x3:0",
+      "recipe": "clinic",
+      "footprint": "3x3",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "21043af0352515c182a282dd850abdf17d9edee08057f79b7129cc217d540fd8"
+    },
+    {
+      "key": "clinic:3x3:1",
+      "recipe": "clinic",
+      "footprint": "3x3",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "9f4189b8eedcb33daf92afc68d669a21d5db9011e63fb516ab6b268d38bf7763"
+    },
+    {
+      "key": "clinic:3x3:2",
+      "recipe": "clinic",
+      "footprint": "3x3",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "1cf1ce8a3ecd3c0ce3b8806ad4f757b26ae2c0e5607187b7a0165ddffd350465"
+    },
+    {
+      "key": "clinic:3x4:0",
+      "recipe": "clinic",
+      "footprint": "3x4",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "e19aa795f57ccf2cb98f92593df8afe27adafbabf4fe6e1d692811d26a974366"
+    },
+    {
+      "key": "clinic:3x4:1",
+      "recipe": "clinic",
+      "footprint": "3x4",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "ab5c03cd56de75b6a8bb7b7013098cfc2694051275574c48b4eaf7ae26e993ba"
+    },
+    {
+      "key": "clinic:3x4:2",
+      "recipe": "clinic",
+      "footprint": "3x4",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "9280a1b6fc0a4e0f584ea61fa9719ea1daacf5d04b52a118fc98cb6a08f03327"
+    },
+    {
+      "key": "clinic:5x3:0",
+      "recipe": "clinic",
+      "footprint": "5x3",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "e9e644ff8690cb843902196ed9fd8b43b7498bcaed4f72abe6c829264c8e43cb"
+    },
+    {
+      "key": "clinic:5x3:1",
+      "recipe": "clinic",
+      "footprint": "5x3",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "be7615710b17d78595c0eb17c1ca0479d46bfce051935d697b27cc16545454a2"
+    },
+    {
+      "key": "clinic:5x3:2",
+      "recipe": "clinic",
+      "footprint": "5x3",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "15280e412b644bf60b6c51392b96ca12d42d04123c4633058619fd09c7b24fa9"
+    },
+    {
+      "key": "clinic:5x3:3",
+      "recipe": "clinic",
+      "footprint": "5x3",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "df417647c21d1d73beab556402eb2f3ae7ab5e9932178baea28932433c5feab5"
+    },
+    {
+      "key": "clinic:5x3:4",
+      "recipe": "clinic",
+      "footprint": "5x3",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "4a847cbfc92682cfaf42051664d3b664a634ebf5a28f26615feeca7ea6adf8a2"
+    },
+    {
+      "key": "clinic:5x4:0",
+      "recipe": "clinic",
+      "footprint": "5x4",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "ca25caba5311c42ff4c06f0074d133c26a0a816834145baa63d1f16c8265bb2e"
+    },
+    {
+      "key": "clinic:5x4:1",
+      "recipe": "clinic",
+      "footprint": "5x4",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "52e13a5aa794128ca8a1cd7ea90b266833e43882882a5e2b2c853f3ece95eb44"
+    },
+    {
+      "key": "clinic:5x4:2",
+      "recipe": "clinic",
+      "footprint": "5x4",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "7a08db500d9a2563a8b84cf67624ee1b2b2bf70e3e2e67c0f06830f4a761714b"
+    },
+    {
+      "key": "clinic:5x4:3",
+      "recipe": "clinic",
+      "footprint": "5x4",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "0b6249999b4f8ba76a0207ec21c87a6990874e24e261a766d40e84c101053e44"
+    },
+    {
+      "key": "clinic:5x4:4",
+      "recipe": "clinic",
+      "footprint": "5x4",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "acce872e5155f705f0627766547385e8f599c003e4ef5120e4d7e6b9438f249b"
+    },
+    {
+      "key": "clinic:6x3:0",
+      "recipe": "clinic",
+      "footprint": "6x3",
+      "doorColumn": 0,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "1e16d3d95fa097aa1c4cf1e47a713152763519dd9edbafa167cae5cc859fccfe"
+    },
+    {
+      "key": "clinic:6x3:1",
+      "recipe": "clinic",
+      "footprint": "6x3",
+      "doorColumn": 1,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "9efc6343caeb553e027095a2710091d9123b4d52936d5a57a5229a854f932dfd"
+    },
+    {
+      "key": "clinic:6x3:2",
+      "recipe": "clinic",
+      "footprint": "6x3",
+      "doorColumn": 2,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "cb2346bb1d09550c9bad64a6edd2c09f437f6e5e8bffd6d9c8664145e65a04e8"
+    },
+    {
+      "key": "clinic:6x3:3",
+      "recipe": "clinic",
+      "footprint": "6x3",
+      "doorColumn": 3,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "ac364e182a102d986c714d0e376498759f0a740123a45d79f96b2db6bb8a3098"
+    },
+    {
+      "key": "clinic:6x3:4",
+      "recipe": "clinic",
+      "footprint": "6x3",
+      "doorColumn": 4,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "17909e3d4244578b13c2fbb4b0147419dcdd9abf86a512c528feae4764574baa"
+    },
+    {
+      "key": "clinic:6x3:5",
+      "recipe": "clinic",
+      "footprint": "6x3",
+      "doorColumn": 5,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "6530821201725d5be3103b63da8ba4d03345d557fdcdaeef1057aeeb9ca5a6b4"
+    },
+    {
+      "key": "archive:3x3:0",
+      "recipe": "archive",
+      "footprint": "3x3",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "cb2d3d074fab2249bd2a4e8f8b539aa4b0d10bba4b791985789771d6b0650b64"
+    },
+    {
+      "key": "archive:3x3:1",
+      "recipe": "archive",
+      "footprint": "3x3",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "10b24f2718ea4443677a75dc4e467674b0aed0bc3f66aa2b0bc2fe6351fa0ef4"
+    },
+    {
+      "key": "archive:3x3:2",
+      "recipe": "archive",
+      "footprint": "3x3",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "dc443b94adb918eef5c3337df819c8b9c2920f56e9f339d44de13af118a1801c"
+    },
+    {
+      "key": "archive:3x4:0",
+      "recipe": "archive",
+      "footprint": "3x4",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "006220f80fb3e0f1c2bce1590e03dacc86c477ad4887672ed18b8bd6a1f0c25b"
+    },
+    {
+      "key": "archive:3x4:1",
+      "recipe": "archive",
+      "footprint": "3x4",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "d4a64ad1ad02b769fcd0613efe9e14fd7f877ddddc2af76e170fe3e06a8b62c1"
+    },
+    {
+      "key": "archive:3x4:2",
+      "recipe": "archive",
+      "footprint": "3x4",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "85ea2af1d34a0a14f730b9fee73823020f43169b24ab574b2fb463218266e6bb"
+    },
+    {
+      "key": "archive:5x3:0",
+      "recipe": "archive",
+      "footprint": "5x3",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "927b67b613d4a8a096e4abb7fcf2dfd97e12c6349df96516dcc35a6b92402856"
+    },
+    {
+      "key": "archive:5x3:1",
+      "recipe": "archive",
+      "footprint": "5x3",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "5c6f566f2be7402946c9a2170015ffc5c9657cfabb75e826ce3ab4da0abe29d8"
+    },
+    {
+      "key": "archive:5x3:2",
+      "recipe": "archive",
+      "footprint": "5x3",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "7a640efa2e13272de4c9f2009db9916cfdc557b4f36976cc9b4e24ed455ce175"
+    },
+    {
+      "key": "archive:5x3:3",
+      "recipe": "archive",
+      "footprint": "5x3",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "dd08e2224bb38f8e27fdf662f24a0e4e9a0a8bb5c001143325ac4e530642a815"
+    },
+    {
+      "key": "archive:5x3:4",
+      "recipe": "archive",
+      "footprint": "5x3",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "cbd48d3bb7774de6ba123ac26d5a97d3c36d9a7b4b06376e011fd0351326eaae"
+    },
+    {
+      "key": "archive:5x4:0",
+      "recipe": "archive",
+      "footprint": "5x4",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "43bc2dabba05fb649f779f972e6a9eee459593cff8104e150237ec3ea32f4efc"
+    },
+    {
+      "key": "archive:5x4:1",
+      "recipe": "archive",
+      "footprint": "5x4",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "b389fe6a036583ddb93f0c6449a34e9344ca81df5ab54d2a62a364aa7b7389de"
+    },
+    {
+      "key": "archive:5x4:2",
+      "recipe": "archive",
+      "footprint": "5x4",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "b45cd871c67572140dadbbd34ecaf47fd5fc076a76b22b6265a4094cb5fb7a62"
+    },
+    {
+      "key": "archive:5x4:3",
+      "recipe": "archive",
+      "footprint": "5x4",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "ef6b879143845b96be164c14d68659cdf281929c8480e6d6166c11e30848c44e"
+    },
+    {
+      "key": "archive:5x4:4",
+      "recipe": "archive",
+      "footprint": "5x4",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "ddf489da7bfe87212dec00eaaf3137ee6b25951e768b6d3a35dc928f60cf8f34"
+    },
+    {
+      "key": "archive:6x3:0",
+      "recipe": "archive",
+      "footprint": "6x3",
+      "doorColumn": 0,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "7c793a911c1af5030b0bbbbd11ee56dfb8e98e40fea40067e4acebf2aa5741a7"
+    },
+    {
+      "key": "archive:6x3:1",
+      "recipe": "archive",
+      "footprint": "6x3",
+      "doorColumn": 1,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "3a55199290ee30bc1c8ce62d0501ff3770637c7e14e477b96fd4d7974afa3b7b"
+    },
+    {
+      "key": "archive:6x3:2",
+      "recipe": "archive",
+      "footprint": "6x3",
+      "doorColumn": 2,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "6d046b8eb9ad780cca8dbbecfcd55b897ca22e6235d5fd0c44dbc0e2e603211e"
+    },
+    {
+      "key": "archive:6x3:3",
+      "recipe": "archive",
+      "footprint": "6x3",
+      "doorColumn": 3,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "4888182580c8f1037a88df52d945f70ceedcb49672be48ebb63bde8d9883bab3"
+    },
+    {
+      "key": "archive:6x3:4",
+      "recipe": "archive",
+      "footprint": "6x3",
+      "doorColumn": 4,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "0ea6606d8978bbed0e2140e3c4d141544aaafd0a7828ca81ab2629b69915d57c"
+    },
+    {
+      "key": "archive:6x3:5",
+      "recipe": "archive",
+      "footprint": "6x3",
+      "doorColumn": 5,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "0f3c71de39904a51872953a82ec789d75940c1d1a2b1e720b679997f6d4b97a2"
+    },
+    {
+      "key": "station:3x3:0",
+      "recipe": "station",
+      "footprint": "3x3",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "edb70ec78fb7428365805bf5f0fdb94fd85eb2067763aee633817665d4fd3885"
+    },
+    {
+      "key": "station:3x3:1",
+      "recipe": "station",
+      "footprint": "3x3",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "ac82bacdcaae49e210e26317a300fe40e1616155e75d88a5718af54f335a87cc"
+    },
+    {
+      "key": "station:3x3:2",
+      "recipe": "station",
+      "footprint": "3x3",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 88,
+      "pixelHash": "964bdfffd117d009c82ddd66a6ecfe43471cc52046960bc1808a447402d1f049"
+    },
+    {
+      "key": "station:3x4:0",
+      "recipe": "station",
+      "footprint": "3x4",
+      "doorColumn": 0,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "f25ea525ea1abf8e580ef6d1957409a2512f12e3e225f28fa7adb65071b72e75"
+    },
+    {
+      "key": "station:3x4:1",
+      "recipe": "station",
+      "footprint": "3x4",
+      "doorColumn": 1,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "2590e000408dd98ecc67cb2468148548ef628dc4c739b7fccd358c650f5c5db1"
+    },
+    {
+      "key": "station:3x4:2",
+      "recipe": "station",
+      "footprint": "3x4",
+      "doorColumn": 2,
+      "width": 66,
+      "height": 104,
+      "pixelHash": "3325add4729037acd0756655d555b7196db01ad52ac83bc81deac0115531578b"
+    },
+    {
+      "key": "station:5x3:0",
+      "recipe": "station",
+      "footprint": "5x3",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "a50b731282ef4367c3ccd66ccb7d53a1a1de3bbb2d76c748f5637586a914129b"
+    },
+    {
+      "key": "station:5x3:1",
+      "recipe": "station",
+      "footprint": "5x3",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "bc9e1b71d3d06a1efc8416e10b9718e83114fe4510f580389bcdb81f3f560d7b"
+    },
+    {
+      "key": "station:5x3:2",
+      "recipe": "station",
+      "footprint": "5x3",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "4be7dfcd601b41faf94d664292e69cb4a09c086ab96c4b44bae07e614055b4f2"
+    },
+    {
+      "key": "station:5x3:3",
+      "recipe": "station",
+      "footprint": "5x3",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "0c3e2c862011781784a7b6300c21efc18b75af99e6848aec1127640f48a8dd80"
+    },
+    {
+      "key": "station:5x3:4",
+      "recipe": "station",
+      "footprint": "5x3",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 88,
+      "pixelHash": "b421d11c619237cc389e5c2411eedd1903be8ddd5d558077d698128b5fa8b96e"
+    },
+    {
+      "key": "station:5x4:0",
+      "recipe": "station",
+      "footprint": "5x4",
+      "doorColumn": 0,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "fd2fa06f42d079c1613cf4ba581e22b45454143e3939ec9c97fa36488bd6ec4f"
+    },
+    {
+      "key": "station:5x4:1",
+      "recipe": "station",
+      "footprint": "5x4",
+      "doorColumn": 1,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "03918ba267ac1c2002c69cb8f591bee369acdfce2f277a96d2e24ebb5be082cf"
+    },
+    {
+      "key": "station:5x4:2",
+      "recipe": "station",
+      "footprint": "5x4",
+      "doorColumn": 2,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "b0fdb66c3eef7eaf3a2dce011295722e943c5961d3792f5136258fd6015acfd4"
+    },
+    {
+      "key": "station:5x4:3",
+      "recipe": "station",
+      "footprint": "5x4",
+      "doorColumn": 3,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "3de8038d1909fc22431332c9c8229ab9d27447006697360bacf748ee677771d9"
+    },
+    {
+      "key": "station:5x4:4",
+      "recipe": "station",
+      "footprint": "5x4",
+      "doorColumn": 4,
+      "width": 98,
+      "height": 104,
+      "pixelHash": "a74fcb78b2393cb912bf40b72b6d65bcbb37d3db5b105329884d2cd8f255b280"
+    },
+    {
+      "key": "station:6x3:0",
+      "recipe": "station",
+      "footprint": "6x3",
+      "doorColumn": 0,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "cb1bdfbfa426f7632d8604a8f8b05a19abaeeb9eb3a37cecbb6bf9f4dd00ba47"
+    },
+    {
+      "key": "station:6x3:1",
+      "recipe": "station",
+      "footprint": "6x3",
+      "doorColumn": 1,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "d1c37216fd260a0566d3726b38fabb8379e004f10973f17ce8cb50bbf902c0c7"
+    },
+    {
+      "key": "station:6x3:2",
+      "recipe": "station",
+      "footprint": "6x3",
+      "doorColumn": 2,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "524d4cf7a4ef73f9a10d00cf84fc6ccf7d7a0f81ff5c3dfb1eae59792d500148"
+    },
+    {
+      "key": "station:6x3:3",
+      "recipe": "station",
+      "footprint": "6x3",
+      "doorColumn": 3,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "932db80b1cc89e6067dbc6938f00eaa7ac98928536b1ef72b0a90918bbe2208a"
+    },
+    {
+      "key": "station:6x3:4",
+      "recipe": "station",
+      "footprint": "6x3",
+      "doorColumn": 4,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "3b5c17cac01dca9bb211c744099df62e9ffd99d0616d69bac1acda72c9dd704a"
+    },
+    {
+      "key": "station:6x3:5",
+      "recipe": "station",
+      "footprint": "6x3",
+      "doorColumn": 5,
+      "width": 114,
+      "height": 88,
+      "pixelHash": "8f9177edf2bac14afcc96cd91a7bf1b2ac39c7257a229aa7e6606f9d6c35cab4"
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import {BUILDING_ARCHETYPES} from '/js/environment-archetypes.js';
 import {createTerraceHouseLayout} from '/js/terrace-house-layout.js';
 import {DISTRICTS,DISTRICT_GENERATION_PLANS} from '/js/district-data.js';
 import {PALETTE} from '/js/render-theme.js';
+import {BUILDING_PALETTES} from '/js/district-styles.js';
 
 const RECIPE_NAMES={
  terraceHouse:'Floodline terrace house',civicOffice:'Civic office',residentialBlock:'Residential block',
@@ -29,6 +30,7 @@ const PAD_X=9,PAD_TOP=14,PAD_BOTTOM=26,PNG_SCALE=8;
 const gallery=document.getElementById('gallery-grid');
 const themeFilter=document.getElementById('theme-filter');
 const typeFilter=document.getElementById('type-filter');
+const paletteFilter=document.getElementById('palette-filter');
 const summary=document.getElementById('gallery-summary');
 const failureList=document.getElementById('failure-list');
 const failureCount=document.getElementById('failure-count');
@@ -38,6 +40,7 @@ const zoomPrevButton=document.getElementById('zoom-prev');
 const zoomNextButton=document.getElementById('zoom-next');
 const downloadButton=document.getElementById('download-png');
 let selectedEntry=null;
+let selectedPaletteId='';
 const entries=[],failureRows=[];
 
 function humanize(value){
@@ -113,7 +116,9 @@ function renderPreview(entry){
   ctx.save();
   try{
    ctx.translate(PAD_X,PAD_TOP);
-   drawBuilding(entry.building,{district:{rendering:{buildingThemes:{}}}});
+   const rendering={buildingThemes:{}};
+   if(selectedPaletteId)rendering.visualStyle={paletteId:selectedPaletteId};
+   drawBuilding(entry.building,{district:{rendering}});
   }catch(error){
    entry.renderError=error?.message||String(error);
    if(!entry.issues.length)entry.issues.push('Renderer rejected preview: '+entry.renderError);
@@ -145,6 +150,7 @@ function makeCard(entry){
  const badge=document.createElement('span');badge.className='fit-badge';
  badge.textContent=entry.issues.length?'FIT FAIL':'FITS';head.append(titleWrap,badge);
  const trigger=document.createElement('button');trigger.type='button';trigger.className='preview-trigger';
+ entry.card=card;
  trigger.setAttribute('aria-label','Zoom '+entry.recipeName+', '+entry.building.w+'x'+entry.building.h+', '+doorLabel(entry.doorColumn,entry.building.w));
  trigger.append(entry.image);
  const meta=document.createElement('div');meta.className='card-meta';
@@ -179,6 +185,18 @@ function populateFilters(){
   const option=document.createElement('option');
   option.value=id;option.textContent=TYPE_NAMES[id]||id;typeFilter.append(option);
  }
+ for(const palette of Object.values(BUILDING_PALETTES)){
+  const option=document.createElement('option');
+  option.value=palette.id;option.textContent=palette.label;paletteFilter.append(option);
+ }
+}
+function applySelectedPalette(){
+ selectedPaletteId=paletteFilter.value;
+ for(const entry of entries){
+  entry.image=renderPreview(entry);
+  entry.card.querySelector('.preview-trigger').replaceChildren(entry.image);
+ }
+ if(selectedEntry&&zoomDialog.open)renderZoomEntry(selectedEntry);
 }
 function applyFilters(){
  const activeTheme=themeFilter.value,activeType=typeFilter.value;
@@ -307,6 +325,7 @@ zoomDialog.addEventListener('close',()=>{selectedEntry=null;zoomDialog.dataset.e
 window.addEventListener('resize',resizeZoomCanvas);
 themeFilter.addEventListener('change',applyFilters);
 typeFilter.addEventListener('change',applyFilters);
+paletteFilter.addEventListener('change',applySelectedPalette);
 downloadButton.addEventListener('click',downloadSelectedPng);
 try{buildGallery();}
 catch(error){

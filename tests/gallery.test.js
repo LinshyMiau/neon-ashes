@@ -135,3 +135,88 @@ test('filters, aspect-safe touch navigation and crisp high-resolution PNG downlo
  assert.deepEqual(errors,[],'gallery controls should not raise browser errors');
  await context.close();
 });
+
+
+async function galleryPixelHashes(page){
+ return page.evaluate(async()=>{
+  const cards=[...document.querySelectorAll('.gallery-card')];
+  return Promise.all(cards.map(async card=>{
+   const canvas=card.querySelector('.preview-trigger canvas');
+   const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+   const digest=await crypto.subtle.digest('SHA-256',pixels);
+   const pixelHash=[...new Uint8Array(digest)].map(value=>value.toString(16).padStart(2,'0')).join('');
+   return {
+    key:[card.dataset.recipe,card.dataset.footprint,card.dataset.doorColumn].join(':'),
+    width:canvas.width,height:canvas.height,pixelHash
+   };
+  }));
+ });
+}
+
+test('gallery Current is pixel-identical to main and palette selection is reversible',async()=>{
+ const {context,page,errors}=await openGallery();
+ const baseline=JSON.parse(await readFile(__dirname+'/fixtures/building-gallery-main-pixels.json','utf8'));
+ const expected=baseline.entries.map(({key,width,height,pixelHash})=>({key,width,height,pixelHash}));
+ assert.equal(await page.locator('#palette-filter').inputValue(),'',
+  'Current is selected by default');
+ assert.equal(await page.locator('#palette-filter option').count(),6,
+  'the selector contains Current and all five palettes');
+ const current=await galleryPixelHashes(page);
+ assert.equal(current.length,baseline.count);
+ assert.deepEqual(current,expected,
+  'no palette selection must preserve every main-branch RGBA pixel');
+
+ const paletteIds=await page.locator('#palette-filter option').evaluateAll(options=>
+  options.map(option=>option.value).filter(Boolean));
+ for(const paletteId of paletteIds){
+  await page.locator('#palette-filter').selectOption(paletteId);
+  const selected=await galleryPixelHashes(page);
+  const changed=selected.filter((entry,index)=>entry.pixelHash!==expected[index].pixelHash).length;
+  assert.ok(changed>0,paletteId+' must change at least one building preview');
+  await page.locator('#palette-filter').selectOption('');
+  assert.deepEqual(await galleryPixelHashes(page),expected,
+   paletteId+' -> Current must restore the original pixels');
+ }
+ const resolver=await page.evaluate(async()=>{
+  const {BUILDING_PALETTES,resolveBuildingPalette}=await import('/js/district-styles.js');
+  let rejectsUnknown=false;
+  try{resolveBuildingPalette('not-a-palette');}
+  catch(error){rejectsUnknown=error instanceof RangeError;}
+  return {ids:Object.keys(BUILDING_PALETTES),rejectsUnknown};
+ });
+ assert.equal(resolver.ids.length,5);
+ assert.equal(resolver.rejectsUnknown,true,'unknown palette IDs are rejected');
+ assert.deepEqual(errors,[],'palette controls should not raise browser errors');
+ await context.close();
+});
+
+test('existing buildingThemes overrides take priority over visualStyle.paletteId',async()=>{
+ const {context,page,errors}=await openGallery();
+ const hashes=await page.evaluate(async()=>{
+  const [{drawBuilding},{ctx,T},{BUILDING_ARCHETYPES}]=await Promise.all([
+   import('/js/draw-environment.js'),import('/js/config.js'),import('/js/environment-archetypes.js')
+  ]);
+  const [archetypeId,archetype]=Object.entries(BUILDING_ARCHETYPES)
+   .find(([,value])=>value.kitRecipe==='terraceHouse');
+  const building={
+   id:'palette-priority-test',x:0,y:0,w:5,h:4,style:archetype.style,archetype:archetypeId,
+   access:'open',door:{threshold:{x:0,y:4},outsideSpawn:{x:0,y:5}}
+  };
+  const render=async district=>{
+   ctx.canvas.width=5*T+32;ctx.canvas.height=4*T+48;
+   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+   drawBuilding(building,{district});
+   const pixels=ctx.getImageData(0,0,ctx.canvas.width,ctx.canvas.height).data;
+   const digest=await crypto.subtle.digest('SHA-256',pixels);
+   return [...new Uint8Array(digest)].map(value=>value.toString(16).padStart(2,'0')).join('');
+  };
+  const buildingThemes={'terrace-house':'closedWorkshop'};
+  const overrideOnly=await render({rendering:{buildingThemes}});
+  const overrideAndPalette=await render({rendering:{buildingThemes,visualStyle:{paletteId:'not-a-palette'}}});
+  return {overrideOnly,overrideAndPalette};
+ });
+ assert.equal(hashes.overrideAndPalette,hashes.overrideOnly,
+  'the existing per-recipe theme override must suppress the optional palette');
+ assert.deepEqual(errors,[],'override rendering should not raise browser errors');
+ await context.close();
+});
