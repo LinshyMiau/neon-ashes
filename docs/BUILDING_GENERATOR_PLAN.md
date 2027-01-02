@@ -1,6 +1,6 @@
 # Modular building generator plan
 
-**Status (1 January 2027):** Steps 1 and 2 are complete and merged (PRs #88 and #89). Step 3 is the next task and has not started. Step 4 has not started.
+**Status (2 January 2027):** Steps 1 and 2 are complete and merged (PRs #88 and #89). Step 3 implementation is in review preparation on step-3-roofscape-equipment; it is not merged or approved. Step 4 has not started.
 
 ## Problem
 
@@ -98,6 +98,18 @@ The Motel currently declares an optional low-wall AC fitting that the resolver o
 - Capture and inspect portrait screenshots of every building, plus close-ups of roofs and AC units. Compare with docs/reference.png and any local reference images the Gamemaker supplies. Report anything that visibly drifts from the intended art direction.
 
 **Step 3 invariants:** preserve gameplay IDs, lot positions, footprints, entrance positions/orientations, rooms, encounter data, exits and loot. This is a visual/component-system redesign, not permission to alter gameplay or district generation seeds.
+
+### Step 3 implementation status — complete, awaiting Gamemaker review
+
+All five Step 3 phases are implemented together on `step-3-roofscape-equipment`. This does **not** mark Step 3 approved or merged; Step 4 remains blocked until the Gamemaker reviews the PR and the portrait gallery.
+
+- **Phase 1 — roofscape direction and recipe matrix:** explicit `roofLanguage` and `roofEquipment` for every recipe. Residential, commercial/civic and industrial/utility treatments are distinct. Kiosk and storage roofs are intentionally bare; the motel uses HVAC; civic/industrial recipes select only their needed equipment.
+- **Phase 2 — reusable equipment:** registered measured renderers for masonry flues, vent stacks, extractors, HVAC condensers, skylights, solar arrays, antennas, ducts, access hatches and electrical service units. Components include bases/mounts, casing or masonry, depth/shadows and visible face details.
+- **Phase 3 — measured roof placement:** equipment is positioned within a roof zone derived from the shared layout. Required parts fail loudly when unknown, out of bounds or overlapping another component. Roof obstacles are reused by frontage fitting so signs/canopies do not silently cover roof equipment. No width-driven chimney or default central vent remains.
+- **Phase 4 — wall-mounted HVAC and exterior fittings:** the shared wall-low slot searches free measured wall rectangles around windows, doors, downpipes, lamps and other fittings. The condenser is a visible casing/fan/grille unit with mounts and linework. Required house and Motel condensers resolve without a footprint-specific drawing branch.
+- **Phase 5 — regression and visual review:** old 5×4 pixel identity lock replaced with shared-layout, recipe, bounds and rendered-pixel assertions. Generated-house curtain and south-door regressions remain covered. Portrait captures include all 14 configured buildings plus a separate 5×4 house/twin composition in `docs/building-roofscape-step3/README.md`.
+
+**Validation on 2 January 2027:** `npm test` — 137/137 passing; `npm run validate:assets` — 39 runtime assets validated against 43 offline precache entries; `git diff --check` — clean. All 15 portrait PNGs were reviewed against `docs/reference.png` at scene scale. The screenshots are presented for art-direction approval; no production merge or Step 4 work has occurred.
 
 ### 4. General building-part registry and themes — formerly Step 3
 

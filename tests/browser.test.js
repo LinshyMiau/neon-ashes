@@ -1117,8 +1117,8 @@ test('Kiosk and Market Hall use dark building-kit shopfront and motel recipes wi
       motelNeonSign:sample(motel.x*16+motelSign.x,motel.y*16+motelSign.y),
       motelAwning:sample(motel.x*16+motelAwning.x+1,motel.y*16+motelAwning.y+1),
       motelRemovedSecondSign:sample(motel.x*16+67,motel.y*16+23),
-      motelUnlitWindow:sample(motel.x*16+motelWindow.originX+2,motel.y*16+motelLayout.parts.windows.y+6),
-      kioskUnlitWindow:sample(kiosk.x*16+shopWindow.originX+2,kiosk.y*16+shopLayout.parts.windows.y+6)
+      motelUnlitWindow:sample(motel.x*16+motelWindow.originX,motel.y*16+motelLayout.parts.windows.y+6),
+      kioskUnlitWindow:sample(kiosk.x*16+shopWindow.originX,kiosk.y*16+shopLayout.parts.windows.y+6)
     };
     renderWindow(256);
     frontage.cyanMachine = sample(20*16+7-256,6*16+4);

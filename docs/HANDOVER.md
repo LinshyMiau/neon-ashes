@@ -1,5 +1,35 @@
 # Session handover
 
+## 2 January 2027 — Step 3 roofscape and exterior-equipment implementation (awaiting review)
+
+### Scope
+
+- Implements the five phases in docs/BUILDING_GENERATOR_PLAN.md as one scoped Step 3 change. Step 4 has not started.
+- Preserves building IDs, lot positions, footprints, entrances, room data, encounters, exits and loot.
+- The authored 5×4 terrace house and its copy-only twin now use the shared layout and equipment rules; no pixel-identity baseline remains.
+
+### Implementation
+
+- Three recipe-selected roof languages: residential, commercial/civic, and industrial/utility.
+- Every building recipe declares a roofLanguage and an explicit roofEquipment list. Empty arrays are intentional bare roofs.
+- A measured roof-zone resolver validates component registry entries, dimensions, placement, containment and collisions. Width no longer creates default chimneys or a central vent.
+- Reusable measured equipment renderers cover masonry flues, vent stacks, extractors, skylights, solar arrays, antennas, ducts, access hatches, electrical cabinets and rooftop HVAC.
+- Shared wall condenser is drawn with casing, fan grille, depth/shadow, brackets and pipework. wallLow searches around required wall obstructions; the Motel's required condenser now resolves.
+- sw.js cache incremented to v54 for the changed runtime renderer.
+
+### Validation
+
+- Focused roof/layout/browser tests and repository-wide tests are being run; final results and portrait capture review are recorded in the Step 3 pull request.
+- Asset validation uses npm run validate:assets.
+- Portrait captures for all configured buildings, the authored house and its twin belong in docs/building-roofscape-step3/.
+
+### Review gate
+
+- This work must remain unmerged until the Gamemaker reviews the full Step 3 implementation and portrait screenshots.
+- Do not start Step 4 until the complete Step 3 has been approved.
+
+---
+
 ## 29 December 2026 — Step 1.1: Screenshot tool
 
 ### Changed
