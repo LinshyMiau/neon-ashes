@@ -173,7 +173,7 @@ test('closed shells use only their recipe-declared roof equipment',async()=>{
  const result=await page.evaluate(async()=>{
   const [{getDistrictById,DISTRICT_GENERATION_PLANS},
    {resolveBuildingArchetype},
-   {BUILDING_KIT_PARTS,BUILDING_RECIPES,drawBuildingKit,resolveBuildingKitRoofEquipment},
+   {BUILDING_PART_REGISTRY,BUILDING_RECIPES,drawBuildingKit,resolveBuildingKitRoofEquipment,resolveBuildingKitTheme},
    {createTerraceHouseLayout},
    {drawBuilding},
    {ctx},
@@ -256,9 +256,10 @@ test('closed shells use only their recipe-declared roof equipment',async()=>{
      showLabel:building.showLabel,hasExteriorLabel:Object.hasOwn(building,'exteriorLabel'),
      hasMapLabel:Object.hasOwn(building,'mapLabel')},
     archetype:{id:archetype.id,form:archetype.form,entranceSide:archetype.entranceSide,hasLegacySignField:Object.hasOwn(archetype,'sign'),kitRecipe:archetype.kitRecipe},
-    recipe:{parts:recipe.parts,sealed:recipe.sealed,hasRoofLanguage:Object.hasOwn(recipe,'roofLanguage'),
-     hasDistinctPalette:recipe.palette.streetscape!==PALETTE.exterior.streetscape},
-    expectedParts:Object.keys(BUILDING_KIT_PARTS).sort(),
+    recipe:{parts:resolveBuildingKitTheme(recipe).parts,sealed:recipe.sealed,
+     hasRoofLanguage:Object.hasOwn(recipe,'roofLanguage'),
+     hasDistinctPalette:resolveBuildingKitTheme(recipe).palette.streetscape!==PALETTE.exterior.streetscape},
+    expectedParts:Object.keys(BUILDING_PART_REGISTRY).sort(),
     layoutDoor:geometry.doorColumn,
     rendered
    });

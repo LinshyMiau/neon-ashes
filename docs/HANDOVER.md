@@ -1,10 +1,20 @@
 # Session handover
 
-## 2 January 2027 — Step 3 roofscape and exterior-equipment implementation (awaiting review)
+## Current state — 2 January 2027
+
+- Steps 1–3 of the modular building-generator plan are merged (PRs #88, #89 and #91).
+- Step 4 is in progress on build/building-parts-themes-step4, based on merge 4b53eff. Keep its PR unmerged until Gamemaker review.
+- BUILDING_PART_REGISTRY registers six shared measured parts; BUILDING_THEMES selects ordered parts, palette and roof finish.
+- Roof finishes are shingle, parapet and corrugated. Recipe data still owns equipment and fitting placements, not surface material.
+- Portrait captures: docs/building-themes-step4/README.md. Authored house and twin share the same theme route.
+- Visual review refined the clinic/archive wall sconce so it reads as a mounted fitting rather than a solid yellow block; refreshed portrait captures are in the gallery.
+
+
+## 2 January 2027 — Step 3 roofscape and exterior-equipment implementation (merged in PR #91)
 
 ### Scope
 
-- Implements the five phases in docs/BUILDING_GENERATOR_PLAN.md as one scoped Step 3 change. Step 4 has not started.
+- Implemented the five phases in docs/BUILDING_GENERATOR_PLAN.md as one scoped Step 3 change. Roof surface texture was intentionally deferred to Step 4.
 - Preserves building IDs, lot positions, footprints, entrances, room data, encounters, exits and loot.
 - The authored 5×4 terrace house and its copy-only twin now use the shared layout and equipment rules; no pixel-identity baseline remains.
 
@@ -479,7 +489,7 @@
 - Retained both generated IDs, 3×4 / 5×4 footprints, stable lot seeds, south-facing thresholds/outside spawns and no-room state; East Transit Depot and both vending machines are unchanged.
 - Service-worker cache advanced to neon-ashes-v45; no new runtime modules were added.
 - Validation: npm test passed 132/132; npm run validate:assets passed (39 imported modules/runtime assets against 43 offline precache entries). Focused Playwright coverage asserts one neon sign per building, dark glazing, preserved upper-frontage content and south-door coordinates.
-- Captured and inspected 412×892 portrait screenshots at 2× for Kira positions (9,8), (3,8) and (17,8), with docs/reference.png as the approved visual comparison. Mobile Brave/touch review remains for the Gamemaker; Step 4 has not started.
+- Captured and inspected 412×892 portrait screenshots at 2× for Kira positions (9,8), (3,8) and (17,8), with docs/reference.png as the approved visual comparison. At that 31 December 2026 checkpoint, Step 4 had not started.
 
 ## 31 December 2026 — Art cleanup step 4: Station
 - Rebuilt Old Station Office on the six shared building-kit parts using a dedicated station palette and recipe; the old generic shell is no longer used for the Station.

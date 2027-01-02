@@ -2,7 +2,7 @@ import {H,T,W,WORLD_COLS,WORLD_ROWS,ctx} from './config.js';
 import {getCurrentDistrict} from './districts.js';
 import {animationTime,noise,poly,rect,text,glowRect} from './draw-primitives.js';
 import {drawTerraceHouse} from './draw-house.js';
-import {drawBuildingKit,BUILDING_RECIPES} from './building-kit.js';
+import {drawBuildingKit,BUILDING_RECIPES,resolveBuildingKitTheme} from './building-kit.js';
 import {PALETTE,paletteColor} from './render-theme.js';
 import {drawMaterialSurface} from './draw-textures.js';
 import {resolveBuildingArchetype,validateBuildingArchitecture,PROP_ARCHETYPES,PROP_KINDS} from './environment-archetypes.js';
@@ -326,9 +326,11 @@ export function drawStreetComposition(district=getCurrentDistrict()){
 export function resolveBuildingKitRecipe(building){
  const archetype=resolveBuildingArchetype(building);
  const recipe=BUILDING_RECIPES[archetype.kitRecipe];
- if(!recipe||!Array.isArray(recipe.parts)){
+ if(!recipe||!Array.isArray(recipe.roofEquipment)){
   throw new RangeError('Building archetype "'+archetype.id+'" references an unknown kit recipe "'+archetype.kitRecipe+'".');
  }
+ try{resolveBuildingKitTheme(recipe);}
+ catch(error){throw new RangeError('Building archetype "'+archetype.id+'" has an invalid theme: '+error.message);}
  return {archetype,recipe};
 }
 

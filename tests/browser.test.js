@@ -211,6 +211,7 @@ test('every compiled district building resolves to a kit recipe and render-profi
     import('/js/district-data.js'),import('/js/render-theme.js'),
     import('/js/draw-environment.js'),import('/js/draw-interiors.js')
    ]);
+  const {resolveBuildingKitTheme}=await import('/js/building-kit.js');
   const mapBuildingStyles=Object.keys(PALETTE.screens.map.buildingStyles),issues=[];let buildingCount=0;
   for(const district of DISTRICTS){
    for(const building of district.buildings||[]){
@@ -219,10 +220,11 @@ test('every compiled district building resolves to a kit recipe and render-profi
     try{
      const {archetype,recipe}=resolveBuildingKitRecipe(building);
      if(!archetype.kitRecipe)issues.push('missing-kit-recipe:'+building.id);
-     if(!recipe.parts.includes('roof')||!recipe.parts.includes('wall')||
-        !recipe.parts.includes('windows')||!recipe.parts.includes('door')||
-        !recipe.parts.includes('fittings')||!recipe.parts.includes('steps')){
-      issues.push('incomplete-kit-parts:'+building.id);
+     const theme=resolveBuildingKitTheme(recipe);
+     if(!theme.parts.includes('roof')||!theme.parts.includes('wall')||
+        !theme.parts.includes('windows')||!theme.parts.includes('door')||
+        !theme.parts.includes('fittings')||!theme.parts.includes('steps')){
+      issues.push('incomplete-theme-parts:'+building.id);
      }
     }catch(error){issues.push('building:'+building.id+':'+error.message);}
     if(building.room&&!validateRoomVisuals(building.room))issues.push('room:'+building.id);
@@ -1075,7 +1077,7 @@ test('Map tab masks the old side road wherever the lawn covers it', async () => 
 test('Kiosk and Market Hall use dark building-kit shopfront and motel recipes with one neon sign each', async () => {
   const { context, page, errors } = await openGamePage();
   const result = await page.evaluate(async () => {
-    const [{ drawBuilding, drawStreetComposition, drawProps }, { getCurrentDistrict }, { ctx }, { PALETTE }, { BUILDING_RECIPES, drawBuildingKit, resolveBuildingKitFrontage }] = await Promise.all([
+    const [{ drawBuilding, drawStreetComposition, drawProps }, { getCurrentDistrict }, { ctx }, { PALETTE }, { BUILDING_RECIPES, drawBuildingKit, resolveBuildingKitFrontage, resolveBuildingKitTheme }] = await Promise.all([
       import('/js/draw-environment.js'),
       import('/js/districts.js'),
       import('/js/config.js'),
@@ -1135,8 +1137,8 @@ test('Kiosk and Market Hall use dark building-kit shopfront and motel recipes wi
         motelAwning:PALETTE.exterior.buildingKits.motel.awningStripe
       },
       recipes:{
-        shop:{id:shopRecipe.id,parts:shopRecipe.parts,sign:shopRecipe.frontage.neonSign,signCount:Object.keys(shopRecipe.frontage).filter(key=>key==='neonSign').length},
-        motel:{id:motelRecipe.id,parts:motelRecipe.parts,sign:motelRecipe.frontage.neonSign,signCount:Object.keys(motelRecipe.frontage).filter(key=>key==='neonSign').length}
+        shop:{id:shopRecipe.id,parts:resolveBuildingKitTheme(shopRecipe).parts,sign:shopRecipe.frontage.neonSign,signCount:Object.keys(shopRecipe.frontage).filter(key=>key==='neonSign').length},
+        motel:{id:motelRecipe.id,parts:resolveBuildingKitTheme(motelRecipe).parts,sign:motelRecipe.frontage.neonSign,signCount:Object.keys(motelRecipe.frontage).filter(key=>key==='neonSign').length}
       },
       archetypes:{shop:kiosk.archetype,motel:motel.archetype,shopRoom:!!kiosk.room,motelRoom:!!motel.room},
       buildings:upperBuildings.map(({id,x,y,w,h,archetype,access,door,room})=>({
