@@ -352,7 +352,7 @@ test('Archive, Clinic and Station use measured roof systems without changing roo
    drawBuilding(building,{lit:true});
    output.push({key:target.key,expected:target.expected,kinds:roof.items.map(item=>item.kind),
     equipment:roof.items.map(item=>({name:item.name,bounds:item.bounds})),
-    frontage:fittings.items.map(item=>item.name),roofIssues:roof.issues,fittingIssues:fittings.issues,
+    frontage:fittings.items.map(item=>({name:item.name,slot:item.slot,bounds:item.bounds})),doorFrame:layout.parts.door.frame,roofIssues:roof.issues,fittingIssues:fittings.issues,
     footprint:{x:building.x,y:building.y,w:building.w,h:building.h},
     door:building.door,room:building.room});
   }
@@ -368,9 +368,21 @@ test('Archive, Clinic and Station use measured roof systems without changing roo
   assert.equal(building.door.outsideSpawn.y,building.footprint.y+building.footprint.h+1,building.key+' outside spawn stays south of the building');
   assert.ok(building.room,'existing room data remains present');
  }
- assert.ok(result.find(item=>item.key==='archive').frontage.includes('plaque'));
- assert.ok(result.find(item=>item.key==='clinic').frontage.includes('lightbox'));
- assert.ok(result.find(item=>item.key==='station').frontage.includes('departureBoard'));
+ assert.ok(result.find(item=>item.key==='archive').frontage.some(item=>item.name==='plaque'));
+ const archiveLamp=result.find(item=>item.key==='archive').frontage.find(item=>item.name==='wallLamp');
+ assert.ok(archiveLamp,'archive frontage retains its wall lamp');
+ assert.equal(archiveLamp.slot,'besideDoorLeft');
+ assert.ok(archiveLamp.bounds.right<=result.find(item=>item.key==='archive').doorFrame.start,'archive lamp stays left of the entrance');
+ assert.equal(archiveLamp.bounds.right-archiveLamp.bounds.left,6);
+ assert.equal(archiveLamp.bounds.bottom-archiveLamp.bounds.top,8);
+ assert.ok(result.find(item=>item.key==='clinic').frontage.some(item=>item.name==='lightbox'));
+ const clinicLamp=result.find(item=>item.key==='clinic').frontage.find(item=>item.name==='wallLamp');
+ assert.ok(clinicLamp,'clinic frontage retains its wall lamp');
+ assert.equal(clinicLamp.slot,'besideDoorLeft');
+ assert.ok(clinicLamp.bounds.right<=result.find(item=>item.key==='clinic').doorFrame.start,'clinic lamp stays left of the entrance');
+ assert.equal(clinicLamp.bounds.right-clinicLamp.bounds.left,6);
+ assert.equal(clinicLamp.bounds.bottom-clinicLamp.bounds.top,8);
+ assert.ok(result.find(item=>item.key==='station').frontage.some(item=>item.name==='departureBoard'));
  await context.close();
 });
 

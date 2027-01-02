@@ -418,6 +418,22 @@ function drawRecipeRoofEquipment(recipe,px,py,layout,materials){
  }
 }
 
+function drawWallSconce(x,y,width,height,S){
+ const shadow=S.facadeDetailShadow??S.unitDark??S.roofDetailShadow;
+ const housing=S.wallLampHousing??S.facadeDetailMetal??S.metal;
+ const lens=S.wallLampGlow??S.brass??S.roofDetailHighlight;
+ const highlight=S.facadeDetailHighlight??S.roofDetailHighlight??S.metal;
+ const lensWidth=Math.max(1,Math.min(2,width-2));
+ const lensHeight=Math.max(1,Math.min(2,height-4));
+ const lensX=x+Math.floor((width-lensWidth)/2);
+ // Hard-edged pixels stay inside the measured fitting rectangle.
+ rect(x,y,width,height,shadow);
+ rect(x+1,y+1,width-2,height-2,housing);
+ rect(lensX,y+2,lensWidth,lensHeight,lens);
+ rect(lensX,y+2,lensWidth,1,highlight);
+ glowRect(lensX,y+height-2,lensWidth,1,lens,3,0.08);
+}
+
 function drawRecipeWallDetails(features,px,py,layout,materials){
  const {streetscape:S}=materials,wall=layout.parts.wall;
  const bounds={x:px+wall.x,y:py+wall.top,w:wall.width,h:wall.height};
@@ -435,9 +451,7 @@ function drawRecipeWallDetails(features,px,py,layout,materials){
     rect(x+Math.floor(w/2),y,1,h,S.facadeDetailHighlight);
     break;
    case 'lamp':
-    rect(x,y,w,h,S.wallLampHousing);
-    rect(x+1,y+1,Math.max(1,w-2),Math.max(1,h-2),S.wallLampGlow);
-    glowRect(x+Math.floor(w/2),y+h,2,2,S.wallLampGlow,7,0.28);
+    drawWallSconce(x,y,w,h,S);
     break;
    default: throw new RangeError('Unknown building-kit wall detail: '+String(feature.kind));
   }
@@ -487,10 +501,7 @@ function drawRecipeDepartureBoard(board,px,py,S){
 }
 
 function drawRecipeWallLamp(lamp,px,py,S){
- const x=px+lamp.x,y=py+lamp.y,w=lamp.width,h=lamp.height;
- rect(x,y,w,h,S.wallLampHousing);
- rect(x+1,y+1,Math.max(1,w-2),Math.max(1,h-2),S.wallLampGlow);
- glowRect(x+Math.floor(w/2),y+h,2,2,S.wallLampGlow,7,0.28);
+ drawWallSconce(px+lamp.x,py+lamp.y,lamp.width,lamp.height,S);
 }
 
 function drawRecipeLightbox(lightbox,px,py,width,building,S){

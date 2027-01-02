@@ -7,6 +7,7 @@
 - BUILDING_PART_REGISTRY registers six shared measured parts; BUILDING_THEMES selects ordered parts, palette and roof finish.
 - Roof finishes are shingle, parapet and corrugated. Recipe data still owns equipment and fitting placements, not surface material.
 - Portrait captures: docs/building-themes-step4/README.md. Authored house and twin share the same theme route.
+- Visual review refined the clinic/archive wall sconce so it reads as a mounted fitting rather than a solid yellow block; refreshed portrait captures are in the gallery.
 
 
 ## 2 January 2027 — Step 3 roofscape and exterior-equipment implementation (merged in PR #91)

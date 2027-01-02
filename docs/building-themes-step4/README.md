@@ -61,5 +61,6 @@ These captures are generated from the current Step 4 branch using the project's 
 - Industrial service roofs receive corrugated ribs and cross seams.
 - Step 3 equipment is painted above each selected roof finish; recipe equipment lists do not select the underlying material.
 - The authored 5×4 house and the twin share the same measured part registry, theme and rendering route.
+- Clinic and archive wall sconces use a shared outlined housing and restrained warm lens; pavement relay markers remain separate objective indicators.
 
 These are review captures, not approval to merge. Step 4 remains open for visual feedback.

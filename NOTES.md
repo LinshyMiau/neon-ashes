@@ -123,8 +123,9 @@ Mutable bindings have primary owners and are reassigned only there: `state`/`scr
 
 ### Rendering system
 - Building-kit layout derives the roof's lower trim edge first, then places wall, window and door geometry inside the wall band. Three-tile-deep buildings use a shallower roof and keep the standard 22px window. Recipes cannot override windowY.
-- Current roof-equipment debt for Step 3: drawRoof() still adds width-based metal chimney stubs and a default central louvred vent; recipe roof details are compressed into a 7px band. The old terrace-house wall grille does not read clearly as an AC, and the Motel's optional AC is currently omitted by the low-wall fit resolver. Step 3 replaces these with explicit recipe equipment and measured reusable components.
+- Step 3 roof-equipment debt is resolved in PR #91: every recipe declares its equipment, placements are measured against the roof zone, and the default width-driven chimney/vent stubs are gone. Step 4 themes own the underlying shingle, parapet or corrugated surface independently of those attachments.
 
+- Clinic/archive wall lamps use the shared outlined wall-sconce renderer; keep the small warm lens inside a visible housing rather than drawing a flat yellow glow block. Ground relay markers are separate objective cues.
 - Building-kit frontage details use named slots (roofSign, doorAwning, besideDoorLeft, besideDoorRight, wallLow, and platformCanopy), not per-recipe pixel coordinates. resolveBuildingKitFrontage() derives placement from roof/wall/window/door bounds; a fitting may shrink to available space, optional fittings are omitted, and required fittings fail the fit check when they do not fit. resolveBuildingKitFittings() also reports fixed terrace-house and utility fittings for test coverage. Explicit layeredWith relationships document intentional/preserved overlaps; the Station canopy derives its top from the roof bottom and support feet from the building ground band.
 
 
