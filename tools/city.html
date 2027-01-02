@@ -15,14 +15,21 @@
 </head>
 <body>
 <div class="bar"><input id="seed" value="city-1" aria-label="City seed"><button id="next">New city</button></div>
-<select id="palette" aria-label="Building colours"><option value="">Current building colours</option></select>
+<select id="palette" aria-label="Colour theme"><option value="">Night blue (current)</option></select>
 <p id="status" aria-live="polite">Loading city…</p>
 <div id="stageWrap" hidden></div>
 <canvas id="screen" aria-label="Map of the generated city"></canvas>
 <script type="module">
 const [status,seed,palette]=['status','seed','palette'].map(id=>document.getElementById(id));
-const COLOR={grass:'#24382c',park:'#2c4834',pond:'#2c4834',yard:'#2a4031',road:'#131c25',pavement:'#4b4b50',
- path:'#7b6a59',patio:'#66594f',pool:'#a4a49b',building:'#24382c'};
+// [ground, ground check, road, pavement, joint, path, foliage, foliage light]
+const THEMES={
+ '':['#1b2940','#1e2d44','#1f2b3d','#2a3a52','#18253a','#27364f','#284442','#3d605a'],
+ 'ember-brick':['#2a2027','#2f242b','#251f28','#43333a','#281e25','#3a2c32','#3d4030','#5c5b3e'],
+ 'harbor-teal':['#162c34','#19313a','#182a34','#25434b','#132730','#223b44','#23504a','#367266'],
+ limestone:['#33342f','#383933','#2a2d30','#55544a','#36362f','#48473f','#414d36','#626f4a'],
+ 'oxide-steel':['#23282d','#272d32','#202529','#3a4146','#1f2428','#323a3e','#35443c','#516255'],
+ 'plum-neon':['#221d38','#27213f','#201c31','#382f55','#1e1933','#30294a','#28404a','#3c5d66']
+};
 const fail=error=>{status.textContent='Could not draw the city: '+error.message;};
 try{
  const [{T,ctx},{drawBuilding},{generateDistrictLayout},{generateCity},{BUILDING_PALETTES}]=await Promise.all([
@@ -32,41 +39,58 @@ try{
  for(const {id,label} of Object.values(BUILDING_PALETTES))palette.add(new Option(label,id));
  const box=(color,x,y,w,h)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h);};
  const oval=(color,x,y,rx,ry=rx)=>{ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();};
- const PLANT={
-  tree(x,y){
-   oval('#16241c',x+10,y+14,8,3);box('#7a533a',x+7,y+8,3,8);
-   oval('#2f5535',x+8,y+4,8);oval('#42703f',x+5,y+5,5);oval('#68985a',x+6,y+1,4);
-  },
-  bush(x,y){
-   oval('#1a2c20',x+8,y+13,7,3);oval('#3d6140',x+5,y+10,4);oval('#3d6140',x+11,y+10,4);oval('#51804b',x+8,y+8,5);
-   box('#a9cc86',x+6,y+6,2,2);box('#a9cc86',x+10,y+9,2,2);
-  },
-  hedge(x,y){
-   box('#3a623d',x+4,y,8,T);
-   for(let i=1;i<T;i+=4){box('#5a8a50',x+5,y+i,2,2);box('#294a31',x+9,y+i+2,2,2);}
-  }
- };
  function drawPool({x,y,w,h}){
   const px=x*T,py=y*T,pw=w*T,ph=h*T;
-  box('#a4a49b',px,py,pw,ph);
-  for(let i=8;i<pw;i+=8){box('#6c6d67',px+i,py,1,7);box('#6c6d67',px+i,py+ph-7,1,7);}
-  for(let j=8;j<ph;j+=8){box('#6c6d67',px,py+j,7,1);box('#6c6d67',px+pw-7,py+j,7,1);}
-  box('#2f8fa6',px+7,py+7,pw-14,ph-14);
-  box('#8ad3df',px+11,py+11,10,1);box('#8ad3df',px+pw-24,py+ph-12,12,1);
+  box('#3b4452',px,py,pw,ph);
+  // Irregular dark flagstones with speckles.
+  for(let j=0;j<ph;j+=7)for(let i=(j%14?-4:0);i<pw;i+=9){
+   const left=px+Math.max(0,i),width=Math.min(8,pw-Math.max(0,i));
+   box((i+j)%3?'#475162':'#525c6c',left,py+j,width,Math.min(6,ph-j));
+   box('#6a7484',left+1,py+j+1,2,1);box('#333b48',left+4,py+j+3,1,1);
+  }
+  box('#151e2b',px+6,py+6,pw-12,ph-12);
+  box('#1f5266',px+7,py+8,pw-14,ph-15);
+  box('#4f96a4',px+11,py+12,10,1);box('#4f96a4',px+pw-24,py+ph-12,12,1);
  }
  function draw(){
   const city=generateCity({seed:seed.value});
-  const {cols,rows}=city;
+  const {cols,rows,tiles}=city;
+  const [ground,check,road,pave,joint,path,leaf,light]=THEMES[palette.value]||THEMES[''];
   ctx.canvas.width=cols*T*2;ctx.canvas.height=rows*T*2;
   ctx.setTransform(2,0,0,2,0,0);ctx.imageSmoothingEnabled=false;
-  city.tiles.forEach((line,y)=>line.forEach((kind,x)=>box(COLOR[kind]||COLOR.grass,x*T,y*T,T,T)));
-  for(const r of city.roads){
-   if(r.axis==='horizontal')for(let x=r.x*T+4;x<(r.x+r.w)*T-10;x+=24)box('#b18b64',x,(r.y+1)*T,10,1);
-   else for(let y=r.y*T+4;y<(r.y+r.h)*T-10;y+=24)box('#b18b64',(r.x+1)*T,y,1,10);
+  const isRoad=(x,y)=>x<0||y<0||x>=cols||y>=rows||tiles[y][x]==='road';
+  tiles.forEach((line,y)=>line.forEach((kind,x)=>{
+   const px=x*T,py=y*T;
+   box(((x>>1)+(y>>1))%2?ground:check,px,py,T,T);
+   if(kind==='road'){
+    box(road,px,py,T,T);
+    // Kerbs only where the road meets something else.
+    if(!isRoad(x,y-1))box('#73839a',px,py,T,1);
+    if(!isRoad(x,y+1))box('#73839a',px,py+T-1,T,1);
+    if(!isRoad(x-1,y))box('#73839a',px,py,1,T);
+    if(!isRoad(x+1,y))box('#73839a',px+T-1,py,1,T);
+   }else if(kind==='pavement'){
+    box(pave,px,py,T,T);box(joint,px,py,1,T);box(joint,px,py,T,1);box(path,px+4,py+4,7,1);
+   }else if(kind==='path'||kind==='patio'){box(path,px,py,T,T);box(joint,px,py+T-1,T,1);}
+   else if((x*7+y*13)%5===0)box(leaf,px+(x*5)%13,py+(y*3)%13,1,2);
+  }));
+  // Centre lines only on straight two-lane stretches, never across junctions.
+  for(let y=0;y<rows-1;y++)for(let x=0;x<cols-1;x++){
+   if(tiles[y][x]!=='road')continue;
+   const open=(i,j)=>i>=0&&j>=0&&i<cols&&j<rows&&tiles[j][i]==='road';
+   if(x%2===0&&open(x,y+1)&&!open(x,y-1)&&!open(x,y+2))box('#7586a0',x*T+3,(y+1)*T,9,1);
+   if(y%2===0&&open(x+1,y)&&!open(x-1,y)&&!open(x+2,y))box('#7586a0',(x+1)*T,y*T+3,1,9);
   }
   city.pools.forEach(drawPool);
-  for(const {x,y,w,h} of city.ponds)oval('#276b7e',(x+w/2)*T,(y+h/2)*T,w*T/2,h*T/2);
-  [...city.plants].sort((a,b)=>a.y-b.y).forEach(p=>PLANT[p.kind](p.x*T,p.y*T));
+  for(const {x,y,w,h} of city.ponds)oval('#1f5266',(x+w/2)*T,(y+h/2)*T,w*T/2,h*T/2);
+  for(const p of [...city.plants].sort((a,b)=>a.y-b.y)){
+   const x=p.x*T,y=p.y*T;
+   if(p.kind==='hedge'){box(leaf,x+4,y,8,T);for(let i=1;i<T;i+=4)box(light,x+5,y+i,2,2);}
+   else if(p.kind==='tree'){
+    oval('#101a26',x+10,y+14,8,3);box('#4e3b38',x+7,y+8,3,8);
+    oval(leaf,x+8,y+4,8);oval(light,x+6,y+2,4);
+   }else{oval('#101a26',x+8,y+13,7,3);oval(leaf,x+5,y+10,4);oval(leaf,x+11,y+10,4);oval(light,x+8,y+8,4);}
+  }
   // The game's own safety check and building renderer.
   const district={id:'city-preview',entry:city.entry,map:{roads:city.roads},buildings:[],
    world:{cols,rows,movementBounds:{x:1,y:1,width:cols-2,height:rows-2}}};

@@ -1,8 +1,7 @@
-// Seeded town planner: winding streets, buildings that front them, then greenery.
-// Pure data out. Lots use the format generateDistrictLayout() already accepts.
+// Seeded town planner: streets with gentle bends, buildings that front them, then greenery.
 import {createSeededRandom} from './district-generation.js';
 
-// Archetype and footprint pairs: [archetype, width, height].
+// [archetype, width, height]
 const HOMES=[['floodline-street-house',5,4],['closed-residential',5,4],['closed-residential',3,4],
  ['kit-residential-block',5,4],['kit-residential-block',3,3]];
 const WORK=[['neon-shopfront',3,4],['neon-motel',5,4],['records-annex',5,4],['kit-civic-office',5,3],
@@ -31,37 +30,38 @@ export function generateCity({seed='city-1',cols=32,rows=48}={}){
   roads.push({x,y,w,h,axis,material:'asphalt',wetness:0,textureOpacity:0.82,lightResponse:0,seed:900+roads.length});
  };
 
- // Cross streets bend up and down as they go, so blocks differ in depth.
+ // Cross streets: long straight runs with an occasional clean two-tile bend.
  const count=Math.max(2,Math.floor(rows/11));
- const streets=[];
+ const streets=[],bends=[];
  for(let k=1;k<=count;k++){
-  const base=Math.round(k*(rows-4)/count),level=[];
-  let x=0,y=base+int(-2,2);
+  const base=Math.round(k*(rows-4)/count),level=[],joints=[];
+  let x=0,y=base;
   while(x<cols){
-   let end=x+int(7,11);
-   if(end>cols-6)end=cols;
+   let end=x+int(11,17);
+   if(end>cols-8)end=cols;
    road(x,y,end-x,2,'horizontal');
    for(let i=x;i<end;i++)level[i]=y;
    if(end===cols)break;
-   const next=base+int(-2,2);
+   const next=y===base?base+(random()<0.5?-2:2):base;
    x=end-2;
-   if(next!==y)road(x,Math.min(y,next),2,Math.abs(next-y)+2,'vertical');
+   road(x,Math.min(y,next),2,4,'vertical');
+   joints.push(x);
    y=next;
   }
-  streets.push(level);
+  streets.push(level);bends.push(joints);
  }
 
- // Side streets avoid lining up between blocks, and a few are dead ends.
+ // Side streets stay clear of bends and of the side streets in the block above.
  let previous=[];
  for(let k=0;k<count;k++){
-  const used=[],wanted=int(1,2);
-  for(let tries=0;tries<40&&used.length<wanted;tries++){
+  const used=[],wanted=int(1,2),near=[...bends[k],...(k?bends[k-1]:[])];
+  for(let tries=0;tries<90&&used.length<wanted;tries++){
    const x=int(3,cols-5);
-   if(used.some(u=>Math.abs(u-x)<10)||(tries<25&&previous.some(u=>Math.abs(u-x)<5)))continue;
-   let top=k?Math.min(streets[k-1][x],streets[k-1][x+1]):0;
-   const bottom=Math.max(streets[k][x],streets[k][x+1])+2;
-   if(used.length&&random()<0.4)top=bottom-Math.ceil((bottom-top)*0.6);
-   road(x,top,2,bottom-top,'vertical');
+   if(used.some(u=>Math.abs(u-x)<11))continue;
+   if(tries<70&&near.some(j=>Math.abs(j-x)<5))continue;
+   if(tries<40&&previous.some(u=>Math.abs(u-x)<5))continue;
+   const top=k?Math.min(streets[k-1][x],streets[k-1][x+1]):0;
+   road(x,top,2,Math.max(streets[k][x],streets[k][x+1])+2-top,'vertical');
    used.push(x);
   }
   previous=used;
@@ -71,7 +71,6 @@ export function generateCity({seed='city-1',cols=32,rows=48}={}){
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(at(x+dx,y+dy)==='road')tiles[y][x]='pavement';
  }
 
- // One park, in the largest size that still has room.
  for(const [w,h] of [[10,8],[8,7],[7,6],[6,5]]){
   const spots=[];
   for(let y=0;y<=rows-h;y++)for(let x=0;x<=cols-w;x++)if(free(x,y,w,h))spots.push([x,y]);
