@@ -68,10 +68,9 @@ test('building gallery covers every recipe, configured footprint and door tile',
  await context.close();
 });
 
-test('theme/type filters, tap-to-zoom and crisp high-resolution PNG download work',async()=>{
+test('filters, aspect-safe touch navigation and crisp high-resolution PNG download work',async()=>{
  const {context,page,errors}=await openGallery();
  const allCount=await page.locator('.gallery-card').count();
- const theme=await page.locator('#theme-filter option').nth(0).getAttribute('value');
  await page.locator('#theme-filter').selectOption({index:1});
  const byTheme=await page.locator('.gallery-card:not([hidden])').count();
  assert.ok(byTheme>0&&byTheme<allCount,'theme filter narrows the grid');
@@ -81,13 +80,49 @@ test('theme/type filters, tap-to-zoom and crisp high-resolution PNG download wor
  assert.ok(byType>0&&byType<allCount,'building-type filter narrows the grid');
  await page.locator('#theme-filter').selectOption('all');
  await page.locator('#type-filter').selectOption('all');
- const card=page.locator('.gallery-card').first();
- const source=card.locator('canvas');
- const dimensions=await source.evaluate(canvas=>({width:canvas.width,height:canvas.height}));
- await card.locator('.preview-trigger').click();
- assert.equal(await page.locator('#zoom-dialog').evaluate(dialog=>dialog.open),true);
- assert.ok(['pixelated','crisp-edges'].includes(await page.locator('#zoom-canvas').evaluate(canvas=>getComputedStyle(canvas).imageRendering)));
- await page.screenshot({path:'/tmp/neon-ashes-building-gallery-zoom.jpg',type:'jpeg',quality:42,scale:'css'});
+
+ const houseCards=page.locator('.gallery-card[data-recipe="terraceHouse"]');
+ const houseCount=await houseCards.count();
+ assert.ok(houseCount>2,'the gallery includes multiple terrace-house variants');
+ const candidates=[0,Math.floor(houseCount/2),houseCount-1];
+ let downloadDimensions=null;
+ for(let candidateIndex=0;candidateIndex<candidates.length;candidateIndex++){
+  const card=houseCards.nth(candidates[candidateIndex]);
+  const source=card.locator('canvas');
+  const dimensions=await source.evaluate(canvas=>({width:canvas.width,height:canvas.height}));
+  await card.locator('.preview-trigger').click();
+  assert.equal(await page.locator('#zoom-dialog').evaluate(dialog=>dialog.open),true);
+  assert.ok(['pixelated','crisp-edges'].includes(await page.locator('#zoom-canvas').evaluate(canvas=>getComputedStyle(canvas).imageRendering)));
+  const aspect=await page.locator('#zoom-canvas').evaluate(canvas=>{
+   const rect=canvas.getBoundingClientRect();
+   return {source:canvas.width/canvas.height,display:rect.width/rect.height,width:rect.width,height:rect.height};
+  });
+  assert.ok(aspect.width>0&&aspect.height>0,'zoom canvas is visible');
+  assert.ok(Math.abs(aspect.source-aspect.display)<0.01,
+   'zoom must preserve the source aspect ratio ('+aspect.source+' vs '+aspect.display+')');
+
+  if(candidateIndex===0){
+   downloadDimensions=dimensions;
+   const firstKey=await page.locator('#zoom-dialog').getAttribute('data-entry-key');
+   await page.locator('#zoom-next').tap();
+   const nextKey=await page.locator('#zoom-dialog').getAttribute('data-entry-key');
+   assert.notEqual(nextKey,firstKey,'right-side tap advances to the next visible image');
+   await page.locator('#zoom-prev').tap();
+   assert.equal(await page.locator('#zoom-dialog').getAttribute('data-entry-key'),firstKey,
+    'left-side tap returns to the previous image');
+   await page.locator('#zoom-prev').tap();
+   const lastKey=await page.locator('#zoom-dialog').getAttribute('data-entry-key');
+   assert.notEqual(lastKey,firstKey,'previous navigation wraps at the beginning');
+   await page.locator('#zoom-next').tap();
+   assert.equal(await page.locator('#zoom-dialog').getAttribute('data-entry-key'),firstKey,
+    'next navigation wraps at the end');
+   await page.mouse.move(206,50);
+   await page.screenshot({path:'/tmp/neon-ashes-building-gallery-zoom.jpg',type:'jpeg',quality:48,scale:'css'});
+  }
+  await page.locator('#zoom-close').click();
+ }
+ const downloadCard=houseCards.nth(0);
+ await downloadCard.locator('.preview-trigger').click();
  const downloadPromise=page.waitForEvent('download');
  await page.locator('#download-png').click();
  const download=await downloadPromise;
@@ -95,8 +130,8 @@ test('theme/type filters, tap-to-zoom and crisp high-resolution PNG download wor
  const file=await download.path();
  const png=await readFile(file);
  assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
- assert.equal(png.readUInt32BE(16),dimensions.width*8);
- assert.equal(png.readUInt32BE(20),dimensions.height*8);
+ assert.equal(png.readUInt32BE(16),downloadDimensions.width*8);
+ assert.equal(png.readUInt32BE(20),downloadDimensions.height*8);
  assert.deepEqual(errors,[],'gallery controls should not raise browser errors');
  await context.close();
 });

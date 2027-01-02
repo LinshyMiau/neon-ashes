@@ -34,6 +34,8 @@ const failureList=document.getElementById('failure-list');
 const failureCount=document.getElementById('failure-count');
 const zoomDialog=document.getElementById('zoom-dialog');
 const zoomCanvas=document.getElementById('zoom-canvas');
+const zoomPrevButton=document.getElementById('zoom-prev');
+const zoomNextButton=document.getElementById('zoom-next');
 const downloadButton=document.getElementById('download-png');
 let selectedEntry=null;
 const entries=[],failureRows=[];
@@ -194,22 +196,51 @@ function applyFilters(){
  failureCount.textContent=String(visibleFailures);
  summary.textContent=visible+' / '+entries.length+' combinations shown · '+visibleFailures+' visible fit failures';
 }
-function openZoom(entry){
+function visibleEntries(){
+ const activeTheme=themeFilter.value,activeType=typeFilter.value;
+ return entries.filter(entry=>
+  (activeTheme==='all'||entry.themeId===activeTheme)&&
+  (activeType==='all'||entry.archetypeId===activeType)
+ );
+}
+function resizeZoomCanvas(){
+ if(!selectedEntry||!zoomDialog.open)return;
+ const width=selectedEntry.image.width,height=selectedEntry.image.height;
+ const frameWidth=zoomCanvas.parentElement.clientWidth;
+ const maxWidth=Math.max(1,Math.min(860,frameWidth-36));
+ const maxHeight=Math.max(1,Math.min(window.innerHeight*.58,window.innerHeight-160));
+ const scale=Math.min(5,maxWidth/width,maxHeight/height);
+ zoomCanvas.style.width=(width*scale)+'px';
+ zoomCanvas.style.height='auto';
+}
+function renderZoomEntry(entry){
  selectedEntry=entry;
  zoomCanvas.width=entry.image.width;zoomCanvas.height=entry.image.height;
  const zoomContext=zoomCanvas.getContext('2d');
- zoomContext.imageSmoothingEnabled=false;zoomContext.clearRect(0,0,zoomCanvas.width,zoomCanvas.height);
+ zoomContext.imageSmoothingEnabled=false;
+ zoomContext.clearRect(0,0,zoomCanvas.width,zoomCanvas.height);
  zoomContext.drawImage(entry.image,0,0);
- const scale=Math.min(5,Math.max(2,Math.floor(700/entry.image.width)));
- zoomCanvas.style.width=(entry.image.width*scale)+'px';
- zoomCanvas.style.height=(entry.image.height*scale)+'px';
+ const visible=visibleEntries(),index=visible.indexOf(entry);
+ zoomDialog.dataset.entryKey=entry.recipeKey+':'+footprintKey(entry.building.w,entry.building.h)+':'+entry.doorColumn;
+ zoomPrevButton.disabled=visible.length<2;zoomNextButton.disabled=visible.length<2;
  document.getElementById('zoom-title').textContent=entry.recipeName;
  document.getElementById('zoom-meta').textContent=
   entry.building.w+'×'+entry.building.h+' tiles · '+doorLabel(entry.doorColumn,entry.building.w)+
   ' · Theme: '+(THEME_NAMES[entry.themeId]||entry.themeId);
- document.getElementById('zoom-status').textContent=entry.issues.length?
-  'FIT FAIL · '+entry.issues.join(' / '):'FIT CHECK PASSED · Native pixel preview';
- downloadButton.disabled=false;zoomDialog.showModal();
+ const fitStatus=entry.issues.length?'FIT FAIL · '+entry.issues.join(' / '):
+  'FIT CHECK PASSED · Native pixel preview';
+ document.getElementById('zoom-status').textContent=fitStatus+
+  (visible.length>1?' · '+(index+1)+'/'+visible.length+' · Tap either edge to browse':'');
+ downloadButton.disabled=false;resizeZoomCanvas();
+}
+function navigateZoom(direction){
+ const visible=visibleEntries(),index=visible.indexOf(selectedEntry);
+ if(index<0||visible.length<2)return;
+ renderZoomEntry(visible[(index+direction+visible.length)%visible.length]);
+}
+function openZoom(entry){
+ if(!zoomDialog.open)zoomDialog.showModal();
+ renderZoomEntry(entry);
 }
 function downloadSelectedPng(){
  if(!selectedEntry)return;
@@ -266,6 +297,14 @@ function buildGallery(){
 }
 document.getElementById('zoom-close').addEventListener('click',()=>zoomDialog.close());
 zoomDialog.addEventListener('click',event=>{if(event.target===zoomDialog)zoomDialog.close();});
+zoomPrevButton.addEventListener('click',()=>navigateZoom(-1));
+zoomNextButton.addEventListener('click',()=>navigateZoom(1));
+zoomDialog.addEventListener('keydown',event=>{
+ if(event.key==='ArrowLeft'){event.preventDefault();navigateZoom(-1);}
+ if(event.key==='ArrowRight'){event.preventDefault();navigateZoom(1);}
+});
+zoomDialog.addEventListener('close',()=>{selectedEntry=null;zoomDialog.dataset.entryKey='';});
+window.addEventListener('resize',resizeZoomCanvas);
 themeFilter.addEventListener('change',applyFilters);
 typeFilter.addEventListener('change',applyFilters);
 downloadButton.addEventListener('click',downloadSelectedPng);

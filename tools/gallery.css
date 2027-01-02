@@ -60,8 +60,13 @@ dialog::backdrop{background:#02080dd9;backdrop-filter:blur(5px)}
 .zoom-header h2{margin:6px 0 4px;font-size:14px;color:#edf5f2}
 .zoom-header p{margin:0;color:#8eaaaf;font-size:9px;line-height:1.6}
 .icon-button{flex:0 0 auto;width:34px;height:34px;border:1px solid #43616b;border-radius:3px;background:#18313b;color:#c4e7df;font-size:22px;cursor:pointer}
-.zoom-image-frame{display:grid;place-items:center;min-height:170px;max-height:65vh;overflow:auto;padding:18px;background:radial-gradient(ellipse at 50% 45%,#213842,#09151e 80%)}
+.zoom-image-frame{position:relative;display:grid;place-items:center;min-height:170px;max-height:65vh;overflow:hidden;padding:18px;background:radial-gradient(ellipse at 50% 45%,#213842,#09151e 80%)}
 #zoom-canvas{display:block;max-width:100%;max-height:62vh;width:auto;height:auto;image-rendering:pixelated}
+.zoom-nav{position:absolute;top:0;bottom:0;z-index:2;width:50%;display:flex;align-items:center;border:0;background:transparent;color:#d7f2ec;font:36px/1 ui-monospace,monospace;text-shadow:0 2px 10px #000c;opacity:.3;cursor:pointer;transition:opacity .12s ease,background .12s ease}
+.zoom-nav-prev{left:0;justify-content:flex-start;padding:0 14px}
+.zoom-nav-next{right:0;justify-content:flex-end;padding:0 14px}
+.zoom-nav:hover,.zoom-nav:focus-visible{opacity:.95;background:transparent}
+.zoom-nav:disabled{opacity:.08;cursor:default}
 .zoom-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid #294653}
 .zoom-footer p{margin:0;color:#9ab1b6;font-size:8px;line-height:1.5}
 .primary-button{min-height:38px;padding:0 12px;border:1px solid #78cec2;border-radius:3px;background:linear-gradient(110deg,#23545a,#1b4149);color:#ecfffa;cursor:pointer;font-size:9px;font-weight:700;letter-spacing:.8px}
@@ -88,5 +93,6 @@ dialog::backdrop{background:#02080dd9;backdrop-filter:blur(5px)}
  .card-meta{padding:8px 7px;font-size:7px}
  .card-reason{margin:0 7px 8px;font-size:7px}
  .zoom-footer{align-items:stretch;flex-direction:column}
+ .zoom-nav{font-size:34px;opacity:.42}
  .primary-button{width:100%}
 }
