@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08121b">
+<title>Neon Ashes — Building Gallery</title>
+<link rel="stylesheet" href="/tools/gallery.css">
+</head>
+<body>
+<header class="topbar">
+ <a class="brand" href="/" aria-label="Return to Neon Ashes">
+  <span class="brand-mark">NA</span>
+  <span><strong>NEON ASHES</strong><small>WORLD TOOLS / BUILDING GALLERY</small></span>
+ </a>
+ <div class="topbar-meta"><span class="live-dot"></span> DEVELOPMENT TOOL <span class="version">DEV ONLY</span></div>
+</header>
+<main class="workspace">
+ <section class="intro">
+  <div class="eyebrow">PROCEDURAL ARCHITECTURE / RECIPE MATRIX</div>
+  <h1>Building gallery</h1>
+  <p>Every registered recipe across the footprints used by authored buildings and procedural lots. Each door tile is tested independently with the game's shared layout and drawing code.</p>
+ </section>
+
+ <section class="filter-panel" aria-label="Gallery filters">
+  <label>THEME
+   <select id="theme-filter"><option value="all">All themes</option></select>
+  </label>
+  <label>BUILDING TYPE
+   <select id="type-filter"><option value="all">All building types</option></select>
+  </label>
+  <div class="filter-summary" id="gallery-summary" aria-live="polite">Building recipe matrix loading…</div>
+ </section>
+
+ <section class="gallery-grid" id="gallery-grid" aria-label="Building recipe variations"></section>
+
+ <section class="failure-panel" id="failure-panel">
+  <details id="failure-details">
+   <summary><span>FIT CHECK FAILURES</span><strong id="failure-count">0</strong><small>Combinations that the shared layout or fitting resolver rejects</small></summary>
+   <ul id="failure-list"></ul>
+  </details>
+ </section>
+</main>
+
+<dialog id="zoom-dialog" aria-labelledby="zoom-title">
+ <div class="zoom-shell">
+  <header class="zoom-header">
+   <div><div class="eyebrow">PIXEL INSPECTION / SELECTED CONFIGURATION</div><h2 id="zoom-title">Building</h2><p id="zoom-meta"></p></div>
+   <button id="zoom-close" class="icon-button" type="button" aria-label="Close zoom view">×</button>
+  </header>
+  <div class="zoom-image-frame"><canvas id="zoom-canvas" aria-label="Enlarged building preview"></canvas></div>
+  <div class="zoom-footer">
+   <p id="zoom-status" role="status"></p>
+   <button id="download-png" class="primary-button" type="button">↓ DOWNLOAD HIGH-RES PNG</button>
+  </div>
+ </div>
+</dialog>
+
+<!-- The shared game renderer targets #screen. This hidden canvas is a dev-tool
+     drawing surface only; gallery assets are not registered with the game. -->
+<div id="stageWrap" hidden></div>
+<canvas id="screen" hidden aria-hidden="true"></canvas>
+<script type="module" src="/tools/gallery.js"></script>
+</body>
+</html>
